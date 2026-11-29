@@ -6,7 +6,7 @@
 
 ---
 
-## 2026-11-29 — Scan : rien proposé sans carte devant la caméra, page « Aucune de ces cartes » supprimée, recherche à la main vers « Toutes les séries », ouverture du booster 0,3 s plus rapide
+## 2026-11-29 — Scan : rien proposé sans carte devant la caméra, page « Aucune de ces cartes » supprimée, recherche à la main vers « Toutes les séries », languette de l'ouverture 0,3 s plus rapide
 
 - **Demandes** (porteur, même jour) :
   - « Lorsque j'ouvre le scan et qu'il n'y a absolument aucune carte, le scan se met à scanner en continu et me propose au bout de 3 s une carte aléatoire ; lorsque l'on sélectionne "Aucune de ces cartes", ça ouvre une page aléatoire avec des items Pokémon. Je ne veux plus du tout que cette page existe, ni que le scan se mette à fonctionner dans la nature tant qu'il ne détecte pas de carte. » ;
@@ -19,13 +19,13 @@
   - reflet et lampe : messages et extinction de la lampe seulement avec une carte devant la caméra ;
   - **« Aucune de ces cartes »** : un seul bouton « Aucune de ces cartes · Réessayer », qui revient à la caméra (ces 3 cartes écartées quelques secondes) ; plus jamais la page de recherche du Marché ;
   - **recherche à la main** (aide, caméra refusée) : la page « Toutes les séries », en haut, avec toutes les séries et la recherche vide ; dans « Toutes les séries », « Voir les N résultats dans le Marché » devient « Afficher plus de résultats » sur place (16 de plus à chaque appui). La page de recherche du Marché n'est plus ouverte que par « Voir ses N cartes » du Pokédex (sa page « Cartes / Items ») ;
-  - **ouverture du booster** : 3,4 s au lieu de 3,7 s, tous les mouvements accélérés ensemble (languette, haut qui s'envole, carte, logo), sans changement de vitesse en cours.
+  - **ouverture du booster** : d'abord toute l'ouverture accélérée (3,4 s, cache v316) ; puis, le même jour (porteur : « non, je veux uniquement la languette plus rapide, pas le reste »), seule la languette : soulevée en 0,24 s au lieu de 0,34 s, haut du booster qui pivote et s'envole en 0,65 s au lieu de 0,85 s, parti 0,3 s plus tôt ; carte, bas du booster, « D » et logo à leurs moments d'avant, ouverture toujours de 3,7 s (cache v317).
 - **Mesures** :
   - banc d'essai, 672 prises de 48 vraies cartes (2 016 images) : bords trouvés sur 2 010 images, 2 images isolées sans carte vue, jamais deux de suite ; parmi les 98 prises qui finissaient en propositions avec la bonne carte, 95 ont un indice net dès la 1re lecture (3 attendent une meilleure image : dessin à 28-30 sous un toploader jauni, rien de lu) ; fiches directes inchangées (84 %), aucune mauvaise fiche ;
   - 12 scènes sans carte (table en bois, feuille imprimée, clavier, main, plafond, pièce sombre, booster, ETB, coffret, dos d'une carte, tapis de jeu, écran de téléphone ; 16 images chacune, toute la boucle de l'app) : rien d'ouvert ; lecture du texte sur 39 images sur 192 (avant : toutes) ;
   - vraie photo de Zekrom TG05 (dessin mal reconnu, à 36) : toujours reconnue par son texte, grâce à ses bords.
 - **Limites** : une scène très structurée (clavier, feuille ou écran couverts de lignes) peut ressembler à un rectangle de carte : la lecture tourne alors, mais rien n'est proposé. **Essai sur téléphone à faire.**
-- `scan-core.js` (`present`, `PRES`, `strong`, `ASK`, `visD` dans les cartes proposées), `scan.js` (`SCAN.seeCard`, lecture du texte seulement avec une carte, `scanCard`, `scanSearch` vers « Toutes les séries »), `catalog.dc.html` (bouton unique), `catalog.js`, `home.js` (« Afficher plus de résultats »), `intro.html` (`RATE`) ; tests `test_scan` (règles), `t-scanempty` (nouveau : 4 scènes sans carte, bouton unique, aide et caméra refusée vers « Toutes les séries » ; `SCAN_OLD=1` pour revoir l'ancien comportement), `t-home`, `t-intro` ; banc `e2e/bench-scan.mjs --empty [--log]`. Cache v316.
+- `scan-core.js` (`present`, `PRES`, `strong`, `ASK`, `visD` dans les cartes proposées), `scan.js` (`SCAN.seeCard`, lecture du texte seulement avec une carte, `scanCard`, `scanSearch` vers « Toutes les séries »), `catalog.dc.html` (bouton unique), `catalog.js`, `home.js` (« Afficher plus de résultats »), `intro.html` (languette : `piTabTug` et `piPeel` plus courts) ; tests `test_scan` (règles), `t-scanempty` (nouveau : 4 scènes sans carte, bouton unique, aide et caméra refusée vers « Toutes les séries » ; `SCAN_OLD=1` pour revoir l'ancien comportement), `t-home`, `t-intro` (haut du booster parti 0,9 s après le départ) ; banc `e2e/bench-scan.mjs --empty [--log]`. Caches v316 et v317.
 
 ## 2026-11-29 — Scan sous pochette et toploader : carte retrouvée dans le plastique, reflets retirés, lampe éteinte si elle gêne
 

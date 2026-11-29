@@ -5138,13 +5138,16 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 #pkm-intro.pi-full[data-v="2"][data-k="3"] .pi-cutB { animation: piVis 0.01s linear 1s forwards, piRecoil3 0.3s ease-out 1s, piFall 0.63s cubic-bezier(0.5, 0, 0.9, 0.4) 1.5s forwards; }
 #pkm-intro.pi-full[data-v="2"][data-k="3"] svg { animation: piJolt 0.2s ease-out 1s; }
 /* 4 Languette */
-#pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-pack { animation: piHide 0.01s linear 0.9s forwards; }
+#pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-pack { animation: piHide 0.01s linear 0.8s forwards; }
 /* Décrochage fluide (2026-11-27, porteur : « le décrochage lié à l'ouverture du booster est saccadé ») : la languette se
    soulève d'un seul geste (plus de va-et-vient), puis le haut pivote et s'envole en un mouvement continu calculé image
-   par image (piPeel, plus d'arrêts à 1,0 s, 1,25 s et 1,35 s). */
-#pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-tab { transform-origin: 0% 50%; animation: piTabTug 0.34s cubic-bezier(0.45, 0, 0.55, 1) 0.56s forwards; }
-#pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-cutT { transform-origin: 0% 18.5%; animation: piVis 0.01s linear 0.9s forwards, piPeel 0.85s linear 0.9s forwards; }
-#pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-cutB { animation: piVis 0.01s linear 0.9s forwards, piFall 0.63s cubic-bezier(0.5, 0, 0.9, 0.4) 1.5s forwards; }
+   par image (piPeel, plus d'arrêts à 1,0 s, 1,25 s et 1,35 s).
+   Languette 0,3 s plus rapide (2026-11-29, porteur : « uniquement la languette plus rapide, pas le reste ») : soulevée en
+   0,24 s au lieu de 0,34 s, haut qui pivote et s'envole en 0,65 s au lieu de 0,85 s, dès 0,8 s ; parti à 1,45 s au lieu de
+   1,75 s. La carte, le bas du booster, le « D » et le logo gardent leurs moments (ouverture toujours de 3,7 s). */
+#pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-tab { transform-origin: 0% 50%; animation: piTabTug 0.24s cubic-bezier(0.45, 0, 0.55, 1) 0.56s forwards; }
+#pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-cutT { transform-origin: 0% 18.5%; animation: piVis 0.01s linear 0.8s forwards, piPeel 0.65s linear 0.8s forwards; }
+#pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-cutB { animation: piVis 0.01s linear 0.8s forwards, piFall 0.63s cubic-bezier(0.5, 0, 0.9, 0.4) 1.5s forwards; }
 /* Sortie de la carte (2026-11-27, porteur : « juste après l'ouverture, on dirait qu'il y a une sorte de pic qui sort du
    booster, ensuite on voit la carte ; je veux que ce soit directement une forme de carte qui sorte ») : le pic était la
    carte vue de profil pendant son retournement (0, gardée pour essai). 4 sorties proposées, la carte garde toujours sa
@@ -5367,13 +5370,10 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 (function () {
   var el = document.getElementById('pkm-intro');
   if (!el) return;
-  // RATE (2026-11-29, porteur : « l'animation de l'ouverture du booster avec la languette qui se décolle 0,3 s plus
-  // rapide ») : toute l'ouverture joue 3,7 / 3,4 fois plus vite (3,4 s au lieu de 3,7 s), tous les mouvements ensemble
-  // (languette, haut qui s'envole, carte, logo) : rien ne se désynchronise et aucun changement de vitesse en cours.
-  var timer = 0, hiddenAt = 0, holdTimer = 0, HOLD_MAX = 2000, SKIP = 600, RATE = 3.7 / 3.4;
+  var timer = 0, hiddenAt = 0, holdTimer = 0, HOLD_MAX = 2000, SKIP = 600;
   var raf = window.requestAnimationFrame ? function (f) { window.requestAnimationFrame(f); } : function (f) { setTimeout(function () { f(Date.now()); }, 16); };
   var done = function () { clearTimeout(timer); clearTimeout(holdTimer); if (el) { el.style.display = 'none'; el.className = ''; } };
-  // Ouverture (3,4 s depuis le 2026-11-29), lancée une fois le booster affiché immobile.
+  // Ouverture (3,7 s), lancée une fois le booster affiché immobile.
   var open = function () {
     if (!el || el.className !== 'pi-hold') return;
     clearTimeout(holdTimer);
@@ -5385,10 +5385,10 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
     try {
       void el.offsetWidth;
       var an = el.getAnimations ? el.getAnimations({ subtree: true }) : [];
-      for (var i = 0; i < an.length; i++) { an[i].currentTime = (an[i].currentTime || 0) + SKIP; an[i].playbackRate = RATE; }
+      for (var i = 0; i < an.length; i++) an[i].currentTime = (an[i].currentTime || 0) + SKIP;
     } catch (e) { /* ouverture à son rythme d'origine */ }
     clearTimeout(timer);
-    timer = setTimeout(done, 5000); // filet de sécurité (ouverture de 3,4 s)
+    timer = setTimeout(done, 5300); // filet de sécurité (ouverture de 3,7 s)
   };
   // Booster figé (2026-11-27, porteur) : l'ouverture attend que l'app ait chargé son catalogue (window.__pkmReady,
   // posé par l'app) puis 3 images de suite sans à-coup (le téléphone a fini ses gros calculs) ; 2 s d'attente au plus.
@@ -5455,6 +5455,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=8f8206f5"></script>
+<script src="app.js?v=fbeb7797"></script>
 </body>
 </html>

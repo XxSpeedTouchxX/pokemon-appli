@@ -1,4 +1,4 @@
-// K1 : animation d’entrée, complète à chaque démarrage (2026-10-11) ; booster d’abord figé pendant le chargement, puis ouverture de 3,7 s (2026-11-27), 3,4 s depuis le 2026-11-29 ; un appui la passe ; version éclair ;
+// K1 : animation d’entrée, complète à chaque démarrage (2026-10-11) ; booster d’abord figé pendant le chargement, puis ouverture de 3,7 s (2026-11-27), languette 0,3 s plus rapide depuis le 2026-11-29 ; un appui la passe ; version éclair ;
 // animations réduites ; absente pour un navigateur de test ; l'app se charge en dessous pendant ce temps.
 import { withFonts, launch, BASE as E2E, shot, ROOT } from './helpers.mjs';
 const B = E2E + '/';
@@ -21,7 +21,7 @@ await ctx.addInitScript(() => {
       ev.hold = performance.now(); ev.holdRect = rect();
       ev.holdVis = [...el.querySelectorAll('svg > *')].filter(e => e.tagName !== 'defs' && getComputedStyle(e).display !== 'none').map(e => e.getAttribute('class') || e.tagName);
     }
-    if (c === 'pi-full' && !ev.full) { ev.full = performance.now(); setTimeout(() => { ev.fullRect = rect(); }, 150); setTimeout(() => { const t = el.querySelector('.pi-pack .pi-tab'); ev.tab450 = t ? getComputedStyle(t).transform : ''; }, 450); }
+    if (c === 'pi-full' && !ev.full) { ev.full = performance.now(); setTimeout(() => { ev.fullRect = rect(); }, 150); setTimeout(() => { const t = el.querySelector('.pi-pack .pi-tab'); ev.tab450 = t ? getComputedStyle(t).transform : ''; }, 450); setTimeout(() => { const c = el.querySelector('.pi-cutT'); ev.cut900 = c ? +getComputedStyle(c).opacity : -1; const k = el.querySelector('.pi-v2c'); ev.card900 = k ? +getComputedStyle(k).opacity : -1; }, 900); }
     if (el.style.display === 'none' && !ev.gone) ev.gone = performance.now();
   }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
 });
@@ -37,8 +37,11 @@ const dur = Math.round(ev.gone - ev.full);
 // Ouverture avancée de 0,6 s (2026-11-27, porteur : « il reste trop longtemps figé », puis « encore 0,3 s plus tôt ») :
 // la languette se soulève dès le départ (déjà levée 0,45 s après), et l'ouverture dure 3,7 s.
 ok('languette déjà soulevée 0,45 s après le départ (' + ev.tab450 + ')', !!ev.tab450 && ev.tab450 !== 'none');
-// 0,3 s plus rapide (2026-11-29, porteur) : 3,4 s au lieu de 3,7 s.
-ok('ouverture retirée après ' + dur + ' ms (3 100 à 3 700 ms)', !(await has()) && dur >= 3100 && dur <= 3700);
+// Languette seule 0,3 s plus rapide (2026-11-29, porteur) : le haut du booster est déjà parti 0,9 s après le départ
+// (avant : encore visible), la carte sort comme avant ; l'ouverture garde sa durée (3,7 s).
+// (Avant ce changement, l'opacité du haut était encore d'environ 0,86 à ce moment.)
+ok('languette plus rapide : haut du booster parti 0,9 s après le départ (opacité ' + Math.round(ev.cut900 * 1000) / 1000 + '), carte en train de sortir (' + ev.card900 + ')', ev.cut900 >= 0 && ev.cut900 < 0.05 && ev.card900 > 0);
+ok('ouverture retirée après ' + dur + ' ms (3 400 à 4 000 ms)', !(await has()) && dur >= 3400 && dur <= 4000);
 
 ok('l’app est prête dessous', (await page.locator('header img[alt="Dropicards"]').count()) === 1);
 // Appui pour passer.
