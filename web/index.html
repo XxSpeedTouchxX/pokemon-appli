@@ -5367,10 +5367,13 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 (function () {
   var el = document.getElementById('pkm-intro');
   if (!el) return;
-  var timer = 0, hiddenAt = 0, holdTimer = 0, HOLD_MAX = 2000, SKIP = 600;
+  // RATE (2026-11-29, porteur : « l'animation de l'ouverture du booster avec la languette qui se décolle 0,3 s plus
+  // rapide ») : toute l'ouverture joue 3,7 / 3,4 fois plus vite (3,4 s au lieu de 3,7 s), tous les mouvements ensemble
+  // (languette, haut qui s'envole, carte, logo) : rien ne se désynchronise et aucun changement de vitesse en cours.
+  var timer = 0, hiddenAt = 0, holdTimer = 0, HOLD_MAX = 2000, SKIP = 600, RATE = 3.7 / 3.4;
   var raf = window.requestAnimationFrame ? function (f) { window.requestAnimationFrame(f); } : function (f) { setTimeout(function () { f(Date.now()); }, 16); };
   var done = function () { clearTimeout(timer); clearTimeout(holdTimer); if (el) { el.style.display = 'none'; el.className = ''; } };
-  // Ouverture (4,3 s), lancée une fois le booster affiché immobile.
+  // Ouverture (3,4 s depuis le 2026-11-29), lancée une fois le booster affiché immobile.
   var open = function () {
     if (!el || el.className !== 'pi-hold') return;
     clearTimeout(holdTimer);
@@ -5382,10 +5385,10 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
     try {
       void el.offsetWidth;
       var an = el.getAnimations ? el.getAnimations({ subtree: true }) : [];
-      for (var i = 0; i < an.length; i++) an[i].currentTime = (an[i].currentTime || 0) + SKIP;
+      for (var i = 0; i < an.length; i++) { an[i].currentTime = (an[i].currentTime || 0) + SKIP; an[i].playbackRate = RATE; }
     } catch (e) { /* ouverture à son rythme d'origine */ }
     clearTimeout(timer);
-    timer = setTimeout(done, 5300); // filet de sécurité (ouverture de 3,7 s)
+    timer = setTimeout(done, 5000); // filet de sécurité (ouverture de 3,4 s)
   };
   // Booster figé (2026-11-27, porteur) : l'ouverture attend que l'app ait chargé son catalogue (window.__pkmReady,
   // posé par l'app) puis 3 images de suite sans à-coup (le téléphone a fini ses gros calculs) ; 2 s d'attente au plus.
@@ -5452,6 +5455,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=ce50bda5"></script>
+<script src="app.js?v=8f8206f5"></script>
 </body>
 </html>

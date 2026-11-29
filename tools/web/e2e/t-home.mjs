@@ -47,15 +47,19 @@ await page.fill('input[aria-label="Rechercher dans le catalogue"]', 'pika'); awa
 const status = await page.locator('section[aria-label="Recherche dans le catalogue"] [role="status"]').innerText();
 const hits = await page.$$eval('section[aria-label="Recherche dans le catalogue"] button[style*="min-height: 76px"]', b => b.map(x => x.innerText.split('\n')[0]));
 ok('recherche « pika » : ' + status + ' · ' + hits.slice(0, 3).join(', '), hits.length > 0 && hits.length <= 8 && hits.some(h => /pikachu/i.test(h)));
-const more = page.locator('section[aria-label="Recherche dans le catalogue"] button:has-text("résultats dans le Marché")');
-ok('« Voir les N résultats »', (await more.count()) === 1);
+// « Afficher plus de résultats » sur place (2026-11-29, porteur : plus de page de recherche du Marché).
+const more = page.locator('section[aria-label="Recherche dans le catalogue"] button:has-text("Afficher plus de résultats")');
+ok('« Afficher plus de résultats », plus de lien vers le Marché', (await more.count()) === 1 && (await page.locator('section[aria-label="Recherche dans le catalogue"] button:has-text("Marché")').count()) === 0);
 await page.screenshot({ path: shot('home-recherche.png') });
 await page.locator('section[aria-label="Recherche dans le catalogue"] button[style*="min-height: 76px"]').first().click(); await page.waitForTimeout(800);
 // Un résultat s'ouvre dans la fiche en panneau (prix du marché Cardmarket, eBay, Vinted), plus dans l'ancienne page.
 ok('résultat ouvert : fiche en panneau (prix du marché), pas l’ancienne page', (await page.locator('section.pkm-fi').count()) === 1 && (await page.locator('section[aria-label="Visuel"]').count()) === 0 && /Prix du marché/.test(await page.locator('section.pkm-fi').innerText()));
 await page.locator('section.pkm-fi button[aria-label="Fermer"]').click(); await page.waitForTimeout(600);
 await more.click(); await page.waitForTimeout(800);
-ok('Marché sur la même recherche : ' + await page.inputValue('input[aria-label="Rechercher une carte ou un produit"]'), (await page.inputValue('input[aria-label="Rechercher une carte ou un produit"]')) === 'pika');
+{
+  const n2 = await page.locator('section[aria-label="Recherche dans le catalogue"] button[style*="min-height: 76px"]').count();
+  ok('« Afficher plus » : ' + hits.length + ' → ' + n2 + ' résultats, toujours dans « Toutes les séries »', n2 > hits.length && n2 <= hits.length + 16 && (await page.locator('input[aria-label="Rechercher une carte ou un produit"]').count()) === 0 && (await page.inputValue('input[aria-label="Rechercher dans le catalogue"]')) === 'pika');
+}
 // 4. Ajout récent en tête : une carte du catalogue ajoutée apparaît en premier.
 await page.goto(BASE + '?today=2026-10-04', { waitUntil: 'load' }); await page.waitForTimeout(2500);
 // PA du jour à récupérer (2026-10-28) : plus de crédit à l'ouverture ; au 2e lancement (didacticiel déjà vu), « 1 » sur

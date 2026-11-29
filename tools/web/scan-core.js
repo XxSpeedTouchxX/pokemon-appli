@@ -329,7 +329,7 @@
           const agree = ve >= 0.8 && (c.numEv >= 0.6 || nameEv >= 0.7) ? 0.12 : 0;
           score = Math.max(score, 0.5 * ve + 0.25 * c.numEv + 0.25 * nameEv + agree);
         }
-        list.push({ i: c.i, id: r[F.id], score: Math.round(score * 1000) / 1000, numEv: c.numEv, nameEv: Math.round(nameEv * 1000) / 1000, visEv: Math.round(ve * 1000) / 1000, date: d });
+        list.push({ i: c.i, id: r[F.id], score: Math.round(score * 1000) / 1000, numEv: c.numEv, nameEv: Math.round(nameEv * 1000) / 1000, visEv: Math.round(ve * 1000) / 1000, visD: visD.has(c.i) ? visD.get(c.i) : 999, date: d });
       });
       list.sort((a, b) => b.score - a.score || b.numEv - a.numEv || (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
       const top = [], ids = new Set();
@@ -338,7 +338,7 @@
       if (top.length && top.length < 3 && top[0].nameEv >= 0.7) {
         idx.names[idx.rowName[top[0].i]].rows.map(i => ({ i: i, id: idx.rows[i][F.id], date: idx.date[idx.rows[i][F.set]] || '' }))
           .filter(c => !ids.has(c.id)).sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, 3 - top.length)
-          .forEach(c => { ids.add(c.id); top.push({ i: c.i, id: c.id, score: Math.round(top[0].score * 500) / 1000, numEv: 0, nameEv: top[0].nameEv, visEv: 0, date: c.date }); });
+          .forEach(c => { ids.add(c.id); top.push({ i: c.i, id: c.id, score: Math.round(top[0].score * 500) / 1000, numEv: 0, nameEv: top[0].nameEv, visEv: 0, visD: 999, date: c.date }); });
       }
       // Indices affichés : numéro reconnu, nom de la carte en tête s'il a bien été lu, langue imprimée.
       const name = top.length && top[0].nameEv >= 0.6 ? idx.rows[top[0].i][F.name] : null;
@@ -367,8 +367,43 @@
         && ((prev && prev.id === top.id) || top.score >= 0.93 || sure)) {
         return { state: 'auto', ids: [top.id].concat(order.filter(id => id !== top.id)).slice(0, 3) };
       }
-      if (frames.length >= 6 && order.length && acc.get(order[0]) >= 1.2) return { state: 'ask', ids: order.slice(0, 3) };
+      // Propositions (« ask ») seulement avec une vraie carte devant la caméra (2026-11-29, porteur : sans carte, des
+      // propositions au hasard au bout de 3 s) : les indices faibles qui s'additionnent (dessin lointain d'une table,
+      // d'un mur ; chiffres lus dans le bruit) ne suffisent plus. La carte en tête doit être désignée nettement sur au
+      // moins 2 des 8 dernières lectures (ScanCore.strong : dessin proche, ou numéro et nom lus).
+      if (frames.length >= 6 && order.length && acc.get(order[0]) >= 1.2
+        && last.filter(f => f.some(c => c.id === order[0] && strong(c))).length >= ASK.n) return { state: 'ask', ids: order.slice(0, 3) };
       return { state: 'wait', ids: order.slice(0, 3) };
+    }
+    // Indice net d'une carte dans une lecture (c : entrée de match) : dessin proche (distance ≤ ASK.vis), ou numéro lu
+    // sans aucun doute (barre et total du catalogue), ou numéro sûr avec le nom (au moins en partie) ou un dessin assez
+    // proche, ou nom sûr avec un dessin assez proche. Sans empreintes (visD absent), le numéro sûr suffit.
+    // Banc d'essai (672 prises de 48 vraies cartes, 2026-11-29) : sur les 98 prises qui finissent en propositions avec la
+    // bonne carte, 95 ont un indice net dès la 1re lecture ; les 3 autres (dessin à 28-30 sous un toploader jauni, rien de
+    // lu) attendent une meilleure image. Scènes sans carte : jamais deux indices nets sur la même carte.
+    const ASK = { n: 2, vis: 26, near: 32, num: 0.95 };
+    function strong(c) {
+      const vd = typeof c.visD === 'number' ? c.visD : null;
+      if (vd !== null && vd <= ASK.vis) return true;
+      if (c.numEv >= ASK.num) return true;
+      if (c.numEv >= 0.85 && (vd === null || c.nameEv >= 0.4 || vd <= ASK.near)) return true;
+      return c.nameEv >= 0.85 && vd !== null && vd <= ASK.near;
+    }
+
+    // ——— Carte devant la caméra ? (2026-11-29, porteur : « que le scan se mette vraiment à scanner quand il y a une
+    // carte devant ») ———
+    // look : résultat de SCAN.look ({ found : bords d'une carte trouvés, un rectangle aux proportions d'une carte qui
+    // remplit le cadre ; vis : dessins les plus proches }). Carte présente : ses bords, ou un dessin du catalogue proche.
+    // Les bords suffisent : une vraie carte au dessin mal reconnu (photo réelle de Zekrom TG05 : dessin à 36) doit être
+    // lue par son texte. Une table, un mur, un plafond, une main n'ont ni l'un ni l'autre. Sans empreintes (fichier pas
+    // chargé), on ne sait pas : la lecture du texte continue comme avant.
+    // Banc d'essai (2 016 images de vraies cartes, 2026-11-29) : bords trouvés sur 2 010 ; 2 images isolées sans l'un ni
+    // l'autre, jamais deux de suite (scan.js attend 2 images de suite sans carte pour s'arrêter).
+    const PRES = { vis: 28 };
+    function present(look) {
+      if (!look) return false;
+      if (!look.vis || look.found) return true;
+      return !!look.vis[0] && look.vis[0].d <= PRES.vis;
     }
 
     // ——— Dessin seul : quand ouvrir sans attendre le texte (2026-11-08, porteur : résultat instantané) ———
@@ -456,5 +491,5 @@
     }
 
     return { BANDS: BANDS, fold: fold, skel: skel, lev: lev, index: index, parseNumber: parseNumber, parseName: parseName,
-      match: match, decide: decide, visSure: visSure, twinOrder: twinOrder, coverMap: coverMap, bandRect: bandRect, prep: prep };
+      match: match, decide: decide, strong: strong, ASK: ASK, present: present, PRES: PRES, visSure: visSure, twinOrder: twinOrder, coverMap: coverMap, bandRect: bandRect, prep: prep };
   })();

@@ -653,11 +653,12 @@
     return sh;
   };
 
-  // Scan : « Ce n'est pas le bon article ? » ouvre la recherche du Marché.
+  // Scan : « Ce n'est pas le bon article ? » revient à la caméra (2026-11-29, porteur : plus de recherche du Marché ;
+  // scan.js le remplace par le retour aux propositions quand il y en a).
   const baseScanResult = proto.vScanResult;
   proto.vScanResult = function (x) {
     const r = baseScanResult.call(this, x);
-    r.wrong = () => { this.setState({ scanSheet: false, screen: 'search', stack: ['home'], hi: null }); };
+    r.wrong = () => { this.setState({ scanSheet: false, hi: null }); };
     return r;
   };
 

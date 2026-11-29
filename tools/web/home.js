@@ -21,11 +21,13 @@
     return d;
   };
 
-  // Recherche : les résultats du Marché (scellé, articles suivis, puis cartes du catalogue), 8 au plus.
+  // Recherche : les résultats du Marché (scellé, articles suivis, puis cartes du catalogue), 8 d'abord.
+  // « Afficher plus » (2026-11-29, porteur : plus de page de recherche du Marché) : 16 de plus à chaque appui, sur place,
+  // jusqu'aux 40 premières cartes ; au-delà, il faut préciser la recherche.
   let homeHits = null; // mêmes résultats tant que la requête et les données ne changent pas
   proto.homeSearch = function (x) {
-    const s = x.s, q = String(s.hq || '').trim();
-    const r = { q: s.hq, onQ: e => this.setState({ hq: e.target.value }), hasQ: !!s.hq, clear: () => this.setState({ hq: '' }),
+    const s = x.s, q = String(s.hq || '').trim(), n = s.hqn >= HOME_HITS ? s.hqn : HOME_HITS;
+    const r = { q: s.hq, onQ: e => this.setState({ hq: e.target.value, hqn: HOME_HITS }), hasQ: !!s.hq, clear: () => this.setState({ hq: '', hqn: HOME_HITS }),
       open: false, status: '', rows: [], hasRows: false, hasMore: false, moreLabel: '', more: null };
     if (q.length < 2) return r;
     const key = [q, TCG.status, SEALED.status, s.purchases, s.sales, s.extra];
@@ -33,14 +35,15 @@
       const mk = this.vMarket(Object.assign({}, x, { s: Object.assign({}, s, { mq: q, mfilter: 'trend' }) }));
       homeHits = { key: key, list: mk.list, total: typeof mk.total === 'number' ? mk.total : mk.list.length };
     }
-    const shown = homeHits.list.slice(0, HOME_HITS), total = homeHits.total;
+    const list = homeHits.list, shown = list.slice(0, n), total = homeHits.total;
     return Object.assign(r, {
       open: true, rows: shown.map((l, i) => Object.assign({}, l, { border: x.line(i) })), hasRows: shown.length > 0,
       status: TCG.status === 'loading' ? 'Chargement du catalogue complet…'
         : total === 0 ? 'Aucun résultat pour « ' + q + ' »'
-        : total.toLocaleString('fr-FR') + (total > 1 ? ' résultats' : ' résultat') + (total > shown.length ? ' · les ' + shown.length + ' premiers' : ''),
-      hasMore: total > shown.length, moreLabel: 'Voir les ' + total.toLocaleString('fr-FR') + ' résultats dans le Marché',
-      more: () => this.openSearch(q)
+        : total.toLocaleString('fr-FR') + (total > 1 ? ' résultats' : ' résultat') + (total > shown.length ? ' · les ' + shown.length + ' premiers'
+          + (shown.length >= list.length ? ' : précise ta recherche pour voir les autres' : '') : ''),
+      hasMore: list.length > shown.length, moreLabel: 'Afficher plus de résultats',
+      more: () => this.setState({ hqn: n + 16 })
     });
   };
 

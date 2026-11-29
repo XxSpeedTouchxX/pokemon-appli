@@ -153,11 +153,47 @@ test('arrêt de la lecture continue', () => {
   assert.equal(S.decide([[c('a', 0.88, 1, 0.76), c('b', 0.75, 1, 0.5)]]).state, 'wait', 'une autre carte trop proche');
   assert.equal(S.decide([[c('a', 0.88, 1, 0.76)], [c('a', 0.88, 1, 0.76)]]).state, 'auto', 'deux lectures de suite');
   assert.equal(S.decide([[c('a', 0.9, 1, 0.8), c('b', 0.85, 1, 0.7)]]).state, 'wait', 'écart trop faible');
+  // Numéro lu sur 2 cartes (même numéro dans 2 extensions), sans empreintes : propositions après 6 lectures.
   const weak = Array.from({ length: 6 }, () => [c('a', 0.53, 1, 0), c('b', 0.53, 1, 0)]);
   const ask = S.decide(weak);
   assert.equal(ask.state, 'ask');
   assert.deepEqual(ask.ids.slice().sort(), ['a', 'b']);
   assert.equal(S.decide(weak.slice(0, 2)).state, 'wait');
+});
+
+test('aucune proposition sans vraie carte devant la caméra (2026-11-29)', () => {
+  const c = (id, score, numEv, nameEv, visD) => ({ id, score, numEv, nameEv, visEv: 0, visD });
+  // Table, mur : le même dessin lointain (32) en tête à chaque image, indices faibles qui s'additionnent.
+  const table = Array.from({ length: 8 }, () => [c('x', 0.4, 0, 0.3, 32), c('y', 0.1, 0, 0, 38)]);
+  assert.equal(S.decide(table).state, 'wait', 'dessin lointain, rien de lu : jamais de propositions');
+  // Chiffres lus dans le bruit (numéro peu sûr), dessin lointain.
+  const noise = Array.from({ length: 8 }, () => [c('x', 0.55, 0.6, 0.4, 50)]);
+  assert.equal(S.decide(noise).state, 'wait', 'numéro peu sûr : jamais de propositions');
+  // Numéro lu à peu près (0,9), sans nom et dessin très loin : pas assez.
+  const screen = Array.from({ length: 8 }, () => [c('x', 0.5, 0.9, 0.1, 60)]);
+  assert.equal(S.decide(screen).state, 'wait', 'numéro peu sûr seul, dessin très loin');
+  // Numéro lu sans aucun doute (carte sous toploader, nom illisible, dessin pas reconnu) : propositions.
+  const num = Array.from({ length: 6 }, () => [c('a', 0.5, 1, 0, 50)]);
+  assert.equal(S.decide(num).state, 'ask', 'numéro sûr seul');
+  // Vraie carte : dessin assez proche (24) mais pas assez net pour la fiche directe : propositions après 6 lectures.
+  const card = Array.from({ length: 6 }, () => [c('a', 0.42, 0, 0.3, 24), c('b', 0.3, 0, 0.2, 25)]);
+  assert.equal(S.decide(card).state, 'ask', 'dessin proche');
+  // Une seule lecture nette sur 8 : pas assez.
+  const once = table.slice(0, 7).concat([[c('x', 0.4, 0, 0.3, 24)]]);
+  assert.equal(S.decide(once).state, 'wait', 'une seule lecture nette');
+  // Numéro sûr et nom en partie lus, dessin pas reconnu (carte sans empreinte) : propositions.
+  const text = Array.from({ length: 6 }, () => [c('a', 0.62, 0.9, 0.5, 999)]);
+  assert.equal(S.decide(text).state, 'ask', 'numéro et nom lus');
+  assert.ok(S.strong(c('a', 0, 0, 0, 26)) && !S.strong(c('a', 0, 0, 0, 27)) && S.strong(c('a', 0, 0.9, 0, 30)) && !S.strong(c('a', 0, 0.9, 0, 40)) && S.strong(c('a', 0, 1, 0, 60)) && S.strong(c('a', 0, 0, 0.9, 31)));
+});
+
+test('carte devant la caméra (ScanCore.present)', () => {
+  const L = (found, d) => ({ found: found, vis: d === null ? null : [{ id: 'a', d: d }] });
+  assert.equal(S.present(L(false, 22)), true, 'dessin proche');
+  assert.equal(S.present(L(false, S.PRES.vis + 2)), false, 'dessin lointain, pas de bords');
+  assert.equal(S.present(L(true, 36)), true, 'bords trouvés, dessin mal reconnu (photo de Zekrom TG05) : le texte sera lu');
+  assert.equal(S.present(L(false, null)), true, 'sans empreintes : on ne sait pas, la lecture continue');
+  assert.equal(S.present(null), false);
 });
 
 test('cadre de l\'écran → pixels de la vidéo (object-fit: cover)', () => {

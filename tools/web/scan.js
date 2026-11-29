@@ -205,7 +205,7 @@
     // la lecture du texte la rejoint quand son moteur est prêt.
     const live = () => {
       if (gen !== SCAN.gen) return;
-      if (!SCAN.since) { SCAN.frames = []; SCAN.visFrames = []; SCAN.since = Date.now(); SCAN.miss = 0; }
+      if (!SCAN.since) { SCAN.frames = []; SCAN.visFrames = []; SCAN.since = Date.now(); SCAN.miss = 0; SCAN.card = false; SCAN.absent = 2; }
       if (inst.st().scanPhase === 'loading') inst.setState({ scanPhase: 'live', scanMsg: '' });
     };
     SCAN.since = 0;
@@ -238,6 +238,7 @@
         const look = SCAN.look(shot.canvas, shot.rect, 'Vis');
         // Image et carte trouvée gardées pour la lecture du texte (SCAN.loop), qui n'a pas à refaire ce calcul.
         SCAN.lastVis = { t: Date.now(), shot: shot, look: look };
+        SCAN.seeCard(inst, look);
         if (look.vis) {
           // Temps de reconnaissance : depuis la première image où un dessin proche apparaît.
           if (!SCAN.visSeen && look.vis[0] && look.vis[0].d <= 30) SCAN.visSeen = Date.now();
@@ -247,9 +248,10 @@
           if (id && !(SCAN.cool.get(id) > now) && SCAN.visOpen(inst, id, look.vis)) return SCAN.visLoop(inst, gen);
           // Bande de reflet sur 3 images de suite et carte pas reconnue (2026-11-26) : on demande d'incliner la carte
           // (sous toploader, la carte sans reflet est reconnue presque comme sans plastique).
-          SCAN.glareN = look.glare ? (SCAN.glareN || 0) + 1 : 0;
+          // Seulement avec une carte devant la caméra (2026-11-29) : un reflet sur une table vide ne demande rien.
+          SCAN.glareN = look.glare && SCAN.card ? (SCAN.glareN || 0) + 1 : 0;
           if (SCAN.glareN >= 3) { SCAN.glareAt = now; SCAN.say(inst, SCAN.GLARE); }
-          SCAN.spotCheck(inst, look, now);
+          if (SCAN.card) SCAN.spotCheck(inst, look, now);
         }
       }
       // Dessin déjà proche : l'image suivante tout de suite (confirmation en deux ou trois images).
@@ -268,6 +270,20 @@
     SCAN.lastMs = SCAN.visSeen ? Date.now() - SCAN.visSeen : 0; SCAN.visSeen = 0;
     SCAN.open(inst, ids, true);
     return true;
+  };
+
+  // Carte devant la caméra ? (2026-11-29, porteur : « je ne veux plus que le scan se mette à fonctionner dans la nature
+  // tant qu'il ne détecte pas de carte ») ScanCore.present sur chaque image du dessin : présente dès une image, absente
+  // après 2 images de suite sans carte (une image floue ne remet rien à zéro). Sans carte : pas de lecture du texte, rien
+  // d'accumulé, pas de trait de lecture à l'écran, « En attente d'une carte… ».
+  SCAN.seeCard = function (inst, look) {
+    const p = ScanCore.present(look), was = !!SCAN.card;
+    SCAN.absent = p ? 0 : (SCAN.absent || 0) + 1;
+    if (p) SCAN.card = true; else if (SCAN.absent >= 2) SCAN.card = false;
+    if (SCAN.card === was) return;
+    SCAN.frames = []; SCAN.ev = {}; SCAN.seen = 0;
+    if (SCAN.card) SCAN.since = Date.now();
+    inst.setState({ scanCard: SCAN.card, scanMsg: '' });
   };
 
   // Reflet rond de la lampe du téléphone sur la protection, 3 images de suite, carte pas encore reconnue (2026-11-28) :
@@ -324,12 +340,16 @@
       // La lecture copie ses bandes tout de suite (avant la prochaine image du dessin) : l'image peut ensuite changer.
       const t0 = Date.now(), lv = SCAN.lastVis && t0 - SCAN.lastVis.t < 250 ? SCAN.lastVis : null, shot = lv ? lv.shot : SCAN.grab('cvLoop');
       if (!shot) { SCAN.timer = setTimeout(step, 300); return; }
+      const look = lv ? lv.look : SCAN.look(shot.canvas, shot.rect, 'Loop');
+      SCAN.lastVis = null;
+      // Pas de carte devant la caméra (2026-11-29) : pas de lecture du texte (rien à lire, et le bruit d'une table ou
+      // d'un mur finissait en propositions au hasard). Présence vue par la boucle du dessin, sinon ici.
+      if (!lv) SCAN.seeCard(inst, look);
+      if (!SCAN.card) { SCAN.timer = setTimeout(step, 250); return; }
       const hint = SCAN.gate(shot);
       if (hint) { SCAN.say(inst, hint); SCAN.timer = setTimeout(step, 350); return; }
       // Polarité : celle choisie par l'image, puis l'inverse une fois sur deux tant que rien n'est lu.
       const invert = SCAN.miss % 2 === 1 ? !SCAN.inv : undefined;
-      const look = lv ? lv.look : SCAN.look(shot.canvas, shot.rect, 'Loop');
-      SCAN.lastVis = null;
       ScanOcr.read(look.src, look.rect, { invert: invert, debug: SCAN.debug }).then(read => {
         if (gen !== SCAN.gen) return;
         read.vis = look.vis; read.found = look.found; read.prints = look.prints;
@@ -570,11 +590,15 @@
     if (!was && this.scanLockNeeded()) { this.scanLock(); return; }
     SCAN.lockShown = false;
     baseOpenScan.call(this);
-    if (!was) this.setState({ scanPhase: 'idle', scanCands: [], scanPid: null, scanEv: null, scanMsg: '', scanMode: 'card', scanAdded: 0 });
+    if (!was) this.setState({ scanPhase: 'idle', scanCands: [], scanPid: null, scanEv: null, scanMsg: '', scanMode: 'card', scanAdded: 0, scanCard: false });
   };
-  // Recherche du Marché, préremplie avec ce qui a été lu.
-  scanProto.scanSearch = function (q) {
-    this.setState({ mq: q || '', mIds: null, mfilter: 'trend', scanSheet: false, screen: 'search', stack: ['home'], hi: null });
+  // Recherche à la main (2026-11-29, porteur : plus de page de recherche du Marché, qui montrait des articles au
+  // hasard ; « Rechercher une carte à la main » de l'aide et « Rechercher une carte » quand la caméra est refusée) : la
+  // page « Toutes les séries », en haut, avec toutes les séries de l'app, pour choisir l'extension puis la carte ;
+  // recherche vidée (sa barre reste en haut de la page pour taper un nom).
+  scanProto.scanSearch = function () {
+    this.setState({ hq: '', hqn: 0, scanSheet: false, scanHelp: false, hi: null });
+    this.tab('collection');
   };
 
   const SCAN_OFF = { modeCard: false, modeSealed: false, picking: false, cands: [], sealedRows: [] };
@@ -590,7 +614,7 @@
       : ph === 'loading' ? 'Préparation de la lecture… ' + (s.scanProg || 0) + ' % (une seule fois)'
         : ph === 'photo' ? 'Lecture de la photo…'
           : panel ? s.scanMsg || ''
-            : s.scanMsg || 'Lecture en cours…';
+            : s.scanMsg || (live && !s.scanCard ? 'En attente d’une carte…' : 'Lecture en cours…');
     const n = s.scanAdded || 0, ev = s.scanEv || {};
     const r = {
       close: () => this.pop(),
@@ -612,21 +636,23 @@
       showFrame: !panel, hasPanel: !!panel, panelTitle: panel ? panel[0] : '', panelText: panel ? panel[1] + (sealed ? '' : ' ' + (quota.left > 0 ? quota.text.charAt(0).toUpperCase() + quota.text.slice(1) + '.' : quota.over)) : '', panelRetry: !!(panel && panel[2]),
       retryCam: () => this.setState({ scanPhase: 'idle', scanMsg: '' }),
       hint: quota.left > 0 ? 'Place la carte dans le cadre, bien à plat' : 'Plus de scan aujourd’hui',
-      reading: live || ph === 'photo',
-      status: status, hasStatus: !panel || !!s.scanMsg, dot: panel ? 'var(--pkm-orange)' : live ? 'var(--pkm-green)' : 'var(--pkm-t3)',
+      // Trait de lecture seulement quand une carte est devant la caméra (2026-11-29, porteur).
+      reading: (live && !!s.scanCard) || ph === 'photo',
+      status: status, hasStatus: !panel || !!s.scanMsg, dot: panel ? 'var(--pkm-orange)' : live && s.scanCard ? 'var(--pkm-green)' : 'var(--pkm-t3)',
       count: n > 0 ? n + (n > 1 ? ' articles ajoutés depuis l’ouverture' : ' article ajouté depuis l’ouverture') : 'Lecture sur ton téléphone : aucune image n’est envoyée',
       // Aide (2026-11-08, porteur) : à la place de la loupe, 4 astuces illustrées ; la recherche reste dans l'aide.
       help: !!s.scanHelp, helpOpen: () => this.setState({ scanHelp: true }), helpClose: () => this.setState({ scanHelp: false }),
-      helpSearch: () => { this.setState({ scanHelp: false }); this.scanSearch(ev.name || ''); },
+      helpSearch: () => this.scanSearch(),
       takePhoto: clickInput('pkm-scan-photo'), importPhoto: clickInput('pkm-scan-file'),
       onFile: e => SCAN.photo(this, e && e.target && e.target.files && e.target.files[0]),
-      search: () => this.scanSearch(ev.name || ''),
+      search: () => this.scanSearch(),
       // Propositions.
       picking: ph === 'pick' && !s.scanSheet && (s.scanCands || []).length > 0, cands: [],
       evText: [ev.num ? 'n° ' + ev.num : '', ev.name ? '« ' + ev.name + ' »' : ''].filter(Boolean).length
         ? 'Lu sur la carte : ' + [ev.num ? 'n° ' + ev.num : '', ev.name ? '« ' + ev.name + ' »' : ''].filter(Boolean).join(' · ')
         : 'Touche la bonne carte pour l’ajouter.',
-      none: () => this.scanSearch(ev.name || ''),
+      // « Aucune de ces cartes » (2026-11-29, porteur) : retour à la caméra, ces 3 cartes écartées quelques secondes
+      // (avant : la recherche du Marché). Même geste que l'appui à côté des propositions.
       retry: () => {
         const t = Date.now() + 8000;
         (s.scanCands || []).forEach(id => SCAN.cool.set(id, t));

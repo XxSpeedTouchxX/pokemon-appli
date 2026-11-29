@@ -64,7 +64,76 @@ const boot = await page.evaluate(async () => {
 if (arg('eval')) await page.evaluate(arg('eval'));
 console.log('démarrage : moteur ' + boot.ocr + ' ms, index du catalogue ' + boot.index + ' ms, empreintes ' + boot.prints + ' ms');
 const NOVIS = process.argv.includes('--novis'), VISONLY = process.argv.includes('--vis'), PLANCHE = process.argv.includes('--planche'), NOOCR = process.argv.includes('--noocr');
-console.log(CARDS.length + ' cartes × ' + vars.length + ' prises de vue (' + vars.map(v => v[0]).join(', ') + ')');
+// --empty (2026-11-29, porteur : « sans aucune carte, le scan me propose au bout de 3 s une carte au hasard ») : scènes
+// réalistes sans carte (table en bois, feuille imprimée, clavier, main, plafond, pièce sombre, booster, tapis de jeu),
+// 16 images chacune, passées par toute la boucle de l'app comme SCAN.visLoop puis SCAN.loop (dessin, présence d'une
+// carte, lecture du texte, rapprochement, ScanCore.decide) : aucune proposition ni fiche ne doit s'ouvrir.
+if (process.argv.includes('--empty')) {
+  const er = await page.evaluate(async ({ base, cards }) => {
+    const S = window.__pkmScan, idx = S.SCAN.idx, W = 760, H = Math.round(760 / 0.716), MX = Math.round(W * 0.12), MY = Math.round(H * 0.12);
+    const CW = W + 2 * MX, CH = H + 2 * MY, RECT = { sx: MX, sy: MY, sw: W, sh: H }, N = 16;
+    let seed = 29; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const load = async src => { const i = new Image(); i.src = src; await i.decode(); return i; };
+    const booster = await load(base + '/img/shop-booster-regne-delta.webp'), art = await load(cards[0]), art2 = await load(cards[5 % cards.length]);
+    const etb = await load(base + '/img/products/30th-celebration-elite-trainer-box.webp'), ditto = await load(base + '/img/products/30th-celebration-ditto-premium-collection.webp');
+    const fit = (g, im, k) => { const s = Math.min(CW / im.naturalWidth, CH / im.naturalHeight) * k, w = im.naturalWidth * s, h = im.naturalHeight * s; g.drawImage(im, (CW - w) / 2, (CH - h) / 2, w, h); };
+    const WORDS = 'le la les une des pour avec dans sur carte collection classeur pochette prix euros vendredi samedi magasin rendez-vous bonjour merci semaine matin soir liste courses pain lait facture total paiement'.split(' ');
+    // Chaque scène : dessin de l'image f (0 à N−1), avec une petite main qui bouge (décalage, bruit, flou léger).
+    const SCENES = {
+      'table en bois': (g, f) => { g.fillStyle = '#7B5532'; g.fillRect(0, 0, CW, CH); for (let y = 0; y < CH; y += 3) { g.fillStyle = 'rgba(' + (60 + 40 * Math.sin(y / 23 + Math.sin(y / 97) * 3)) + ',30,10,0.35)'; g.fillRect(0, y, CW, 2); } g.fillStyle = 'rgba(40,20,5,0.5)'; for (let k = 0; k < 6; k++) { g.beginPath(); g.ellipse(120 + k * 160, 300 + (k % 3) * 260, 26, 9, 0.2, 0, 7); g.fill(); } },
+      'feuille imprimée': (g, f) => { g.fillStyle = '#ECEAE4'; g.fillRect(0, 0, CW, CH); g.fillStyle = '#222'; g.font = '30px Arial'; let s2 = 3; const r = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647; for (let y = 90; y < CH - 40; y += 46) { let line = ''; while (line.length < 38) line += WORDS[Math.floor(r() * WORDS.length)] + ' '; g.fillText(line, 60, y); } },
+      'clavier': (g, f) => { g.fillStyle = '#1E1F22'; g.fillRect(0, 0, CW, CH); g.font = 'bold 26px Arial'; const L = 'AZERTYUIOPQSDFGHJKLMWXCVBN1234567890'; let k = 0; for (let y = 40; y < CH - 60; y += 96) for (let x = 30; x < CW - 60; x += 96) { g.fillStyle = '#3A3C41'; g.fillRect(x, y, 80, 80); g.fillStyle = '#D8D8D8'; g.fillText(L[k++ % L.length], x + 28, y + 50); } },
+      'main': (g, f) => { g.fillStyle = '#2B2F36'; g.fillRect(0, 0, CW, CH); const gr = g.createRadialGradient(CW / 2, CH * 0.55, 40, CW / 2, CH * 0.55, CW * 0.6); gr.addColorStop(0, '#E9B99A'); gr.addColorStop(0.7, '#C98F6E'); gr.addColorStop(1, 'rgba(120,70,50,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(CW / 2, CH * 0.6, CW * 0.38, CH * 0.42, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(120,70,50,0.5)'; g.lineWidth = 6; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(CW * (0.32 + k * 0.12), CH * 0.25); g.lineTo(CW * (0.3 + k * 0.12), CH * 0.05); g.stroke(); } },
+      'plafond': (g, f) => { const gr = g.createLinearGradient(0, 0, CW, CH); gr.addColorStop(0, '#F4F4F2'); gr.addColorStop(1, '#C9CBCC'); g.fillStyle = gr; g.fillRect(0, 0, CW, CH); const r2 = g.createRadialGradient(CW * 0.7, CH * 0.3, 10, CW * 0.7, CH * 0.3, 260); r2.addColorStop(0, 'rgba(255,255,255,1)'); r2.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r2; g.fillRect(0, 0, CW, CH); },
+      'pièce sombre': (g, f) => { g.fillStyle = '#121316'; g.fillRect(0, 0, CW, CH); g.fillStyle = '#26282E'; g.fillRect(CW * 0.1, CH * 0.5, CW * 0.8, CH * 0.5); },
+      'booster (produit scellé)': (g, f) => { g.fillStyle = '#4A4F57'; g.fillRect(0, 0, CW, CH); const h = CH * 0.95, w = h * booster.naturalWidth / booster.naturalHeight; g.drawImage(booster, (CW - w) / 2, (CH - h) / 2, w, h); },
+      'ETB (produit scellé)': (g, f) => { g.fillStyle = '#3B3F46'; g.fillRect(0, 0, CW, CH); fit(g, etb, 1.15); },
+      'coffret (produit scellé)': (g, f) => { g.fillStyle = '#C9B79C'; g.fillRect(0, 0, CW, CH); fit(g, ditto, 1.3); },
+      'dos d’une carte': (g, f) => { g.fillStyle = '#5A4A3A'; g.fillRect(0, 0, CW, CH); const w = W * 0.95, h = w * 88 / 63, x = (CW - w) / 2, y = (CH - h) / 2; g.fillStyle = '#1B3E8C'; g.beginPath(); g.roundRect(x, y, w, h, 24); g.fill(); g.fillStyle = '#2F6BD0'; g.beginPath(); g.roundRect(x + 30, y + 30, w - 60, h - 60, 16); g.fill(); for (let k = 0; k < 7; k++) { g.strokeStyle = 'rgba(120,180,255,' + (0.5 - k * 0.06) + ')'; g.lineWidth = 20; g.beginPath(); g.ellipse(CW / 2, CH / 2, 90 + k * 40, 60 + k * 50, k * 0.5, 0, 6.2); g.stroke(); } g.fillStyle = '#D8262E'; g.beginPath(); g.arc(CW / 2, CH / 2, 100, Math.PI, 0); g.fill(); g.fillStyle = '#F2F2F2'; g.beginPath(); g.arc(CW / 2, CH / 2, 100, 0, Math.PI); g.fill(); g.fillStyle = '#111'; g.fillRect(CW / 2 - 100, CH / 2 - 8, 200, 16); },
+      'tapis de jeu (illustration agrandie)': (g, f) => { g.drawImage(art, art.naturalWidth * 0.1, art.naturalHeight * 0.1, art.naturalWidth * 0.8, art.naturalHeight * 0.35, 0, 0, CW, CH); },
+      'écran de téléphone': (g, f) => { g.fillStyle = '#0B0C0E'; g.fillRect(0, 0, CW, CH); g.fillStyle = '#F7F7F7'; g.fillRect(CW * 0.15, CH * 0.08, CW * 0.7, CH * 0.84); g.drawImage(art2, CW * 0.2, CH * 0.12, CW * 0.6 * 0.4, CW * 0.6 * 0.4 * 1.4); g.fillStyle = '#333'; g.font = '26px Arial'; for (let k = 0; k < 9; k++) g.fillText('Annonce ' + (k + 1) + ' · 12,50 €', CW * 0.2, CH * 0.5 + k * 40); }
+    };
+    const shot = async (name, f) => {
+      const c = document.createElement('canvas'); c.width = CW; c.height = CH; const g = c.getContext('2d');
+      g.save(); g.translate((R() - 0.5) * 8, (R() - 0.5) * 8); SCENES[name](g, f); g.restore();
+      const d = g.getImageData(0, 0, CW, CH); for (let i = 0; i < d.data.length; i += 4) { const n = (R() - 0.5) * 18; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } g.putImageData(d, 0, 0);
+      const jpg = new Image(); jpg.src = c.toDataURL('image/jpeg', 0.75); await jpg.decode();
+      const c2 = document.createElement('canvas'); c2.width = CW; c2.height = CH; c2.getContext('2d').drawImage(jpg, 0, 0); return c2;
+    };
+    const out = [];
+    for (const name of Object.keys(SCENES)) {
+      const F = [], VF = [], log = []; let open = null, by = '', at = -1, absent = 0, ocrN = 0;
+      for (let f = 0; f < N && !open; f++) {
+        const look = S.SCAN.look(await shot(name, f), RECT, 'E' + f);
+        if (look.vis) { VF.push(look.vis); if (VF.length > 4) VF.shift(); const id = S.ScanCore.visSure(VF); if (id) { open = id; by = 'dessin'; at = f; break; } }
+        // Présence d'une carte (comme SCAN.loop) : sans carte, pas de lecture du texte, indices remis à zéro.
+        const pres = S.ScanCore.present ? S.ScanCore.present(look) : true;
+        absent = pres ? 0 : absent + 1;
+        const e = { f: f, found: !!look.found, d1: look.vis && look.vis[0] ? look.vis[0].d : 999, pres: pres };
+        if (absent >= 2) { F.length = 0; log.push(e); continue; }
+        const read = await S.ScanOcr.read(look.src, look.rect, {}); ocrN++;
+        let m = S.ScanCore.match(idx, read, look.vis);
+        if (look.prints && S.SCAN.pidx && m.cands.length) {
+          const known = new Set((look.vis || []).map(v => v.id)), more = S.ScanPrint.distTo(S.SCAN.pidx, look.prints, m.cands.map(c => c.id).filter(id => !known.has(id)));
+          if (more.length) m = S.ScanCore.match(idx, read, (look.vis || []).concat(more));
+        }
+        F.push(m.cands); if (F.length > 12) F.shift();
+        const d = S.ScanCore.decide(F), c = m.cands[0];
+        e.top = c ? [c.id, c.score, c.numEv, c.nameEv, c.visEv, c.visD].join(' ') : '—'; e.read = (read.num + ' | ' + read.name).replace(/\s+/g, ' ').slice(0, 50); e.dec = d.state;
+        log.push(e);
+        if (d.state !== 'wait' && d.ids.length) { open = d.ids[0]; by = d.state; at = f; }
+      }
+      out.push({ name: name, open: open, by: by, at: at, ocrN: ocrN, log: log });
+    }
+    return out;
+  }, { base: BASE, cards: CARDS.map(c => c[0]) });
+  for (const r of er) {
+    console.log((r.open ? '✗ ' : '✓ ') + r.name.padEnd(38) + (r.open ? 'OUVERT ' + r.open + ' (' + r.by + ', image ' + (r.at + 1) + ')' : 'rien d’ouvert') + ' · lecture du texte ' + r.ocrN + '/16');
+    if (process.argv.includes('--log')) r.log.forEach(e => console.log('    ' + e.f + ' loc=' + (e.found ? 'o' : 'n') + ' d1=' + e.d1 + ' présent=' + (e.pres ? 'o' : 'n') + (e.top ? ' top=' + e.top + ' ' + e.dec + ' [' + e.read + ']' : '')));
+  }
+  console.log('scènes sans carte : ' + er.length + ' · ouvertes au hasard : ' + er.filter(r => r.open).length);
+  await b.close(); process.exit(0);
+}
 const out = await page.evaluate(async ({ cards, vars, novis, visonly, planche, noocr, nodeglare }) => {
   // Image de la caméra : le cadre (W × H) et 12 % de marge autour, comme SCAN.grab.
   const S = window.__pkmScan, idx = S.SCAN.idx, W = 760, H = Math.round(760 / 0.716), MX = Math.round(W * 0.12), MY = Math.round(H * 0.12), res = [];
@@ -185,7 +254,11 @@ const out = await page.evaluate(async ({ cards, vars, novis, visonly, planche, n
     const img = id => { const i = idx.byId.get(id); return i === undefined ? null : idx.rows[i][idx.F.img]; };
     const same = id => !!want && !!id && (id === want || (!!img(want) && img(id) === img(want)));
     const vr = (look0.vis || []).findIndex(v => same(v.id)), vd = (look0.vis || [])[0];
-    return { want: want, v: vn, got: top ? top.id : '', ok: !!top && same(top.id), in3: m.cands.slice(0, 3).some(x => same(x.id)), right: !!open && same(open),
+    // Indices de la bonne carte et de la 1re (présence d'une carte, règle « ask » de ScanCore.decide ; 2026-11-29).
+    const ev = c => c ? { id: c.id, score: c.score, numEv: c.numEv, nameEv: c.nameEv, visEv: c.visEv, visD: c.visD } : null;
+    const ce = ev(m.cands.find(x => same(x.id))), c1 = ev(top);
+    return { want: want, v: vn, ce: ce, c1: c1, founds: looks.map(l => !!l.found), pres: S.ScanCore.present ? looks.map(l => S.ScanCore.present(l)) : null,
+      got: top ? top.id : '', ok: !!top && same(top.id), in3: m.cands.slice(0, 3).some(x => same(x.id)), right: !!open && same(open),
       open: open, by: by, visK: visK, fv: fv, glare: looks.filter(l => l.glare).length, tOpen: Math.round(tOpen), found: look0.found, lookMs: Math.round(look0Ms), lookMax: Math.round(lookMax), ocrMs: Math.round(ocrMs),
       visRank: vr, visTop: vd ? vd.id + ':' + vd.d : '', vis2: (look0.vis || [])[1] ? look0.vis[1].d : 0,
       num: read.num.replace(/\s+/g, ' ').trim().slice(0, 40), name: read.name.replace(/\s+/g, ' ').trim().slice(0, 40), score: top ? top.score : 0 };
