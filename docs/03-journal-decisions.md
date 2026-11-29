@@ -6,6 +6,35 @@
 
 ---
 
+## 2026-11-29 — Scan sous pochette et toploader : carte retrouvée dans le plastique, reflets retirés, lampe éteinte si elle gêne
+
+- **Demande** : « je voudrais que tu optimises au maximum le scan pour qu'il soit le plus performant possible ; par exemple, lorsque la carte est dans sa sleeve ou son toploader, l'application n'arrive presque pas à l'identifier ».
+- **Diagnostic** (banc d'essai, 48 vraies cartes de toutes les époques, chacune « photographiée » de 14 façons) :
+  - sous toploader, l'app prenait souvent **le bord intérieur du plastique** pour le bord de la carte (le bon rectangle était trouvé, mais pas retenu) ;
+  - la **bande de reflet** blanche n'était presque pas retirée : sa direction était mesurée par pas de 15°, la bande débordait et restait visible ;
+  - nouveau cas ajouté au banc : le **reflet rond de la lampe du téléphone** (allumée d'office sur Android), qu'aucun calcul ne traitait.
+- **Fait** :
+  - **choix du rectangle** : sous plastique, les 3 rectangles de rechange les plus prometteurs sont essayés en entier et le plus proche d'une carte du catalogue l'emporte dès 1 d'écart (avant : 4 d'écart, et seulement s'il était déjà presque aussi bon) ;
+  - **bande de reflet** : direction affinée au degré près autour de la meilleure des 12 directions ; cœur du reflet (presque blanc) rebouché par les pixels voisins au lieu d'être « éclairci » (le calcul grossissait surtout le bruit) ; une zone claire imprimée (carte argentée, encadré de texte) ne passe plus devant un vrai reflet qui continue sur le plastique ; reflet mesuré une seule fois sur le plus grand rectangle (celui du plastique), puis essayé pour la carte et ses 2 meilleurs rectangles de rechange ;
+  - **tache de la lampe** (`ScanPrint.despot`, nouveau) : tache blanche ronde retrouvée, son cœur rebouché, son halo corrigé ; essayée après la bande ;
+  - **lampe éteinte toute seule** (Android) quand sa tache gêne la reconnaissance 3 images de suite, avec le message « Lampe éteinte : elle se reflétait sur la protection » ; le bouton de la lampe la rallume ; jamais déclenché par un rond blanc imprimé (symbole d'Énergie…) : 0 fausse tache sur les 48 cartes propres ;
+  - toujours **aucune mauvaise fiche** et aucune fiche ouverte sans carte.
+- **Résultats** (banc d'essai complet, texte compris ; « en tête » = bonne carte proposée en premier, « fiche directe » = fiche ouverte sans rien toucher) :
+
+  | Prise de vue | Avant (en tête / fiche directe) | Après |
+  |---|---|---|
+  | toploader | 60 % / 25 % | 85 % / 67 % |
+  | toploader jauni | 42 % / 4 % | 77 % / 63 % |
+  | pochette | 96 % / 69 % | 96 % / 69 % |
+  | pochette + reflet | 98 % / 88 % | 98 % / 85 % |
+  | pochette + lampe du téléphone | 83 % / 60 % | 92 % / 90 % |
+  | toploader + lampe du téléphone | 88 % / 56 % | 94 % / 83 % |
+  | cartes sans protection (8 prises) | dessin seul identique | 97 % / 90 % |
+
+  Aucune mauvaise fiche sur 672 essais, aucune fiche ouverte sans carte. « Pochette + reflet » : 1 fiche directe de moins (la bonne carte reste en tête). Calcul un peu plus long sous plastique (≈ 120 ms par image au lieu de ≈ 62 ms sur la machine de test, 3 à 4 fois plus sur un téléphone) ; inchangé pour une carte sans protection reconnue tout de suite.
+- **Limites** : banc d'essai avec des reflets dessinés ; **essai sur téléphone à faire** (vraie pochette, vrai toploader, lampe allumée). iPhone : Safari ne donne pas la main sur la lampe (rien à éteindre).
+- `scan-print.js` (`deglare` : direction affinée, cœur rebouché, bande qui continue hors de la carte ; `despot` nouveau, `lamp`), `scan.js` (`SCAN.look` : rectangles de rechange, reflet mesuré sur le plastique, tache ; `SCAN.spotCheck`, `SCAN.SPOT`) ; banc `e2e/bench-scan.mjs` (prises « pochette+lampe » et « toploader+lampe », `--eval=`) ; test `t-scanglare` (15). Empreintes du catalogue recalculées automatiquement (workflow « Empreintes des cartes », mêmes valeurs : `print()` inchangé). Cache v315.
+
 ## 2026-11-28 (suite 2) — Carte agrandie : glisser au doigt ; mise à jour appliquée dès l'ouverture
 
 - **Demandes** : « je n'arrive toujours pas à voir les flèches, regarde bien si c'est bien à jour » ; « rajoute aussi la possibilité de slider, en plus des flèches, pour faire défiler en avant et en arrière ».

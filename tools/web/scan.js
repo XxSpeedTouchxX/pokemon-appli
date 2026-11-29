@@ -115,7 +115,7 @@
     // ressemble le plus à une carte du catalogue (une inclinaison mal mesurée, sur une table de la couleur du bord de
     // la carte, ne gâche donc rien).
     const tries = [], more = [], box = l => ({ sx: l.sx, sy: l.sy, sw: l.sw, sh: l.sh });
-    let found = false, glare = false;
+    let found = false, glare = false, spot = false;
     try {
       const l = ScanPrint.locate(src, rect);
       found = !!l.found;
@@ -127,37 +127,64 @@
       }
     } catch (e) { if (!tries.length) tries.push({ src: src, r: rect }); }
     let best = tries[0], vis = null, prints = null;
-    // gain : essai de secours, gardé seulement s'il ressemble vraiment à une carte du catalogue (≤ 28) et fait mieux d'au
+    // gain : essai de secours, gardé seulement s'il ressemble vraiment à une carte du catalogue (≤ lim) et fait mieux d'au
     // moins « gain » ; sinon, pour une carte que le dessin ne reconnaît pas (dessin à 34), un autre rectangle l'emporterait
     // de peu et la lecture du texte se ferait au mauvais endroit.
-    const full = (t, gain) => {
+    const full = (t, gain, lim) => {
       try {
         const p = ScanPrint.jitter(t.r).map(x => ScanPrint.print(t.src, x)), v = ScanPrint.nearest(SCAN.pidx, p, 12), d = v[0] ? v[0].d : 999, cur = vis && vis[0] ? vis[0].d : 999;
-        if (gain ? d <= 28 && d <= cur - gain : !vis || d < cur) { vis = v; prints = p; best = t; }
+        if (gain ? d <= (lim || 28) && d <= cur - gain : !vis || d < cur) { vis = v; prints = p; best = t; }
       } catch (e) { /* essai suivant */ }
     };
+    // Dessin d'un seul cadrage (≈ 1 ms) : pour classer les rectangles de rechange avant de les essayer en entier.
+    const one = t => { try { const v = ScanPrint.nearest(SCAN.pidx, [ScanPrint.print(t.src, t.r)], 1); return v[0] ? v[0].d : 999; } catch (e) { return 999; } };
     if (SCAN.pidx) {
       tries.forEach(t => full(t));
       // Carte dans une pochette ou un toploader (2026-11-26, porteur) : le plastique a lui aussi des bords nets, et le
-      // rectangle trouvé peut être celui du plastique. Dessin pas assez proche : les autres rectangles trouvés (la carte
-      // à l'intérieur du plastique) sont jugés d'une seule empreinte (≈ 1 ms chacun) ; le plus prometteur est essayé en
-      // entier (7 cadrages et 2 inclinaisons), et le plus proche d'une carte du catalogue l'emporte.
-      // Seulement autour de l'essai gagnant (image telle quelle ou redressée) ; un seul essai complet, deux si ex æquo.
+      // rectangle trouvé peut être celui du plastique (souvent son bord intérieur, juste autour de la carte). Dessin pas
+      // assez proche : les autres rectangles trouvés (la carte à l'intérieur du plastique) sont jugés d'une seule
+      // empreinte, puis les 3 plus prometteurs sont essayés en entier (7 cadrages et 2 inclinaisons) ; le plus proche
+      // d'une carte du catalogue l'emporte, dès 1 d'écart (2026-11-28 : sous un reflet, le bon rectangle ne fait souvent
+      // que 1 à 3 de mieux ; banc d'essai sous toploader, bonne carte en tête 23 → 29 sur 48, aucune erreur de plus).
+      // Seulement autour de l'essai gagnant (image telle quelle ou redressée).
       const d1 = vis && vis[0] ? vis[0].d : 999, m = more.find(x => x.src === best.src);
+      let alts = [];
       if (d1 > 12 && m) {
-        const alts = [];
         try { m.l.more().forEach(a => alts.push({ src: m.src, r: box(a) })); } catch (e) { /* rien de plus */ }
-        alts.forEach(t => { try { const v = ScanPrint.nearest(SCAN.pidx, [ScanPrint.print(t.src, t.r)], 1); t.d0 = v[0] ? v[0].d : 999; } catch (e) { t.d0 = 999; } });
-        const good = alts.filter(t => t.d0 < d1 + 2).sort((a, b) => a.d0 - b.d0);
-        good.filter((t, i) => i === 0 || t.d0 <= good[0].d0).slice(0, 2).forEach(t => full(t, 4));
+        alts.forEach(t => { t.d0 = one(t); });
+        alts.sort((a, b) => a.d0 - b.d0);
+        alts.slice(0, 3).forEach(t => full(t, 1, 32));
       }
-      // Bande de reflet du plastique (lampe, fenêtre) : dessin toujours pas assez proche, la même carte sans son reflet
-      // (ScanPrint.deglare) est essayée aussi (banc d'essai sous plastique : 35 → 40 % de fiches directes, aucune
-      // erreur). La lecture du texte garde l'image d'origine. glare : bande vue, l'écran demande d'incliner la carte.
+      // Reflet sur le plastique (2026-11-26, puis 2026-11-28) : dessin toujours pas assez proche, la même image sans son
+      // reflet est essayée aussi : bande droite (lampe du plafond, fenêtre : ScanPrint.deglare), puis tache ronde (lampe
+      // du téléphone : ScanPrint.despot, sur l'image déjà sans sa bande, sinon sur l'image d'origine : une tache peut être
+      // prise pour une bande et à moitié effacée). Chaque fois pour le rectangle retenu et les 2
+      // meilleurs rectangles de rechange ; le reflet est mesuré une seule fois, sur le plus grand (celui du plastique, qui
+      // contient la carte). La lecture du texte garde l'image d'origine. glare : bande ou tache vue (l'écran demande
+      // d'incliner la carte) ; spot : tache de la lampe vue (scan.js l'éteint si elle gêne).
       if (SCAN.deglare !== false && vis && vis[0] && vis[0].d > 12) {
         try {
-          const k = 'dg' + (key || 'X'), o = best, dg = ScanPrint.deglare(o.src, o.r, SCAN[k] || (SCAN[k] = document.createElement('canvas')));
-          if (dg) { glare = true; full({ src: dg.canvas, r: dg.r, from: o }, 1); }
+          const o = best, cands = [o].concat(alts.filter(t => t !== o && t.src === o.src).slice(0, 2));
+          const env = cands.reduce((a, t) => t.r.sw * t.r.sh > a.r.sw * a.r.sh ? t : a, o);
+          // Rectangle de l'image d'entrée → même rectangle dans le canevas corrigé (copie réduite autour de inR).
+          const mapper = (inR, outR, prev) => { const q = outR.sw / inR.sw, x0 = inR.sx - outR.sx / q, y0 = inR.sy - outR.sy / q; return t => { const u = prev ? prev(t) : t; return { sx: (u.sx - x0) * q, sy: (u.sy - y0) * q, sw: u.sw * q, sh: u.sh * q }; }; };
+          // Chaque rectangle jugé d'une seule empreinte sur l'image corrigée ; le meilleur essayé en entier (et le 2e s'il
+          // est à 2 près).
+          const tryAll = (canvas, map) => {
+            const ts = cands.map(t => { const u = { src: canvas, r: map(t.r), from: t }; u.d0 = one(u); return u; }).sort((a, b) => a.d0 - b.d0);
+            ts.filter((u, i) => i === 0 || (i === 1 && u.d0 <= ts[0].d0 + 2)).forEach(u => full(u, 1));
+          };
+          const kd = 'dg' + (key || 'X'), dg = ScanPrint.deglare(o.src, env.r, SCAN[kd] || (SCAN[kd] = document.createElement('canvas')));
+          let mapD = null;
+          if (dg) { glare = true; mapD = mapper(env.r, dg.r); tryAll(dg.canvas, mapD); }
+          const ks = 'ds' + (key || 'X'), cs = SCAN[ks] || (SCAN[ks] = document.createElement('canvas')), inR = mapD ? mapD(env.r) : env.r;
+          const ds = ScanPrint.despot(dg ? dg.canvas : o.src, inR, cs);
+          if (ds) { glare = true; spot = !!ds.lamp; tryAll(ds.canvas, mapper(inR, ds.r, mapD)); }
+          // Tache de lampe prise pour une bande (et à moitié effacée par deglare) : cherchée aussi sur l'image d'origine.
+          if (dg && !spot) {
+            const d2 = ScanPrint.despot(o.src, env.r, SCAN[ks + '2'] || (SCAN[ks + '2'] = document.createElement('canvas')));
+            if (d2 && d2.lamp) { spot = true; tryAll(d2.canvas, mapper(env.r, d2.r)); }
+          }
         } catch (e) { /* sans reflet retiré */ }
       }
     }
@@ -166,7 +193,7 @@
     const r = best.r;
     // Bord mesuré seulement si une réimpression des 30 ans ou sa carte d'origine est parmi les plus proches.
     if (vis && vis.slice(0, 3).some(v => SCAN_TWIN.has(v.id))) { try { SCAN.lastBorder = ScanPrint.border(src, r); } catch (e) { /* bord inconnu */ } }
-    return { rect: r, found: found, vis: vis, src: src, prints: prints, glare: glare };
+    return { rect: r, found: found, vis: vis, src: src, prints: prints, glare: glare, spot: spot };
   };
   // Moteur de lecture prêt (progression affichée la première fois), puis lecture continue.
   SCAN.ready = function (inst, gen) {
@@ -222,6 +249,7 @@
           // (sous toploader, la carte sans reflet est reconnue presque comme sans plastique).
           SCAN.glareN = look.glare ? (SCAN.glareN || 0) + 1 : 0;
           if (SCAN.glareN >= 3) { SCAN.glareAt = now; SCAN.say(inst, SCAN.GLARE); }
+          SCAN.spotCheck(inst, look, now);
         }
       }
       // Dessin déjà proche : l'image suivante tout de suite (confirmation en deux ou trois images).
@@ -239,6 +267,15 @@
     SCAN.visFrames = []; SCAN.frames = [];
     SCAN.lastMs = SCAN.visSeen ? Date.now() - SCAN.visSeen : 0; SCAN.visSeen = 0;
     SCAN.open(inst, ids, true);
+    return true;
+  };
+
+  // Reflet rond de la lampe du téléphone sur la protection, 3 images de suite, carte pas encore reconnue (2026-11-28) :
+  // la lampe s'éteint (Android ; son bouton la rallume), et son reflet avec elle. Vrai si la lampe vient d'être éteinte.
+  SCAN.spotCheck = function (inst, look, now) {
+    SCAN.spotN = look && look.spot ? (SCAN.spotN || 0) + 1 : 0;
+    if (SCAN.spotN < 3 || !inst.st().scanTorch) return false;
+    SCAN.spotN = 0; SCAN.setTorch(inst, false); SCAN.spotAt = now; SCAN.say(inst, SCAN.SPOT);
     return true;
   };
 
@@ -336,7 +373,7 @@
     }
 
     const parts = [m.ev.num ? 'n° ' + m.ev.num : '', m.ev.name || ''].filter(Boolean);
-    SCAN.say(inst, now - (SCAN.glareAt || 0) < 1500 ? SCAN.GLARE : parts.length ? 'Lu : ' + parts.join(' · ') : now - SCAN.since > 12000 ? 'Toujours rien : rapproche la carte, bien à plat et sans reflet' : 'Lecture en cours…');
+    SCAN.say(inst, now - (SCAN.spotAt || 0) < 3000 ? SCAN.SPOT : now - (SCAN.glareAt || 0) < 1500 ? SCAN.GLARE : parts.length ? 'Lu : ' + parts.join(' · ') : now - SCAN.since > 12000 ? 'Toujours rien : rapproche la carte, bien à plat et sans reflet' : 'Lecture en cours…');
     return false;
   };
   // Carte reconnue sans doute possible (2026-10-25) : sa fiche s'ouvre tout de suite (carte, cote, état, ajout) ;
@@ -354,6 +391,7 @@
   };
   SCAN.say = function (inst, msg) { if (inst.st().scanMsg !== msg) inst.setState({ scanMsg: msg }); };
   SCAN.GLARE = 'Reflet sur la carte : incline-la un peu';
+  SCAN.SPOT = 'Lampe éteinte : elle se reflétait sur la protection';
   // Déclencheur : lecture fine de l'image en cours (deux polarités pour le numéro), propositions même si la carte
   // ne domine pas encore.
   // Déclencheur retiré (2026-11-09, porteur) : la lecture se fait toute seule quand la carte reste dans le cadre ; un

@@ -39,7 +39,12 @@ const VARS = [['nette', 1, 0, 0, 0, 0, 1, 0], ['petite', 0.86, 0.02, -0.03, 0, 0
   // Toploader : épais bord transparent, reflet vif en diagonale (presque blanc au centre).
   ['toploader', 0.97, 0, -0.005, 0.5, 0.5, 0.95, 0, { k: 'top', glare: [-35, 0.42, 0.15, 0.92], glare2: [-35, 0.78, 0.05, 0.4] }],
   // Toploader jauni, dans la pénombre, un peu de travers, carte aussi dans une pochette.
-  ['toploader+teinte', 0.95, 0.02, -0.02, -1.5, 0.8, 0.86, 0, { k: 'top', tint: [246, 232, 188], sleeve: true, glare: [-52, 0.62, 0.12, 0.88] }]];
+  ['toploader+teinte', 0.95, 0.02, -0.02, -1.5, 0.8, 0.86, 0, { k: 'top', tint: [246, 232, 188], sleeve: true, glare: [-52, 0.62, 0.12, 0.88] }],
+  // Lampe du téléphone allumée (2026-11-28) : son reflet rond, blanc au centre, fixe dans l'image (près du centre, la
+  // lampe est à côté de l'objectif), sur une pochette ou un toploader sans autre reflet. spot : [x, y, rayon] en
+  // fractions du cadre. Tirage au hasard à part (les autres prises restent identiques).
+  ['pochette+lampe', 0.93, 0.01, 0.01, 1, 0.6, 0.97, 0, { k: 'sleeve', veil: 0.12, warp: 2, bands: [], spot: [0.47, 0.42, 0.075] }],
+  ['toploader+lampe', 0.97, 0, -0.005, 0.5, 0.5, 0.95, 0, { k: 'top', glare: [-35, 0.42, 0.15, 0], spot: [0.54, 0.37, 0.09] }]];
 const CLASSIC = VARS.filter(v => !v[8]), PLASTIC = VARS.filter(v => v[8]);
 let vars = SET === 'classic' ? CLASSIC : SET === 'plastic' ? PLASTIC : SET ? VARS.filter(v => SET.split(',').indexOf(v[0]) >= 0) : VARS;
 // Prises d'essai (réglages) : --var='[["nom", 0.97, 0, 0, 0.5, 0.5, 0.95, 0, {"k": "top", "glare": [-35, 0.42, 0.15, 0]}]]'
@@ -55,6 +60,8 @@ const boot = await page.evaluate(async () => {
   const p = await S.SCAN.prints(); const t3 = performance.now();
   return { ocr: Math.round(t1 - t0), index: Math.round(t2 - t1), prints: p ? Math.round(t3 - t2) : -1 };
 });
+// Réglage d'essai (--eval=<code JS>) : exécuté dans la page avant les prises (ex. --eval='__pkmScan.ScanPrint.DG.cont=20').
+if (arg('eval')) await page.evaluate(arg('eval'));
 console.log('démarrage : moteur ' + boot.ocr + ' ms, index du catalogue ' + boot.index + ' ms, empreintes ' + boot.prints + ' ms');
 const NOVIS = process.argv.includes('--novis'), VISONLY = process.argv.includes('--vis'), PLANCHE = process.argv.includes('--planche'), NOOCR = process.argv.includes('--noocr');
 console.log(CARDS.length + ' cartes × ' + vars.length + ' prises de vue (' + vars.map(v => v[0]).join(', ') + ')');
@@ -66,8 +73,9 @@ const out = await page.evaluate(async ({ cards, vars, novis, visonly, planche, n
   if (nodeglare) S.SCAN.deglare = false;
   // Deux tirages au hasard : le premier, celui du 2026-11-08 (1re image des 8 prises classiques, inchangée) ; le second
   // pour les nouvelles prises et les images suivantes.
-  let seed = 7, seed2 = 11;
+  let seed = 7, seed2 = 11, seed3 = 13;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, rnd2 = () => (seed2 = (seed2 * 16807) % 2147483647) / 2147483647;
+  const rnd3 = () => (seed3 = (seed3 * 16807) % 2147483647) / 2147483647, RN = V => !V[8] ? rnd : V[8].spot ? rnd3 : rnd2;
   const BGS = ['#5A4A3A', '#2E3440', '#C9B79C', '#7A6E62'];
   // Bande de lumière (reflet) sur le rectangle (x, y, w, h) : direction th (degrés), position p (0 à 1 en travers),
   // largeur bw (fraction de la diagonale), intensité a ; « sharp » : cœur presque blanc (reflet vif).
@@ -94,7 +102,7 @@ const out = await page.evaluate(async ({ cards, vars, novis, visonly, planche, n
     const g = c.getContext('2d');
     g.fillStyle = bg; g.fillRect(0, 0, CW, CH);
     // Main qui bouge d'une image à l'autre : quelques pixels et un dixième de degré.
-    const jx = f ? (rnd2() - 0.5) * 6 : 0, jy = f ? (rnd2() - 0.5) * 6 : 0, jr = f ? (rnd2() - 0.5) * 0.25 : 0;
+    const J = pl && pl.spot ? rnd3 : rnd2, jx = f ? (J() - 0.5) * 6 : 0, jy = f ? (J() - 0.5) * 6 : 0, jr = f ? (J() - 0.5) * 0.25 : 0;
     g.save(); g.translate(MX + W / 2 + dx * W + jx, MY + H / 2 + dy * H + jy); g.rotate((rot + jr) * Math.PI / 180);
     g.filter = 'blur(' + blur + 'px) brightness(' + bri + ')';
     if (!pl) {
@@ -134,6 +142,12 @@ const out = await page.evaluate(async ({ cards, vars, novis, visonly, planche, n
     }
     g.restore(); g.filter = 'none';
     if (glare) { const gx = MX + W * 0.62 + jx, gy = MY + H * 0.42 + jy, gr = g.createRadialGradient(gx, gy, 10, gx, gy, W * 0.33); gr.addColorStop(0, 'rgba(255,255,255,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, CW, CH); }
+    // Reflet de la lampe : fixe dans l'image (le téléphone et sa lampe bougent ensemble), cœur brûlé, halo large.
+    if (pl && pl.spot) {
+      const [sx, sy, sr] = pl.spot, gx = MX + W * sx, gy = MY + H * sy, r = W * sr, gr = g.createRadialGradient(gx, gy, 0, gx, gy, r * 2.2);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.16, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.75)');
+      gr.addColorStop(0.45, 'rgba(255,255,255,0.3)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, CW, CH);
+    }
     const d = g.getImageData(0, 0, CW, CH); for (let i = 0; i < d.data.length; i += 4) { const n = (R() - 0.5) * 18; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } g.putImageData(d, 0, 0);
     const jpg = new Image(); jpg.src = c.toDataURL('image/jpeg', 0.75); await jpg.decode();
     const c2 = document.createElement('canvas'); c2.width = CW; c2.height = CH; c2.getContext('2d').drawImage(jpg, 0, 0);
@@ -179,8 +193,8 @@ const out = await page.evaluate(async ({ cards, vars, novis, visonly, planche, n
   for (const [file, want] of cards) {
     const img = new Image(); img.src = file; await img.decode();
     for (const V of vars) {
-      const classic = !V[8], bg = BGS[Math.floor((classic ? rnd : rnd2)() * 4)];
-      const frames = [await shoot(img, V, 0, bg, classic ? rnd : rnd2)];
+      const classic = !V[8], bg = BGS[Math.floor(RN(V)() * 4)];
+      const frames = [await shoot(img, V, 0, bg, RN(V))];
       if (planche) { res.push({ v: V[0], want: want, jpg: frames[0].toDataURL('image/jpeg', 0.85) }); continue; }
       if (visonly) {
         // Temps détaillé : bords, empreintes, comparaison (1re image seulement).
@@ -190,7 +204,7 @@ const out = await page.evaluate(async ({ cards, vars, novis, visonly, planche, n
         res.push({ want: want, v: V[0], vis: (look.vis || []).slice(0, 4), found: look.found, t: [b - a, c - b, e - c] });
         continue;
       }
-      for (let f = 1; f < FRAMES; f++) frames.push(await shoot(img, V, f, bg, rnd2));
+      for (let f = 1; f < FRAMES; f++) frames.push(await shoot(img, V, f, bg, V[8] && V[8].spot ? rnd3 : rnd2));
       res.push(await take(frames, want, V[0]));
     }
   }

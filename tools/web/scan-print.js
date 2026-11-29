@@ -260,6 +260,7 @@
     // Pas de bosse nette (pas de bande de reflet) : null, l'image n'est pas touchée. Copie réduite de la carte et de 6 %
     // autour (160 px de large). Seulement pour la photo, jamais pour les empreintes du catalogue ; renvoie le canevas et
     // le rectangle de la carte dans ce canevas.
+    const DG = { tie: 0.85, wide: 0.7, mb: 32 };
     function deglare(src, r, out) {
       const m = 0.06, W = 160, x0 = r.sx - r.sw * m, y0 = r.sy - r.sh * m, w0 = r.sw * (1 + 2 * m), h0 = r.sh * (1 + 2 * m);
       const H = Math.max(8, Math.round(W * h0 / w0)), k = W / w0, c = out || document.createElement('canvas');
@@ -278,10 +279,24 @@
       for (let y = 0; y < chh; y++) for (let x = 0; x < cw; x++) { const j = ((y + cy0) * W + x + cx0) * 4; mn[y * cw + x] = Math.min(d[j], d[j + 1], d[j + 2]) >> 2; }
       // Chaque ligne est coupée en 3 tronçons : un reflet relève les trois, une zone claire du dessin seulement une partie.
       const BIN = 3, ccx = cw / 2, ccy = chh / 2, NB = Math.ceil(Math.hypot(cw, chh) / BIN) + 2, hist = new Uint16Array(NB * 3 * 64), cnt = new Uint16Array(NB * 3);
-      let best = null;
-      for (let a = 0; a < 12; a++) {
-        const th = a * Math.PI / 12, ux = Math.cos(th), uy = Math.sin(th);
-        hist.fill(0); cnt.fill(0);
+      // Autour de la carte (les 6 % hors de la carte) : un reflet sur le plastique continue au-delà du bord de la carte,
+      // une zone claire imprimée sur la carte (fond argenté, encadré de texte) s'arrête à son bord (2026-11-28).
+      const mx0 = Math.round(W * m / (1 + 2 * m)), mx1 = W - mx0, my0 = Math.round(H * m / (1 + 2 * m)), my1 = H - my0;
+      const mm = new Uint8Array(W * H), hm = new Uint16Array(NB * 64), cm = new Uint16Array(NB);
+      for (let i = 0; i < W * H; i++) mm[i] = Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]) >> 2;
+      // Niveau des 15 % de pixels les plus sombres d'un histogramme (64 niveaux).
+      const low15 = (h, o, n) => { let s = 0, q = 0; const lim = n * 0.15; for (; q < 64 && (s += h[o + q]) < lim; q++); return q * 4; };
+      // Mesure pour une direction th (lignes perpendiculaires à th) : niveau de chaque ligne, bosse du reflet, part des
+      // lignes relevées (au-delà de 60 %, c'est un voile uniforme, sans effet sur l'empreinte), et la bosse continue-t-elle
+      // hors de la carte (cont).
+      const dir = th => {
+        const ux = Math.cos(th), uy = Math.sin(th);
+        hist.fill(0); cnt.fill(0); hm.fill(0); cm.fill(0);
+        for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+          if (x >= mx0 && x < mx1 && y >= my0 && y < my1) continue;
+          const b = Math.round(((x - cx0 - ccx) * ux + (y - cy0 - ccy) * uy) / BIN + NB / 2);
+          if (b >= 0 && b < NB) { hm[b * 64 + mm[y * W + x]]++; cm[b]++; }
+        }
         // Un pixel sur quatre (une ligne sur deux, une colonne sur deux) : assez pour le niveau des pixels sombres.
         for (let y = 0; y < chh; y += 2) for (let x = 0; x < cw; x += 2) {
           const X = x - ccx, Y = y - ccy, b = Math.round((X * ux + Y * uy) / BIN + NB / 2), t = -X * uy + Y * ux;
@@ -306,12 +321,37 @@
           if (low < 255) P[b] = low;
         }
         const vals = Array.from(P).filter(v => v >= 0).sort((p, q) => p - q);
-        if (vals.length < 10) continue;
+        if (vals.length < 10) return null;
         // Niveau ordinaire d'une ligne de carte (le tiers le plus bas) et bosse du reflet au-dessus ; une bande de reflet
         // n'occupe qu'une partie des lignes (au-delà de 60 %, c'est un voile uniforme, sans effet sur l'empreinte).
         const base = vals[Math.floor(vals.length * 0.33)], top = vals[vals.length - 1], wide = vals.filter(v => v - base >= 24).length / vals.length;
-        if (wide <= 0.6 && (!best || top - base > best.top - best.base)) best = { a: th, ux: ux, uy: uy, P: P, base: base, top: top };
-      }
+        // Hors de la carte : niveau des lignes les plus claires de la bosse (± 2 lignes), comparé au niveau ordinaire
+        // autour de la carte.
+        let pk = 0;
+        for (let b = 0; b < NB; b++) if (P[b] > P[pk]) pk = b;
+        const M = [];
+        for (let b = 0; b < NB; b++) if (cm[b] >= 3) M.push(low15(hm, b * 64, cm[b]));
+        M.sort((p, q) => p - q);
+        let mpk = -1;
+        for (let b = Math.max(0, pk - 2); b <= Math.min(NB - 1, pk + 2); b++) if (cm[b] >= 3) mpk = Math.max(mpk, low15(hm, b * 64, cm[b]));
+        const cont = M.length >= 6 && mpk >= 0 && mpk - M[M.length >> 1] >= DG.mb;
+        return { a: th, ux: ux, uy: uy, P: P, base: base, top: top, wide: wide, cont: cont, score: top - base };
+      };
+      // 12 directions (tous les 15°), puis autour de la meilleure, tous les 1,25° (2026-11-28 : une bande de reflet
+      // suivie avec 5° d'écart déborde de ses lignes et reste visible après le retrait). Meilleure direction : la plus
+      // forte bosse ; mais une direction dont la bosse continue hors de la carte (reflet sur le plastique) l'emporte si
+      // elle est presque aussi forte (85 %) : une zone claire imprimée (fond argenté, encadré de texte) peut faire une
+      // bosse un peu plus forte que le reflet. Jusqu'à 70 % de lignes relevées quand elle continue hors de la carte (une
+      // carte argentée a déjà beaucoup de lignes claires).
+      let best = null, bestC = null;
+      const keep = c => {
+        if (!c || c.wide > (c.cont ? DG.wide : 0.6)) return;
+        if (!best || c.score > best.score) best = c;
+        if (c.cont && (!bestC || c.score > bestC.score)) bestC = c;
+      };
+      for (let a = 0; a < 12; a++) keep(dir(a * Math.PI / 12));
+      [best, bestC].filter((c, i, l) => c && l.indexOf(c) === i).map(c => c.a).forEach(a0 => { for (let k = -6; k <= 6; k++) if (k) keep(dir(a0 + k * Math.PI / 144)); });
+      if (best && !best.cont && bestC && bestC.score >= DG.tie * best.score) best = bestC;
       // Pas de bande de reflet nette : rien à retirer.
       if (!best || best.top - best.base < 48 || best.top < 150) return null;
       // α de chaque ligne (lignes trop courtes : la plus proche mesurée), seulement dans la bosse autour de la ligne la
@@ -330,20 +370,21 @@
       for (let b = b0; b <= b1; b++) al[b] = Math.max(0, (lv[b] - best.base) / Math.max(1, 255 - best.base));
       const as = new Float32Array(NB);
       for (let b = 0; b < NB; b++) { let s = 0, q = 0; for (let k2 = Math.max(0, b - 2); k2 <= Math.min(NB - 1, b + 2); k2++) { s += al[k2]; q++; } as[b] = Math.min(0.92, s / q); }
-      // Retrait du reflet sur tout le canevas (la bande continue hors de la carte). Pixels brûlés au cœur du reflet
-      // (blancs, plus d'information) : marqués, puis remplis à travers la bande par les pixels voisins non brûlés.
+      // Retrait du reflet sur tout le canevas (la bande continue hors de la carte). Cœur du reflet (α ≥ 0,45 : pixels
+      // presque blancs, où le calcul inverse grossirait surtout le bruit de l'image) : marqué, puis rempli à travers la
+      // bande par les pixels voisins non touchés (2026-11-28, banc d'essai sous toploader : distance au bon dessin 15 → 10).
       const ox = cx0 + ccx, oy = cy0 + ccy, burnt = new Uint8Array(W * H);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const b = Math.round(((x - ox) * best.ux + (y - oy) * best.uy) / BIN + NB / 2), A = b >= 0 && b < NB ? as[b] : 0;
         if (A <= 0.02) continue;
         const j = (y * W + x) * 4, t = 1 - A;
-        if (A >= 0.5 && Math.min(d[j], d[j + 1], d[j + 2]) >= 246) { burnt[y * W + x] = 1; continue; }
+        if (A >= 0.45) { burnt[y * W + x] = 1; continue; }
         for (let q = 0; q < 3; q++) { const v = 255 - (255 - d[j + q]) / t; d[j + q] = v < 0 ? 0 : v; }
       }
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         if (!burnt[y * W + x]) continue;
-        // Premier pixel non brûlé de chaque côté, en travers de la bande (direction du profil), à 24 px au plus.
-        const side = sgn => { for (let s = 1; s <= 24; s++) { const X = Math.round(x + sgn * s * best.ux), Y = Math.round(y + sgn * s * best.uy); if (X < 0 || Y < 0 || X >= W || Y >= H) return null; if (!burnt[Y * W + X]) return { j: (Y * W + X) * 4, s: s }; } return null; };
+        // Premier pixel non brûlé de chaque côté, en travers de la bande (direction du profil), à 40 px au plus.
+        const side = sgn => { for (let s = 1; s <= 40; s++) { const X = Math.round(x + sgn * s * best.ux), Y = Math.round(y + sgn * s * best.uy); if (X < 0 || Y < 0 || X >= W || Y >= H) return null; if (!burnt[Y * W + X]) return { j: (Y * W + X) * 4, s: s }; } return null; };
         const p = side(-1), q2 = side(1), j = (y * W + x) * 4;
         if (!p && !q2) continue;
         const wp = p && q2 ? q2.s / (p.s + q2.s) : p ? 1 : 0;
@@ -351,6 +392,130 @@
       }
       g.putImageData(img, 0, 0);
       return { canvas: c, r: { sx: r.sw * m * k, sy: r.sh * m * k, sw: r.sw * k, sh: r.sh * k }, angle: best.a, glare: best.top - best.base };
+    }
+    // ——— Reflet rond de la lampe du téléphone (2026-11-28, porteur : scan sous pochette ou toploader) ———
+    // Lampe allumée, son reflet sur le plastique est une tache ronde, blanche au centre (pixels brûlés) avec un halo qui
+    // s'estompe. Même principe que la bande de deglare, en cercles : centre = plus grande tache de pixels brûlés, pleine
+    // et ronde ; pour chaque cercle autour (4 quarts), niveau des pixels les plus sombres ; la bosse au-dessus du niveau
+    // ordinaire donne α de chaque cercle. Cœur (α ≥ 0,45) rebouché depuis son bord (moyenne des voisins répétée), halo
+    // corrigé (c = 255 − (255 − c') / (1 − α)). Pas de tache nette : null. Seulement pour la photo ; même sortie que
+    // deglare (canevas, rectangle de la carte dedans), plus lamp (vrai reflet de lampe, voir plus bas). src peut être le
+    // canevas de deglare (bande et tache à la fois).
+    function despot(src, r, out) {
+      const m = 0.06, W = 160, x0 = r.sx - r.sw * m, y0 = r.sy - r.sh * m, w0 = r.sw * (1 + 2 * m), h0 = r.sh * (1 + 2 * m);
+      const H = Math.max(8, Math.round(W * h0 / w0)), k = W / w0, c = out || document.createElement('canvas');
+      c.width = W; c.height = H;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      const SW = src.videoWidth || src.naturalWidth || src.width, SH = src.videoHeight || src.naturalHeight || src.height;
+      const ax = Math.max(0, x0), ay = Math.max(0, y0), bx = Math.min(SW, x0 + w0), by = Math.min(SH, y0 + h0);
+      if (bx - ax >= 1 && by - ay >= 1) g.drawImage(src, ax, ay, bx - ax, by - ay, (ax - x0) * k, (ay - y0) * k, (bx - ax) * k, (by - ay) * k);
+      const img = g.getImageData(0, 0, W, H), d = img.data, N = W * H, mn = new Uint8Array(N);
+      for (let i = 0; i < N; i++) mn[i] = Math.min(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
+      // Carte seulement (sans les 6 % autour ni son bord extérieur).
+      const cx0 = Math.round(W * (m + 0.03) / (1 + 2 * m)), cx1 = W - cx0, cy0 = Math.round(H * (m + 0.03) / (1 + 2 * m)), cy1 = H - cy0;
+      // Taches de pixels brûlés (plus petit canal ≥ 245), voisines par les côtés ; on garde la plus grande qui soit pleine
+      // (≥ 55 % de son rectangle) et ronde (rapport des côtés ≤ 2) : un fond blanc de carte de Dresseur est troué par le
+      // texte, une bande de reflet est longue.
+      const lab = new Int32Array(N).fill(-1), stack = new Int32Array(N);
+      let spot = null;
+      for (let y = cy0; y < cy1; y++) for (let x = cx0; x < cx1; x++) {
+        const i0 = y * W + x;
+        if (mn[i0] < 245 || lab[i0] >= 0) continue;
+        let sp = 0, n = 0, sx = 0, sy = 0, xa = x, xb = x, ya = y, yb = y;
+        stack[sp++] = i0; lab[i0] = i0;
+        while (sp) {
+          const i = stack[--sp], X = i % W, Y = (i - X) / W;
+          n++; sx += X; sy += Y; if (X < xa) xa = X; if (X > xb) xb = X; if (Y < ya) ya = Y; if (Y > yb) yb = Y;
+          const nb = [X > cx0 ? i - 1 : -1, X < cx1 - 1 ? i + 1 : -1, Y > cy0 ? i - W : -1, Y < cy1 - 1 ? i + W : -1];
+          for (const j of nb) if (j >= 0 && lab[j] < 0 && mn[j] >= 245) { lab[j] = i0; stack[sp++] = j; }
+        }
+        const bw = xb - xa + 1, bh = yb - ya + 1;
+        if (n >= 6 && n >= 0.55 * bw * bh && Math.max(bw, bh) <= 2 * Math.min(bw, bh) && n <= 0.12 * (cx1 - cx0) * (cy1 - cy0) && (!spot || n > spot.n)) spot = { n: n, x: sx / n, y: sy / n };
+      }
+      if (!spot) return null;
+      // Niveau de chaque cercle (pas de 1,5 px) : 15 % de pixels les plus sombres de chaque quart, le plus bas des quatre.
+      const STEP = 1.5, RM = Math.round(Math.min(cx1 - cx0, cy1 - cy0) * 0.45 / STEP), hist = new Uint16Array(RM * 4 * 64), cnt = new Uint16Array(RM * 4);
+      for (let y = cy0; y < cy1; y++) for (let x = cx0; x < cx1; x++) {
+        const dx = x - spot.x, dy = y - spot.y, b = Math.floor(Math.hypot(dx, dy) / STEP);
+        if (b >= RM) continue;
+        const q = (dx >= 0 ? 0 : 1) + (dy >= 0 ? 0 : 2);
+        hist[(b * 4 + q) * 64 + (mn[y * W + x] >> 2)]++; cnt[b * 4 + q]++;
+      }
+      const P = new Float32Array(RM).fill(-1);
+      for (let b = 0; b < RM; b++) {
+        let low = 255;
+        for (let q = 0; q < 4; q++) {
+          const sg = b * 4 + q;
+          if (cnt[sg] < 3) continue;
+          let s = 0, v = 0; const lim = cnt[sg] * 0.15;
+          for (; v < 64 && (s += hist[sg * 64 + v]) < lim; v++);
+          low = Math.min(low, v * 4);
+        }
+        if (low < 255) P[b] = low;
+        else if (b > 0) P[b] = P[b - 1];
+      }
+      // Niveau ordinaire : médiane des cercles de la moitié extérieure. Bosse depuis le centre (2 cercles plus sombres
+      // tolérés), d'au moins 48 au-dessus.
+      const outer = Array.from(P.subarray(RM >> 1)).filter(v => v >= 0).sort((p, q) => p - q);
+      if (outer.length < 4) return null;
+      const base = outer[outer.length >> 1], top = Math.max(P[0], P[1] || 0);
+      if (top - base < 48 || top < 200) return null;
+      let R1 = 0, miss = 0;
+      for (let b = 1; b < RM; b++) { if (P[b] - base >= 16) { R1 = b; miss = 0; } else if (++miss > 2) break; }
+      // Vrai reflet de lampe (lamp), et pas un rond blanc imprimé (symbole d'Énergie, éclat du dessin) : cœur assez large
+      // (rayon ≥ 3,8 px, 2,6 % de la carte), bosse qui s'étend sur au moins 2,4 fois ce rayon, et halo qui s'estompe
+      // doucement : du bord du cœur (cercles à 12 près du plus clair) jusqu'au quart de la bosse, au moins 6 px (un rond
+      // imprimé a un bord net : 3 à 4,5 px). 48 cartes propres du banc d'essai (2026-11-28) : 20 fausses taches sans ces
+      // conditions, aucune avec ; taches tracées retrouvées sur 44 cartes sur 48. Seul lamp compte pour éteindre la lampe ;
+      // l'image corrigée est rendue dans tous les cas (rebouchée, une tache blanche imprimée ou un reste de bande ne gêne
+      // pas : elle n'est gardée que si son dessin est plus proche d'une carte du catalogue).
+      const core = Math.sqrt(spot.n / Math.PI);
+      let pe = 0;
+      while (pe + 1 < RM && P[pe + 1] >= top - 12) pe++;
+      let he = pe + 1;
+      while (he < RM && P[he] - base >= 0.25 * (top - base)) he++;
+      const lamp = core >= 3.8 && (R1 + 1) * STEP >= 2.4 * core && (he - pe) * STEP >= 6;
+      const al = new Float32Array(RM);
+      for (let b = 0; b <= R1; b++) al[b] = Math.max(0, (P[b] - base) / Math.max(1, 255 - base));
+      // Bosse toujours décroissante en s'éloignant du centre (le cœur brûlé ne laisse pas voir le dessin).
+      for (let b = 1; b <= R1; b++) al[b] = Math.min(al[b], al[b - 1]);
+      // Calculs limités au carré du reflet (bord exclu).
+      const burnt = new Uint8Array(N), Rp = (R1 + 1) * STEP;
+      const X0 = Math.max(1, Math.floor(spot.x - Rp)), X1 = Math.min(W - 2, Math.ceil(spot.x + Rp)), Y0 = Math.max(1, Math.floor(spot.y - Rp)), Y1 = Math.min(H - 2, Math.ceil(spot.y + Rp));
+      for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+        const dist = Math.hypot(x - spot.x, y - spot.y);
+        if (dist > Rp) continue;
+        const A = Math.min(0.92, al[Math.min(R1, Math.floor(dist / STEP))]), j = (y * W + x) * 4;
+        if (A <= 0.02) continue;
+        if (A >= 0.45) { burnt[y * W + x] = 1; continue; }
+        for (let q = 0; q < 3; q++) { const v = 255 - (255 - d[j + q]) / (1 - A); d[j + q] = v < 0 ? 0 : v; }
+      }
+      // Cœur rebouché : moyenne des voisins non brûlés (ou déjà rebouchés), du bord vers le centre, puis 6 lissages.
+      const done = new Uint8Array(N).fill(1);
+      for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) if (burnt[y * W + x]) done[y * W + x] = 0;
+      for (let pass = 0; pass < 80; pass++) {
+        let left = 0;
+        const fill = [];
+        for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+          const i = y * W + x;
+          if (done[i]) continue;
+          left++;
+          let n = 0, s0 = 0, s1 = 0, s2 = 0;
+          for (const j of [i - 1, i + 1, i - W, i + W, i - W - 1, i - W + 1, i + W - 1, i + W + 1]) if (done[j]) { n++; s0 += d[j * 4]; s1 += d[j * 4 + 1]; s2 += d[j * 4 + 2]; }
+          if (n >= 2) fill.push([i, s0 / n, s1 / n, s2 / n]);
+        }
+        fill.forEach(([i, a0, a1, a2]) => { d[i * 4] = a0; d[i * 4 + 1] = a1; d[i * 4 + 2] = a2; done[i] = 1; });
+        if (!left || !fill.length) break;
+      }
+      for (let pass = 0; pass < 6; pass++) for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) {
+        const i = y * W + x;
+        if (!burnt[i]) continue;
+        for (let q = 0; q < 3; q++) d[i * 4 + q] = (d[(i - 1) * 4 + q] + d[(i + 1) * 4 + q] + d[(i - W) * 4 + q] + d[(i + W) * 4 + q]) / 4;
+      }
+      g.putImageData(img, 0, 0);
+      return { canvas: c, r: { sx: r.sw * m * k, sy: r.sh * m * k, sw: r.sw * k, sh: r.sh * k }, spot: { x: spot.x, y: spot.y, r: Rp, core: core }, lamp: lamp, glare: top - base };
     }
     // Distance exacte entre la photo (plusieurs cadrages) et des cartes précises (ids) : pour vérifier qu'une carte
     // proposée par le texte a bien ce dessin.
@@ -365,5 +530,5 @@
         return { id: id, d: best };
       }).filter(Boolean);
     }
-    return { print: print, load: load, encode: encode, nearest: nearest, jitter: jitter, locate: locate, border: border, deskew: deskew, deglare: deglare, distTo: distTo, ZONES: ZONES };
+    return { print: print, load: load, encode: encode, nearest: nearest, jitter: jitter, locate: locate, border: border, deskew: deskew, deglare: deglare, despot: despot, distTo: distTo, ZONES: ZONES, DG: DG };
   })();
