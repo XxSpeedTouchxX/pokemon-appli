@@ -19,7 +19,11 @@ const ids = JSON.parse(readFileSync(ROOT + 'tools/sprites/dex.json', 'utf8')).de
 const rows = [];
 for (const n of ids) {
   await page.evaluate(n => window.__pkm.setState({ dexSel: n }), n); await page.waitForTimeout(250);
-  rows.push(await page.evaluate(n => {
+  rows.push(await page.evaluate(async n => {
+    // L'étiquette monte de 6 px en 0,3 s (pkmDexTag) : mesure une fois arrivée (sur une machine lente, 250 ms ne
+    // suffisent pas : « 3 px » au lieu de 4, 2026-11-29).
+    const tag0 = document.querySelector('div[aria-label="Route d’évolution"] button[aria-pressed="true"] .pkm-dex-tag');
+    if (tag0) await Promise.all(tag0.getAnimations().filter(a => a.effect && a.effect.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
     const route = document.querySelector('div[aria-label="Route d’évolution"]'), b = route.querySelector('button[aria-pressed="true"]');
     const t = b.querySelector('.pkm-dex-tag').getBoundingClientRect(), i = b.querySelector('img').getBoundingClientRect(), p = b.querySelector('.pkm-dex-ped').getBoundingClientRect();
     const rr = route.getBoundingClientRect(), labels = [...route.querySelectorAll('.pkm-dex-stage')].map(l => l.getBoundingClientRect().bottom);
