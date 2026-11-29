@@ -45,6 +45,11 @@
   proto.navZoomPush = function (screen, extra) { NAV.dir = 'zoom'; NAV.from = 0; navSnapDrop(); return navBasePush.call(this, screen, extra); };
   proto.pop = function () { NAV.dir = 'back'; navSnapTake(); return navBasePop.call(this); };
   proto.tab = function (screen) { NAV.dir = 'tab'; navSnapDrop(); return navBaseTab.call(this, screen); };
+  // Onglet ouvert avec le glissement d'une page (2026-11-29, porteur : « Rechercher une carte à la main » du scan vers
+  // « Toutes les séries », moins brusque) : la copie figée de la page quittée est prise avant le changement d'état, puis
+  // l'onglet arrive de la droite par-dessus, comme une page suivante.
+  // Un seul changement d'état (onglet et réglages ensemble) : un rendu intermédiaire sur la même page jetterait la copie.
+  proto.navTabSlide = function (screen, patch) { NAV.dir = 'fwd'; NAV.from = 0; navSnapTake(); return this.setState(Object.assign({ screen: screen, stack: [], hi: null }, patch || {})); };
   // Même page, autre contenu, avec le glissement d'une page (2026-11-08, porteur : « Grade précédent » / « Grade
   // suivant ») : dir = 'fwd' (le nouveau arrive de la droite) ou 'back' (il revient de la gauche).
   proto.navSlide = function (dir, patch) { NAV.dir = dir; NAV.from = 0; navSnapTake(); return this.setState(patch); };
@@ -82,7 +87,18 @@
     navSnapDrop();
     const root = navRoot(), main = navMain();
     if (!root || !main || navStill() || !root.animate) return;
+    // Vidéo (caméra du scan) : une copie de <video> reste noire ; l'image du moment est figée dans un <canvas>
+    // (2026-11-29, la page du scan recule avec l'image de la caméra).
+    const vids = [...root.querySelectorAll('video')];
     const snap = root.cloneNode(true);
+    [...snap.querySelectorAll('video')].forEach((cv, i) => {
+      const v = vids[i], c = document.createElement('canvas');
+      [...cv.attributes].forEach(a => { if (/^(class|style)$/.test(a.name)) c.setAttribute(a.name, a.value); });
+      try { if (v && v.readyState >= 2 && v.videoWidth) { c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); } } catch (e) { /* image indisponible */ }
+      cv.replaceWith(c);
+    });
+    // Fenêtre déjà redescendue (sheet.js) : son voile part avec elle, pas dans la copie.
+    [...snap.querySelectorAll('.pkm-sheet[data-closing]')].forEach(n => { const ov = n.parentElement; if (ov && ov !== snap) ov.remove(); else n.remove(); });
     [...snap.querySelectorAll(':scope > nav, [role="status"], [role="dialog"], .pkm-tuto-host')].forEach(n => n.remove());
     // Copie inerte : sans identifiants ni second <main> (une seule zone principale dans la page).
     [snap, ...snap.querySelectorAll('[id]')].forEach(n => n.removeAttribute('id'));

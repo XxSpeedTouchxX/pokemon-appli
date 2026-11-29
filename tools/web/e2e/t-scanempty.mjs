@@ -8,7 +8,8 @@
 //    « En attente d'une carte… », pas de trait de lecture, pas de lecture du texte.
 // 2. Propositions : un seul bouton « Aucune de ces cartes · Réessayer », qui revient à la caméra (plus de page du Marché).
 // 3. « Rechercher une carte à la main » (aide) et 4. « Rechercher une carte » (caméra refusée) : la page « Toutes les
-//    séries », en haut, avec toutes les séries (plus la page du Marché).
+//    séries », en haut, avec toutes les séries (plus la page du Marché), par un glissement de page comme le reste de
+//    l'app : l'aide redescend, puis la page arrive de la droite et le scan recule avec l'image de la caméra figée.
 import { writeFileSync, readFileSync } from 'node:fs';
 import { launch, BASE as E2E, shot, ROOT } from './helpers.mjs';
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const errors = [];
@@ -83,7 +84,30 @@ for (const [name, code] of Object.entries(SCENES)) {
   const st = await page.evaluate(() => { const s = window.__pkm.st(); return { screen: s.screen, ph: s.scanPhase }; });
   ok('« Aucune de ces cartes » : retour à la caméra (' + st.screen + ', ' + st.ph + '), pas de page du Marché', st.screen === 'scan' && st.ph === 'live' && (await page.locator('input[aria-label="Rechercher une carte ou un produit"]').count()) === 0 && (await pick.count()) === 0);
   await page.locator('.pkm-scan-helpbtn').click(); await page.waitForTimeout(600);
-  await page.locator('button:has-text("Rechercher une carte à la main")').click(); await page.waitForTimeout(1200);
+  // Transition (2026-11-29, porteur : « plus satisfaisante, moins brusque ») : l'aide redescend d'abord, puis « Toutes
+  // les séries » arrive de la droite par-dessus le scan, qui recule avec l'image de la caméra figée (pas un écran noir).
+  await page.evaluate(() => {
+    const rec = window.__tr = []; const t0 = performance.now();
+    const tick = () => {
+      const t = performance.now() - t0, root = document.querySelector('#app .pkm-root');
+      const snap = root && [...root.children].find(c => c.getAttribute('aria-hidden') === 'true' && c.hasAttribute('inert') && c.dataset.on);
+      const main = document.querySelector('#app main'), sh = document.querySelector('.pkm-scanhelp');
+      let tx = null; if (snap) { const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(snap).transform); tx = m ? parseFloat(m[1].split(',')[4]) : 0; }
+      let lit = null; const cv = snap && snap.querySelector('canvas');
+      if (cv && cv.width) { try { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let s = 0; for (let i = 0; i < d.length; i += 4 * 97) s += d[i] + d[i + 1] + d[i + 2]; lit = s / (d.length / (4 * 97)) / 3; } catch (e) { lit = -1; } }
+      const mainA = main ? [...(main.parentElement || main).children].some(el => el.getAnimations().some(a => a.playState === 'running' && a.effect && a.effect.getKeyframes().some(k => /translateX\(100%\)/.test(k.transform || '')))) : false;
+      rec.push({ t: Math.round(t), screen: window.__pkm.st().screen, sheet: !!sh, closing: !!(sh && sh.dataset.closing), snap: !!snap, tx, lit, video: !!(snap && snap.querySelector('video')), mainA });
+      if (t < 1600) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await page.locator('button:has-text("Rechercher une carte à la main")').click(); await page.waitForTimeout(1800);
+  const tr = await page.evaluate(() => window.__tr);
+  const firstSer = tr.find(f => f.screen === 'collection'), closing = tr.filter(f => f.closing && f.screen === 'scan'), snaps = tr.filter(f => f.snap);
+  ok('transition : l\'aide redescend d\'abord (' + closing.length + ' images, scan encore affiché), puis « Toutes les séries » à ' + (firstSer ? firstSer.t : '?') + ' ms', closing.length >= 3 && firstSer && firstSer.t >= 250);
+  ok('transition : la page du scan recule (' + snaps.length + ' images, décalage ' + (snaps.length ? Math.round(snaps[snaps.length - 1].tx) : '?') + ' px) pendant que la nouvelle arrive de la droite (' + tr.filter(f => f.mainA).length + ' images)', snaps.length >= 8 && snaps.some(f => f.tx < -40) && tr.some(f => f.mainA));
+  ok('transition : image de la caméra figée dans la page qui recule (luminosité ' + (snaps.find(f => f.lit != null) || {}).lit + '), pas de vidéo copiée', snaps.some(f => f.lit > 8) && !snaps.some(f => f.video));
+  ok('transition : terminée, plus de copie de la page du scan', !tr[tr.length - 1].snap);
   // Page « Toutes les séries » en haut, avec toutes les séries et la recherche vide (2026-11-29, porteur).
   const series = async () => ({ screen: await page.evaluate(() => window.__pkm.st().screen), top: await page.evaluate(() => document.querySelector('#app main').scrollTop),
     groups: await page.locator('main section[aria-label][id^="pkm-ser-"]').count(), q: await page.inputValue('input[aria-label="Rechercher dans le catalogue"]').catch(() => null),
@@ -104,7 +128,10 @@ for (const [name, code] of Object.entries(SCENES)) {
   await page.goto(E2E + '/?start=scan&today=2026-10-04&debug', { waitUntil: 'load' });
   await page.waitForFunction(() => /Caméra refusée/.test(document.body.innerText), null, { timeout: 30000 }).catch(() => {});
   const panel = /Caméra refusée/.test(await page.locator('body').innerText());
+  await page.evaluate(() => { const rec = window.__tr = []; const t0 = performance.now(); const tick = () => { const t = performance.now() - t0, root = document.querySelector('#app .pkm-root'); rec.push({ t, snap: !!(root && [...root.children].find(c => c.hasAttribute('inert') && c.dataset.on)) }); if (t < 900) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
   await page.locator('button:has-text("Rechercher une carte")').first().click(); await page.waitForTimeout(1200);
+  const tr = await page.evaluate(() => window.__tr);
+  ok('caméra refusée → glissement de page (' + tr.filter(f => f.snap).length + ' images)', tr.filter(f => f.snap).length >= 8);
   const st = { screen: await page.evaluate(() => window.__pkm.st().screen), groups: await page.locator('main section[aria-label][id^="pkm-ser-"]').count(),
     q: await page.inputValue('input[aria-label="Rechercher dans le catalogue"]').catch(() => null), market: await page.locator('input[aria-label="Rechercher une carte ou un produit"]').count() };
   ok('caméra refusée → « Rechercher une carte » : « Toutes les séries » (' + st.screen + ', ' + st.groups + ' séries)', panel && st.screen === 'collection' && st.groups >= 10 && st.q === '' && !st.market);

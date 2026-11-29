@@ -596,9 +596,11 @@
   // hasard ; « Rechercher une carte à la main » de l'aide et « Rechercher une carte » quand la caméra est refusée) : la
   // page « Toutes les séries », en haut, avec toutes les séries de l'app, pour choisir l'extension puis la carte ;
   // recherche vidée (sa barre reste en haut de la page pour taper un nom).
+  // Transition (2026-11-29, porteur : « plus satisfaisante, moins brusque ») : l'aide redescend d'abord (sheet.js,
+  // data-sheet-close), puis « Toutes les séries » arrive de la droite par-dessus le scan, qui recule en s'assombrissant
+  // avec l'image de la caméra figée (nav.js, navTabSlide), comme les autres pages de l'app.
   scanProto.scanSearch = function () {
-    this.setState({ hq: '', hqn: 0, scanSheet: false, scanHelp: false, hi: null });
-    this.tab('collection');
+    this.navTabSlide('collection', { hq: '', hqn: 0, scanSheet: false, scanHelp: false, hi: null });
   };
 
   const SCAN_OFF = { modeCard: false, modeSealed: false, picking: false, cands: [], sealedRows: [] };

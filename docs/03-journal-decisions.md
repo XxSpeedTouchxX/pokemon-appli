@@ -6,6 +6,18 @@
 
 ---
 
+## 2026-11-29 — Scan : « Rechercher une carte à la main » ouvre « Toutes les séries » en glissant
+
+- **Demande** (porteur, même jour) : « Ok pour la transition recherche une carte à la main, mais j'aimerais que lorsque l'utilisateur clique dessus la transition soit faite de manière plus satisfaisante et moins brusque, comme quasiment toutes les animations de transition de l'appli. »
+- **Avant** : le bouton changeait d'onglet d'un coup (simple fondu de 0,3 s), alors que le scan est un écran plein.
+- **Fait** :
+  - l'aide redescend d'abord (0,38 s, comme les autres fenêtres) ;
+  - puis « Toutes les séries » arrive de la droite par-dessus le scan, qui recule en s'assombrissant : le même glissement que les autres pages de l'app (0,45 s) ;
+  - la page du scan qui recule garde l'image de la caméra figée (avant, une copie de la vidéo restait noire) ;
+  - même glissement pour « Rechercher une carte » quand la caméra est refusée.
+- **Code** : `nav.js` (`navTabSlide` : onglet ouvert comme une page suivante ; vidéo copiée en image dans la page qui recule), `scan.js` (`scanSearch`), `catalog.dc.html` (`data-sheet-close` sur le bouton de l'aide).
+- **Tests** : `e2e/t-scanempty.mjs` (aide qui redescend, page qui recule avec l'image de la caméra, nouvelle page qui arrive de la droite, plus de copie à la fin ; caméra refusée), `t-nav`, `t-sheets`, `t-scan`, `t-scanhelp`, `t-home`. Cache v318.
+
 ## 2026-11-29 — Scan : rien proposé sans carte devant la caméra, page « Aucune de ces cartes » supprimée, recherche à la main vers « Toutes les séries », languette de l'ouverture 0,3 s plus rapide
 
 - **Demandes** (porteur, même jour) :
