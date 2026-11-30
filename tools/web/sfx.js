@@ -933,6 +933,14 @@
       if (kind !== 'chs') it.open(ac, gb, t0 + (kind === 'chest' ? SFX_CH_GO : 0), Math.max(1, Math.min(3, n || 1)));
       return true;
     }
+    // Prix qui monte au scan (échantillons, n = valeur en euros) : mêmes durée, délai et nombre de pièces que SCAN.cash.
+    if (kind === 'cash') {
+      // n : valeur, ou { v, wait, dur } pour caler un échantillon sur une animation filmée (vidéo des sons).
+      const o = n && typeof n === 'object' ? n : { v: n }, it = SFX_CASH.find(x => x.id === id), v = Number(o.v) || 12;
+      if (!it) return false;
+      it.play(ac, sfxBus(ac, dest, 0.9), t0 + (o.wait != null ? o.wait : 0.26), o.dur || Math.min(2.4, 1.2 + Math.log10(1 + v) * 0.4), Math.max(6, Math.min(24, Math.round(7 + 5 * Math.log10(1 + v)))));
+      return true;
+    }
     if (kind === 'sfok' || kind === 'sfko') {
       const it = SFX_SF.find(x => x.id === id), side = kind === 'sfok' ? 'ok' : 'ko';
       if (!it) return false;

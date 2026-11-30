@@ -6,6 +6,13 @@
 
 ---
 
+## 2026-11-30 (suite) — Ouverture : la languette ne « se rebouche » plus ; vidéo des 3 sons du scan
+
+- **Demande** (porteur) : « la languette se met à bouger une fois puis rebouche une fois et le booster s'ouvre ; je veux uniquement qu'elle bouge une fois et se soulève pour ouvrir le booster ».
+- **Cause** : la languette existe deux fois (sur le booster, puis sur le morceau du haut qui prend le relais à 0,8 s) ; la 2ᵉ avait sa propre animation, qui sur certains téléphones n'était pas avancée comme la 1ʳᵉ et repartait fermée au relais.
+- **Corrigé** (`intro.html`) : la 2ᵉ languette est posée déjà soulevée, sans animation ; vérifié image par image (0° → −14° une seule fois, −14° au relais). Cache v325.
+- **Sons du prix qui monte** : vidéo `tools/brand/cash/sons-proposes.mp4` (la vraie animation du scan, 3 fois, avec chaque son calé dessus ; refaite par `tools/brand/cash/make_video.mjs`). **Choix du porteur attendu.**
+
 ## 2026-11-30 — Scan : le prix monte jusqu'à la cote, avec un son d'argent
 
 - **Demande** (porteur, 2026-11-30) : quand le scan trouve la carte, « une animation avec le prix de la carte qui monte et qui arrive au prix du marché, avec un son d'argent en fond, pour vraiment donner l'impression que chaque carte vaut de l'argent ».

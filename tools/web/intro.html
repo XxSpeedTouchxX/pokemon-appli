@@ -112,6 +112,11 @@
    0,24 s au lieu de 0,34 s, haut qui pivote et s'envole en 0,65 s au lieu de 0,85 s, dès 0,8 s ; parti à 1,45 s au lieu de
    1,75 s. La carte, le bas du booster, le « D » et le logo gardent leurs moments (ouverture toujours de 3,7 s). */
 #pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-tab { transform-origin: 0% 50%; animation: piTabTug 0.24s cubic-bezier(0.45, 0, 0.55, 1) 0.56s forwards; }
+/* Languette qui « se rebouche » (2026-11-30, porteur : « elle bouge une fois, se rebouche, puis le booster s'ouvre ») :
+   la languette existe deux fois, sur le booster puis sur le morceau du haut qui prend le relais à 0,8 s. La 2ᵉ avait sa
+   propre animation ; sur certains téléphones elle n'était pas avancée comme la 1ʳᵉ et repartait fermée au relais. Elle est
+   désormais déjà soulevée, sans animation : la languette se soulève une seule fois, puis le haut s'ouvre. */
+#pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-cutT .pi-tab { animation: none; transform: rotate(-14deg); }
 #pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-cutT { transform-origin: 0% 18.5%; animation: piVis 0.01s linear 0.8s forwards, piPeel 0.65s linear 0.8s forwards; }
 #pkm-intro.pi-full[data-v="2"][data-k="4"] .pi-cutB { animation: piVis 0.01s linear 0.8s forwards, piFall 0.63s cubic-bezier(0.5, 0, 0.9, 0.4) 1.5s forwards; }
 /* Sortie de la carte (2026-11-27, porteur : « juste après l'ouverture, on dirait qu'il y a une sorte de pic qui sort du
