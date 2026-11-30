@@ -752,7 +752,7 @@
         ['1', 'Poor', 'Mauvais état', 'Dommages sévères (plis majeurs, surface très abîmée, déchirures ou usure extrême).']
       ],
       PCA: [
-        ['10+', 'Collector', 'Étiquette noire', 'Carte parfaite en tous points : les 4 sous-notes à 10, aucun défaut d’usine ni de manipulation, et les 3 experts d’accord. Centrage d’au moins 60/40 au recto et 75/25 au verso. Palier suprême.'],
+        ['10+', 'Collector', 'Étiquette noire', 'Carte parfaite en tous points : les 4 sous-notes à 10, aucun défaut d’usine ni de manipulation, et les 3 experts d’accord. Centrage parfait, 50/50 au recto et au verso. Palier suprême.'],
         ['10', 'Gem Mint', 'Quasiment parfaite', 'Niveau de conservation exceptionnel, défauts invisibles à l’œil nu.'],
         ['9,5', 'Neuf Sup’ (Mint)', 'Quasi parfaite', 'Au plus un micro-point blanc d’origine ou une infime variation. Très fréquent sur les éditions récentes.'],
         ['9', 'Near Mint', 'Proche du neuf', 'Un ou deux très légers défauts minimes.'],
@@ -800,7 +800,8 @@
     //  • PCA (pcagrade.com, fiche « How to determine your grade with subgrades ») : 3 experts notent à l'aveugle ; règle
     //    de la fiche (tout égal à 10 → 10+, trois 10 et un 9,5 → 10, coins décisifs…) ; défauts d'usine minorés (centrage,
     //    points d'impression comptés à moitié) ; 10 et 10+ seulement avec un centrage de 60/40 et 75/25 au moins ; 10+
-    //    seulement si les 3 experts donnent 10+. Échelle : 1 à 8, 9, 9,5, 10, 10+.
+    //    seulement si les 3 experts donnent 10+ et avec un centrage à 50/50 au recto et au verso (porteur, 2026-11-30 ;
+    //    à 2 points près, précision de la photo : 52/48 au plus). Échelle : 1 à 8, 9, 9,5, 10, 10+.
     // Note affichée = règles appliquées aux mesures ; chances = mêmes règles sur 400 tirages autour des mesures (écart
     // selon la fiabilité), tirages fixés par les mesures (même carte, même résultat).
     const STEPS = { CCC: [1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10], PCA: [1, 2, 3, 4, 5, 6, 7, 8, 9, 9.5, 10], PSA: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] };
@@ -836,7 +837,7 @@
       return { key: fr2(g), why: 'Note la plus basse (' + fr2(lo) + ') sur un seul critère : rehaussée d\'un cran, ' + fr2(g) + '.' };
     }
     // PCA : la fiche officielle, pour un expert.
-    function pcaRule(s, cenOk) {
+    function pcaRule(s, cenOk, cen50) {
       const C = s.corners, E = s.edges, S = s.surface, K = s.centering === null ? 10 : s.centering, v4 = [K, C, E, S];
       let g, why;
       const ten = v4.filter(v => v >= 10).length;
@@ -850,6 +851,7 @@
         else { g = up(m, STEPS.PCA); why = 'Note la plus basse sur un seul critère, rehaussée d\'un cran'; }
       }
       if (!cenOk && (g === '10+' || g >= 10)) { g = 9.5; why += ' ; centrage au-delà de 60/40 ou 75/25 : pas de 10'; }
+      else if (g === '10+' && cen50 === false) { g = 10; why += ' ; centrage pas à 50/50 : 10 et non 10+'; }
       return { g: g, why: why };
     }
     const pcaNum = g => (g === '10+' ? 10.25 : g);
@@ -877,14 +879,14 @@
       const cs = { centering: cc, corners: snap(m.corners, STEPS.CCC), edges: snap(m.edges, STEPS.CCC), surface: snap(m.surfCcc, STEPS.CCC) };
       const C = cccRule(cs);
       // PCA : 3 experts (petits écarts tirés une fois pour toutes), puis synthèse.
-      const pcen = cenBy(PCA_CEN, fr, br, 3), cenOk = (fr === null || fr <= 60) && (br === null || br <= 75);
+      const pcen = cenBy(PCA_CEN, fr, br, 3), cenOk = (fr === null || fr <= 60) && (br === null || br <= 75), cen50 = (fr === null || fr <= 52) && (br === null || br <= 52);
       const ps = { centering: pcen, corners: snap(m.corners, STEPS.PCA), edges: snap(m.edges, STEPS.PCA), surface: snap(m.surfPca, STEPS.PCA) };
       const shift = (v, d) => { const st = STEPS.PCA, i = st.indexOf(snap(v, st)); return st[clamp(i + d, 0, st.length - 1)]; };
-      const exps = (ev || [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]).map(dv => pcaRule({ centering: pcen === null ? null : shift(pcen, dv[0]), corners: shift(ps.corners, dv[1]), edges: shift(ps.edges, dv[2]), surface: shift(ps.surface, dv[3]) }, cenOk));
+      const exps = (ev || [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]).map(dv => pcaRule({ centering: pcen === null ? null : shift(pcen, dv[0]), corners: shift(ps.corners, dv[1]), edges: shift(ps.edges, dv[2]), surface: shift(ps.surface, dv[3]) }, cenOk, cen50));
       let pk;
       if (exps.every(x => x.g === '10+')) pk = '10+';
       else { const mean = exps.reduce((a, x) => a + Math.min(10, pcaNum(x.g)), 0) / 3; pk = fr2(snap(mean + 0.17, STEPS.PCA)); }
-      return { PSA: { key: P.key, why: P.why, cen: psaCen }, PCA: { key: pk, subs: ps, experts: exps.map(x => (x.g === '10+' ? '10+' : fr2(x.g))), why: exps[0].why, cenOk: cenOk },
+      return { PSA: { key: P.key, why: P.why, cen: psaCen }, PCA: { key: pk, subs: ps, experts: exps.map(x => (x.g === '10+' ? '10+' : fr2(x.g))), why: exps[0].why, cenOk: cenOk, cen50: cen50 },
         CCC: { key: C.key, subs: cs, why: C.why, off: cc === 'off' } };
     }
     // Écarts des 3 experts PCA : un cran de plus ou de moins de temps en temps, fixés par les mesures.

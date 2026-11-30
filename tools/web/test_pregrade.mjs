@@ -177,6 +177,9 @@ test('une note par entreprise selon ses règles (PSA, PCA, CCC)', () => {
   assert.equal(pca(9.5, 10, 10, 10), 10);
   assert.equal(pca(10, 9, 9, 10), 9);
   assert.equal(pca(10, 10, 10, 10, false), 9.5);
+  assert.equal(P.pcaRule({ centering: 10, corners: 10, edges: 10, surface: 10 }, true, false).g, 10, 'pas à 50/50 : 10 et non 10+');
+  const g54 = P.graders({ fr: 54, br: 51, corners: 10, edges: 10, surface: 10, sigma: 0.35 });
+  assert.equal(g54.PCA.best.key, '10');
   // PSA : 10 toléré jusqu'à 60/40 au recto ; au-delà, palier du centrage ; plusieurs petits défauts → 8.
   const psa = o => P.graders(Object.assign({ fr: 52, br: 60, corners: 10, edges: 10, surface: 10, sigma: 0.35 }, o)).PSA.best.key;
   assert.equal(psa({ fr: 58 }), '10');
