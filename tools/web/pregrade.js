@@ -480,7 +480,7 @@
       () => { bc.surface = PGCore.surface(B, { back: true }); return surfTxt(bc.surface); },
       () => { const cv = document.createElement('canvas'); cv.width = F.width; cv.height = F.height; cv.getContext('2d').putImageData(new ImageData(F.data, F.width, F.height), 0, 0);
         return PG.identify(cv, PG.raw).then(r => { idn = r; const p = r.id ? TCG.item(r.id) : null; return p ? p.name + ' · ' + p.setName : 'À choisir juste après'; }); },
-      () => { G = PGCore.grade(fc, bc); C = PGCore.companies(G, fc, bc); return 'Note probable : ' + pgFr(G.grade) + ' sur 10'; }
+      () => { G = PGCore.grade(fc, bc); C = PGCore.companies(G, fc, bc); return 'PSA ' + C.PSA.best.key + ' · PCA ' + C.PCA.best.key + ' · CCC ' + C.CCC.best.key.replace(' Black Label', ' BL').replace(' Gold Label', ' GL'); }
     ];
     const alive = () => { const s = this.st(); return s.screen === 'pregrade' && s.pgStep === 'analyse'; };
     const fail = () => { if (alive()) this.navSlide('back', { pgStep: 'front', pgFreeze: null, pgMsg: 'L’analyse a échoué sur ces photos. Recommence avec des photos plus nettes.' }); };
@@ -489,6 +489,7 @@
         t: pgNow(), id: idn.id, cands: idn.id ? [] : idn.cands, grade: G.grade, low: G.low, high: G.high, rel: G.reliability, sigma: G.sigma,
         subs: G.subs, surfSeen: G.surfaceSeen, surfSure: G.surfaceSure, state: PGCore.stateOf(G.grade),
         best: { PSA: C.PSA.best.key, PCA: C.PCA.best.key, CCC: C.CCC.best.key },
+        co: { PSA: C.PSA.rule, PCA: C.PCA.rule, CCC: C.CCC.rule },
         dist: { PSA: C.PSA.map(x => [x.key, +x.p.toFixed(4)]), PCA: C.PCA.map(x => [x.key, +x.p.toFixed(4)]), CCC: C.CCC.map(x => [x.key, +x.p.toFixed(4)]) },
         cen: { f: [fc.centering.lr, fc.centering.tb], b: [bc.centering.lr, bc.centering.tb] },
         wear: { f: pgWearLite(fc.wear), b: pgWearLite(bc.wear) }, defects: { f: fc.surface.defects.slice(0, 6).map(pgDefLite), b: bc.surface.defects.slice(0, 6).map(pgDefLite) },
@@ -540,11 +541,25 @@
   // Formule choisie (PCA, CCC) et frais d'envoi et de retour : gardés sur l'appareil (pgSvc, pgCost).
   const pgSvcOf = (s, co) => ((s.pgSvc || {})[co] || (PGCore.FEES[co].services ? PGCore.FEES[co].services[0][0] : null));
   const pgShipOf = (s, co) => { const own = (s.pgCost || {})[co]; return own !== undefined && own !== null && own !== '' ? Math.max(0, Number(own) || 0) : PGCore.FEES[co].ship || 0; };
+  // Notes par entreprise d'une analyse (2026-11-30) ; analyses d'avant : recalculées une fois avec les mêmes règles.
+  const PG_COCACHE = new Map();
+  const pgCoOf = e => {
+    if (e.co && e.co.PSA && e.co.PSA.why) return { rule: e.co, best: e.best, dist: e.dist };
+    if (PG_COCACHE.has(e.t)) return PG_COCACHE.get(e.t);
+    const w = v => (v && v.length === 2 && v[0] !== null && v[1] !== null ? Math.max(v[0], 100 - v[0], v[1], 100 - v[1]) : null);
+    const g = PGCore.graders({ fr: w(e.cen && e.cen.f), br: w(e.cen && e.cen.b), corners: e.subs.corners, edges: e.subs.edges, surface: e.subs.surface, surfSeen: e.surfSeen,
+      sure: e.surfSure, sigma: e.sigma, defF: (e.defects && e.defects.f) || [], defB: (e.defects && e.defects.b) || [] });
+    const o = { rule: {}, best: {}, dist: {} };
+    ['PSA', 'PCA', 'CCC'].forEach(c => { o.rule[c] = g[c].rule; o.best[c] = g[c].best.key; o.dist[c] = g[c].map(x => [x.key, x.p]); });
+    PG_COCACHE.set(e.t, o);
+    return o;
+  };
+  const pgCoLine = e => { const k = pgCoOf(e).best; return 'PSA ' + k.PSA + ' · PCA ' + k.PCA + ' · CCC ' + k.CCC.replace(' Black Label', ' BL').replace(' Gold Label', ' GL'); };
   pgProto.pgWorth = function (e, co, p, svc) {
     const s = this.st(), raw = p ? this.rawVal(p, s.valuation) || 0 : 0;
     if (!raw) return null;
-    const rawState = raw * (VAL_COND[e.state] || 1), dist = e.dist[co].map(([key, pr]) => ({ key: key, p: pr }));
-    dist.best = dist.find(x => x.key === e.best[co]) || dist[0];
+    const k = pgCoOf(e), rawState = raw * (VAL_COND[e.state] || 1), dist = k.dist[co].map(([key, pr]) => ({ key: key, p: pr }));
+    dist.best = dist.find(x => x.key === k.best[co]) || dist[0];
     const sv = svc || pgSvcOf(s, co), ship = pgShipOf(s, co);
     const w = PGCore.worthFees(co, sv, dist, raw, rawState, key => (PG_COEF[co][key] !== undefined ? PG_COEF[co][key] : null), ship);
     return Object.assign(w, { raw: raw, rawState: rawState, svc: sv, bestKey: dist.best.key });
@@ -562,7 +577,7 @@
       btn: q.empty ? 'Voir mes pré-gradations' : 'Pré-grader une carte', btnCls: 'pkm-pgh-btn' + (q.empty ? ' pkm-pgh-btn-off' : ''),
       open: () => this.pgOpen(),
       hasLast: !!last, lastName: last ? (p ? p.name : 'Carte non reconnue') : '', lastImg: p ? p.img : '', hasLastImg: !!(p && p.img),
-      lastWhen: last ? pgAgo(last.t) : '', lastGrade: last ? pgFr(last.grade) + ' probable' : '', openLast: () => { PG.reveal = true; this.push('pregrade', Object.assign({ pgStep: 'result', pgSel: 0, pgDef: 'f', pgCo: '' }, PG_FRESH)); }
+      lastWhen: last ? pgAgo(last.t) : '', lastGrade: last ? pgCoLine(last) : '', openLast: () => { PG.reveal = true; this.push('pregrade', Object.assign({ pgStep: 'result', pgSel: 0, pgDef: 'f', pgCo: '' }, PG_FRESH)); }
     };
   };
   const pgAgo = t => { const d = Math.floor((pgNow() - t) / 86400e3); return d <= 0 ? 'aujourd’hui' : d === 1 ? 'hier' : 'il y a ' + d + ' jours'; };
@@ -638,7 +653,7 @@
       r.hist = (s.pgHist || []).map((e, i) => {
         const p = e.id ? TCG.item(e.id) : null;
         return { name: p ? p.name : 'Carte non reconnue', sub: (p ? p.setName + ' · ' : '') + new Date(e.t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }),
-          img: p ? p.img : '', hasImg: !!(p && p.img), grade: pgFr(e.grade), gradeStyle: 'color: ' + pgCol(e.grade),
+          img: p ? p.img : '', hasImg: !!(p && p.img), grade: pgCoLine(e), gradeStyle: 'color: ' + pgCol(e.grade),
           real: e.real ? e.real.co + ' ' + e.real.key : '', hasReal: !!e.real, open: () => { PG.reveal = true; this.navSlide('fwd', { pgStep: 'result', pgSel: i, pgDef: 'f', pgCo: '', pgReal: false }); } };
       });
     }
@@ -660,9 +675,7 @@
     o.onQ = ev => this.setState({ pgQ: ev && ev.target ? ev.target.value : '' });
     o.found = !p && o.q.trim().length >= 2 ? TCG.search(o.q, 6).items.filter(Boolean).map(c => ({ name: c.name, sub: c.setName + ' · ' + c.numLabel, img: c.img, pick: () => this.pgSetCard(c.id) })) : [];
     // Note.
-    const ring = pgRing(e.grade, 56);
-    Object.assign(o, { grade: pgFr(e.grade), range: e.low === e.high ? pgFr(e.grade) : 'Entre ' + pgFr(e.low) + ' et ' + pgFr(e.high), ringDash: ring.dash, ringColor: ring.color,
-      rel: 'Fiabilité : ' + e.rel, relCls: 'pkm-pgd-chip pkm-pgd-rel-' + (e.rel === 'bonne' ? 'ok' : e.rel === 'moyenne' ? 'mid' : 'low'),
+    Object.assign(o, { rel: 'Fiabilité : ' + e.rel, relCls: 'pkm-pgd-chip pkm-pgd-rel-' + (e.rel === 'bonne' ? 'ok' : e.rel === 'moyenne' ? 'mid' : 'low'),
       state: 'État estimé : ' + PG_STATE_NAME[e.state], when: new Date(e.t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) });
     // Critères.
     const f = e.cen.f, b = e.cen.b, fmt = v => (v === null || v === undefined ? '—' : Math.round(v) + '/' + (100 - Math.round(v)));
@@ -702,13 +715,38 @@
     );
     o.zooms = wear.corners.map(c => ({ label: pgFr(c.score), style: 'background-image: url(' + (o.thumb || '') + '); background-position: ' + (/gauche/.test(c.name) ? '0' : '100') + '% ' + (/haut/.test(c.name) ? '0' : '100') + '%; border-color: ' + pgCol(c.score), name: c.name }));
     o.hasZooms = o.hasThumb;
-    // Entreprises.
-    o.companies = ['PSA', 'PCA', 'CCC'].map(co => {
-      const list = e.dist[co].map(([key, pr]) => Object.assign({ key: key, p: pr }, PGCore.scaleOf(co, key))), best = list.find(x => x.key === e.best[co]) || list[0];
-      const top = list.filter(x => x.p >= 0.03).slice(0, 5), mx = Math.max(...top.map(x => x.p), 0.01);
-      return { co: co, logoSrc: PG_LOGO[co], logoCls: 'pkm-pgd-co-logo pkm-pgd-co-' + co.toLowerCase(), best: best.key, bestName: best.name + ' · ' + best.short, bestText: best.text,
-        bars: top.map(x => ({ key: x.key.replace(' Black Label', ' BL').replace(' Gold Label', ' GL'), pct: Math.round(x.p * 100) + ' %', style: 'height: ' + Math.max(4, Math.round(36 * x.p / mx)) + 'px', cls: 'pkm-pgd-bar' + (x.key === best.key ? ' pkm-pgd-bar-top' : '') })) };
+    // Une note par entreprise (2026-11-30, porteur) : PSA, puis PCA, puis CCC, chacune selon ses règles.
+    const K = pgCoOf(e), fmtR = v => (v === null || v === undefined ? '—' : Math.round(v) + '/' + (100 - Math.round(v)));
+    const wf = v => (v && v[0] !== null && v[1] !== null ? Math.max(v[0], 100 - v[0], v[1], 100 - v[1]) : null), cf = wf(e.cen.f), cb = wf(e.cen.b);
+    const CO_NAME = { PSA: 'Professional Sports Authenticator', PCA: 'Professional Card Authenticator', CCC: 'CCC Grading' };
+    const CO_RULE = { PSA: 'Note globale à l’œil, sans sous-notes : le défaut le plus marqué fixe le palier.', PCA: '3 experts notent à l’aveugle ; défauts d’usine minorés.',
+      CCC: 'La sous-note la plus basse décide (+1 cran si elle est seule).' };
+    const num = key => (key === '10+' ? 10.5 : parseFloat(String(key).replace(',', '.')) || 0);
+    const subTiles = (sb, off) => { const L = [['centering', 'Centrage'], ['corners', 'Coins'], ['edges', 'Bords'], ['surface', 'Surface']];
+      const vals = L.map(([k]) => sb[k]).filter(v => typeof v === 'number'), lo = Math.min(...vals);
+      return L.map(([k, label]) => { const v = sb[k], isNum = typeof v === 'number';
+        return { label: label, v: isNum ? pgFr(v) : off && k === 'centering' ? 'Hors' : '—', cls: 'pkm-pgd-sub' + (isNum && v === lo && lo < 10 ? ' pkm-pgd-sub-low' : '') + (isNum && v >= 10 ? ' pkm-pgd-sub-top' : '') }; }); };
+    o.companies = ['PSA', 'PCA', 'CCC'].map((co, i) => {
+      const r = K.rule[co] || {}, key = K.best[co], sc = PGCore.scaleOf(co, key) || { name: '', short: '', text: '' }, n = num(key);
+      const list = K.dist[co].map(([k2, pr]) => ({ key: k2, p: pr })).filter(x => x.p >= 0.05).sort((a, z) => z.p - a.p).slice(0, 3);
+      const label = /Black Label/.test(key) ? 'BLACK LABEL' : /Gold Label/.test(key) ? 'GOLD LABEL' : key === '10+' ? 'COLLECTOR' : '';
+      const tier = /Black Label/.test(key) ? 'black' : /Gold Label/.test(key) || key === '10+' ? 'gold' : n >= 10 ? 'gem' : n >= 9 ? 'mint' : n >= 8 ? 'nm' : n >= 6 ? 'ex' : 'low';
+      const big = key.replace(' Black Label', '').replace(' Gold Label', '');
+      const o2 = { co: co, full: CO_NAME[co], logoSrc: PG_LOGO[co], logoCls: 'pkm-pgd-co-logo pkm-pgd-co-' + co.toLowerCase(), cls: 'pkm-pgd-gr pkm-pgd-gr-' + co.toLowerCase(),
+        noteCls: 'pkm-pgd-gr-note pkm-pgd-gr-' + tier, big: big, label: label, hasLabel: !!label, name: sc.name, short: sc.short, text: sc.text, rule: CO_RULE[co], why: r.why || '',
+        aria: co + ' : note ' + key + ' (' + sc.name + ')', style: 'animation-delay: ' + (0.25 + i * 0.45).toFixed(2) + 's',
+        chances: list.map(x => ({ key: x.key.replace(' Black Label', ' BL').replace(' Gold Label', ' GL'), pct: Math.round(x.p * 100) + ' %', cls: 'pkm-pgd-ch' + (x.key === key ? ' pkm-pgd-ch-on' : '') })),
+        isPsa: co === 'PSA', isPca: co === 'PCA', isCcc: co === 'CCC', subs: [], experts: [], psa: [] };
+      if (co === 'PSA') {
+        const ok = r.cen === null || r.cen === undefined || r.cen >= 10;
+        o2.psa = [{ label: 'Centrage', value: 'Recto ' + fmtR(cf) + ' · verso ' + fmtR(cb), cls: 'pkm-pgd-psa-v' + (ok ? ' pkm-pgd-psa-ok' : ' pkm-pgd-psa-ko'), note: ok ? 'Toléré pour un 10 (jusqu’à 60/40 et 75/25)' : 'Palier PSA ' + r.cen + ' au plus' }];
+      }
+      if (co === 'CCC' && r.subs) { o2.subs = subTiles(r.subs, r.off); o2.hasOff = !!r.off; }
+      if (co === 'PCA' && r.subs) { o2.subs = subTiles(r.subs, false); o2.experts = (r.experts || []).map((v, j) => ({ n: 'Expert ' + (j + 1), v: v })); }
+      o2.hasSubs = o2.subs.length > 0; o2.hasExperts = o2.experts.length > 0;
+      return o2;
     });
+    o.coIntro = 'Chaque entreprise a ses propres règles : voici la note la plus probable chez chacune, d’après tes photos.';
     // Ça vaut le coup ? (tarifs du porteur, 2026-11-14) : les 3 entreprises comparées, la plus rentable en tête ;
     // détail de l'entreprise choisie (palier ou formule, surtaxe PSA, envoi et retour, bénéfice probable, verdict).
     const W = {}; ['PSA', 'PCA', 'CCC'].forEach(c => { W[c] = this.pgWorth(e, c, p); });
@@ -774,7 +812,7 @@
     // Vraie note.
     o.realOpen = !!s.pgReal;
     o.hasReal = !!e.real;
-    o.realText = e.real ? 'Vraie note : ' + e.real.co + ' ' + e.real.key + ' · estimation ' + pgFr(e.grade) : '';
+    o.realText = e.real ? 'Vraie note : ' + e.real.co + ' ' + e.real.key + ' · estimation ' + e.real.co + ' ' + (K.best[e.real.co] || '—') : '';
     o.toggleReal = () => this.setState({ pgReal: !s.pgReal, pgRealCo: (e.real && e.real.co) || s.pgRealCo || 'PSA' });
     const rco = s.pgRealCo || 'PSA';
     o.realCos = ['PSA', 'PCA', 'CCC'].map(c => ({ label: c, cls: 'pkm-pgd-seg' + (rco === c ? ' pkm-pgd-seg-on' : ''), pick: () => this.setState({ pgRealCo: c }) }));
@@ -842,15 +880,22 @@
   // compte de 0 à sa valeur, puis les blocs arrivent l'un après l'autre (pregrade.css).
   PG.revealRun = function () {
     if (!PG.reveal) return;
-    const b = document.querySelector('.pkm-pgd-gauge-n b');
-    if (!b) return;
+    const bs = Array.from(document.querySelectorAll('.pkm-pgd-gr-big'));
+    if (!bs.length) return;
     PG.reveal = false;
-    const final = b.textContent, v = parseFloat(String(final).replace(',', '.'));
-    if (!isFinite(v) || !b.animate || document.documentElement.classList.contains('pkm-calm')) return;
-    const t0 = performance.now(), D = 1100;
-    const step = t => { const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 3), x = Math.round(v * e * 2) / 2;
-      if (!b.isConnected) return; b.textContent = k < 1 ? pgFr(x) : final; if (k < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
+    if (document.documentElement.classList.contains('pkm-calm') || !window.requestAnimationFrame) return;
+    // Chaque note compte jusqu'à sa valeur quand sa carte arrive (PSA, puis PCA, puis CCC).
+    bs.forEach((b, i) => {
+      const final = b.textContent, v = parseFloat(String(final).replace(',', '.')), plus = /\+$/.test(final);
+      if (!isFinite(v)) return;
+      b.textContent = '0';
+      setTimeout(() => {
+        const t0 = performance.now(), D = 900;
+        const step = t => { const k = Math.min(1, (t - t0) / D), x = Math.round(v * (1 - Math.pow(1 - k, 3)) * 2) / 2;
+          if (!b.isConnected) return; b.textContent = k < 1 ? pgFr(x) : final; if (k >= 1 && b.parentElement) b.parentElement.classList.add('pkm-pgd-gr-done'); else requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }, 450 + i * 450 + (plus ? 0 : 0));
+    });
   };
   // Tests navigateur : accès au moteur et aux photos préparées (?debug seulement).
   try { if (/[?&]debug\b/.test(location.search)) window.__pkmPg = { PG: PG, PGCore: PGCore, SCAN: SCAN, ScanPrint: ScanPrint }; } catch (e) { /* adresse sans paramètres */ }

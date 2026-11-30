@@ -146,23 +146,49 @@ test('note finale : carte parfaite, décentrée, coin abîmé', () => {
   assert.notEqual(P.grade(front, null).reliability, 'bonne');
 });
 
-test('notes probables PSA, PCA et CCC selon les barèmes du porteur', () => {
+test('une note par entreprise selon ses règles (PSA, PCA, CCC)', () => {
   const front = P.face(cardOnly({})), back = P.face(cardOnly({ borderColor: [46, 104, 210], seed: 3 }));
   const G = P.grade(front, back), C = P.companies(G, front, back);
   ['PSA', 'PCA', 'CCC'].forEach(co => {
     const tot = C[co].reduce((a, x) => a + x.p, 0);
     assert.ok(Math.abs(tot - 1) < 1e-9, co + ' : somme ' + tot);
     assert.ok(C[co].every(x => x.name && x.text), co + ' : noms et descriptions');
+    assert.ok(C[co].rule && C[co].rule.why, co + ' : règle expliquée');
   });
+  // Carte parfaite : PSA 10, PCA 10+ (3 experts d'accord), CCC 10 Black Label.
   assert.equal(C.PSA.best.key, '10');
   assert.equal(C.PSA.best.name, 'Gem Mint');
-  assert.ok(C.CCC.find(x => x.key === '10 Black Label').p > 0.3, 'carte parfaite : CCC 10 Black Label possible');
-  assert.ok(C.PCA.find(x => x.key === '10+').p > 0.1, 'carte parfaite : PCA 10+ possible');
-  // Recto à 58/42 : pas de PSA 10 ; ni PCA 10+ ni CCC Black Label (sous-notes pas toutes à 10).
+  assert.equal(C.CCC.best.key, '10 Black Label');
+  assert.equal(C.PCA.best.key, '10+');
+  assert.deepEqual(C.PCA.rule.experts, ['10+', '10+', '10+']);
+  // CCC (cccgrading.com) : la plus basse, +1 cran si seule ; 10, Gold, Black ; centrage à 8.
+  const ccc = (k, c, e, s) => P.cccRule({ centering: k, corners: c, edges: e, surface: s }).key;
+  assert.equal(ccc(9.5, 9, 9, 10), '9');
+  assert.equal(ccc(9.5, 9, 9.5, 10), '9,5');
+  assert.equal(ccc(10, 10, 10, 10), '10 Black Label');
+  assert.equal(ccc(9.5, 10, 10, 10), '10 Gold Label');
+  assert.equal(ccc(9.5, 9.5, 10, 10), '10');
+  assert.equal(ccc(9, 10, 10, 10), '10');
+  assert.equal(ccc(8, 9.5, 10, 10), '9');
+  assert.equal(ccc(10, 7, 10, 10), '8');
+  // PCA (fiche officielle) : tout à 10 → 10+, trois 10 et un 9,5 → 10, centrage hors 60/40 → pas de 10.
+  const pca = (k, c, e, s, ok = true) => P.pcaRule({ centering: k, corners: c, edges: e, surface: s }, ok).g;
+  assert.equal(pca(10, 10, 10, 10), '10+');
+  assert.equal(pca(9.5, 10, 10, 10), 10);
+  assert.equal(pca(10, 9, 9, 10), 9);
+  assert.equal(pca(10, 10, 10, 10, false), 9.5);
+  // PSA : 10 toléré jusqu'à 60/40 au recto ; au-delà, palier du centrage ; plusieurs petits défauts → 8.
+  const psa = o => P.graders(Object.assign({ fr: 52, br: 60, corners: 10, edges: 10, surface: 10, sigma: 0.35 }, o)).PSA.best.key;
+  assert.equal(psa({ fr: 58 }), '10');
+  assert.equal(psa({ fr: 63 }), '9');
+  assert.equal(psa({ fr: 72 }), '7');
+  assert.equal(psa({ corners: 9.5 }), '9');
+  assert.equal(psa({ corners: 9.5, edges: 9.5 }), '8');
+  assert.equal(psa({ surface: 9, defF: [{ kind: 'pli', len: 20 }] }), '4');
+  // Recto décentré (≈ 58/42) : ni PCA 10+ ni CCC Black Label.
   const off = P.face(cardOnly({ border: { l: 35, r: 25, t: 30, b: 30 } })), G2 = P.grade(off, back), C2 = P.companies(G2, off, back);
-  assert.equal(C2.PSA.find(x => x.key === '10').p, 0);
-  assert.equal(C2.PCA.find(x => x.key === '10+').p, 0);
-  assert.equal(C2.CCC.find(x => x.key === '10 Black Label').p, 0);
+  assert.notEqual(C2.PCA.best.key, '10+');
+  assert.notEqual(C2.CCC.best.key, '10 Black Label');
   assert.ok(P.scaleOf('CCC', '8,5').name === 'Near Mint' && P.scaleOf('PSA', '7').name === 'Near Mint (NM)');
 });
 

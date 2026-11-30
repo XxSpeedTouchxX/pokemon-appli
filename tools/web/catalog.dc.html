@@ -2912,9 +2912,20 @@ PKCOUNTER
 <sc-for list="{{ pgr.found }}" as="pgf" hint-placeholder-count="0"><button type="button" onClick="{{ pgf.pick }}" class="pkm-pgd-cand"><img src="{{ pgf.img }}" alt="" width="36" height="50" loading="lazy"><span><b>{{ pgf.name }}</b><span>{{ pgf.sub }}</span></span></button></sc-for>
 </section>
 </sc-if>
-<section class="pkm-pgd-box pkm-dark pkm-pgd-medal" aria-label="Note probable">
-<span class="pkm-pgd-gauge"><svg viewBox="0 0 132 132" width="132" height="132" aria-hidden="true"><circle cx="66" cy="66" r="56" class="pkm-pgd-gauge-bg"></circle><circle cx="66" cy="66" r="56" class="pkm-pgd-gauge-fg" stroke-dasharray="{{ pgr.ringDash }}" stroke="{{ pgr.ringColor }}"></circle></svg><span class="pkm-pgd-gauge-n"><b>{{ pgr.grade }}</b><span>sur 10</span></span></span>
-<span class="pkm-pgd-medal-t"><span class="pkm-pgd-tag">Note probable</span><b>{{ pgr.range }}</b><span class="{{ pgr.relCls }}">{{ pgr.rel }}</span><span class="pkm-pgd-chip pkm-pgd-chip-state">{{ pgr.state }}</span></span>
+<section class="pkm-pgd-grs" aria-label="Notes par entreprise">
+<div class="pkm-pgd-grs-hd"><h3 class="pkm-pgd-h">Tes notes par entreprise</h3><span class="pkm-pgd-grs-chips"><span class="{{ pgr.relCls }}">{{ pgr.rel }}</span><span class="pkm-pgd-chip pkm-pgd-chip-state">{{ pgr.state }}</span></span></div>
+<p class="pkm-pgd-muted">{{ pgr.coIntro }}</p>
+<sc-for list="{{ pgr.companies }}" as="pgo" hint-placeholder-count="3"><article class="{{ pgo.cls }}" style="{{ pgo.style }}" aria-label="{{ pgo.aria }}">
+<div class="pkm-pgd-gr-top"><span class="{{ pgo.logoCls }}"><img src="{{ pgo.logoSrc }}" alt="{{ pgo.co }}"></span><span class="pkm-pgd-gr-id"><b>{{ pgo.co }}</b><span>{{ pgo.full }}</span></span>
+<span class="{{ pgo.noteCls }}"><span class="pkm-pgd-gr-shine" aria-hidden="true"></span><b class="pkm-pgd-gr-big">{{ pgo.big }}</b><sc-if value="{{ pgo.hasLabel }}" hint-placeholder-val="{{ false }}"><em>{{ pgo.label }}</em></sc-if></span></div>
+<p class="pkm-pgd-gr-name"><b>{{ pgo.name }}</b> · {{ pgo.short }}</p>
+<p class="pkm-pgd-gr-rule">{{ pgo.rule }}</p>
+<sc-if value="{{ pgo.isPsa }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ pgo.psa }}" as="pgp" hint-placeholder-count="1"><div class="pkm-pgd-psa"><span>{{ pgp.label }}</span><b class="{{ pgp.cls }}">{{ pgp.value }}</b><em>{{ pgp.note }}</em></div></sc-for></sc-if>
+<sc-if value="{{ pgo.hasSubs }}" hint-placeholder-val="{{ false }}"><div class="pkm-pgd-subs"><sc-for list="{{ pgo.subs }}" as="pgu" hint-placeholder-count="4"><span class="{{ pgu.cls }}"><b>{{ pgu.v }}</b>{{ pgu.label }}</span></sc-for></div></sc-if>
+<sc-if value="{{ pgo.hasExperts }}" hint-placeholder-val="{{ false }}"><div class="pkm-pgd-exps" aria-label="Les 3 experts"><sc-for list="{{ pgo.experts }}" as="pge" hint-placeholder-count="3"><span class="pkm-pgd-exp"><i aria-hidden="true"></i><span>{{ pge.n }}</span><b>{{ pge.v }}</b></span></sc-for></div></sc-if>
+<p class="pkm-pgd-gr-why">{{ pgo.why }}</p>
+<div class="pkm-pgd-chs"><span>Chances</span><sc-for list="{{ pgo.chances }}" as="pgb" hint-placeholder-count="3"><span class="{{ pgb.cls }}"><b>{{ pgb.key }}</b>{{ pgb.pct }}</span></sc-for></div>
+</article></sc-for>
 </section>
 <div class="pkm-pgd-crit"><sc-for list="{{ pgr.crit }}" as="pgx" hint-placeholder-count="4"><section class="pkm-pgd-critbox pkm-dark" aria-label="{{ pgx.label }}"><div class="pkm-pgd-crit-hd"><span class="pkm-pgd-ring"><svg viewBox="0 0 46 46" width="46" height="46" aria-hidden="true"><circle cx="23" cy="23" r="19" class="pkm-pgd-gauge-bg"></circle><circle cx="23" cy="23" r="19" class="pkm-pgd-ring-fg" stroke-dasharray="{{ pgx.dash }}" stroke="{{ pgx.color }}"></circle></svg><b>{{ pgx.score }}</b></span><span class="pkm-pgd-crit-n">{{ pgx.label }}</span></div><p>{{ pgx.text }}</p></section></sc-for></div>
 <section class="pkm-pgd-box pkm-dark" aria-label="Où sont les défauts">
@@ -2926,13 +2937,6 @@ PKCOUNTER
 <div class="pkm-pgd-zooms"><sc-for list="{{ pgr.zooms }}" as="pgz" hint-placeholder-count="4"><span class="pkm-pgd-zoom" style="{{ pgz.style }}" aria-label="{{ pgz.name }}"><b>{{ pgz.label }}</b></span></sc-for></div>
 </sc-if>
 <sc-if value="{{ pgr.noThumb }}" hint-placeholder-val="{{ false }}"><p class="pkm-pgd-muted">Photos de cette analyse plus gardées sur l’appareil.</p></sc-if>
-</section>
-<section class="pkm-pgd-box pkm-dark" aria-label="Notes probables par entreprise">
-<h3 class="pkm-pgd-h">Notes probables par entreprise</h3><p class="pkm-pgd-muted">Chances estimées pour chaque note, d’après les barèmes de chaque entreprise</p>
-<sc-for list="{{ pgr.companies }}" as="pgo" hint-placeholder-count="3"><div class="pkm-pgd-co">
-<div class="pkm-pgd-co-top"><span class="{{ pgo.logoCls }}"><img src="{{ pgo.logoSrc }}" alt="{{ pgo.co }}"></span><span class="pkm-pgd-dist"><sc-for list="{{ pgo.bars }}" as="pgb" hint-placeholder-count="4"><span class="{{ pgb.cls }}"><i style="{{ pgb.style }}"></i><em>{{ pgb.pct }}</em>{{ pgb.key }}</span></sc-for></span><span class="pkm-pgd-best"><b>{{ pgo.best }}</b><span>le plus probable</span></span></div>
-<p class="pkm-pgd-co-txt"><b>{{ pgo.co }} {{ pgo.best }} · {{ pgo.bestName }}</b> {{ pgo.bestText }}</p>
-</div></sc-for>
 </section>
 <section class="pkm-pgd-box pkm-dark" aria-label="Ça vaut le coup de la grader ?">
 <h3 class="pkm-pgd-h">Ça vaut le coup de la grader ?</h3>

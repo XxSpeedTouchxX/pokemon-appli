@@ -158,12 +158,32 @@ ok('analyse visible plusieurs secondes (temps de réflexion)', Date.now() - tAna
 await page.waitForTimeout(1800);
 await page.waitForTimeout(500);
 const s1 = await st(), e1 = (s1.pgHist || [])[0] || {};
-ok('note entre 1 et 10 (' + e1.grade + ', fiabilité ' + e1.rel + ')', e1.grade >= 1 && e1.grade <= 10 && ['bonne', 'moyenne', 'faible'].includes(e1.rel));
-ok('carte simulée bien notée (note ≥ 7)', e1.grade >= 7);
+ok('fiabilité enregistrée (' + e1.rel + ')', ['bonne', 'moyenne', 'faible'].includes(e1.rel));
 ok('critères : centrage, coins, bords, surface', await page.locator('.pkm-pgd-critbox').count() === 4);
-const coTxt = await page.locator('section[aria-label="Notes probables par entreprise"]').innerText().catch(() => '');
-ok('notes par entreprise : PSA, PCA et CCC avec leurs barèmes', await page.locator('.pkm-pgd-co').count() === 3 && /PSA/.test(coTxt) && /PCA/.test(coTxt) && /CCC/.test(coTxt));
-ok('barème PSA écrit comme le porteur (ex. « Gem Mint », « Mint », « Near Mint »)', /Gem Mint|Mint|Near Mint|Excellent/.test(coTxt));
+// Une note par entreprise (2026-11-30) : plus de note globale ; PSA, puis PCA, puis CCC, avec logo et règle.
+ok('plus de note globale (jauge retirée)', await page.locator('.pkm-pgd-gauge, .pkm-pgd-medal').count() === 0);
+const coOrder = await page.locator('.pkm-pgd-gr').evaluateAll(a => a.map(x => x.querySelector('.pkm-pgd-gr-id b').textContent));
+ok('3 notes dans l’ordre PSA, PCA, CCC (' + coOrder.join(', ') + ')', coOrder.join() === 'PSA,PCA,CCC');
+ok('logo de chaque entreprise en haut de sa carte', await page.locator('.pkm-pgd-gr .pkm-pgd-gr-top .pkm-pgd-co-logo img').count() === 3);
+await page.waitForTimeout(2400);
+const notes = await page.locator('.pkm-pgd-gr-big').allInnerTexts();
+ok('chaque carte affiche sa note (' + notes.join(' · ') + ')', notes.length === 3 && notes.every(n => /^\d+(,5)?\+?$/.test(n.trim())));
+ok('notes enregistrées par entreprise avec leur règle', !!(e1.co && e1.co.PSA.why && e1.co.PCA.experts.length === 3 && e1.co.CCC.subs));
+ok('carte simulée bien notée (PSA ≥ 7)', Number(e1.best.PSA) >= 7);
+ok('PCA : 3 experts affichés ; CCC et PCA : 4 sous-notes', await page.locator('.pkm-pgd-gr-pca .pkm-pgd-exp').count() === 3 && await page.locator('.pkm-pgd-gr-pca .pkm-pgd-sub').count() === 4 && await page.locator('.pkm-pgd-gr-ccc .pkm-pgd-sub').count() === 4);
+ok('PSA : centrage recto/verso et tolérance', /Recto (\d+\/\d+|—) · verso (\d+\/\d+|—)/.test(await txt('.pkm-pgd-gr-psa .pkm-pgd-psa')));
+const coTxt = await page.locator('section[aria-label="Notes par entreprise"]').innerText().catch(() => '');
+ok('barèmes écrits (ex. « Gem Mint », « Mint », « Near Mint »)', /Gem Mint|Mint|Near Mint|Excellent|Collector|Pristine/.test(coTxt));
+ok('chances de chaque note sous chaque carte', await page.locator('.pkm-pgd-gr .pkm-pgd-chs').count() === 3);
+await page.locator('section[aria-label="Notes par entreprise"]').scrollIntoViewIfNeeded().catch(() => {});
+await page.waitForTimeout(300);
+await page.waitForTimeout(1500);
+await page.locator('section[aria-label="Notes par entreprise"]').screenshot({ path: shot('pregrade-notes.png') }).catch(() => {});
+await page.locator('.pkm-pgd-gr-ccc').scrollIntoViewIfNeeded().catch(() => {});
+await page.waitForTimeout(400);
+const cccOp = await page.locator('.pkm-pgd-gr-ccc').evaluate(e => getComputedStyle(e).opacity).catch(() => '0');
+ok('carte CCC visible (opacité ' + cccOp + ')', Number(cccOp) > 0.95);
+await page.locator('.pkm-pgd-gr-ccc').screenshot({ path: shot('pregrade-notes-ccc.png') }).catch(() => {});
 ok('repères sur la photo : recto et verso', await page.locator('section[aria-label="Où sont les défauts"] .pkm-pgd-seg').count() === 2 && await vis('.pkm-pgd-defimg img'));
 ok('4 coins agrandis', await page.locator('.pkm-pgd-zoom').count() === 4);
 ok('coins et bords réels enregistrés : 4 coins et 4 bords, avec la face la plus abîmée', !!e1.phys && e1.phys.corners.length === 4 && e1.phys.edges.length === 4 && e1.phys.corners.every(c => ['recto', 'verso'].includes(c.side)));
@@ -230,7 +250,7 @@ ok('liste : vraie note affichée', /Vraie note : PSA 9/.test(await txt('.pkm-pgd
 // Retour à l'accueil : compteur d'attente, dernière pré-gradation.
 await page.evaluate(() => window.__pkm.setState({ screen: 'home', stack: [] })); await page.waitForTimeout(500);
 const homeTxt2 = await page.locator('section[aria-label="Pré-gradation"]').innerText().catch(() => '');
-ok('accueil : compteur et dernière pré-gradation', /59 pré-gradations restantes/.test(homeTxt2) && /probable/.test(homeTxt2));
+ok('accueil : compteur et dernière pré-gradation', /59 pré-gradations restantes/.test(homeTxt2) && /PSA \d+.*PCA .*CCC/.test(homeTxt2));
 // Plus de pré-gradation ce mois-ci : l'écran s'ouvre sur l'explication, pas sur la caméra.
 await page.evaluate(() => window.__pkm.setState({ pgUsed: 60 })); await page.waitForTimeout(300);
 await page.locator('section[aria-label="Pré-gradation"] .pkm-pgh-btn').click(); await page.waitForTimeout(400);

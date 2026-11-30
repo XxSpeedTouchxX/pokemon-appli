@@ -752,7 +752,7 @@
         ['1', 'Poor', 'Mauvais état', 'Dommages sévères (plis majeurs, surface très abîmée, déchirures ou usure extrême).']
       ],
       PCA: [
-        ['10+', 'Collector', 'Étiquette noire', 'Carte parfaite en tous points. Centrage d’au moins 60/40 au recto et 75/25 au verso. Palier suprême, étiquette noire (Black Label).'],
+        ['10+', 'Collector', 'Étiquette noire', 'Carte parfaite en tous points : les 4 sous-notes à 10, aucun défaut d’usine ni de manipulation, et les 3 experts d’accord. Centrage d’au moins 60/40 au recto et 75/25 au verso. Palier suprême.'],
         ['10', 'Gem Mint', 'Quasiment parfaite', 'Niveau de conservation exceptionnel, défauts invisibles à l’œil nu.'],
         ['9,5', 'Neuf Sup’ (Mint)', 'Quasi parfaite', 'Au plus un micro-point blanc d’origine ou une infime variation. Très fréquent sur les éditions récentes.'],
         ['9', 'Near Mint', 'Proche du neuf', 'Un ou deux très légers défauts minimes.'],
@@ -787,47 +787,146 @@
     const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
     const cdf = (x, g, s) => (x === Infinity ? 1 : x === -Infinity ? 0 : 0.5 * (1 + erf((x - g) / (s * Math.SQRT2))));
     const share = (a, b, g, s) => Math.max(0, cdf(b, g, s) - cdf(a, g, s));
-    // Chances de chaque note : la qualité réelle suit N(note estimée, sigma) ; seuils propres à chaque entreprise.
-    function companies(G, front, back) {
-      const g = G.grade, s = G.sigma, sub = G.subs;
-      const fr = front && front.centering.ok ? front.centering.worst : null, br = back && back.centering.ok ? back.centering.worst : null;
-      const allTen = Object.values(sub).every(v => v === null || v >= 10);
-      const tens = Object.values(sub).filter(v => v !== null && v >= 10).length, nines = Object.values(sub).filter(v => v !== null && v >= 9.5 && v < 10).length;
-      const out = {};
-      // PSA : notes entières ; 10 seulement si le centrage le permet (55/45 recto, 75/25 verso).
-      const psa10 = (fr === null || fr <= 55) && (br === null || br <= 75);
-      out.PSA = [];
-      for (let k = 10; k >= 1; k--) {
-        const a = k === 1 ? -Infinity : k - 0.5, b = k === 10 ? Infinity : k + 0.5;
-        let p = share(a, b, g, s);
-        if (k === 10 && !psa10) p = 0;
-        if (k === 9 && !psa10) p += share(9.5, Infinity, g, s);
-        out.PSA.push({ key: String(k), p: p });
+    // ——— 5 bis. Une note par entreprise, selon ses propres règles (2026-11-30, porteur : « ne définis pas une note
+    // globale mais une note générale par entreprise : PSA, puis PCA, puis CCC ») ———
+    // Mesures communes (centrage recto et verso, coin et bord réels, surface) ; chaque entreprise les lit à sa façon :
+    //  • CCC (cccgrading.com, « Grading scale ») : 4 sous-notes ; note finale = la plus basse, rehaussée d'un cran de
+    //    l'échelle si elle est seule à ce niveau ; 10 = deux 9,5 et deux 10, ou centrage 9 et trois 10 ; Gold Label =
+    //    trois 10 et un 9,5 ; Black Label = quatre 10 ; centrage noté de 8 à 10 (centrage à 8 et le reste ≥ 9,5 → 9 ;
+    //    sous 8 : « Off-centered », centrage non compté) ; défauts d'usine minimisés (points d'impression non comptés).
+    //  • PSA (barème officiel, sans sous-notes) : notes entières ; paliers : chaque défaut plafonne la note (le plus marqué
+    //    décide, un seul défaut mineur pour un 9) ; centrage toléré jusqu'à 60/40 au recto et 75/25 au verso pour un 10
+    //    (paliers officiels : 65/35 et 90/10 pour un 9, 70/30 pour un 8…) ; un pli plafonne à 4.
+    //  • PCA (pcagrade.com, fiche « How to determine your grade with subgrades ») : 3 experts notent à l'aveugle ; règle
+    //    de la fiche (tout égal à 10 → 10+, trois 10 et un 9,5 → 10, coins décisifs…) ; défauts d'usine minorés (centrage,
+    //    points d'impression comptés à moitié) ; 10 et 10+ seulement avec un centrage de 60/40 et 75/25 au moins ; 10+
+    //    seulement si les 3 experts donnent 10+. Échelle : 1 à 8, 9, 9,5, 10, 10+.
+    // Note affichée = règles appliquées aux mesures ; chances = mêmes règles sur 400 tirages autour des mesures (écart
+    // selon la fiabilité), tirages fixés par les mesures (même carte, même résultat).
+    const STEPS = { CCC: [1, 2, 3, 4, 5, 6, 7, 8, 8.5, 9, 9.5, 10], PCA: [1, 2, 3, 4, 5, 6, 7, 8, 9, 9.5, 10], PSA: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] };
+    const snap = (v, st) => { let r = st[0]; st.forEach(x => { if (v >= x - 1e-9) r = x; }); return r; };
+    const up = (v, st) => { const i = st.indexOf(snap(v, st)); return st[Math.min(st.length - 1, i + 1)]; };
+    const fr2 = v => String(v).replace('.', ',');
+    const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const gauss = r => { const u = Math.max(1e-9, r()), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    // Gravité d'une marque de surface (comme surface()) ; point d'impression probable : petite tache sombre (≤ 1,2 mm).
+    const defSev = d => (d.sev !== undefined ? d.sev : d.kind === 'pli' ? 6 + (d.len || 12) / 10 : d.kind === 'rayure' ? 0.6 + (d.len || 2) / 8 : d.kind === 'éraflure' ? 0.5 + (d.d || 2) / 4 : 1 + (d.d || 1) / 2);
+    const isOrigin = d => d.kind === 'tache' && d.dark && (d.d || 0) <= 1.2;
+    const surfFrom = (lists, w) => Math.min(...lists.map(L => fromT(L.reduce((a, d) => a + defSev(d) * (isOrigin(d) ? w : 1), 0), SURF_T)));
+    // Centrage selon chaque entreprise (part du côté le plus large, recto / verso).
+    const CCC_CEN = [[10, 55, 65], [9.5, 60, 70], [9, 65, 75], [8.5, 70, 80], [8, 80, 90]];
+    const PCA_CEN = [[10, 55, 70], [9.5, 60, 75], [9, 65, 85], [8, 70, 90], [7, 75, 90], [6, 80, 90], [5, 85, 90], [4, 90, 90]];
+    const PSA_CEN = [[10, 60, 75], [9, 65, 90], [8, 70, 90], [7, 75, 90], [6, 80, 90], [5, 85, 90], [4, 85, 90], [3, 90, 90], [2, 90, 90]];
+    const cenBy = (table, f, b, low) => { if (f === null && b === null) return null; for (const [g, a, c] of table) if ((f === null || f <= a) && (b === null || b <= c)) return g; return low; };
+    const cenTxt = v => (v === null || v === undefined ? '—' : Math.round(v) + '/' + (100 - Math.round(v)));
+
+    // CCC : règle de la note la plus basse.
+    function cccRule(s) {
+      const vals = [s.centering, s.corners, s.edges, s.surface].filter(v => v !== null && v !== 'off');
+      const all = vals.length === 4, ten = vals.filter(v => v >= 10).length, nine5 = vals.filter(v => v === 9.5).length, cse = [s.corners, s.edges, s.surface];
+      if (all && ten === 4) return { key: '10 Black Label', why: 'Les 4 sous-notes sont à 10 : Black Label.' };
+      if (all && ten === 3 && nine5 === 1) return { key: '10 Gold Label', why: 'Trois 10 et un seul 9,5 : Gold Label.' };
+      if (all && ten === 2 && nine5 === 2) return { key: '10', why: 'Deux 10 et deux 9,5 : Gem Mint 10.' };
+      if (s.centering === 9 && cse.every(v => v >= 10)) return { key: '10', why: 'Centrage à 9 et trois 10 : Gem Mint 10.' };
+      if (s.centering === 8 && cse.every(v => v >= 9.5)) return { key: '9', why: 'Centrage à 8 mais tout le reste à 9,5 ou plus : 9.' };
+      if (!all && vals.length === 3 && vals.every(v => v >= 10)) return { key: '10', why: 'Coins, bords et surface à 10 (centrage hors barème).' };
+      const lo = Math.min(...vals), n = vals.filter(v => v === lo).length;
+      if (n >= 2) return { key: fr2(lo), why: 'Note la plus basse (' + fr2(lo) + ') partagée par ' + n + ' critères : la note finale reste ' + fr2(lo) + '.' };
+      const g = Math.min(9.5, up(lo, STEPS.CCC));
+      return { key: fr2(g), why: 'Note la plus basse (' + fr2(lo) + ') sur un seul critère : rehaussée d\'un cran, ' + fr2(g) + '.' };
+    }
+    // PCA : la fiche officielle, pour un expert.
+    function pcaRule(s, cenOk) {
+      const C = s.corners, E = s.edges, S = s.surface, K = s.centering === null ? 10 : s.centering, v4 = [K, C, E, S];
+      let g, why;
+      const ten = v4.filter(v => v >= 10).length;
+      if (v4.every(v => v === v4[0])) { g = v4[0] >= 10 ? '10+' : v4[0]; why = v4[0] >= 10 ? 'Les 4 sous-notes à 10' : 'Les 4 sous-notes égales'; }
+      else if (ten === 3 && v4.some(v => v === 9.5)) { g = 10; why = 'Trois 10 et un 9,5'; }
+      else if (C >= 10 && E >= 10 && S >= 10) { g = K === 9 ? 10 : 9.5; why = 'Coins, bords et surface à 10, centrage à ' + fr2(K); }
+      else {
+        const m = Math.min(C, E, S), n = [C, E, S].filter(v => v === m).length;
+        if (n >= 2) { g = m; why = 'Note la plus basse partagée'; }
+        else if (C === m && C === 9.5) { g = K >= 9.5 ? 10 : 9.5; why = 'Coins à 9,5 seulement'; }
+        else { g = up(m, STEPS.PCA); why = 'Note la plus basse sur un seul critère, rehaussée d\'un cran'; }
       }
-      // PCA : 10+ (carte parfaite et centrage 60/40 et 75/25 au moins), 10, 9,5, 9, puis notes entières.
-      const pcaPlus = allTen && (fr === null || fr <= 60) && (br === null || br <= 75);
-      out.PCA = [['10+', 9.85, Infinity], ['10', 9.75, 9.85], ['9,5', 9.25, 9.75], ['9', 8.75, 9.25], ['8', 7.5, 8.75]]
-        .concat([7, 6, 5, 4, 3, 2, 1].map(k => [String(k), k === 1 ? -Infinity : k - 0.5, k + 0.5]))
-        .map(([key, a, b]) => ({ key: key, p: share(a, b, g, s) }));
-      if (!pcaPlus) { out.PCA[1].p += out.PCA[0].p; out.PCA[0].p = 0; }
-      // CCC : demi-points ; 10 Black Label (4 sous-notes à 10), Gold Label (trois 10 et un 9,5), 10 (deux 10 et deux
-      // 9,5, ou trois 10 avec un centrage à 9) ; sinon le 10 retombe sur 9,5.
-      const ccc10 = [['10 Black Label', tens >= 4], ['10 Gold Label', tens === 3 && nines === 1], ['10', (tens >= 2 && tens + nines >= 4) || (tens === 3 && sub.centering === 9)]].find(x => x[1]);
-      out.CCC = [];
-      const p10 = share(9.75, Infinity, g, s);
-      ['10 Black Label', '10 Gold Label', '10'].forEach(key => out.CCC.push({ key: key, p: ccc10 && ccc10[0] === key ? p10 : 0 }));
-      [9.5, 9, 8.5, 8, 7, 6, 5, 4, 3, 2, 1].forEach(k => {
-        const a = k === 1 ? -Infinity : k >= 8 ? k - 0.25 : k - 0.5, b = k === 9.5 ? 9.75 : k >= 8 ? k + 0.25 : k === 7 ? 7.75 : k + 0.5;
-        let p = share(a, b, g, s);
-        if (k === 9.5 && !ccc10) p += p10;
-        out.CCC.push({ key: String(k).replace('.', ','), p: p });
+      if (!cenOk && (g === '10+' || g >= 10)) { g = 9.5; why += ' ; centrage au-delà de 60/40 ou 75/25 : pas de 10'; }
+      return { g: g, why: why };
+    }
+    const pcaNum = g => (g === '10+' ? 10.25 : g);
+    // PSA : paliers.
+    const psaOf = c => (c >= 10 ? 10 : Math.max(1, Math.ceil(c) - 1));
+    const psaSurf = c => (c >= 10 ? 10 : c >= 9 ? 9 : Math.max(1, Math.round(c) - 1));
+    function psaRule(m, cen) {
+      const caps = [['coins', psaOf(m.corners)], ['bords', psaOf(m.edges)], ['surface', psaSurf(m.surface)]];
+      let worst = caps.reduce((a, x) => (x[1] < a[1] ? x : a)), g = worst[1], why;
+      const flaws = caps.filter(x => x[1] < 10).length;
+      if (g === 9 && flaws > 1) { g = 8; why = 'Plusieurs petits défauts (' + caps.filter(x => x[1] < 10).map(x => x[0]).join(', ') + ') : 8 au plus (un seul défaut mineur pour un 9).'; }
+      else why = g >= 10 ? 'Aucun défaut repéré sur les coins, les bords et la surface.' : 'Le défaut le plus marqué (' + worst[0] + ') plafonne la note à ' + g + '.';
+      if (m.pli) { if (g > 4) { g = 4; why = 'Pli repéré sur la surface : PSA plafonne à 4.'; } }
+      if (cen !== null && cen < g) { g = cen; why = 'Centrage ' + cenTxt(m.fr) + ' au recto, ' + cenTxt(m.br) + ' au verso : palier PSA ' + cen + ' au plus.'; }
+      return { key: String(g), why: why };
+    }
+    // Mesures → les 3 notes (m : fr, br, corners, edges, surface, surfAll, surfCcc, surfPca, pli).
+    function gradeOf(m, ev) {
+      const fr = m.fr, br = m.br;
+      // PSA
+      const psaCen = cenBy(PSA_CEN, fr, br, 1);
+      const P = psaRule({ corners: m.corners, edges: m.edges, surface: m.surfAll, pli: m.pli, fr: fr, br: br }, psaCen);
+      // CCC
+      const cc = cenBy(CCC_CEN, fr, br, 'off');
+      const cs = { centering: cc, corners: snap(m.corners, STEPS.CCC), edges: snap(m.edges, STEPS.CCC), surface: snap(m.surfCcc, STEPS.CCC) };
+      const C = cccRule(cs);
+      // PCA : 3 experts (petits écarts tirés une fois pour toutes), puis synthèse.
+      const pcen = cenBy(PCA_CEN, fr, br, 3), cenOk = (fr === null || fr <= 60) && (br === null || br <= 75);
+      const ps = { centering: pcen, corners: snap(m.corners, STEPS.PCA), edges: snap(m.edges, STEPS.PCA), surface: snap(m.surfPca, STEPS.PCA) };
+      const shift = (v, d) => { const st = STEPS.PCA, i = st.indexOf(snap(v, st)); return st[clamp(i + d, 0, st.length - 1)]; };
+      const exps = (ev || [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]).map(dv => pcaRule({ centering: pcen === null ? null : shift(pcen, dv[0]), corners: shift(ps.corners, dv[1]), edges: shift(ps.edges, dv[2]), surface: shift(ps.surface, dv[3]) }, cenOk));
+      let pk;
+      if (exps.every(x => x.g === '10+')) pk = '10+';
+      else { const mean = exps.reduce((a, x) => a + Math.min(10, pcaNum(x.g)), 0) / 3; pk = fr2(snap(mean + 0.17, STEPS.PCA)); }
+      return { PSA: { key: P.key, why: P.why, cen: psaCen }, PCA: { key: pk, subs: ps, experts: exps.map(x => (x.g === '10+' ? '10+' : fr2(x.g))), why: exps[0].why, cenOk: cenOk },
+        CCC: { key: C.key, subs: cs, why: C.why, off: cc === 'off' } };
+    }
+    // Écarts des 3 experts PCA : un cran de plus ou de moins de temps en temps, fixés par les mesures.
+    function experts(r) { return [0, 1, 2].map(() => [0, 1, 2, 3].map(k => { const u = r(); return u < 0.03 ? -1 : u > 0.98 ? 1 : 0; })); }
+    // Mesures lues sur une analyse (faces) ou sur une analyse enregistrée (historique).
+    function measures(o) {
+      const lists = [o.defF || [], o.defB || []], sure = o.sure !== false;
+      const sAll = o.surface === null || o.surface === undefined ? (o.surfSeen || 10) : o.surface;
+      return { fr: o.fr, br: o.br, corners: o.corners, edges: o.edges, surfAll: sAll,
+        surfCcc: sure ? Math.max(sAll, surfFrom(lists, 0)) : sAll, surfPca: sure ? Math.max(sAll, surfFrom(lists, 0.5)) : sAll,
+        pli: sure && lists.some(L => L.some(d => d.kind === 'pli')), sigma: o.sigma || 0.6, sure: sure };
+    }
+    function graders(o) {
+      const m = measures(o);
+      const seed = Math.round((m.fr || 50) * 31 + (m.br || 50) * 17 + m.corners * 101 + m.edges * 211 + m.surfAll * 401 + m.surfPca * 7);
+      const ev = experts(rng(Math.imul(seed, 2654435761)));
+      const det = gradeOf(m, ev), cnt = { PSA: {}, PCA: {}, CCC: {} }, r = rng(seed ^ 0x5bd1e995), N = 400;
+      // Incertitude : chaque mesure reste à son niveau le plus souvent, sinon un cran au-dessous (ou au-dessus) ; la note
+      // affichée reste ainsi la plus probable quand la fiabilité est bonne ou moyenne.
+      const stay = m.sigma <= 0.35 ? 0.86 : m.sigma <= 0.6 ? 0.78 : 0.62;
+      const jit = v => { const u = r(); if (u < stay) return v; const dn = u < stay + (1 - stay) * (v >= 10 ? 1 : 0.65); return clamp(v + (dn ? -0.5 : 0.5) * (r() < 0.75 ? 1 : 2), 1, 10); };
+      for (let i = 0; i < N; i++) {
+        const k = m.sigma / 0.35, j = v => (v === null ? null : Math.max(50, v + gauss(r) * k));
+        const sa = jit(m.surfAll), dS = sa - m.surfAll;
+        const g = gradeOf({ fr: j(m.fr), br: j(m.br), corners: jit(m.corners), edges: jit(m.edges), surfAll: sa, surfCcc: clamp(m.surfCcc + dS, 1, 10), surfPca: clamp(m.surfPca + dS, 1, 10), pli: m.pli }, experts(r));
+        ['PSA', 'PCA', 'CCC'].forEach(co => { cnt[co][g[co].key] = (cnt[co][g[co].key] || 0) + 1; });
+      }
+      const out = {};
+      ['PSA', 'PCA', 'CCC'].forEach(co => {
+        const list = SCALES[co].map(x => x[0]).map(key => Object.assign({ key: key, p: (cnt[co][key] || 0) / N }, scaleOf(co, key)));
+        list.best = list.find(x => x.key === det[co].key) || list[0];
+        list.rule = det[co];
+        out[co] = list;
       });
-      Object.keys(out).forEach(co => {
-        const tot = out[co].reduce((a, x) => a + x.p, 0) || 1;
-        out[co].forEach(x => { x.p = x.p / tot; Object.assign(x, scaleOf(co, x.key)); });
-        out[co].best = out[co].reduce((a, x) => (x.p > a.p ? x : a), out[co][0]);
-      });
+      out.sure = m.sure;
       return out;
+    }
+    // Analyse en cours : mêmes mesures que la note (G) et marques des deux faces.
+    function companies(G, front, back) {
+      return graders({ fr: front && front.centering.ok ? front.centering.worst : null, br: back && back.centering.ok ? back.centering.worst : null,
+        corners: G.subs.corners, edges: G.subs.edges, surface: G.subs.surface, surfSeen: G.surfaceSeen, sure: G.surfaceSure, sigma: G.sigma,
+        defF: front ? front.surface.defects : [], defB: back ? back.surface.defects : [] });
     }
 
     // État estimé dans les 6 états de l'app (correspondance du barème CCC : 9 à 10 Mint, 8 à 8,5 Near Mint, 6 à 7
@@ -920,6 +1019,6 @@
 
     return { sharpness: sharpness, glare: glare, findCard: findCard, crop: crop, cropPad: cropPad, unpad: unpad, centering: centering, centerScore: centerScore, wear: wear,
       physical: physical, CORNER_T: CORNER_T, EDGE_T: EDGE_T,
-      surface: surface, face: face, grade: grade, companies: companies, stateOf: stateOf, worth: worth, quota: quota, spend: spend,
+      surface: surface, face: face, grade: grade, companies: companies, graders: graders, cccRule: cccRule, pcaRule: pcaRule, STEPS: STEPS, stateOf: stateOf, worth: worth, quota: quota, spend: spend,
       monthKey: monthKey, SCALES: SCALES, FEES: FEES, fee: fee, worthFees: worthFees, scaleOf: scaleOf, CENTER_STEPS: CENTER_STEPS, FREE_EVERY: FREE_EVERY, PREMIUM_MONTH: PREMIUM_MONTH };
   })();

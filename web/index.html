@@ -4348,7 +4348,7 @@ html.pkm-th-dark .pkm-pgh-sub { color: #9AA8C3; }
 .pkm-pgh-last-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .pkm-pgh-last-t b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pkm-pgh-last-t span { font-size: 11.5px; color: #9AA8C3; }
-.pkm-pgh-last-g { flex: none; height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(34, 197, 94, 0.18); color: #86EFAC; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; }
+.pkm-pgh-last-g { flex: none; max-width: 46%; min-height: 26px; padding: 3px 10px; box-sizing: border-box; border-radius: 13px; text-align: center; line-height: 1.3; background: rgba(34, 197, 94, 0.18); color: #86EFAC; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; }
 
 .pkm-pgd { display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px; }
 .pkm-pgd-counter { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 18px; background: #111; color: #FFD60A; }
@@ -4577,7 +4577,7 @@ html.pkm-th-dark .pkm-pgd-note-s, html.pkm-th-dark .pkm-pgd-legal { color: #9AA8
 .pkm-pgd-hrow-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .pkm-pgd-hrow-t span { font-size: 11.5px; color: #9AA8C3; }
 .pkm-pgd-hreal { color: #86EFAC !important; font-weight: 700; }
-.pkm-pgd-hrow-g { flex: none; font-family: 'Sora', sans-serif; font-size: 20px; }
+.pkm-pgd-hrow-g { flex: none; max-width: 40%; font-family: 'Sora', sans-serif; font-size: 12.5px; line-height: 1.35; text-align: right; }
 @media (prefers-reduced-motion: reduce) { .pkm-pgd-ana-on b { animation: none; } }
 .pkm-pgd-q { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 14px; border: 1px solid #2A3A5C; background: #0E1629; }
 .pkm-pgd-q svg { flex: none; fill: none; stroke: #9AA8C3; stroke-width: 2.2; stroke-linecap: round; }
@@ -4621,6 +4621,54 @@ html.pkm-th-dark .pkm-pgd-note-s, html.pkm-th-dark .pkm-pgd-legal { color: #9AA8
 .pkm-pgd-svc-on { background: #FFD60A; border-color: #FFD60A; color: #111; } .pkm-pgd-svc-on span { color: #4A4218; }
 .pkm-pgd-ln-gain b { font-family: 'Sora', sans-serif; font-size: 18px; }
 .pkm-pgd-roi { margin: -6px 0 0; text-align: right; font-size: 11.5px; color: #86EFAC; }
+/* ——— Une note par entreprise (2026-11-30) : PSA, puis PCA, puis CCC ; étiquette façon boîtier gradé. ——— */
+.pkm-pgd-grs { display: flex; flex-direction: column; gap: 12px; }
+.pkm-pgd-grs-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.pkm-pgd-grs-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.pkm-pgd-grs > .pkm-pgd-muted { margin: -6px 0 0; }
+.pkm-pgd-gr { --co: #E31837; position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 14px 14px 12px; border-radius: 20px; border: 1px solid #2A3A5C; background: linear-gradient(180deg, color-mix(in srgb, var(--co) 16%, #121C33), #0F1830 55%); color: #F3F6FC; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35); animation: pkmPgdGrIn 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.pkm-pgd-gr::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--co); }
+.pkm-pgd-gr-psa { --co: #E31837; } .pkm-pgd-gr-pca { --co: #2F7BE0; } .pkm-pgd-gr-ccc { --co: #C9A227; }
+@keyframes pkmPgdGrIn { 0% { opacity: 0; transform: translateY(26px) scale(0.96); } 100% { opacity: 1; transform: none; } }
+.pkm-pgd-gr-top { display: flex; align-items: center; gap: 10px; }
+.pkm-pgd-gr .pkm-pgd-co-logo { width: 72px; height: 40px; border-radius: 10px; padding: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+.pkm-pgd-gr-id { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pkm-pgd-gr-id b { font-family: 'Sora', sans-serif; font-size: 20px; line-height: 1.1; letter-spacing: 0.5px; }
+.pkm-pgd-gr-id span { font-size: 11px; line-height: 1.3; color: #9AA8C3; }
+.pkm-pgd-gr-note { position: relative; overflow: hidden; flex: none; min-width: 84px; height: 84px; padding: 0 8px; box-sizing: border-box; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid rgba(255, 255, 255, 0.35); color: #FFF; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3); animation: pkmPgdGrFlip 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; animation-delay: inherit; }
+.pkm-pgd-gr-note b { font-family: 'Sora', sans-serif; font-size: 40px; line-height: 1; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.pkm-pgd-gr-note em { margin-top: 3px; font-style: normal; font-size: 8.5px; font-weight: 900; letter-spacing: 0.8px; white-space: nowrap; }
+@keyframes pkmPgdGrFlip { 0% { transform: perspective(400px) rotateY(90deg) scale(0.8); } 70% { transform: perspective(400px) rotateY(-8deg) scale(1.05); } 100% { transform: none; } }
+.pkm-pgd-gr-gem { background: linear-gradient(140deg, #FFE27A, #F5B800 55%, #C98A00); color: #1A1200; border-color: #FFF3B0; } .pkm-pgd-gr-gem b { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.pkm-pgd-gr-gold { background: linear-gradient(140deg, #FFF0A8, #E8B923 45%, #A77B00); color: #1A1200; border-color: #FFF6C8; } .pkm-pgd-gr-gold b { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.pkm-pgd-gr-black { background: linear-gradient(140deg, #2B2B2B, #050505); color: #FFF; border-color: #E8B923; } .pkm-pgd-gr-black em { color: #E8B923; }
+.pkm-pgd-gr-mint { background: linear-gradient(140deg, #34D17A, #15803D); } .pkm-pgd-gr-nm { background: linear-gradient(140deg, #A3E635, #4D7C0F); }
+.pkm-pgd-gr-ex { background: linear-gradient(140deg, #FACC15, #B45309); color: #1A1200; } .pkm-pgd-gr-low { background: linear-gradient(140deg, #F87171, #991B1B); }
+.pkm-pgd-gr-shine { position: absolute; top: -20%; bottom: -20%; left: -60%; width: 40%; transform: skewX(-20deg); background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0)); opacity: 0; pointer-events: none; }
+.pkm-pgd-gr-gem .pkm-pgd-gr-shine, .pkm-pgd-gr-gold .pkm-pgd-gr-shine, .pkm-pgd-gr-black .pkm-pgd-gr-shine { animation: pkmPgdGrShine 2.6s 1.8s ease-in-out infinite; }
+@keyframes pkmPgdGrShine { 0% { left: -60%; opacity: 0; } 15% { opacity: 1; } 45%, 100% { left: 130%; opacity: 0; } }
+.pkm-pgd-gr-done { animation: pkmPgdGrPop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both !important; }
+@keyframes pkmPgdGrPop { 0% { transform: scale(1); } 50% { transform: scale(1.14); } 100% { transform: scale(1); } }
+.pkm-pgd-gr-name { margin: 2px 0 0; font-size: 14px; color: #E6ECF7; } .pkm-pgd-gr-name b { font-family: 'Sora', sans-serif; color: #FFF; }
+.pkm-pgd-gr-rule { margin: 0; font-size: 12px; line-height: 1.4; color: #9AA8C3; }
+.pkm-pgd-gr-why { margin: 0; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 12.5px; line-height: 1.45; color: #DDE5F5; }
+.pkm-pgd-psa { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: baseline; font-size: 12.5px; }
+.pkm-pgd-psa span { color: #9AA8C3; font-weight: 700; } .pkm-pgd-psa b { font-weight: 800; } .pkm-pgd-psa em { grid-column: 2; font-style: normal; font-size: 11.5px; color: #9AA8C3; }
+.pkm-pgd-psa-ok { color: #86EFAC; } .pkm-pgd-psa-ko { color: #FCA5A5; }
+.pkm-pgd-subs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pkm-pgd-sub { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; border-radius: 12px; border: 1px solid #2A3A5C; background: #121C33; font-size: 10.5px; font-weight: 700; color: #9AA8C3; }
+.pkm-pgd-sub b { font-family: 'Sora', sans-serif; font-size: 17px; color: #FFF; }
+.pkm-pgd-sub-top b { color: #FFD60A; } .pkm-pgd-sub-low { border-color: #F59E0B; background: rgba(245, 158, 11, 0.12); } .pkm-pgd-sub-low b { color: #FBBF24; }
+.pkm-pgd-exps { display: flex; gap: 6px; }
+.pkm-pgd-exp { flex: 1; min-width: 0; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 6px; align-items: center; padding: 5px 9px; border-radius: 14px; background: rgba(47, 123, 224, 0.14); border: 1px solid rgba(47, 123, 224, 0.4); font-size: 10.5px; font-weight: 700; color: #BFD5F5; }
+.pkm-pgd-exp i { grid-row: span 2; width: 16px; height: 16px; border-radius: 8px; background: radial-gradient(circle at 50% 35%, #BFD5F5 30%, transparent 32%), radial-gradient(circle at 50% 105%, #BFD5F5 45%, transparent 47%); }
+.pkm-pgd-exp span { white-space: nowrap; font-size: 10px; } .pkm-pgd-exp b { font-family: 'Sora', sans-serif; font-size: 15px; line-height: 1.1; color: #FFF; }
+.pkm-pgd-chs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: #7D8BA8; font-weight: 700; }
+.pkm-pgd-ch { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #C9D3EA; }
+.pkm-pgd-ch b { color: #FFF; } .pkm-pgd-ch-on { background: color-mix(in srgb, var(--co) 30%, transparent); color: #FFF; }
+@media (max-width: 360px) { .pkm-pgd-gr-note { min-width: 72px; height: 72px; } .pkm-pgd-gr-note b { font-size: 32px; } .pkm-pgd-gr .pkm-pgd-co-logo { width: 58px; height: 34px; } }
+@media (prefers-reduced-motion: reduce) { .pkm-pgd-gr, .pkm-pgd-gr-note, .pkm-pgd-gr-shine, .pkm-pgd-gr-done { animation: none !important; } }
+html.pkm-calm .pkm-pgd-gr, html.pkm-calm .pkm-pgd-gr-note, html.pkm-calm .pkm-pgd-gr-shine { animation: none; }
 @media (prefers-reduced-motion: reduce) { .pkm-pgd-res > *, .pkm-pgd-gauge-fg, .pkm-pgd-ring-fg, .pkm-pgd-gauge-n b, .pkm-pgd-medal::after, .pkm-pgd-shutter-go, .pkm-pgd-shutter-ask, .pkm-pgcam-ok, .pkm-pgd-frz::after, .pkm-pgd-dots b, .pkm-pgd-laser { animation: none !important; } }
 html.pkm-calm .pkm-pgd-res > *, html.pkm-calm .pkm-pgd-gauge-fg, html.pkm-calm .pkm-pgd-ring-fg { animation: none; }
 
@@ -5482,6 +5530,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=bdf09ade"></script>
+<script src="app.js?v=56d16935"></script>
 </body>
 </html>
