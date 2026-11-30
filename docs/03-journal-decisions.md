@@ -6,6 +6,14 @@
 
 ---
 
+## 2026-11-30 — Scan : le prix monte jusqu'à la cote, avec un son d'argent
+
+- **Demande** (porteur, 2026-11-30) : quand le scan trouve la carte, « une animation avec le prix de la carte qui monte et qui arrive au prix du marché, avec un son d'argent en fond, pour vraiment donner l'impression que chaque carte vaut de l'argent ».
+- **Fait** : dans la fiche de la carte reconnue, la valeur part de 0 € et monte jusqu'à la valeur Cardmarket (vite au début, de plus en plus lentement à la fin), écrite en or ; à l'arrivée, la valeur grossit un instant, l'encadré s'illumine, des pièces « € » jaillissent et le téléphone vibre brièvement. Durée selon la valeur : 1,2 s pour quelques euros, jusqu'à 2,4 s pour une carte chère.
+- **Son** (synthétisé, aucun fichier) : des pièces tintent au rythme du compteur, puis le tiroir-caisse (« ka-ching ») à l'arrivée ; plus la carte vaut cher, plus il y a de pièces. Trois sons au choix : **« Caisse » par défaut**, « Compteur » et « Jackpot » pour essai (`?soncash=2` ou `3`, `0` pour aucun). Coupé avec Réglages › Sons.
+- Changement d'état ou de langue dans la fiche : la valeur glisse vers la nouvelle en 0,45 s, sans son. Carte sans cote : rien. Mouvement réduit : valeur tout de suite, son seul. Cache v324.
+- **Choix du porteur attendu** sur le son (n° 1 en attendant).
+
 ## 2026-11-30 — Pré-gradation moins sévère sur les cartes neuves (poussière), « Note 6 : 43 % », mention « estimation »
 
 - **Demande** (porteur, 2026-11-30) : « une carte sortie de booster, sur fond noir, obtient 5 […] dès qu'il voit une poussière il descend la note » ; la plupart des cartes seront neuves (8,5 à 10), c'est là qu'il faut être précis ; rappeler que ce n'est qu'une estimation ; chances écrites « note 6 : 43 % ».

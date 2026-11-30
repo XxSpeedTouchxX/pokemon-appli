@@ -43,6 +43,21 @@ const txt = (await sheet.innerText()).replace(/\s+/g, ' ');
 ok('fiche directe : ' + txt.slice(0, 90) + '…', /Zekrom/.test(txt) && /TG05/.test(txt) && (await page.locator('section[aria-label="C’est laquelle ?"]').count()) === 0);
 ok('carte affichée en grand', await sheet.locator('.pkm-scan-card img').evaluate(i => i.getBoundingClientRect().width >= 150));
 ok('valeur Cardmarket affichée', /Valeur Cardmarket/.test(txt) && /€|Pas encore de cote/.test(txt));
+// Prix qui monte (2026-11-30, porteur) : la valeur part de 0 €, monte en or jusqu'à la valeur Cardmarket, puis éclat et
+// pièces « € » qui jaillissent.
+{
+  const num = t => Number(String(t || '').replace(/[^\d,]/g, '').replace(',', '.')) || 0;
+  const target = await page.evaluate(() => Number((document.querySelector('.pkm-scan-val') || {}).getAttribute?.('data-v')) || 0);
+  const seen = [], t1 = Date.now(); let gold = false, coins = 0, paid = false;
+  while (Date.now() - t1 < 3200) {
+    const st = await page.evaluate(() => { const e = document.querySelector('.pkm-scan-val'), b = document.querySelector('.pkm-scan-valbox'); return { t: e ? e.textContent : '', gold: !!(b && b.classList.contains('pkm-scan-counting')), paid: !!(b && b.classList.contains('pkm-scan-paid')), coins: document.querySelectorAll('.pkm-cash-coin').length }; });
+    seen.push(num(st.t)); gold = gold || st.gold; paid = paid || st.paid; coins = Math.max(coins, st.coins);
+    await page.waitForTimeout(60);
+  }
+  const rising = seen.every((v, i) => !i || v >= seen[i - 1] - 0.001), last = seen[seen.length - 1];
+  ok('prix qui monte : ' + seen.filter((v, i) => i % 6 === 0).map(v => v.toFixed(2)).join(' → ') + ' (cote ' + target + ' €)', target > 0 && seen[0] < target * 0.5 && rising && Math.abs(last - target) < 0.006 && new Set(seen).size >= 5);
+  ok('valeur en or pendant la montée, puis éclat et pièces « € » (' + coins + ')', gold && paid && coins >= 8);
+}
 const conds = sheet.locator('[aria-label="État"] button');
 ok('6 états illustrés : ' + (await conds.allInnerTexts()).map(t => t.split('\n')[0]).join(', '), (await conds.count()) === 6 && (await conds.locator('img').count()) === 6);
 const val = async () => (await sheet.locator('section[aria-label="Valeur de la carte"]').innerText()).replace(/\s+/g, ' ');

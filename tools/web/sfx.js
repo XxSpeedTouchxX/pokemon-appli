@@ -1019,6 +1019,51 @@
       if (ac && x) sfxSchedule(ac, ac.destination, phase === 'open' ? 'cho' : 'chs', x.id, ac.currentTime + 0.01, n);
     } catch (e) { /* son indisponible */ }
   };
+  // Prix qui monte au scan (scan.js, SCAN.cash ; 2026-11-30, porteur : « un son d'argent en fond pour vraiment donner
+  // l'impression que chaque carte vaut de l'argent »). Pendant la montée du prix (dur secondes, après delay), des pièces
+  // tintent au rythme du compteur (serrées au départ, espacées à l'arrivée), puis le tiroir-caisse : « ka » (tiroir qui
+  // s'ouvre) et « ching » (sonnette). Plus la carte vaut cher, plus il y a de pièces. Trois sons au choix (?soncash=1 à
+  // 3 pour essai, 0 pour aucun) ; « Caisse » par défaut.
+  const sfxCashTimes = (t0, dur, k) => Array.from({ length: k }, (_, i) => t0 + dur * (1 - Math.pow(1 - (i + 0.5) / k, 1 / 3.2)));
+  const sfxKaChing = (ac, out, T, vol) => {
+    sfxHiss(ac, out, T - 0.07, 0.09, vol * 0.5, 'bandpass', 1800, 700, 0.9, 0.002);
+    sfxTone(ac, out, 'square', 900, T - 0.06, 0.018, vol * 0.12, 0.001, 500);
+    sfxThump(ac, out, T, vol * 0.9, 170, 65, 0.2);
+    sfxBell(ac, out, 2637, T + 0.025, 1.5, vol * 0.55, [1, 2.0, 3.01, 4.17], [1, 0.32, 0.16, 0.07]);
+    sfxBell(ac, out, 3520, T + 0.085, 1.3, vol * 0.4, [1, 2.0, 3.01], [1, 0.28, 0.12]);
+  };
+  const SFX_CASH = [
+    { id: 'caisse', name: 'Caisse', desc: 'Pièces qui tintent pendant la montée, puis le tiroir-caisse',
+      play: (ac, out, t0, dur, k) => {
+        sfxCashTimes(t0, dur, k).forEach((t, i) => { const w = ((i * 104729) % 89) / 89; sfxBell(ac, out, 3000 + w * 1700, t, 0.2, 0.05 + 0.03 * w, [1, 1.53, 2.37], [1, 0.45, 0.2]); });
+        sfxHiss(ac, out, t0, dur * 0.85, 0.015, 'highpass', 6000, 0, 0.7, dur * 0.3);
+        sfxKaChing(ac, out, t0 + dur, 0.5);
+      } },
+    { id: 'compteur', name: 'Compteur', desc: 'Petits clics de compteur, puis une sonnette claire',
+      play: (ac, out, t0, dur, k) => {
+        sfxCashTimes(t0, dur, Math.round(k * 1.6)).forEach(t => sfxTone(ac, out, 'square', 2200, t, 0.012, 0.05, 0.001, 1400));
+        sfxBell(ac, out, 2093, t0 + dur, 1.4, 0.3, [1, 2.0, 3.01], [1, 0.3, 0.12]);
+        sfxBell(ac, out, 2637, t0 + dur + 0.1, 1.4, 0.26, [1, 2.0, 3.01], [1, 0.3, 0.12]);
+      } },
+    { id: 'jackpot', name: 'Jackpot', desc: 'Pièces et note qui monte, tiroir-caisse et pluie de pièces',
+      play: (ac, out, t0, dur, k) => {
+        sfxTone(ac, out, 'triangle', 330, t0, dur, 0.05, dur * 0.4, 1320);
+        sfxCashTimes(t0, dur, k).forEach((t, i) => { const w = ((i * 7919) % 97) / 97; sfxBell(ac, out, 2900 + w * 1900, t, 0.22, 0.05 + 0.03 * w, [1, 1.53, 2.37], [1, 0.45, 0.2]); });
+        sfxKaChing(ac, out, t0 + dur, 0.5);
+        sfxCoins(ac, out, t0 + dur + 0.12, t0 + dur + 0.9, 14, 0.035);
+        [60, 64, 67, 72].forEach((n, i) => sfxTone(ac, out, 'sine', sfxHz(n + 12), t0 + dur + 0.1 + i * 0.07, 0.6, 0.06, 0.004));
+      } }
+  ];
+  const SFX_CASH_DEFAULT = 'caisse';
+  sfxProto.sfxCash = function (value, dur, delay) {
+    try {
+      if (sfxMuted()) return;
+      const ac = sfxCtx(), x = sfxPick('soncash', '', SFX_CASH, SFX_CASH_DEFAULT);
+      if (!ac || !x) return;
+      const k = Math.max(6, Math.min(24, Math.round(7 + 5 * Math.log10(1 + (Number(value) || 0)))));
+      x.play(ac, sfxBus(ac, ac.destination, 0.9), ac.currentTime + 0.02 + (delay || 0), Math.max(0.3, dur || 1.2), k);
+    } catch (e) { /* son indisponible */ }
+  };
   // Perte de PK (pa.js, pkFlyLoss).
   sfxProto.sfxLoss = function () {
     try { if (sfxMuted()) return; const ac = sfxCtx(); if (ac) sfxSchedule(ac, ac.destination, 'loss', '', ac.currentTime + 0.02); } catch (e) { /* son indisponible */ }

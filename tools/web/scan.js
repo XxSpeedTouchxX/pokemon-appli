@@ -709,6 +709,11 @@
     r.big = raw ? this.eur(unit) : p && p.dup ? 'Cote à confirmer' : 'Pas encore de cote';
     r.bigSub = !raw ? (p && p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : prix non compté' : 'Cardmarket ne la cote pas encore') : (sealed ? lang : copyLabel(p, cond) + (lang === 'JP' ? ', JP' : '')) + ' · ' + Math.round(coef * 100) + ' % de la cote (' + this.eur(raw) + ')'
       + (q > 1 ? ' · ×' + q + ' = ' + this.eur(unit * q) : '');
+    // Animation du prix (2026-11-30, porteur) : valeur d'un exemplaire et carte, lues par SCAN.cash après l'affichage.
+    r.bigNum = raw ? Math.round(unit * 100) / 100 : 0;
+    r.bigKey = s.scanPid || '';
+    // Première image de la fiche : 0 € (SCAN.cash fait monter le prix juste après, sans éclair de la valeur finale).
+    if (raw && s.scanPid !== SCAN.cashK && !cashStill()) r.big = this.eur(0);
     r.saveLabel = q > 1 ? 'Ajouter ' + q + ' exemplaires à ma collection' : 'Ajouter à ma collection';
     return r;
   };
@@ -725,9 +730,69 @@
     this.setState({ scanPid: null, scanCands: [], scanEv: null, scanMsg: '', scanAdded: (s.scanAdded || 0) + 1,
       scanPhase: s.scanMode === 'sealed' ? s.scanPhase : SCAN_PANELS[SCAN.back] ? SCAN.back : 'live' });
   };
+  // Prix qui monte (2026-11-30, porteur : « une animation avec le prix de la carte qui monte et qui arrive au prix du
+  // marché avec un son d'argent en fond, pour vraiment donner l'impression que chaque carte vaut de l'argent »). Fiche
+  // d'une carte reconnue : la valeur part de 0 € et monte jusqu'à la valeur Cardmarket (vite, puis de plus en plus
+  // lentement), en or ; pièces qui tintent pendant la montée et tiroir-caisse à l'arrivée (sfx.js, sfxCash) ; à
+  // l'arrivée, la valeur grossit, s'illumine et des pièces « € » jaillissent, petite vibration. Durée selon la valeur
+  // (1,2 s pour quelques euros, 2,4 s au plus). Nouvel état ou langue : la valeur glisse vers la nouvelle en 0,45 s, sans
+  // son. Mouvement réduit : valeur tout de suite, son seul. Rien pour une carte sans cote.
+  const cashStill = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('pkm-calm'); } catch (e) { return true; } };
+  SCAN.cashBurst = function (box) {
+    const n = 12;
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('span'), a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.27 + (((i * 7919) % 13) / 13 - 0.5) * 0.2;
+      const d = 62 + ((i * 104729) % 40);
+      c.className = 'pkm-cash-coin'; c.setAttribute('aria-hidden', 'true'); c.textContent = '€';
+      c.style.setProperty('--dx', Math.round(Math.cos(a) * d * 1.5) + 'px');
+      c.style.setProperty('--dy', Math.round(Math.sin(a) * d) + 'px');
+      c.style.setProperty('--r', Math.round((((i * 31) % 17) - 8) * 22) + 'deg');
+      c.style.animationDelay = (i % 4) * 30 + 'ms';
+      box.appendChild(c);
+      setTimeout(() => c.remove(), 1300);
+    }
+  };
+  SCAN.cash = function (inst) {
+    const el = document.querySelector('.pkm-scan-val');
+    if (!el) { SCAN.cashK = ''; SCAN.cashRun = null; return; }
+    const k = el.getAttribute('data-k') || '', v = Number(el.getAttribute('data-v')) || 0;
+    if (k === SCAN.cashK && v === SCAN.cashV) return;
+    const first = k !== SCAN.cashK, from = first ? 0 : SCAN.cashShown || 0;
+    SCAN.cashK = k; SCAN.cashV = v;
+    if (!k || v <= 0) { SCAN.cashRun = null; SCAN.cashShown = 0; return; }
+    const box = el.closest('.pkm-scan-valbox') || el.parentElement, final = inst.eur(v);
+    const run = SCAN.cashRun = {};
+    if (cashStill()) { SCAN.cashShown = v; if (first && inst.sfxCash) inst.sfxCash(v, 0.3, 0); return; }
+    const D = first ? Math.min(2.4, 1.2 + Math.log10(1 + v) * 0.4) * 1000 : 450, wait = first ? 260 : 0;
+    if (first) {
+      el.textContent = inst.eur(0); SCAN.cashShown = 0;
+      box.classList.remove('pkm-scan-paid'); box.classList.add('pkm-scan-counting');
+      if (inst.sfxCash) inst.sfxCash(v, D / 1000, wait / 1000);
+    }
+    const go = () => {
+      const t0 = performance.now();
+      const step = t => {
+        if (SCAN.cashRun !== run) return;
+        const e = document.querySelector('.pkm-scan-val');
+        if (!e) return;
+        const x = Math.min(1, (t - t0) / D), y = 1 - Math.pow(1 - x, first ? 3.2 : 2), n = from + (v - from) * y;
+        SCAN.cashShown = n;
+        if (x < 1) { e.textContent = inst.eur(n); requestAnimationFrame(step); return; }
+        e.textContent = final;
+        if (!first) return;
+        const b = e.closest('.pkm-scan-valbox') || box;
+        b.classList.remove('pkm-scan-counting'); void b.offsetWidth; b.classList.add('pkm-scan-paid');
+        SCAN.cashBurst(b);
+        try { if (navigator.vibrate) navigator.vibrate([18, 40, 26]); } catch (err) { /* pas de vibreur */ }
+        setTimeout(() => b.classList.remove('pkm-scan-paid'), 1600);
+      };
+      requestAnimationFrame(step);
+    };
+    if (wait) setTimeout(go, wait); else go();
+  };
   const baseScanRender = scanProto.renderVals;
   scanProto.renderVals = function () {
     const r = baseScanRender.call(this);
-    setTimeout(() => SCAN.sync(this), 0);
+    setTimeout(() => { SCAN.sync(this); SCAN.cash(this); }, 0);
     return r;
   };
