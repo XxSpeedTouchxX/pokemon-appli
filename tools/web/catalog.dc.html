@@ -2904,7 +2904,7 @@ PKCOUNTER
 <div class="pkm-pgd-rowhd"><h3 class="pkm-pgd-h">Où sont les défauts</h3><span class="pkm-pgd-segs"><sc-for list="{{ pgr.defTabs }}" as="pgd" hint-placeholder-count="2"><button type="button" onClick="{{ pgd.pick }}" class="{{ pgd.cls }}">{{ pgd.label }}</button></sc-for></span></div>
 <sc-if value="{{ pgr.hasThumb }}" hint-placeholder-val="{{ true }}">
 <div class="pkm-pgd-defects"><span class="pkm-pgd-defimg"><img src="{{ pgr.thumb }}" alt="Photo analysée"><sc-for list="{{ pgr.marks }}" as="pgm" hint-placeholder-count="2"><i class="{{ pgm.cls }}" style="{{ pgm.style }}"></i></sc-for></span>
-<span class="pkm-pgd-legend"><span><i class="pkm-pgd-dot pkm-pgd-dot-w"></i>Coin ou bord à surveiller</span><span><i class="pkm-pgd-dot pkm-pgd-dot-r"></i>Défaut net</span><span><i class="pkm-pgd-dot pkm-pgd-dot-s"></i>Marque claire sur la surface</span></span></div>
+<span class="pkm-pgd-legend"><span><i class="pkm-pgd-dot pkm-pgd-dot-w"></i>Coin ou bord à surveiller</span><span><i class="pkm-pgd-dot pkm-pgd-dot-r"></i>Défaut net</span><span><i class="pkm-pgd-dot pkm-pgd-dot-s"></i>Marque sur la surface (tache, rayure, pli)</span></span></div>
 <span class="pkm-pgd-tag">Les 4 coins, agrandis</span>
 <div class="pkm-pgd-zooms"><sc-for list="{{ pgr.zooms }}" as="pgz" hint-placeholder-count="4"><span class="pkm-pgd-zoom" style="{{ pgz.style }}" aria-label="{{ pgz.name }}"><b>{{ pgz.label }}</b></span></sc-for></div>
 </sc-if>

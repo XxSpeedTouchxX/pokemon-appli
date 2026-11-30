@@ -56,7 +56,7 @@
   pgProto.pgOpen = function () {
     const q = this.pgQuota();
     if (q.locked && typeof this.dpLock === 'function') { this.dpLock('pg'); return; }
-    PG.shots = {}; PG.thumbs = {}; PG.raw = null; PG.warm();
+    PG.shots = {}; PG.pads = {}; PG.thumbs = {}; PG.raw = null; PG.warm();
     this.push('pregrade', Object.assign({ pgStep: q.empty ? 'intro' : 'front', pgSel: -1 }, PG_FRESH));
   };
   pgProto.pgStart = function () {
@@ -65,7 +65,7 @@
     // qui a tout utilisé garde le simple message.
     if (q.locked && typeof this.dpLock === 'function') { this.dpLock('pg'); return; }
     if (q.empty) { this.setState({ toast: q.text }); return; }
-    PG.shots = {}; PG.thumbs = {}; PG.raw = null; PG.warm();
+    PG.shots = {}; PG.pads = {}; PG.thumbs = {}; PG.raw = null; PG.warm();
     this.navSlide('fwd', Object.assign({ pgStep: 'front', pgSel: -1 }, PG_FRESH));
   };
 
@@ -229,8 +229,9 @@
     }
     if (!f.found) return { err: 'Les bords de la carte ne se voient pas bien : utilise un fond sombre et uni, bien différent du bord de la carte.' };
     if (!f.ratioOk) return { err: 'La carte paraît déformée (photo de biais ?) : tiens le téléphone bien parallèle à la carte.' };
-    const card = PGCore.crop(img, f, PG_W, PG_H);
-    return { card: card };
+    // Carte et marge de 24 px autour (le fond de la photo) : les coins et les bords sont mesurés contre ce vrai fond.
+    const cp = PGCore.cropPad(img, f, PG_W, PG_H, 24);
+    return { card: cp.card, pad: { pad: cp.pad, p: cp.p } };
   };
   pgProto.pgTake = function (c, rect, step, imported) {
     if (PG.busy) return;
@@ -259,7 +260,7 @@
         try { if (navigator.vibrate) navigator.vibrate([30, 40, 30]); } catch (e) { /* sans vibreur */ }
         return;
       }
-      PG.shots[step] = prep.card;
+      PG.shots[step] = prep.card; (PG.pads = PG.pads || {})[step] = prep.pad;
       if (step === 'front') { try { PG.raw = PG.rawCopy(c, rect); } catch (e) { PG.raw = null; } }
       PG.thumbs[step] = pgThumb(prep.card, 360).url;
       // Un reflet ne bloque pas la photo : il baisse la fiabilité de l'estimation.
@@ -343,8 +344,13 @@
   };
   // Analyse étape par étape (2026-11-14, porteur : « analyse plus approfondie avec une animation de temps de
   // réflexion ») : chaque mesure est faite à son tour et son résultat s'affiche ; 0,65 s au moins par étape.
-  const PG_ANA = [['Recadrage des photos', 'both'], ['Centrage du recto', 'f'], ['Centrage du verso', 'b'], ['Les 8 coins', 'both'],
-    ['Les 8 bords', 'both'], ['Surface du recto', 'f'], ['Surface du verso', 'b'], ['Reconnaissance de la carte', 'f'], ['Notes probables PSA, PCA et CCC', 'both']];
+  // Historique : l'essentiel de chaque mesure (coins, bords, repères sur la photo, marques de surface), sans les profils.
+  const pgWearLite = w => ({ light: w.light, marks: (w.marks || []).map(m => ({ kind: m.kind, x: +m.x.toFixed(3), y: +m.y.toFixed(3), score: m.score })),
+    corners: w.corners.map(c => ({ name: c.name, score: c.score, white: c.white, gone: c.gone, light: c.light, unread: c.unread })),
+    edges: w.edges.map(c => ({ name: c.name, score: c.score, len: c.len, gone: c.gone, light: c.light, unread: c.unread })) });
+  const pgDefLite = d => ({ kind: d.kind, x: +d.x.toFixed(3), y: +d.y.toFixed(3), d: d.d, len: d.len, dark: d.dark });
+  const PG_ANA = [['Recadrage des photos', 'both'], ['Centrage du recto', 'f'], ['Centrage du verso', 'b'], ['Les coins, recto et verso', 'both'],
+    ['Les bords, recto et verso', 'both'], ['Surface du recto', 'f'], ['Surface du verso', 'b'], ['Reconnaissance de la carte', 'f'], ['Notes probables PSA, PCA et CCC', 'both']];
   const PG_STEP_MS = 650;
   pgProto.pgAnalyse = function () {
     const F = PG.shots.front, B = PG.shots.back, out = [], fc = {}, bc = {};
@@ -352,15 +358,16 @@
     const fmt = v => (v === null || v === undefined ? '—' : Math.round(v) + '/' + (100 - Math.round(v)));
     const cenTxt = c => (c && c.ok ? fmt(c.lr) + ' · ' + fmt(c.tb) : 'Bord peu visible : non mesuré');
     const bad = (list, what) => { const n = list.filter(x => x.score < 9.5).length; return n ? n + ' ' + what + (n > 1 ? 's' : '') + ' à surveiller' : 'Aucun défaut repéré'; };
-    const surfTxt = f => (f.readable < 0.3 ? 'Lecture peu sûre sur cette carte' : f.count ? f.count + (f.count > 1 ? ' marques claires' : ' marque claire') : 'Aucune marque repérée');
+    const surfTxt = f => (f.readable < 0.3 ? 'Lecture peu sûre sur cette carte' : f.count ? f.count + (f.count > 1 ? ' marques repérées' : ' marque repérée') : 'Aucune marque repérée');
     const steps = [
       () => { fc.sharp = PGCore.sharpness(F); bc.sharp = PGCore.sharpness(B); fc.glare = PGCore.glare(F); bc.glare = PGCore.glare(B); return 'Recto et verso redressés' + (fc.glare.part >= 0.004 || bc.glare.part >= 0.004 ? ' · reflet repéré' : ''); },
       () => { fc.centering = PGCore.centering(F); return cenTxt(fc.centering); },
       () => { bc.centering = PGCore.centering(B); return cenTxt(bc.centering); },
-      () => { fc.wear = PGCore.wear(F, fc.centering); bc.wear = PGCore.wear(B, bc.centering); return bad(fc.wear.corners.concat(bc.wear.corners), 'coin'); },
-      () => bad(fc.wear.edges.concat(bc.wear.edges), 'bord'),
+      // Coins et bords : chacun est vu au recto et au verso (verso retourné) ; le plus abîmé des deux compte.
+      () => { const pd = PG.pads || {}; fc.wear = PGCore.wear(F, fc.centering, pd.front); bc.wear = PGCore.wear(B, bc.centering, pd.back); return bad(PGCore.physical(fc, bc, 'corners'), 'coin'); },
+      () => bad(PGCore.physical(fc, bc, 'edges'), 'bord'),
       () => { fc.surface = PGCore.surface(F); return surfTxt(fc.surface); },
-      () => { bc.surface = PGCore.surface(B); return surfTxt(bc.surface); },
+      () => { bc.surface = PGCore.surface(B, { back: true }); return surfTxt(bc.surface); },
       () => { const cv = document.createElement('canvas'); cv.width = F.width; cv.height = F.height; cv.getContext('2d').putImageData(new ImageData(F.data, F.width, F.height), 0, 0);
         return PG.identify(cv, PG.raw).then(r => { idn = r; const p = r.id ? TCG.item(r.id) : null; return p ? p.name + ' · ' + p.setName : 'À choisir juste après'; }); },
       () => { G = PGCore.grade(fc, bc); C = PGCore.companies(G, fc, bc); return 'Note probable : ' + pgFr(G.grade) + ' sur 10'; }
@@ -374,7 +381,8 @@
         best: { PSA: C.PSA.best.key, PCA: C.PCA.best.key, CCC: C.CCC.best.key },
         dist: { PSA: C.PSA.map(x => [x.key, +x.p.toFixed(4)]), PCA: C.PCA.map(x => [x.key, +x.p.toFixed(4)]), CCC: C.CCC.map(x => [x.key, +x.p.toFixed(4)]) },
         cen: { f: [fc.centering.lr, fc.centering.tb], b: [bc.centering.lr, bc.centering.tb] },
-        wear: { f: fc.wear, b: bc.wear }, defects: { f: fc.surface.defects.slice(0, 6), b: bc.surface.defects.slice(0, 6) },
+        wear: { f: pgWearLite(fc.wear), b: pgWearLite(bc.wear) }, defects: { f: fc.surface.defects.slice(0, 6).map(pgDefLite), b: bc.surface.defects.slice(0, 6).map(pgDefLite) },
+        phys: { corners: G.corners.map(c => ({ name: c.name, score: c.score, side: c.side })), edges: G.edges.map(c => ({ name: c.name, score: c.score, side: c.side })) },
         light: fc.wear.light || bc.wear.light, real: null
       };
       const hist = [entry].concat(this.st().pgHist || []).slice(0, 30);
@@ -481,7 +489,7 @@
       r.importPhoto = () => { const el = document.getElementById('pkm-pgd-file'); if (el) { el.value = ''; el.click(); } };
       r.onFile = e => this.pgFile(e);
       r.tips = [['Sans étui ni sleeve', 'tip-sleeve'], ['À plat, fond sombre', 'tip-flat'], ['Lumière douce, sans reflet', 'tip-light'], ['Téléphone parallèle', 'tip-phone']].map(([t, k]) => ({ text: t, cls: 'pkm-pgd-tip pkm-pgd-' + k }));
-      r.redo = () => { PG.shots = {}; PG.thumbs = {}; this.navSlide('back', { pgStep: 'front', pgMsg: '', pgFreeze: null, pgChecks: null }); };
+      r.redo = () => { PG.shots = {}; PG.pads = {}; PG.thumbs = {}; this.navSlide('back', { pgStep: 'front', pgMsg: '', pgFreeze: null, pgChecks: null }); };
       r.isBack = step === 'back';
       // Bouton de gauche : au verso, la vignette du recto (un appui le refait).
       r.sideLabel = r.isBack ? 'Refaire le recto' : 'Recto';
@@ -542,15 +550,19 @@
       state: 'État estimé : ' + PG_STATE_NAME[e.state], when: new Date(e.t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) });
     // Critères.
     const f = e.cen.f, b = e.cen.b, fmt = v => (v === null || v === undefined ? '—' : Math.round(v) + '/' + (100 - Math.round(v)));
-    const cornersAll = [].concat(e.wear.f.corners.map(c => Object.assign({ side: 'recto' }, c)), e.wear.b.corners.map(c => Object.assign({ side: 'verso' }, c)));
-    const edgesAll = [].concat(e.wear.f.edges.map(c => Object.assign({ side: 'recto' }, c)), e.wear.b.edges.map(c => Object.assign({ side: 'verso' }, c)));
+    // Coins et bords réels (2026-11-29) : un par coin et par bord de la carte, la face où il est le plus abîmé.
+    const cornersAll = e.phys ? e.phys.corners : [].concat(e.wear.f.corners.map(c => Object.assign({ side: 'recto' }, c)), e.wear.b.corners.map(c => Object.assign({ side: 'verso' }, c)));
+    const edgesAll = e.phys ? e.phys.edges : [].concat(e.wear.f.edges.map(c => Object.assign({ side: 'recto' }, c)), e.wear.b.edges.map(c => Object.assign({ side: 'verso' }, c)));
     const worst = (list, what) => { const bad = list.filter(c => c.score < 9.5).sort((a, z) => a.score - z.score); return bad.length ? (bad.length === 1 ? '1 ' + what + ' à surveiller' : bad.length + ' ' + what + 's à surveiller') + ' (' + bad[0].side + ', ' + bad[0].name + ')' : 'Aucun défaut repéré'; };
-    const surfN = (e.defects.f || []).length + (e.defects.b || []).length;
+    const surfAll = (e.defects.f || []).concat(e.defects.b || []), surfN = surfAll.length;
+    const KIND_PL = { tache: 'taches', rayure: 'rayures', 'éraflure': 'éraflures', pli: 'plis' };
+    const kinds = Object.keys(KIND_PL).map(k => { const c = surfAll.filter(d => d.kind === k).length; return c ? c + ' ' + (c > 1 ? KIND_PL[k] : k) : ''; }).filter(Boolean);
+    const surfTxt = surfN ? (kinds.length ? kinds.join(', ').replace(/, ([^,]*)$/, ' et $1') : surfN + ' marque' + (surfN > 1 ? 's' : '')) + (surfN > 1 ? ' repérées' : ' repérée') : 'Aucune marque repérée';
     const detail = {
       centering: e.subs.centering === null ? 'Non mesurable sur ces photos (bord peu visible)' : 'Recto ' + fmt(f[0]) + ' · ' + fmt(f[1]) + '\nVerso ' + fmt(b[0]) + ' · ' + fmt(b[1]),
       corners: (e.light ? 'Bord clair : blanchiment peu visible. ' : '') + worst(cornersAll, 'coin'),
       edges: worst(edgesAll, 'bord'),
-      surface: e.surfSure ? (surfN ? surfN + (surfN > 1 ? ' marques claires repérées' : ' marque claire repérée') : 'Aucune marque repérée') : 'Lecture peu sûre sur cette carte : vérifie-la à la lumière rasante'
+      surface: e.surfSure ? surfTxt + ' · contrôle à la lumière rasante conseillé' : 'Lecture peu sûre sur cette carte (dessin chargé) : vérifie-la à la lumière rasante'
     };
     o.crit = PG_CRIT.map(([k, label]) => {
       const v = k === 'surface' && !e.surfSure ? null : e.subs[k], rg = pgRing(v, 19);
@@ -564,9 +576,12 @@
     const wear = e.wear[side];
     const cornerPos = { 'haut gauche': [4, 3], 'haut droit': [96, 3], 'bas gauche': [4, 97], 'bas droit': [96, 97] };
     const edgePos = { haut: [50, 1.5], bas: [50, 98.5], gauche: [1.5, 50], droit: [98.5, 50] };
+    const mk = (x, y, sc) => ({ style: 'left: ' + (x * 100).toFixed(1) + '%; top: ' + (y * 100).toFixed(1) + '%', cls: 'pkm-pgd-mk ' + (sc < 8 ? 'pkm-pgd-mk-r' : 'pkm-pgd-mk-w') });
+    // Repères précis (entaille, blanchiment à l'endroit mesuré) ; anciennes analyses : milieu du coin ou du bord.
     o.marks = [].concat(
-      wear.corners.filter(c => c.score < 9.5).map(c => ({ style: 'left: ' + cornerPos[c.name][0] + '%; top: ' + cornerPos[c.name][1] + '%', cls: 'pkm-pgd-mk ' + (c.score < 8 ? 'pkm-pgd-mk-r' : 'pkm-pgd-mk-w') })),
-      wear.edges.filter(c => c.score < 9.5).map(c => ({ style: 'left: ' + edgePos[c.name][0] + '%; top: ' + edgePos[c.name][1] + '%', cls: 'pkm-pgd-mk ' + (c.score < 8 ? 'pkm-pgd-mk-r' : 'pkm-pgd-mk-w') })),
+      wear.marks ? wear.marks.map(m => mk(m.x, m.y, m.score)) : [].concat(
+        wear.corners.filter(c => c.score < 9.5).map(c => mk(cornerPos[c.name][0] / 100, cornerPos[c.name][1] / 100, c.score)),
+        wear.edges.filter(c => c.score < 9.5).map(c => mk(edgePos[c.name][0] / 100, edgePos[c.name][1] / 100, c.score))),
       (e.surfSure ? e.defects[side] || [] : []).map(d => ({ style: 'left: ' + (d.x * 100).toFixed(1) + '%; top: ' + (d.y * 100).toFixed(1) + '%', cls: 'pkm-pgd-mk pkm-pgd-mk-s' }))
     );
     o.zooms = wear.corners.map(c => ({ label: pgFr(c.score), style: 'background-image: url(' + (o.thumb || '') + '); background-position: ' + (/gauche/.test(c.name) ? '0' : '100') + '% ' + (/haut/.test(c.name) ? '0' : '100') + '%; border-color: ' + pgCol(c.score), name: c.name }));

@@ -6,6 +6,30 @@
 
 ---
 
+## 2026-11-30 — Pré-gradation : coins, bords et surface refaits et mesurés sur un banc d'essai
+
+- **Demande** (porteur, 2026-11-29) : « Sur l'outil de pré-gradation, je veux qu'il soit optimisé au max pour avoir une tendance la plus précise possible, même si la surface est difficilement vérifiable grâce à une photo recto-verso, mais je veux vraiment que tu m'optimises les critères de coin, bord et surface. »
+- **Banc d'essai** (`tools/web/e2e/bench-pregrade.mjs`, nouveau) : 48 vrais scans HD de cartes (déjà dans le dépôt pour le banc du scan), verso dessiné, défauts dessinés avec leur vérité au pixel près (coins effilochés ou écrasés, éclats et entailles des bords, rayures, éraflures, taches, plis ; visibilité de chaque défaut mesurée), puis photo simulée (perspective, flou, bruit, compression, reflet) et préparation comme dans l'app.
+- **Coins et bords** :
+  - contour de la carte mesuré au sous-pixel contre le vrai fond de la photo (marge de 24 px gardée autour de la carte, `cropPad`) ;
+  - blanchiment mesuré en millimètres, relié au contour, avec la couleur réelle du bord (bordure argentée ou en dégradé comprise) ; matière manquante seulement si le fond continue depuis l'extérieur ;
+  - **coin et bord réels** : chaque coin et chaque bord se voit au recto et au verso (verso retourné) ; c'est la face la plus abîmée qui compte ; critère = le coin (ou le bord) le plus abîmé, un demi-point de moins si 3 au moins sont touchés (barème de PSA) ;
+  - un blanchiment profond (0,9 mm) n'est plus pris pour un reflet ;
+  - repères à l'endroit exact du défaut sur la photo (avant : milieu du coin ou du bord).
+- **Surface** :
+  - départ d'une marque seulement sur un fond uni (une lettre ou un trait du dessin ne part pas), à 3 échelles ; croissance depuis le pic sur les pixels repérés (une rayure qui traverse un arc plus clair du verso ne déborde plus) ;
+  - contrôles : écart au fond, compacité (un mot imprimé est fait de traits), anneau uni autour d'une tache, une petite marque claire n'est plus prise pour un reflet ;
+  - rayure claire seulement (un trait sombre est imprimé), **pli** = trait clair doublé de son ombre ; taches claires et sombres, éraflures ;
+  - le verso est analysé comme un verso (`surface(…, { back: true })`).
+- **Mesures** (60 cartes, graine 2, ancien → nouveau moteur) :
+  - coins : écart moyen à la vérité 1,82 → **0,41** point ; coins propres jugés abîmés 11,9 % → **3 %**, coins abîmés manqués 15,3 % → **1 %** ;
+  - bords : 2,08 → **0,47** point ; bords abîmés manqués 74 % → **1,6 %** ;
+  - surface : fausses marques 2,56 → **0,47** par face, faces propres signalées 37,5 % → **18 %**, défauts visibles retrouvés 20 % → 16 % (beaucoup sont dans le dessin : une photo ne permet pas de trancher, la surface reste « à vérifier » quand la face est trop chargée) ;
+  - **note finale** : écart moyen 2,13 → **0,87** point, note à 1 point près 30 % → **82 %**.
+- **Écran** : détail des critères avec les coins et bords réels (« recto, haut gauche »), types de marques (« 2 taches et 1 rayure repérées »), légende « Marque sur la surface (tache, rayure, pli) », étapes « Les coins, recto et verso » et « Les bords, recto et verso » ; anciennes analyses de l'historique toujours lisibles.
+- **Écarté** : comparer la photo au visuel officiel de la carte (le meilleur moyen de lire la surface d'un dessin) : demanderait de charger les visuels de TCGdex dans l'app (autorisation du site à vérifier) ; à proposer plus tard si besoin.
+- **Code** : `pregrade-core.js` (coins, bords, surface, `physical`, `grade`), `pregrade.js` (marge de 24 px, verso, coins et bords réels, repères précis, historique allégé), `catalog.dc.html` (légende). **Tests** : `test_pregrade.mjs` (14), `e2e/t-pregrade.mjs` (65), `t-pgid`, `t-home`. Cache v319. **Réglage sur de vraies photos du porteur à faire.**
+
 ## 2026-11-29 — Scan : « Rechercher une carte à la main » ouvre « Toutes les séries » en glissant
 
 - **Demande** (porteur, même jour) : « Ok pour la transition recherche une carte à la main, mais j'aimerais que lorsque l'utilisateur clique dessus la transition soit faite de manière plus satisfaisante et moins brusque, comme quasiment toutes les animations de transition de l'appli. »

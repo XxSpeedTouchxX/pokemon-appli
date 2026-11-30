@@ -85,8 +85,9 @@ test('coins et bords : carte propre, coin blanchi, coin manquant, bord usé', ()
   const clean = cardOnly({}), c0 = P.centering(clean), w0 = P.wear(clean, c0);
   assert.ok(w0.corners.every(c => c.score === 10) && w0.edges.every(e => e.score >= 9.5), JSON.stringify(w0));
   assert.equal(w0.light, false);
-  // Coin bas gauche blanchi sur sa pointe.
-  const wh = paint(cardOnly({}), (x, y) => (x < 26 && y > 880 - 26 && x + (880 - y) < 34 ? [250, 248, 240] : null));
+  // Coin bas gauche blanchi sur sa pointe (sur la carte seulement : le fond reste visible autour de l'arrondi).
+  const inCard = (x, y) => { const rc = 630 * 0.05, ex = x < rc ? rc - x : x > 630 - rc ? x - (630 - rc) : 0, ey = y < rc ? rc - y : y > 880 - rc ? y - (880 - rc) : 0; return ex <= 0 || ey <= 0 || Math.hypot(ex + 0.5, ey + 0.5) <= rc; };
+  const wh = paint(cardOnly({}), (x, y) => (x < 26 && y > 880 - 26 && x + (880 - y) < 34 && inCard(x, y) ? [250, 248, 240] : null));
   const w1 = P.wear(wh, P.centering(wh)), bl = w1.corners.find(c => c.name === 'bas gauche');
   assert.ok(bl.score <= 8.5, 'coin blanchi : ' + bl.score + ' (' + bl.f.toFixed(3) + ')');
   assert.ok(w1.corners.filter(c => c.name !== 'bas gauche').every(c => c.score === 10));
@@ -107,16 +108,20 @@ test('surface : propre, rayure, frottement ; texte imprimé ignoré', () => {
   const s0 = P.surface(cardOnly({}));
   assert.equal(s0.score, 10, JSON.stringify(s0.defects));
   assert.ok(s0.readable > 0.2, 'part lisible ' + s0.readable.toFixed(2));
-  const scr = paint(cardOnly({}), (x, y) => (y >= 640 && y <= 641 && x > 150 && x < 300 ? [236, 236, 238] : null));
+  // Rayure en biais (un trait parfaitement horizontal ou vertical est pris pour un filet imprimé).
+  const scr = paint(cardOnly({}), (x, y) => (x > 150 && x < 300 && Math.abs(y - (630 + (x - 150) * 0.2)) < 1 ? [236, 236, 238] : null));
   const s1 = P.surface(scr);
   assert.ok(s1.defects.some(d => d.kind === 'rayure') && s1.score <= 9, JSON.stringify(s1.defects));
   const st = paint(cardOnly({}), (x, y) => (Math.hypot(x - 420, y - 700) < 7 ? [232, 228, 220] : null));
   const s2 = P.surface(st);
   assert.ok(s2.defects.some(d => d.kind === 'tache') && s2.score <= 9, JSON.stringify(s2.defects));
   assert.ok(Math.abs(s2.defects[0].x - 420 / 630) < 0.03 && Math.abs(s2.defects[0].y - 700 / 880) < 0.03, 'position de la tache');
-  // Symbole sombre isolé (impression) : pas un défaut.
-  const ink = paint(cardOnly({}), (x, y) => (Math.hypot(x - 420, y - 700) < 6 ? [30, 30, 34] : null));
-  assert.equal(P.surface(ink).score, 10, 'symbole imprimé');
+  // Tache sombre (salissure brune) : repérée elle aussi.
+  const ink = paint(cardOnly({}), (x, y) => (Math.hypot(x - 548, y - 700) < 9 ? [110, 96, 78] : null));
+  const s3 = P.surface(ink);
+  assert.ok(s3.defects.some(d => d.kind === 'tache' && d.dark) && s3.score <= 9, JSON.stringify(s3.defects));
+  // Lignes de texte imprimées (zone du bas) : jamais prises pour des rayures.
+  assert.ok(!s0.defects.length, 'texte imprimé');
 });
 
 test('analyse complète d\'une face en moins de 2 s', () => {

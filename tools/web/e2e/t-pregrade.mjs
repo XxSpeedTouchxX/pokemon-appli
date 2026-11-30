@@ -166,6 +166,11 @@ ok('notes par entreprise : PSA, PCA et CCC avec leurs barèmes', await page.loca
 ok('barème PSA écrit comme le porteur (ex. « Gem Mint », « Mint », « Near Mint »)', /Gem Mint|Mint|Near Mint|Excellent/.test(coTxt));
 ok('repères sur la photo : recto et verso', await page.locator('section[aria-label="Où sont les défauts"] .pkm-pgd-seg').count() === 2 && await vis('.pkm-pgd-defimg img'));
 ok('4 coins agrandis', await page.locator('.pkm-pgd-zoom').count() === 4);
+ok('coins et bords réels enregistrés : 4 coins et 4 bords, avec la face la plus abîmée', !!e1.phys && e1.phys.corners.length === 4 && e1.phys.edges.length === 4 && e1.phys.corners.every(c => ['recto', 'verso'].includes(c.side)));
+ok('repères précis enregistrés (coins et bords de chaque face)', Array.isArray(e1.wear.f.marks) && Array.isArray(e1.wear.b.marks));
+await page.locator('section[aria-label="Où sont les défauts"]').scrollIntoViewIfNeeded().catch(() => {});
+await page.waitForTimeout(300);
+await page.screenshot({ path: shot('pregrade-defauts.png') });
 ok('mention « pas une gradation officielle »', /pas une gradation officielle/.test(await txt('.pkm-pgd-legal')));
 
 // 3. Compteur du DropiPass consommé.

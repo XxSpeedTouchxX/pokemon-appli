@@ -157,130 +157,562 @@
       return 1;
     }
 
-    // ——— 3b. Coins et bords ———
-    // Le bord de la carte a une couleur connue (centrage). Blanchiment : pixel bien plus clair et moins coloré que le
-    // bord ; matière manquante : pixel de la couleur du fond là où la carte devrait être. Mesuré dans une bande le
-    // long du contour (coins arrondis : rayon 5 % de la largeur). Sur un bord blanc, argenté ou pailleté (bord doré des
-    // 30 ans), le blanchiment ne se distingue pas : seule la matière manquante compte, lecture marquée « peu sûre ».
-    const CORNER_F = [[0.004, 10], [0.012, 9.5], [0.025, 9], [0.045, 8.5], [0.07, 8], [0.1, 7], [0.15, 6], [0.22, 5], [0.32, 4], [0.45, 3], [Infinity, 2]];
-    const EDGE_F = [[0.006, 10], [0.015, 9.5], [0.03, 9], [0.05, 8.5], [0.08, 8], [0.12, 7], [0.18, 6], [0.26, 5], [0.36, 4], [0.5, 3], [Infinity, 2]];
-    const fromF = (f, table) => table.find(([t]) => f <= t)[1];
-    function wear(card, cen) {
-      const W = card.width, H = card.height, R = Math.round(W * 0.09);
-      const bc = cen.border, Lb = lum(bc[0], bc[1], bc[2]), Sb = sat(bc);
-      const light = Lb > 200 || Sb < 0.12 || (cen.noise || 0) > 16, band = clamp(Math.round(Math.min(cen.borderW * 0.6, W * 0.03)), 3, 40);
-      // Fond : pointes des 4 coins, hors de l'arrondi.
-      const tips = [];
+    // ——— 3b. Coins et bords (refaits le 2026-11-29, porteur : « optimise au max les critères de coin, bord et surface ») ———
+    // Mesures en millimètres sur la vraie carte (63 × 88 mm ; 750 px de large = 11,9 px/mm), sur l'image recadrée avec
+    // une marge de fond tout autour (cropPad ; sans marge, le fond est recréé d'après les pointes des coins) :
+    //  1. Contour réel de chaque bord au sous-pixel : appartenance à la carte d'un pixel = sa distance de couleur au
+    //     fond rapportée à celle du bord de la carte (0 fond, 1 carte, linéaire dans le mélange flou) ; droite ajustée
+    //     sur le contour (points aberrants écartés). Profil « propre » appris sur la photo : médiane des profils de
+    //     toutes les colonnes du bord (flou et netteté de cette photo-là) ; un défaut est un écart à ce profil.
+    //  2. Matière manquante (entaille, coin écrasé ou arrondi) : surface où la carte devrait être d'après le profil
+    //     propre et la forme du coin (arcs de rayon mesuré sur la photo, 2,5 à 3,3 mm), et où l'on voit le fond.
+    //  3. Blanchiment (carton blanc qui apparaît) : dans les 0,8 mm du contour, chaque pixel est comparé à la couleur
+    //     locale du bord (médiane le long du bord, sur ±30 px) et au blanc de la photo (pixels neutres les plus clairs) :
+    //     plus clair et, sur un bord coloré (jaune, bleu du verso…), moins coloré. Part de blanc de 0 à 1 par pixel,
+    //     couleur « démélangée » du fond près du contour. Un éclaircissement qui continue vers l'intérieur (reflet,
+    //     lumière) n'est pas compté. Bord trop clair pour voir le blanc (argenté, blanc) : face « claire », son
+    //     blanchiment n'est pas compté (seule la matière manquante l'est) ; bord pailleté (doré des 30 ans) : seuils
+    //     relevés.
+    //  4. Gravité : coin = blanchiment (mm²) + 3 × matière manquante (mm²) ; bord = longueur blanchie ou entaillée (mm)
+    //     + 4 × matière manquante (mm²) ; barèmes CORNER_T et EDGE_T (réglés sur le banc e2e/bench-pregrade.mjs).
+    const CORNER_T = [[0.03, 10], [0.1, 9.5], [0.25, 9], [0.5, 8.5], [0.9, 8], [1.6, 7], [2.8, 6], [4.5, 5], [7, 4], [11, 3], [Infinity, 2]];
+    const EDGE_T = [[0.3, 10], [0.8, 9.5], [1.6, 9], [3, 8.5], [5, 8], [9, 7], [15, 6], [24, 5], [36, 4], [Infinity, 3]];
+    const fromT = (v, table) => { for (const [lim, g] of table) if (v <= lim) return g; return table[table.length - 1][1]; };
+    const chroma = c => Math.hypot(c[0] - c[1], (c[0] + c[1]) / 2 - c[2]);
+    const line_of = E => ({ a: +E.line.a.toFixed(2), k: +E.line.k.toFixed(5) });
+    const CORNER_NAMES = ['haut gauche', 'haut droit', 'bas gauche', 'bas droit'], EDGE_NAMES = ['haut', 'bas', 'gauche', 'droit'];
+    // Image recadrée avec une marge p de fond (pour voir le contour de la carte) : { pad, p, card }.
+    function cropPad(img, box, W, H, p) {
+      const PWd = W + 2 * p, PHt = H + 2 * p, sx = box.w / W, sy = box.h / H;
+      const big = crop(img, { x: box.x - p * sx, y: box.y - p * sy, w: PWd * sx, h: PHt * sy }, PWd, PHt);
+      return { pad: big, p: p, card: unpad(big, p, W, H) };
+    }
+    function unpad(P, p, W, H) {
+      const out = new Uint8ClampedArray(W * H * 4);
+      for (let y = 0; y < H; y++) out.set(P.data.subarray(((y + p) * P.width + p) * 4, ((y + p) * P.width + p + W) * 4), y * W * 4);
+      return { data: out, width: W, height: H };
+    }
+    // Sans marge : fond recréé (médiane des pointes des 4 coins, hors de l'arrondi).
+    function synthPad(card, p) {
+      const W = card.width, H = card.height, tips = [];
       [[0, 0], [W - 1, 0], [0, H - 1], [W - 1, H - 1]].forEach(([cx, cy]) => { for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) tips.push(px(card, Math.abs(cx - k), Math.abs(cy - j))); });
-      const bg = medColor(tips), bgFar = dist(bg, bc) > 60;
-      const white = c => { const l = lum(c[0], c[1], c[2]); return l > Lb + 40 && (Sb < 0.2 || sat(c) < Sb - 0.12); };
-      const gone = c => bgFar && dist(c, bg) < 30;
-      // Rayon des coins mesuré sur la photo : surface de fond dans chaque coin (un coin arrondi de rayon r laisse
-      // r² (1 − π/4) de fond), médiane des 4 coins (un coin abîmé ne la change pas). Bornes : 3 à 8 % de la largeur.
-      const rOf = (x0, y0) => { let k = 0; for (let y = y0; y < y0 + R; y++) for (let x = x0; x < x0 + R; x++) if (gone(px(card, x, y))) k++; return Math.sqrt(k / (1 - Math.PI / 4)); };
-      const rc = bgFar ? clamp(median([rOf(0, 0), rOf(W - R, 0), rOf(0, H - R), rOf(W - R, H - R)]), W * 0.03, W * 0.08) : W * 0.05;
-      // Profondeur d'un point sous le contour arrondi (négative hors de la carte).
-      const depth = (x, y) => {
-        const dx = x < rc ? rc - x : x > W - 1 - rc ? x - (W - 1 - rc) : 0, dy = y < rc ? rc - y : y > H - 1 - rc ? y - (H - 1 - rc) : 0;
-        if (dx > 0 && dy > 0) return rc - Math.hypot(dx, dy);
-        return Math.min(x, y, W - 1 - x, H - 1 - y);
+      const bg = medColor(tips), PWd = W + 2 * p, PHt = H + 2 * p, out = new Uint8ClampedArray(PWd * PHt * 4);
+      for (let i = 0; i < PWd * PHt; i++) { out[i * 4] = bg[0]; out[i * 4 + 1] = bg[1]; out[i * 4 + 2] = bg[2]; out[i * 4 + 3] = 255; }
+      for (let y = 0; y < H; y++) out.set(card.data.subarray(y * W * 4, (y + 1) * W * 4), ((y + p) * PWd + p) * 4);
+      return { data: out, width: PWd, height: PHt };
+    }
+    function wear(card, cen, opt) {
+      const W = card.width, H = card.height, mm = W / 63;
+      const o = opt || {}, p = o.pad ? o.p : 8, P = o.pad || synthPad(card, p), PW = P.width, PHt = P.height, D = P.data;
+      const col = (x, y) => { x = x < 0 ? 0 : x >= PW ? PW - 1 : x | 0; y = y < 0 ? 0 : y >= PHt ? PHt - 1 : y | 0; const i = (y * PW + x) * 4; return [D[i], D[i + 1], D[i + 2]]; };
+      // Accès le long d'un bord : position s (0 à la longueur du bord, en pixels de la carte), profondeur d vers l'intérieur
+      // depuis le bord nominal (négative dans la marge). Bords : 0 haut, 1 bas, 2 gauche, 3 droit.
+      const XY = [(s, d) => [p + s, p + d], (s, d) => [p + s, p + H - 1 - d], (s, d) => [p + d, p + s], (s, d) => [p + W - 1 - d, p + s]];
+      const LEN = [W, W, H, H];
+      // Fond : marge autour de la carte (au-delà de 3 px du bord nominal).
+      const ring = [];
+      for (let e = 0; e < 4; e++) for (let s = 0; s < LEN[e]; s += 5) for (let d = -p + 1; d <= -3; d += 2) ring.push(col(...XY[e](s, d)));
+      const bg = medColor(ring), bgTol = Math.max(18, 3 * median(ring.map(c => dist(c, bg))));
+      // Blanc de la photo : pixels neutres les plus clairs de la carte (97e centile), plancher raisonnable.
+      const Ls = [];
+      for (let y = 0; y < H; y += 3) for (let x = 0; x < W; x += 3) { const c = px(card, x, y); if (chroma(c) < 26) Ls.push(lum(c[0], c[1], c[2])); }
+      Ls.sort((a, z) => a - z);
+      const Lw = Math.max(Ls.length > 50 ? Ls[Math.floor(Ls.length * 0.97)] : 235, 150);
+      const textured = (cen && cen.noise || 0) > 16;
+      // Part de blanc d'un pixel c par rapport à la couleur b du bord ; m : appartenance du pixel (contour flou) : la
+      // référence (bord et blanc) est mélangée au fond comme le pixel, plutôt que le pixel « démélangé » (le bruit de
+      // la photo et de la compression JPEG serait amplifié au contour). Bord coloré (jaune, bleu…) : plus clair et
+      // moins coloré ; bord neutre (argenté, gris) : nettement plus clair seulement (seuil plus haut, reflets métalliques).
+      const Lbg = lum(bg[0], bg[1], bg[2]);
+      // Appartenance à la carte selon une couleur de bord de référence : par la luminosité quand le bord est nettement
+      // plus clair (ou plus sombre) que le fond (la compression JPEG délave les couleurs sur 1 à 2 px au contour mais
+      // garde la luminosité nette) ; sinon par la distance de couleur au fond (bleu du verso sur fond sombre…).
+      const membOf = bref => {
+        const Lr = lum(bref[0], bref[1], bref[2]), dl = Lr - Lbg;
+        if (Math.abs(dl) >= 45) return c => clamp((lum(c[0], c[1], c[2]) - Lbg) / dl, 0, 1);
+        const Dr = Math.max(30, dist(bref, bg)); return c => clamp(dist(c, bg) / Dr, 0, 1);
       };
-      const corners = [[0, 0, 'haut gauche'], [W - R, 0, 'haut droit'], [0, H - R, 'bas gauche'], [W - R, H - R, 'bas droit']].map(([x0, y0, name]) => {
-        let n = 0, bad = 0;
-        for (let y = y0; y < y0 + R; y++) for (let x = x0; x < x0 + R; x++) {
-          const dp = depth(x, y);
-          if (dp < 2 || dp > band) continue;
-          n++; const c = px(card, x, y);
-          if (gone(c)) bad += 2; else if (!light && white(c)) bad++;
+      const whiteOf = (c, b0, m) => {
+        const k = m === undefined ? 1 : clamp(m, 0, 1), b = k < 1 ? [0, 1, 2].map(t => b0[t] * k + bg[t] * (1 - k)) : b0, Lwm = Lw * k + Lbg * (1 - k);
+        const Lc = lum(c[0], c[1], c[2]), Lb = lum(b[0], b[1], b[2]), span = Math.max(1, Lwm - Lb), Cb = chroma(b);
+        const tL = (Lc - Lb) / span;
+        let t;
+        if (chroma(b0) > 35) t = Math.min(tL * 1.3 + 0.1, 1 - chroma(c) / Math.max(1, Cb));
+        else t = tL - 0.12;
+        return clamp((t - (textured ? 0.45 : 0.3)) / 0.45, 0, 1);
+      };
+      // ——— Bords ———
+      const edges = [], lines = [], tmpl = [], blurW = [];
+      const R0 = Math.round(3.0 * mm); // zone des coins exclue des bords (ajustée plus bas avec le rayon mesuré)
+      const bandA = Math.max(3, Math.round(0.45 * mm)), bandB = Math.max(bandA + 2, Math.round(0.9 * mm)), WD = Math.round(0.8 * mm), OMIN = -4, OMAX = Math.round(1.3 * mm);
+      let lightFace = 0, lightN = 0;
+      for (let e = 0; e < 4; e++) {
+        const L = LEN[e], at = XY[e];
+        // Couleur du bord le long du bord (bande de 0,45 à 0,9 mm), médiane glissante sur ±30 px.
+        const raw = [];
+        for (let s = 0; s < L; s++) { const cs = []; for (let d = bandA; d <= bandB; d++) cs.push(col(...at(s, d))); raw.push(medColor(cs)); }
+        const bcol = [], Lin = [];
+        for (let s = 0; s < L; s++) { const a = Math.max(0, s - 30), z = Math.min(L, s + 31), win = raw.slice(a, z); bcol.push(medColor(win)); Lin.push(lum(raw[s][0], raw[s][1], raw[s][2])); }
+        const bMed = medColor(bcol.filter((_, s) => s > R0 && s < L - R0));
+        const Dref = Math.max(30, dist(bMed, bg));
+        const memb = membOf(bMed);
+        // Contour au sous-pixel (croisement de 0,5 en venant du fond) et droite ajustée.
+        const bs = [];
+        for (let s = R0; s < L - R0; s += 2) {
+          let prev = memb(col(...at(s, -p + 1)));
+          for (let d = -p + 2; d <= 14; d++) {
+            const m = memb(col(...at(s, d)));
+            if (m >= 0.5 && prev < 0.5 && memb(col(...at(s, d + 1))) >= 0.5) { bs.push([s, d - 1 + (0.5 - prev) / Math.max(1e-6, m - prev)]); break; }
+            prev = m;
+          }
         }
-        const f = n ? bad / n : 0;
-        return { name: name, f: f, score: fromF(f, CORNER_F) };
-      });
-      const edges = [['haut', (t, dd) => [Math.round(R + t * (W - 2 * R)), dd]], ['bas', (t, dd) => [Math.round(R + t * (W - 2 * R)), H - 1 - dd]],
-        ['gauche', (t, dd) => [dd, Math.round(R + t * (H - 2 * R))]], ['droit', (t, dd) => [W - 1 - dd, Math.round(R + t * (H - 2 * R))]]].map(([name, at]) => {
-        let n = 0, bad = 0;
-        const steps = 300;
-        for (let k = 0; k < steps; k++) for (let dd = 2; dd <= band; dd++) {
-          const [x, y] = at(k / (steps - 1), dd), c = px(card, x, y);
-          n++;
-          if (gone(c)) bad += 2; else if (!light && white(c)) bad++;
+        let line = { a: 0, k: 0 };
+        if (bs.length > 20) {
+          let pts = bs;
+          for (let it = 0; it < 4; it++) {
+            const n = pts.length; let sx = 0, sy = 0, sxx = 0, sxy = 0;
+            pts.forEach(([s, v]) => { sx += s; sy += v; sxx += s * s; sxy += s * v; });
+            const k = (n * sxy - sx * sy) / Math.max(1e-9, n * sxx - sx * sx), a = (sy - k * sx) / n;
+            line = { a: a, k: k };
+            const res = bs.map(([s, v]) => Math.abs(v - (a + k * s))), lim = Math.max(0.8, median(res) * 3);
+            pts = bs.filter((q, i) => res[i] <= lim);
+            if (pts.length < 20) break;
+          }
         }
-        const f = n ? bad / n : 0;
-        return { name: name, f: f, score: fromF(f, EDGE_F) };
+        lines.push(line);
+        const eAt = s => line.a + line.k * s;
+        // Membre « démélangé » du fond : couleur de la carte sous le flou du contour.
+        const prof = (s, oo) => { const d = eAt(s) + oo, d0 = Math.floor(d), t = d - d0, c0 = col(...at(s, d0)), c1 = col(...at(s, d0 + 1)); return [c0[0] + (c1[0] - c0[0]) * t, c0[1] + (c1[1] - c0[1]) * t, c0[2] + (c1[2] - c0[2]) * t]; };
+        // Profil propre : médiane de l'appartenance à chaque décalage du contour.
+        const T = [];
+        for (let oo = OMIN; oo <= OMAX; oo++) { const v = []; for (let s = R0; s < L - R0; s += 3) v.push(memb(prof(s, oo))); T.push(median(v)); }
+        tmpl.push(T);
+        // Couleur normale à chaque profondeur (médiane des colonnes, démélangée du fond) : dégradés imprimés près du
+        // contour (biseau argenté, liseré) ; le blanchiment est un écart à cette couleur, pas à la couleur du bord seule.
+        const Tc = [];
+        for (let oo = -1; oo <= OMAX; oo++) {
+          const cs = [];
+          for (let s = R0; s < L - R0; s += 3) { const c = prof(s, oo), m = memb(c); if (m >= 0.3) cs.push(m < 1 ? [0, 1, 2].map(t => (c[t] - (1 - m) * bg[t]) / m) : c); }
+          Tc.push(cs.length > 10 ? medColor(cs) : null);
+        }
+        // Largeur du flou : de 10 % à 90 % du profil.
+        const i10 = T.findIndex(v => v >= 0.1), i90 = T.findIndex(v => v >= 0.9);
+        blurW.push(i10 >= 0 && i90 >= 0 ? i90 - i10 : 3);
+        const lightE = Lw - lum(bMed[0], bMed[1], bMed[2]) < 30 && chroma(bMed) <= 35;
+        lightN++; if (lightE) lightFace++;
+        // Lisibilité du bord : bordure unie (écart des couleurs de la bande à leur médiane glissante) et assez
+        // différente du fond. Sinon (illustration jusqu'au bord, bordure sombre sur fond sombre) : bord « illisible »,
+        // ni blanchiment ni manque comptés sur cette face (l'autre face décide).
+        const texs = []; for (let s = R0 + 1; s < L - R0; s += 3) texs.push(dist(raw[s], bcol[s]));
+        const tex = median(texs);
+        const unread = tex > 16 || Dref < 55;
+        const Tb = medColor(bcol), TcOf = oo => { const c = Tc[clamp(Math.round(oo), -1, OMAX) + 1]; return c ? [c[0] - Tb[0], c[1] - Tb[1], c[2] - Tb[2]] : [0, 0, 0]; };
+        edges.push({ e: e, line: line, L: L, at: at, eAt: eAt, prof: prof, T: T, memb: memb, bcol: bcol, Lin: Lin, light: lightE, bMed: bMed, TcOf: TcOf, unread: unread, tex: tex, contrast: Dref });
+      }
+      // ——— Coins : rayon mesuré, matière manquante, blanchiment ———
+      // Repère d'un coin : u, v = profondeurs sous les deux bords qui s'y rejoignent (contour ajusté) ; forme idéale = arc
+      // de rayon rc tangent aux deux bords ; profondeur signée sd sous ce contour (négative hors de la carte).
+      const CE = [[0, 2], [0, 3], [1, 2], [1, 3]]; // bords (horizontal, vertical) de chaque coin
+      const CS = [[0, 0], [1, 0], [0, 1], [1, 1]]; // côté : 0 = début du bord, 1 = fin
+      const T0 = tmpl.map(T => T);
+      const tAt = (T, sd) => { const f = sd - OMIN; if (f <= 0) return T[0]; if (f >= T.length - 1) return T[T.length - 1]; const i = Math.floor(f), t = f - i; return T[i] + (T[i + 1] - T[i]) * t; };
+      const cornerBox = (ci, rmax) => {
+        const [eh, ev] = CE[ci], [sh, sv] = CS[ci], Eh = edges[eh], Ev = edges[ev], n = Math.ceil(rmax + 1.2 * mm) + 4, pts = [];
+        // Parcours en coordonnées (i, j) depuis la pointe du coin, vers l'intérieur.
+        for (let j = -4; j < n; j++) for (let i = -4; i < n; i++) {
+          const sH = sh ? Eh.L - 1 - i : i, sV = sv ? Ev.L - 1 - j : j;
+          // Point du coin : position i le long du bord horizontal, j le long du bord vertical (repère image).
+          const x = ci % 2 ? p + W - 1 - i : p + i, y = ci > 1 ? p + H - 1 - j : p + j;
+          const v = (ci > 1 ? (p + H - 1 - y) : (y - p)) - Eh.eAt(sH), u = (ci % 2 ? (p + W - 1 - x) : (x - p)) - Ev.eAt(sV);
+          pts.push({ x: x, y: y, u: u, v: v });
+        }
+        return pts;
+      };
+      const sdOf = (u, v, rc) => (u < rc && v < rc ? rc - Math.hypot(rc - u, rc - v) : Math.min(u, v));
+      const cornerData = [0, 1, 2, 3].map(ci => {
+        const [eh, ev] = CE[ci], T = T0[eh].map((v, i) => (v + T0[ev][i]) / 2);
+        // Couleur du bord près du coin : médianes glissantes des deux bords voisins, juste après l'arrondi (une
+        // impression qui déborde sur le bord près du coin, bandeau « Supporter », ne la fausse pas).
+        const Eh = edges[eh], Ev = edges[ev], sAt = (E2, side) => clamp(Math.round(side ? E2.L - 1 - 4.5 * mm : 4.5 * mm), 0, E2.L - 1);
+        const bC = medColor([Eh.bcol[sAt(Eh, CS[ci][0])], Ev.bcol[sAt(Ev, CS[ci][1])], Eh.bMed, Ev.bMed]), membC = membOf(bC);
+        const pts = cornerBox(ci, 3.8 * mm);
+        pts.forEach(q => { q.c = col(q.x, q.y); q.m = membC(q.c); });
+        // Rayon : celui dont la forme colle le mieux à la photo (2,2 à 3,8 mm).
+        let best = { r: 2.9 * mm, err: Infinity };
+        for (let r = 2.2 * mm; r <= 3.8 * mm; r += 0.05 * mm) {
+          let err = 0;
+          for (const q of pts) { if (q.u > r + 3 || q.v > r + 3) continue; const sd = sdOf(q.u, q.v, r); if (sd > 4 || sd < -4) continue; err += Math.abs(tAt(T, sd) - q.m); }
+          if (err < best.err) best = { r: r, err: err };
+        }
+        return { ci: ci, T: T, pts: pts, rFit: best.r, err: best.err, bC: bC };
       });
-      return { corners: corners, edges: edges, light: light };
+      // Rayon de la carte : moyenne des deux coins les mieux ajustés (un coin abîmé colle mal à tout arc).
+      const byErr = cornerData.slice().sort((a, z) => a.err - z.err);
+      const rc = clamp((byErr[0].rFit + byErr[1].rFit) / 2, 2.5 * mm, 3.3 * mm);
+      const corners = cornerData.map(cd => {
+        const { ci, T, pts } = cd, n = Math.round(rc + 1.2 * mm);
+        // Grille du coin (depuis la pointe) : appartenance, manque par rapport à la forme idéale, distance au fond vu.
+        let gone = 0, white = 0;
+        const nb = Math.ceil(rc + 1.2 * mm) + 8, NB = nb * nb, ox = ci % 2 ? p + W - 1 : p, oy = ci > 1 ? p + H - 1 : p;
+        const cmap = new Array(NB), def = new Float32Array(NB), dmap = new Float32Array(NB).fill(1e9);
+        pts.forEach(q => {
+          q.sd = sdOf(q.u, q.v, rc); q.in = q.u <= n && q.v <= n;
+          const i = Math.abs(q.x - ox) + 4, j = Math.abs(q.y - oy) + 4;
+          if (i < 0 || j < 0 || i >= nb || j >= nb) return;
+          const k = j * nb + i; cmap[k] = q; def[k] = q.sd > -1 ? tAt(T, q.sd) - q.m : 0;
+        });
+        // Matière manquante : pixels où la carte devrait être et où l'on voit le fond, reliés au fond extérieur (une
+        // impression sombre près du coin, entourée du bord, n'est pas une cassure).
+        const seen = new Uint8Array(NB), st = [];
+        for (let k = 0; k < NB; k++) { const q = cmap[k]; if (q && q.sd < -2 && q.m < 0.5) { seen[k] = 1; st.push(k); } }
+        while (st.length) {
+          const k = st.pop(), i = k % nb, j = (k / nb) | 0;
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([di, dj]) => { const i2 = i + di, j2 = j + dj; if (i2 < 0 || j2 < 0 || i2 >= nb || j2 >= nb) return; const k2 = j2 * nb + i2; if (seen[k2] || !cmap[k2]) return; if (cmap[k2].m < 0.5) { seen[k2] = 1; st.push(k2); } });
+        }
+        let bgIn = 0;
+        for (let k = 0; k < NB; k++) { const q = cmap[k]; if (seen[k] && q && q.in && q.sd > 1 && q.sd < 1.5 * mm && dist(q.c, bg) < bgTol) bgIn++; }
+        if (bgIn >= 3) for (let k = 0; k < NB; k++) { const q = cmap[k]; if (seen[k] && q && q.in && q.sd > -1 && q.sd < 1.5 * mm && def[k] > 0.25) gone += def[k]; }
+        // Distance de chanfrein au fond vu, relié à l'extérieur (un symbole sombre imprimé près du coin n'est pas le
+        // bord de la carte).
+        for (let k = 0; k < NB; k++) if (seen[k]) dmap[k] = 0;
+        for (let j = 0; j < nb; j++) for (let i = 0; i < nb; i++) { const k = j * nb + i; if (i > 0) dmap[k] = Math.min(dmap[k], dmap[k - 1] + 1); if (j > 0) dmap[k] = Math.min(dmap[k], dmap[k - nb] + 1); if (i > 0 && j > 0) dmap[k] = Math.min(dmap[k], dmap[k - nb - 1] + 1.414); if (i < nb - 1 && j > 0) dmap[k] = Math.min(dmap[k], dmap[k - nb + 1] + 1.414); }
+        for (let j = nb - 1; j >= 0; j--) for (let i = nb - 1; i >= 0; i--) { const k = j * nb + i; if (i < nb - 1) dmap[k] = Math.min(dmap[k], dmap[k + 1] + 1); if (j < nb - 1) dmap[k] = Math.min(dmap[k], dmap[k + nb] + 1); if (i < nb - 1 && j < nb - 1) dmap[k] = Math.min(dmap[k], dmap[k + nb + 1] + 1.414); if (i > 0 && j < nb - 1) dmap[k] = Math.min(dmap[k], dmap[k + nb - 1] + 1.414); }
+        // Couleur locale du bord : pixels entre 0,6 et 1,1 mm du vrai contour ; correction de profondeur : couleur
+        // normale des deux bords voisins à la même distance du contour.
+        // Couleur du bord près du coin : médianes glissantes des deux bords voisins, juste après l'arrondi (une
+        // impression qui déborde sur le bord près du coin, bandeau « Supporter », ne la fausse pas).
+        const Eh = edges[CE[ci][0]], Ev = edges[CE[ci][1]], b = cd.bC;
+        const lightC = (Lw - lum(b[0], b[1], b[2]) < 30 && chroma(b) <= 35) || Eh.light && Ev.light;
+        const wf = new Float32Array(NB);
+        for (let k = 0; k < NB; k++) {
+          const q = cmap[k];
+          if (!q || !q.in || q.m < 0.7 || dmap[k] > 0.8 * mm + 0.5) continue;
+          const o0 = dmap[k] - 0.5, dh = Eh.TcOf(o0), dv = Ev.TcOf(o0), rb = [0, 1, 2].map(t => b[t] + (dh[t] + dv[t]) / 2);
+          wf[k] = whiteOf(q.c, rb, Math.min(1, q.m));
+        }
+        // Blanchiment relié au contour : il part du bord de la carte (un motif clair imprimé plus loin ne compte pas).
+        const seenW = new Uint8Array(NB);
+        for (let k = 0; k < NB; k++) { if (wf[k] > 0.35 && dmap[k] <= 3 && cmap[k] && cmap[k].m >= 0.85) { seenW[k] = 1; st.push(k); } }
+        while (st.length) {
+          const k = st.pop(), i = k % nb, j = (k / nb) | 0;
+          white += wf[k];
+          [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([di, dj]) => { const i2 = i + di, j2 = j + dj; if (i2 < 0 || j2 < 0 || i2 >= nb || j2 >= nb) return; const k2 = j2 * nb + i2; if (!seenW[k2] && wf[k2] > 0.2) { seenW[k2] = 1; st.push(k2); } });
+        }
+        if (o.dbg) { const hot = []; for (let k = 0; k < NB; k++) if (seenW[k] && hot.length < 12) hot.push({ x: cmap[k].x, y: cmap[k].y, c: cmap[k].c.map(Math.round), m: +cmap[k].m.toFixed(2), d: +dmap[k].toFixed(1), wf: +wf[k].toFixed(2) }); (o.dbg.corners = o.dbg.corners || [])[ci] = { b: b.map(Math.round), Lw: Lw, light: lightC, white: white, gone: gone, hot: hot, tc: [Eh.TcOf(0), Eh.TcOf(3), Ev.TcOf(0), Ev.TcOf(3)].map(v => v.map(Math.round)) }; }
+        const unreadC = Eh.unread || Ev.unread;
+        const wmm = lightC || unreadC ? 0 : white / (mm * mm), gmm = unreadC ? 0 : gone / (mm * mm), eff = wmm + 3 * gmm;
+        return { name: CORNER_NAMES[ci], score: fromT(eff, CORNER_T), f: eff, eff: eff, white: wmm, gone: gmm, light: lightC, unread: unreadC, r: cd.rFit / mm };
+      });
+      // ——— Bords : colonnes, éclats, entailles ———
+      const edgeOut = edges.map(E => {
+        // Zone des coins (jusqu'à 1,2 mm après l'arrondi) laissée aux coins : un coin écrasé n'est pas compté deux fois.
+        const { e, L, at, eAt, prof, T, memb, bcol, Lin } = E, s0 = Math.round(rc + 1.2 * mm) + 2, s1 = L - s0;
+        // Éclaircissement de la bande intérieure par rapport à la médiane longue (±60 px) : reflet ou lumière, s'il continue
+        // plus loin dans la carte (à 1,8 mm) ; sinon c'est un blanchiment profond, compté.
+        const base = [], Ld = [], baseD = [], deep = Math.round(1.8 * mm);
+        for (let s = 0; s < L; s++) { const c = prof(s, deep); Ld.push(lum(c[0], c[1], c[2])); }
+        for (let s = 0; s < L; s++) { const a = Math.max(0, s - 60), z = Math.min(L, s + 61); base.push(median(Lin.slice(a, z))); baseD.push(median(Ld.slice(a, z))); }
+        const colW = new Float32Array(L), colG = new Float32Array(L), skip = new Uint8Array(L);
+        for (let s = s0; s < s1; s++) {
+          if (Lin[s] - base[s] > 12 && Ld[s] - baseD[s] > 8) { skip[s] = 1; continue; }
+          // Matière manquante et blanchiment reliés au contour : ils commencent dans le premier quart de millimètre et
+          // se suivent sans interruption vers l'intérieur.
+          let w = 0, g = 0, gOn = 0, gOff = 0, wOn = 0, wOff = 0, bgSeen = 0;
+          for (let oo = -1; oo <= OMAX; oo++) {
+            const c = prof(s, oo), m = memb(c), want = T[oo - OMIN];
+            // Manque : le fond continue sans interruption depuis l'extérieur (une impression sombre derrière une
+            // bande de carte n'en est pas un) ; arrêt au premier pixel de carte.
+            if (gOff < 1) {
+              if (m < 0.5) { if (want - m > 0.25) { g += want - m; gOn = 1; if (oo >= 1 && dist(c, bg) < bgTol) bgSeen = 1; } } else gOff = 1;
+            }
+            if (wOff < 2 && oo <= WD) {
+              let v = 0;
+              if (m >= 0.7) { const d0 = E.TcOf(oo), rb = [0, 1, 2].map(t => bcol[s][t] + d0[t]); v = whiteOf(c, rb, Math.min(1, m)); }
+              // Départ : un pixel bien dans la carte (appartenance ≥ 0,85) nettement blanc, dans le premier quart de mm.
+              if (wOn ? v > 0.2 : v > 0.35 && m >= 0.85) { w += v; wOn = 1; wOff = 0; } else if (wOn || oo > 3) wOff++;
+            }
+            if (gOff >= 1 && (wOff >= 2 || oo > WD)) break;
+          }
+          // Matière manquante seulement si le fond lui-même apparaît là où la carte devrait être (une illustration
+          // sombre jusqu'au bord n'en est pas une).
+          colW[s] = w; colG[s] = bgSeen ? g : 0;
+        }
+        // Éclats : colonnes blanchies (au moins 0,06 mm de profondeur) ou entaillées (0,1 mm), trous de 3 px comblés.
+        const wmin = (textured ? 1.2 : 0.7), gmin = 1.2, runs = [];
+        let cur = null, gap = 0;
+        for (let s = s0; s < s1; s++) {
+          const hit = (!E.light && colW[s] > wmin) || colG[s] > gmin;
+          if (hit) { if (!cur) cur = { a: s, z: s, w: 0, g: 0, n: 0 }; cur.z = s; gap = 0; }
+          else if (cur && ++gap > 3) { runs.push(cur); cur = null; gap = 0; }
+          if (cur) { cur.w += E.light ? 0 : colW[s]; cur.g += colG[s]; if (hit) cur.n++; }
+        }
+        if (cur) runs.push(cur);
+        const chips = E.unread ? [] : runs.filter(r => r.w + r.g >= 2.5).map(r => ({ t: (r.a + r.z) / 2 / L, len: (r.z - r.a + 1) / mm, white: r.w / (mm * mm), gone: r.g / (mm * mm) }));
+        if (o.dbg) (o.dbg.edges = o.dbg.edges || [])[e] = { line: line_of(E), runs: runs.map(r => [r.a, r.z, +r.w.toFixed(1), +r.g.toFixed(1)]), light: E.light, bMed: E.bMed.map(Math.round), T: E.T.map(v => +v.toFixed(2)) };
+        const len = chips.reduce((a, c) => a + c.len, 0), gone = chips.reduce((a, c) => a + c.gone, 0), eff = len + 4 * gone;
+        const unread = skip.reduce((a, v) => a + v, 0) / Math.max(1, s1 - s0);
+        return { name: EDGE_NAMES[e], score: fromT(eff, EDGE_T), f: eff, eff: eff, len: len, gone: gone, chips: chips, light: E.light, unread: E.unread, skip: unread, tex: +E.tex.toFixed(1), contrast: Math.round(E.contrast) };
+      });
+      // Repères pour l'écran (fractions de la carte) : coins et éclats.
+      const marks = [];
+      corners.forEach((c, ci) => { if (c.score < 9.5) marks.push({ kind: 'coin', x: ci % 2 ? 0.97 : 0.03, y: ci > 1 ? 0.98 : 0.02, score: c.score }); });
+      edgeOut.forEach((E, e) => E.chips.forEach(ch => { const sc = fromT(ch.len + 4 * ch.gone, EDGE_T); if (sc >= 9.5 && E.score >= 9.5) return; marks.push({ kind: 'bord', x: e < 2 ? ch.t : e === 2 ? 0.012 : 0.988, y: e < 2 ? (e === 0 ? 0.01 : 0.99) : ch.t, score: E.score }); }));
+      return { corners: corners, edges: edgeOut, light: lightFace >= 3, rc: rc / mm, blur: median(blurW), bg: bg, white: Lw, marks: marks };
     }
 
-    // ——— 3c. Surface ———
-    // Pour chaque pixel, son voisinage en anneau (entre 9 et 13 pixels) : s'il est uni (écart faible), un pixel
-    // nettement plus clair que l'anneau est un défaut (rayure, frottement, trace, blanchiment). Les marques plus
-    // sombres ne comptent pas : sans visuel de référence, on ne les distingue pas de l'impression (texte, symboles). L'anneau
-    // laisse de côté le défaut lui-même (jusqu'à ~16 pixels de large) ; le texte imprimé et les illustrations rendent
-    // l'anneau non uni et ne sont pas lus. Les groupes de pixels sont classés : rayure (fine et longue) ou tache.
-    // Part lisible : part de la carte où l'anneau est uni (faible sur une carte très illustrée ou holographique).
+    // ——— 3c. Surface (refaite le 2026-11-29) ———
+    // Sur une seule photo de face, un défaut de surface ne se voit que là où la carte est unie : bordure, zone de texte,
+    // verso (tourbillon doux). Dans un dessin, un reflet ou un détail clair ressemble à une tache : la note de surface
+    // n'est donnée que si 30 % au moins de la face est lisible, sinon « à vérifier » (part lisible annoncée).
+    //  1. Reflets écartés : tache presque blanche, plus claire que son voisinage large et d'au moins 4 mm² (une petite
+    //     marque claire n'est pas un reflet). Pourtour (3,5 mm) et coins (8 mm) laissés aux coins et aux bords.
+    //  2. Départs de marque : pixel nettement plus clair ou plus sombre qu'un anneau uni autour de lui, à 3 échelles
+    //     (anneaux de 4 à 9 et 8 à 13 px ; 10 à 20 px ; 20 à 40 px pour les voiles clairs). Une lettre, un trait du
+    //     dessin ont d'autres motifs dans leur anneau et ne partent pas.
+    //  3. De la plus forte à la plus faible, chaque marque grandit depuis son pic sur les pixels repérés de même teinte
+    //     encore à un tiers de ce pic du fond, plus 2 px de bord (une rayure qui traverse un arc plus clair du verso
+    //     ne déborde pas dans l'arc).
+    //  4. Contrôles par marque : écart au fond (25 niveaux au cœur, 15 en moyenne ; 22 et 14 pour un trait), plus net
+    //     dans une zone chargée (45 niveaux, 1,2 mm au recto, 1 mm au verso) ; compacité (tache pleine ; un mot imprimé
+    //     est fait de traits) ; anneau autour d'une tache uni une fois son dégradé retiré (20 % au plus de pixels à
+    //     plus de 15 niveaux). Une rayure est claire : un trait sombre est imprimé, ou l'ombre d'un pli.
+    //  5. Forme (axes d'inertie) : rayure (fine, 4 fois plus longue que large, 1,5 mm et plus), pli (trait clair de
+    //     12 mm et plus doublé d'un trait sombre parallèle, son ombre), éraflure (voile clair large et doux), tache
+    //     (marque pleine de 0,75 à 4,5 mm). Gravité en mm, comme le banc d'essai : rayure 0,6 + longueur/8, éraflure
+    //     0,5 + diamètre/4, tache 1 + diamètre/2, pli 6 + longueur/10 ; barème SURF_T.
+    // Banc d'essai (e2e/bench-pregrade.mjs, 60 cartes, graine 2) : 0,47 fausse marque par face (2,56 avant), 18 % des
+    // faces propres signalées (37,5 % avant), mais 16 % des défauts visibles retrouvés (20 % avant) : beaucoup sont
+    // dans le dessin, où une photo ne permet pas de trancher (surface « à vérifier »).
+    const SURF_T = [[0.01, 10], [0.9, 9], [2, 8], [3.5, 7], [5.5, 6], [8, 5], [12, 4], [Infinity, 3]];
     function boxBlur(src, W, H, r) {
       const tmp = new Float32Array(W * H), out = new Float32Array(W * H);
       for (let y = 0; y < H; y++) { let s = 0; const o = y * W; for (let x = -r; x <= r; x++) s += src[o + clamp(x, 0, W - 1)]; for (let x = 0; x < W; x++) { tmp[o + x] = s / (2 * r + 1); s += src[o + clamp(x + r + 1, 0, W - 1)] - src[o + clamp(x - r, 0, W - 1)]; } }
       for (let x = 0; x < W; x++) { let s = 0; for (let y = -r; y <= r; y++) s += tmp[clamp(y, 0, H - 1) * W + x]; for (let y = 0; y < H; y++) { out[y * W + x] = s / (2 * r + 1); s += tmp[clamp(y + r + 1, 0, H - 1) * W + x] - tmp[clamp(y - r, 0, H - 1) * W + x]; } }
       return out;
     }
-    function surface(card) {
-      const W = card.width, H = card.height, n = W * H, G = new Float32Array(n), G2 = new Float32Array(n), d = card.data;
-      for (let i = 0; i < n; i++) { const l = lum(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]); G[i] = l; G2[i] = l * l; }
-      const RO = 13, RI = 8, AO = (2 * RO + 1) ** 2, AI = (2 * RI + 1) ** 2, AR = AO - AI;
-      // Deux passes : une rayure claire traverse aussi l'anneau et le rendrait « non uni » ; les pixels plus clairs que
-      // l'anneau de plus de 22 sont donc écrêtés avant de mesurer l'écart de l'anneau.
-      const M0 = boxBlur(G, W, H, RO), M1 = boxBlur(G, W, H, RI);
-      for (let i = 0; i < n; i++) { const mean0 = (M0[i] * AO - M1[i] * AI) / AR; if (G[i] > mean0 + 22) { G2[i] = (mean0 + 22) * (mean0 + 22); } }
-      const Gc = new Float32Array(n);
-      for (let i = 0; i < n; i++) Gc[i] = Math.sqrt(G2[i]);
+    // Moyenne et écart-type de l'anneau (RI, RO) autour de chaque pixel, pixels très différents écrêtés (clip).
+    function ringStats(G, W, H, RI, RO, clip) {
+      const n = W * H, AO = (2 * RO + 1) ** 2, AI = (2 * RI + 1) ** 2, AR = AO - AI;
+      const M0 = boxBlur(G, W, H, RO), M1 = boxBlur(G, W, H, RI), Gc = new Float32Array(n), G2 = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const m0 = (M0[i] * AO - M1[i] * AI) / AR, v = clamp(G[i], m0 - clip, m0 + clip); Gc[i] = v; G2[i] = v * v; }
       const MO = boxBlur(Gc, W, H, RO), MI = boxBlur(Gc, W, H, RI), QO = boxBlur(G2, W, H, RO), QI = boxBlur(G2, W, H, RI);
-      const m = Math.round(W * 0.035), cand = new Uint8Array(n);
-      let smooth = 0, area = 0;
-      for (let y = m; y < H - m; y++) for (let x = m; x < W - m; x++) {
-        const i = y * W + x, mean = (MO[i] * AO - MI[i] * AI) / AR, sd = Math.sqrt(Math.max(0, (QO[i] * AO - QI[i] * AI) / AR - mean * mean));
-        area++;
-        if (sd > 9) continue;
-        smooth++;
-        if (G[i] - mean > 22) cand[i] = 1;
+      const mean = new Float32Array(n), sd = new Float32Array(n);
+      for (let i = 0; i < n; i++) { const m = (MO[i] * AO - MI[i] * AI) / AR; mean[i] = m; sd[i] = Math.sqrt(Math.max(0, (QO[i] * AO - QI[i] * AI) / AR - m * m)); }
+      return { mean: mean, sd: sd };
+    }
+    // Image réduite d'un facteur f (moyenne des pixels).
+    function shrink(G, W, H, f) {
+      const w = Math.floor(W / f), h = Math.floor(H / f), out = new Float32Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) s += G[(y * f + j) * W + x * f + i]; out[y * w + x] = s / (f * f); }
+      return { G: out, w: w, h: h };
+    }
+    function surface(card, opt) {
+      const o = opt || {}, back = !!o.back, W = card.width, H = card.height, n = W * H, d = card.data, mm = W / 63;
+      const G0 = new Float32Array(n), burn = new Uint8Array(n);
+      for (let i = 0; i < n; i++) { const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2]; G0[i] = lum(r, g, b); if (r >= 248 && g >= 248 && b >= 248) burn[i] = 1; }
+      // 1. Reflets : tache très claire (presque blanche) et large (2 mm au moins) ; une petite marque claire n'en est pas un.
+      const B6 = boxBlur(G0, W, H, 6), B40 = boxBlur(G0, W, H, 40), gl = new Uint8Array(n), keepGl = new Float32Array(n);
+      for (let i = 0; i < n; i++) gl[i] = (B6[i] - B40[i] > 22 && B6[i] > 215) || burn[i] ? 1 : 0;
+      const gq = [], gseen = new Uint8Array(n), gMin = Math.round(4 * mm * mm);
+      for (let i0 = 0; i0 < n; i0++) {
+        if (!gl[i0] || gseen[i0]) continue;
+        const comp = []; gq.length = 0; gq.push(i0); gseen[i0] = 1;
+        while (gq.length) { const j = gq.pop(); comp.push(j); const x = j % W, y = (j / W) | 0; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const x2 = x + dx, y2 = y + dy; if (x2 < 0 || y2 < 0 || x2 >= W || y2 >= H) return; const j2 = y2 * W + x2; if (gl[j2] && !gseen[j2]) { gseen[j2] = 1; gq.push(j2); } }); }
+        if (comp.length >= gMin) comp.forEach(j => { keepGl[j] = 1; });
       }
-      // Groupes de pixels (4 voisins) ; rayure : au moins 8 pixels, 4 fois plus longue que large ; tache : au moins 12.
-      const seen = new Uint8Array(n), q = [], found = [];
+      const glD = boxBlur(keepGl, W, H, 6), glare = new Uint8Array(n);
+      let glareN = 0;
+      for (let i = 0; i < n; i++) if (glD[i] > 0.02) { glare[i] = 1; glareN++; }
+      // Bande du pourtour (3,5 mm) et coins (8 mm) laissés à l'usure des coins et des bords.
+      const m = Math.round(3.5 * mm), mc = Math.round(8 * mm), ok = new Uint8Array(n);
+      for (let y = m; y < H - m; y++) for (let x = m; x < W - m; x++) if (!((x < mc || x >= W - mc) && (y < mc || y >= H - mc)) && !glare[y * W + x]) ok[y * W + x] = 1;
+      // 2. Marques : pixel nettement plus clair ou plus sombre qu'un anneau uni autour de lui, à 3 échelles : plein format
+      //    (anneaux de 4 à 9 et 8 à 13 px : rayures, petites taches), moitié (10 à 20 px : taches jusqu'à 4 mm), quart
+      //    (20 à 40 px : voiles clairs, éraflures). Une lettre, un trait du dessin ont d'autres motifs dans leur anneau.
+      const G = G0, A = ringStats(G, W, H, 4, 9, 18), B = ringStats(G, W, H, 8, 13, 22);
+      const resp = new Float32Array(n), bgv = new Float32Array(n), scl = new Uint8Array(n);
+      const put = (i, dd, bg, f) => { if (Math.abs(dd) > Math.abs(resp[i])) { resp[i] = dd; bgv[i] = bg; scl[i] = f; } };
       for (let i = 0; i < n; i++) {
-        if (!cand[i] || seen[i]) continue;
-        let k = 0, x0 = W, x1 = 0, y0 = H, y1 = 0; q.length = 0; q.push(i); seen[i] = 1;
-        while (q.length) {
-          const j = q.pop(), x = j % W, y = (j / W) | 0; k++;
-          if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-          if (x > 0 && cand[j - 1] && !seen[j - 1]) { seen[j - 1] = 1; q.push(j - 1); }
-          if (x < W - 1 && cand[j + 1] && !seen[j + 1]) { seen[j + 1] = 1; q.push(j + 1); }
-          if (y > 0 && cand[j - W] && !seen[j - W]) { seen[j - W] = 1; q.push(j - W); }
-          if (y < H - 1 && cand[j + W] && !seen[j + W]) { seen[j + W] = 1; q.push(j + W); }
-        }
-        const bw = x1 - x0 + 1, bh = y1 - y0 + 1, len = Math.max(bw, bh), thin = len / Math.max(1, Math.min(bw, bh));
-        const kind = k >= 8 && thin >= 4 ? 'rayure' : k >= 12 ? 'tache' : null;
-        if (kind) found.push({ kind: kind, x: (x0 + x1) / 2 / W, y: (y0 + y1) / 2 / H, size: k, len: len });
+        if (!ok[i]) continue;
+        const sA = A.sd[i], sB = B.sd[i], dA = G[i] - A.mean[i], dB = G[i] - B.mean[i];
+        if (sA <= 6 && dA > Math.max(14, 3.2 * sA)) put(i, dA, A.mean[i], 1);
+        if (sA <= 6 && -dA > Math.max(16, 3.5 * sA)) put(i, dA, A.mean[i], 1);
+        if (sB <= 8 && dB > Math.max(16, 3.2 * sB)) put(i, dB, B.mean[i], 1);
+        if (sB <= 7 && -dB > Math.max(16, 3.5 * sB)) put(i, dB, B.mean[i], 1);
       }
-      found.sort((a, b) => b.size - a.size);
-      const sev = found.reduce((s, f) => s + (f.kind === 'rayure' ? 1 + f.len / (W * 0.06) : 1 + f.size / 120), 0);
-      const score = sev < 0.5 ? 10 : sev < 1.6 ? 9 : sev < 3 ? 8 : sev < 5 ? 7 : sev < 8 ? 6 : sev < 12 ? 5 : 4;
-      return { score: score, defects: found.slice(0, 8), count: found.length, readable: area ? smooth / area : 0 };
+      [[2, 5, 10, 5.5, 16, 16], [4, 5, 10, 5, 14, 99]].forEach(([f, ri, ro, sdMax, minL, minD]) => {
+        const R = shrink(G, W, H, f), Q = ringStats(R.G, R.w, R.h, ri, ro, 18);
+        for (let y = ro; y < R.h - ro; y++) for (let x = ro; x < R.w - ro; x++) {
+          const k = y * R.w + x, sd = Q.sd[k], dd = R.G[k] - Q.mean[k];
+          if (sd > sdMax || !(dd > Math.max(minL, 3 * sd) || -dd > Math.max(minD, 3.5 * sd))) continue;
+          for (let j = 0; j < f; j++) for (let i2 = 0; i2 < f; i2++) { const i = (y * f + j) * W + x * f + i2; if (ok[i]) put(i, dd, Q.mean[k], f); }
+        }
+      });
+      // 3. Fond chargé (dessin, holo) : part des pixels sans anneau uni sur 5 mm ; un défaut y doit être plus net.
+      const rough = new Float32Array(n);
+      let area = 0, smooth = 0;
+      for (let y = m; y < H - m; y++) for (let x = m; x < W - m; x++) { const i = y * W + x; area++; if (A.sd[i] > 6 && B.sd[i] > 8) rough[i] = 1; else if (ok[i]) smooth++; }
+      const busy = boxBlur(rough, W, H, 30);
+      // 4. De la plus forte à la plus faible, chaque marque grandit depuis son pic jusqu'aux pixels qui s'écartent encore
+      //    du fond d'au moins un tiers de ce pic ; une marque posée sur une bande plus claire ne se mêle pas à la bande.
+      const lab = new Int32Array(n), q = [], grown = [], found = [], seeds = [];
+      for (let i = 0; i < n; i++) if (resp[i]) seeds.push(i);
+      seeds.sort((a2, b2) => Math.abs(resp[b2]) - Math.abs(resp[a2]));
+      const reach = Math.round(30 * mm);
+      let next = 0;
+      seeds.forEach(i0 => {
+        if (lab[i0]) return;
+        const sg = resp[i0] > 0 ? 1 : -1, pk = Math.abs(resp[i0]), bg0 = bgv[i0], thr = Math.max(6, pk / 3), sx = i0 % W, sy = (i0 / W) | 0, all = [i0];
+        next++; q.length = 0; q.push(i0); lab[i0] = next;
+        // Croissance sur les pixels repérés eux aussi (même teinte) : une rayure qui traverse un arc plus clair du verso
+        // ne déborde pas dans l'arc ; puis 2 px de bord ajoutés (pixels encore à un tiers du pic du fond).
+        while (q.length) {
+          const j = q.pop(), x = j % W, y = (j / W) | 0;
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const x2 = x + dx, y2 = y + dy; if (x2 < 0 || y2 < 0 || x2 >= W || y2 >= H || Math.abs(x2 - sx) > reach || Math.abs(y2 - sy) > reach) continue;
+            const j2 = y2 * W + x2; if (lab[j2] || !ok[j2] || !resp[j2] || (resp[j2] > 0) !== (sg > 0) || sg * (G[j2] - bg0) < thr) continue;
+            lab[j2] = next; all.push(j2); q.push(j2);
+          }
+        }
+        for (let pass = 0, from = 0; pass < 2; pass++) {
+          const to = all.length;
+          for (let t = from; t < to; t++) {
+            const j = all[t], x = j % W, y = (j / W) | 0;
+            for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+              const x2 = x + dx, y2 = y + dy; if (x2 < 0 || y2 < 0 || x2 >= W || y2 >= H) continue;
+              const j2 = y2 * W + x2; if (lab[j2] || !ok[j2] || sg * (G[j2] - bg0) < thr) continue;
+              lab[j2] = next; all.push(j2);
+            }
+          }
+          from = to;
+        }
+        grown.push({ px: all, sg: sg, pk: pk, f: scl[i0], bg: bg0 });
+      });
+      const dbg = o.dbg ? (o.dbg.surf = []) : null;
+      // Anneau autour d'une marque (de 3 px à 3 + w px de son bord) : une vraie marque est posée sur un fond uni ; un
+      // motif imprimé (lettre, contour, détail du dessin) a d'autres motifs ou une autre couleur tout autour.
+      const ringOf = (px, pk) => {
+        let x0 = W, x1 = 0, y0 = H, y1 = 0;
+        px.forEach(j => { const x = j % W, y = (j / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; });
+        const w = clamp(Math.round(0.5 * Math.sqrt(px.length)), 6, 18), g = 3 + w;
+        const bx0 = Math.max(0, x0 - g), by0 = Math.max(0, y0 - g), bx1 = Math.min(W - 1, x1 + g), by1 = Math.min(H - 1, y1 + g), bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+        const dist = new Float32Array(bw * bh).fill(1e6);
+        px.forEach(j => { dist[(((j / W) | 0) - by0) * bw + (j % W) - bx0] = 0; });
+        for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+          const i = y * bw + x; let v = dist[i];
+          if (x > 0) v = Math.min(v, dist[i - 1] + 1);
+          if (y > 0) { v = Math.min(v, dist[i - bw] + 1); if (x > 0) v = Math.min(v, dist[i - bw - 1] + 1.41); if (x < bw - 1) v = Math.min(v, dist[i - bw + 1] + 1.41); }
+          dist[i] = v;
+        }
+        for (let y = bh - 1; y >= 0; y--) for (let x = bw - 1; x >= 0; x--) {
+          const i = y * bw + x; let v = dist[i];
+          if (x < bw - 1) v = Math.min(v, dist[i + 1] + 1);
+          if (y < bh - 1) { v = Math.min(v, dist[i + bw] + 1); if (x < bw - 1) v = Math.min(v, dist[i + bw + 1] + 1.41); if (x > 0) v = Math.min(v, dist[i + bw - 1] + 1.41); }
+          dist[i] = v;
+        }
+        // Fond de l'anneau corrigé de son dégradé (plan ajusté), puis part des pixels à plus de 15 niveaux de ce plan.
+        const xs = [], ys = [], vs = [];
+        for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) { const dd = dist[y * bw + x], gi = (y + by0) * W + x + bx0; if (dd >= 3 && dd <= g && ok[gi]) { xs.push(x); ys.push(y); vs.push(G[gi]); } }
+        const N = vs.length; if (N < 20) return null;
+        let sx = 0, sy = 0, sv = 0; for (let i = 0; i < N; i++) { sx += xs[i]; sy += ys[i]; sv += vs[i]; }
+        const mx = sx / N, my = sy / N, mv = sv / N;
+        let sxx = 0, syy = 0, sxy = 0, sxv = 0, syv = 0;
+        for (let i = 0; i < N; i++) { const dx = xs[i] - mx, dy = ys[i] - my, dv = vs[i] - mv; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; sxv += dx * dv; syv += dy * dv; }
+        const det = sxx * syy - sxy * sxy, a = det > 1e-6 ? (sxv * syy - syv * sxy) / det : 0, b = det > 1e-6 ? (syv * sxx - sxv * sxy) / det : 0;
+        const res = vs.map((v, i) => v - (mv + a * (xs[i] - mx) + b * (ys[i] - my))), sorted = res.map(Math.abs).sort((p1, p2) => p1 - p2);
+        let bad = 0; res.forEach(r => { if (Math.abs(r) > 15) bad++; });
+        let mb = 0; px.forEach(j => { mb += G[j] - (mv + a * ((j % W) - bx0 - mx) + b * (((j / W) | 0) - by0 - my)); });
+        return { bad: bad / N, mad: sorted[N >> 1], cm: Math.abs(mb / px.length) };
+      };
+      const lines = [];
+      grown.forEach(gb => {
+        const k = gb.px.length; if (k < 12) return;
+        let sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0, sc = 0;
+        gb.px.forEach(j => { const x = j % W, y = (j / W) | 0; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y; sc += gb.sg * (G[j] - gb.bg); });
+        const mx = sx / k, my = sy / k, cxx = sxx / k - mx * mx, cyy = syy / k - my * my, cxy = sxy / k - mx * my;
+        const tr = cxx + cyy, det = cxx * cyy - cxy * cxy, disc = Math.sqrt(Math.max(0, tr * tr / 4 - det)), l1 = tr / 2 + disc, l2 = Math.max(0, tr / 2 - disc);
+        const major = Math.sqrt(12 * l1) + 1, minor = Math.sqrt(12 * l2) + 1, ang = 0.5 * Math.atan2(2 * cxy, cxx - cyy);
+        const elong = major / Math.max(1, minor), lenMm = major / mm, dMm = 2 * Math.sqrt(k / Math.PI) / mm, contrast = sc / k, soft = contrast / Math.max(1, gb.pk);
+        // Compacité : surface rapportée à l'ellipse de mêmes moments (tache pleine ≈ 1 ; mot ou motif fait de traits : bas).
+        const solid = k / Math.max(1, 4 * Math.PI * Math.sqrt(Math.max(0.25, l1) * Math.max(0.25, l2)));
+        const bz = busy[Math.round(my) * W + Math.round(mx)], loud = bz > (back ? 0.6 : 0.3), dark = gb.sg < 0;
+        // Trait imprimé (filet horizontal ou vertical de la maquette) : long, parfaitement droit et aligné.
+        const axis = Math.min(Math.abs(Math.sin(ang)), Math.abs(Math.cos(ang))) < 0.04;
+        let kind = null, sev = 0;
+        // Marque assez visible (écart au fond de 25 niveaux au cœur, 15 en moyenne ; trait fin : 22 et 14) ; plus nette
+        // encore dans un dessin. En dessous : variation d'éclairage, grain du papier ou de la photo.
+        const thin = elong >= 4;
+        // Traits longs gardés à part : un pli est un trait clair doublé d'un trait sombre parallèle (son ombre).
+        if (thin && lenMm >= 8 && minor / mm <= 1.2) lines.push({ x: mx, y: my, ang: ang, len: lenMm, dark: dark });
+        if (dbg && gb.pk >= 12) dbg.push({ sol: +solid.toFixed(2), x: +(mx / W).toFixed(3), y: +(my / H).toFixed(3), d: +dMm.toFixed(1), len: +lenMm.toFixed(1), el: +elong.toFixed(1), c: Math.round(contrast), pk: Math.round(gb.pk), soft: +soft.toFixed(2), bz: +bz.toFixed(2), dark: dark, n: k });
+        if (gb.pk < (loud ? 45 : thin ? 22 : 25) || contrast < (thin ? 14 : 15)) return;
+        const rg = ringOf(gb.px, gb.pk);
+        if (dbg && dbg.length) Object.assign(dbg[dbg.length - 1], { rb: rg ? +rg.bad.toFixed(2) : null, mad: rg ? +rg.mad.toFixed(1) : null, cm: rg ? Math.round(rg.cm) : null });
+        // Trait fin : pas de contrôle d'anneau (une rayure traverse souvent du texte ou un arc du verso).
+        if (!thin && (!rg || rg.bad > 0.2 || rg.mad > 8)) return;
+        const widthMm = minor / mm;
+        if (gb.f === 4) {
+          // Voile large : éraflure seulement (douce, ramassée) ; une bande nette du motif (arc du verso) est écartée.
+          if (dark || soft > 0.8 || elong > 2.4 || dMm < 1.5 || dMm > 8 || solid < 0.7) return;
+          kind = 'éraflure'; sev = 0.5 + dMm / 4;
+        } else if (elong >= 4 && lenMm >= (loud ? 2.5 : 1.5)) {
+          // Une rayure est claire (le vernis éraflé renvoie la lumière) ; un trait sombre est imprimé, ou l'ombre d'un pli.
+          if ((axis && lenMm > 6) || widthMm > 1.2 || dark) return;
+          kind = 'rayure'; sev = 0.6 + lenMm / 8;
+        } else if (elong < 4 && dMm <= 4.5) {
+          if (dMm < (loud ? (back ? 1 : 1.2) : 0.75) || solid < 0.75) return;
+          // Éraflure : voile clair et doux (fort au centre, fondu vers le bord) ; tache : marque franche.
+          if (!dark && dMm >= 1.5 && soft < 0.55) { kind = 'éraflure'; sev = 0.5 + dMm / 4; }
+          else { kind = 'tache'; sev = 1 + dMm / 2; }
+        }
+        if (kind && dbg && dbg.length) dbg[dbg.length - 1].kind = kind;
+        if (kind) found.push({ kind: kind, ang: ang, x: mx / W, y: my / H, size: k, len: +lenMm.toFixed(1), d: +dMm.toFixed(1), dark: dark, sev: +sev.toFixed(2), contrast: Math.round(contrast), peak: Math.round(gb.pk), soft: +soft.toFixed(2), busy: +bz.toFixed(2), el: +elong.toFixed(1), rb: rg ? +rg.bad.toFixed(2) : null, mad: rg ? +rg.mad.toFixed(1) : null, cm: rg ? Math.round(rg.cm) : null, sol: +solid.toFixed(2) });
+      });
+      // Pli : trait de 12 mm et plus avec, tout près (2 mm) et dans le même sens, un trait de l'autre teinte.
+      found.forEach(f => {
+        if (f.kind !== 'rayure' || f.len < 12) return;
+        const fx = f.x * W, fy = f.y * H, fa = lines.find(l => l.dark !== f.dark && l.len >= 0.5 * f.len && Math.abs(Math.sin(l.ang - (f.ang || 0))) < 0.15
+          && Math.abs(-(l.x - fx) * Math.sin(f.ang) + (l.y - fy) * Math.cos(f.ang)) < 2 * mm && Math.abs((l.x - fx) * Math.cos(f.ang) + (l.y - fy) * Math.sin(f.ang)) < f.len * mm / 2);
+        if (fa) { f.kind = 'pli'; f.sev = +(6 + f.len / 10).toFixed(2); }
+      });
+      found.forEach(f => { delete f.ang; });
+      // Un pli et son ombre : une seule marque.
+      for (let i = found.length - 1; i >= 0; i--) { const f = found[i]; if (f.kind === 'rayure' && found.some(p2 => p2 !== f && p2.kind === 'pli' && Math.hypot((p2.x - f.x) * 63, (p2.y - f.y) * 88) < 3)) found.splice(i, 1); }
+      found.sort((a, b2) => b2.sev - a.sev);
+      const sev = found.reduce((s, f) => s + f.sev, 0);
+      return { score: fromT(sev, SURF_T), sev: +sev.toFixed(2), defects: found.slice(0, 12), count: found.length, readable: area ? smooth / area : 0, glare: glareN / n };
     }
 
     // ——— Une face : tout le contrôle d'une carte recadrée ———
-    function face(card) {
-      const c = centering(card), w = wear(card, c), s = surface(card);
+    // opt : { pad, p } (image recadrée avec sa marge de fond, cropPad) pour mesurer le contour des coins et des bords.
+    function face(card, opt) {
+      const c = centering(card), w = wear(card, c, opt), s = surface(card, opt);
       return { centering: c, wear: w, surface: s, sharp: sharpness(card), glare: glare(card) };
     }
 
     // ——— 4. Note finale ———
-    // Coins et bords des deux faces : 60 % du plus faible, 40 % de la moyenne. Surface : la plus faible des deux faces.
+    // Coins et bords réels (2026-11-29) : un coin ou un bord de la carte se voit au recto et au verso (verso retourné
+    // de gauche à droite) ; sa note est celle de la face où il est le plus abîmé. Critère : le coin (ou le bord) le plus
+    // abîmé, un demi-point de moins si 3 au moins sont touchés (barème de PSA : « léger effilochage sur un ou deux coins »
+    // → 8, « sur plusieurs coins » → 7). Surface : la plus faible des deux faces.
     // Note = moyenne des critères, sans dépasser le plus faible + 1 ni le centrage ; arrondie au demi-point.
-    function combine(list) { const s = list.map(x => x.score), lo = Math.min(...s), avg = s.reduce((a, b) => a + b, 0) / s.length; return half(0.6 * lo + 0.4 * avg); }
+    const MIRROR = { 'haut gauche': 'haut droit', 'haut droit': 'haut gauche', 'bas gauche': 'bas droit', 'bas droit': 'bas gauche', haut: 'haut', bas: 'bas', gauche: 'droit', droit: 'gauche' };
+    function physical(front, back, key) {
+      const F = front ? front.wear[key] : null, B = back ? back.wear[key] : null, base = F || B.map(x => Object.assign({}, x, { name: MIRROR[x.name] }));
+      return base.map(x => {
+        const f = F ? F.find(y => y.name === x.name) : null, b = B ? B.find(y => y.name === MIRROR[x.name]) : null;
+        // Face illisible (bordure absente ou trop proche du fond) : l'autre face décide.
+        const seen = [f, b].filter(y => y && !y.unread), list = seen.length ? seen : [f, b].filter(Boolean);
+        const worst = list.reduce((a, y) => (y.score < a.score ? y : a));
+        return { name: x.name, score: worst.score, side: worst === f ? 'recto' : 'verso', front: f, back: b, unread: !seen.length };
+      });
+    }
+    function critOf(items) { const s = items.map(x => x.score).sort((a, b) => a - b), lo = s[0], n = s.filter(v => v < 10 && v <= lo + 0.5).length; return Math.max(1, lo - (n >= 3 ? 0.5 : 0)); }
     function grade(front, back) {
       const faces = [front, back].filter(Boolean);
       const cen = centerScore(front && front.centering.ok ? front.centering.worst : null, back && back.centering.ok ? back.centering.worst : null);
-      const corners = combine(faces.flatMap(f => f.wear.corners)), edges = combine(faces.flatMap(f => f.wear.edges));
+      const pc = physical(front, back, 'corners'), pe = physical(front, back, 'edges');
+      const corners = critOf(pc), edges = critOf(pe);
       // Surface notée seulement si elle est lisible (au moins 30 % de zones unies sur chaque face) ; sinon « à vérifier ».
       const sure = faces.every(f => f.surface.readable >= 0.3);
       const surf = Math.min(...faces.map(f => f.surface.score));
@@ -302,7 +734,7 @@
       r = clamp(r, 0, 1);
       const rel = r >= 0.72 ? 'bonne' : r >= 0.45 ? 'moyenne' : 'faible', sigma = rel === 'bonne' ? 0.35 : rel === 'moyenne' ? 0.6 : 0.9;
       const span = rel === 'bonne' ? 0.5 : rel === 'moyenne' ? 1 : 1.5;
-      return { grade: g, subs: subs, surfaceSeen: surf, surfaceSure: sure, reliability: rel, rel: r, sigma: sigma, low: clamp(g - span, 1, 10), high: clamp(g + span, 1, 10) };
+      return { grade: g, subs: subs, surfaceSeen: surf, surfaceSure: sure, reliability: rel, rel: r, sigma: sigma, low: clamp(g - span, 1, 10), high: clamp(g + span, 1, 10), corners: pc, edges: pe };
     }
 
     // ——— 5. Barèmes des entreprises (porteur, 2026-11-14) ———
@@ -486,7 +918,8 @@
       return { pgLast: o.now };
     }
 
-    return { sharpness: sharpness, glare: glare, findCard: findCard, crop: crop, centering: centering, centerScore: centerScore, wear: wear,
+    return { sharpness: sharpness, glare: glare, findCard: findCard, crop: crop, cropPad: cropPad, unpad: unpad, centering: centering, centerScore: centerScore, wear: wear,
+      physical: physical, CORNER_T: CORNER_T, EDGE_T: EDGE_T,
       surface: surface, face: face, grade: grade, companies: companies, stateOf: stateOf, worth: worth, quota: quota, spend: spend,
       monthKey: monthKey, SCALES: SCALES, FEES: FEES, fee: fee, worthFees: worthFees, scaleOf: scaleOf, CENTER_STEPS: CENTER_STEPS, FREE_EVERY: FREE_EVERY, PREMIUM_MONTH: PREMIUM_MONTH };
   })();
