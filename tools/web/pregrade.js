@@ -458,7 +458,7 @@
   const pgWearLite = w => ({ light: w.light, marks: (w.marks || []).map(m => ({ kind: m.kind, x: +m.x.toFixed(3), y: +m.y.toFixed(3), score: m.score })),
     corners: w.corners.map(c => ({ name: c.name, score: c.score, white: c.white, gone: c.gone, light: c.light, unread: c.unread })),
     edges: w.edges.map(c => ({ name: c.name, score: c.score, len: c.len, gone: c.gone, light: c.light, unread: c.unread })) });
-  const pgDefLite = d => ({ kind: d.kind, x: +d.x.toFixed(3), y: +d.y.toFixed(3), d: d.d, len: d.len, dark: d.dark });
+  const pgDefLite = d => ({ kind: d.kind, x: +d.x.toFixed(3), y: +d.y.toFixed(3), d: d.d, len: d.len, dark: d.dark, micro: !!d.micro });
   const PG_ANA = [['Recadrage des photos', 'both'], ['Centrage du recto', 'f'], ['Centrage du verso', 'b'], ['Les coins, recto et verso', 'both'],
     ['Les bords, recto et verso', 'both'], ['Surface du recto', 'f'], ['Surface du verso', 'b'], ['Reconnaissance de la carte', 'f'], ['Notes probables PSA, PCA et CCC', 'both']];
   const PG_STEP_MS = 650;
@@ -735,7 +735,7 @@
       const o2 = { co: co, full: CO_NAME[co], logoSrc: PG_LOGO[co], logoCls: 'pkm-pgd-co-logo pkm-pgd-co-' + co.toLowerCase(), cls: 'pkm-pgd-gr pkm-pgd-gr-' + co.toLowerCase(),
         noteCls: 'pkm-pgd-gr-note pkm-pgd-gr-' + tier, big: big, label: label, hasLabel: !!label, name: sc.name, short: sc.short, text: sc.text, rule: CO_RULE[co], why: r.why || '',
         aria: co + ' : note ' + key + ' (' + sc.name + ')', style: 'animation-delay: ' + (0.25 + i * 0.45).toFixed(2) + 's',
-        chances: list.map(x => ({ key: x.key.replace(' Black Label', ' BL').replace(' Gold Label', ' GL'), pct: Math.round(x.p * 100) + ' %', cls: 'pkm-pgd-ch' + (x.key === key ? ' pkm-pgd-ch-on' : '') })),
+        chances: list.map(x => ({ text: 'Note ' + x.key + ' : ' + Math.round(x.p * 100) + ' %', cls: 'pkm-pgd-ch' + (x.key === key ? ' pkm-pgd-ch-on' : '') })),
         isPsa: co === 'PSA', isPca: co === 'PCA', isCcc: co === 'CCC', subs: [], experts: [], psa: [] };
       if (co === 'PSA') {
         const ok = r.cen === null || r.cen === undefined || r.cen >= 10;
@@ -747,6 +747,7 @@
       return o2;
     });
     o.coIntro = 'Chaque entreprise a ses propres règles : voici la note la plus probable chez chacune, d’après tes photos.';
+    o.coWarn = 'Ce ne sont que des estimations faites à partir de photos, pas la note que tu obtiendras. Seule l’entreprise de gradation, carte en main, donne la vraie note.';
     // Ça vaut le coup ? (tarifs du porteur, 2026-11-14) : les 3 entreprises comparées, la plus rentable en tête ;
     // détail de l'entreprise choisie (palier ou formule, surtaxe PSA, envoi et retour, bénéfice probable, verdict).
     const W = {}; ['PSA', 'PCA', 'CCC'].forEach(c => { W[c] = this.pgWorth(e, c, p); });

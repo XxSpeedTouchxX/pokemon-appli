@@ -342,8 +342,13 @@ html.pkm-th-dark .pkm-pgd-note-s, html.pkm-th-dark .pkm-pgd-legal { color: #9AA8
 .pkm-pgd-exp i { grid-row: span 2; width: 16px; height: 16px; border-radius: 8px; background: radial-gradient(circle at 50% 35%, #BFD5F5 30%, transparent 32%), radial-gradient(circle at 50% 105%, #BFD5F5 45%, transparent 47%); }
 .pkm-pgd-exp span { white-space: nowrap; font-size: 10px; } .pkm-pgd-exp b { font-family: 'Sora', sans-serif; font-size: 15px; line-height: 1.1; color: #FFF; }
 .pkm-pgd-chs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: #7D8BA8; font-weight: 700; }
-.pkm-pgd-ch { display: inline-flex; align-items: baseline; gap: 4px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #C9D3EA; }
-.pkm-pgd-ch b { color: #FFF; } .pkm-pgd-ch-on { background: color-mix(in srgb, var(--co) 30%, transparent); color: #FFF; }
+.pkm-pgd-chs-t { flex-basis: 100%; }
+.pkm-pgd-ch { display: inline-flex; align-items: baseline; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); color: #DDE5F5; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pkm-pgd-ch-on { background: color-mix(in srgb, var(--co) 30%, transparent); color: #FFF; }
+.pkm-pgd-grs-warn { margin: 0; display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.12); color: #FDE7B0; font-size: 12.5px; line-height: 1.45; }
+.pkm-pgd-grs-warn b { flex: none; width: 20px; height: 20px; border-radius: 10px; background: #F59E0B; color: #111; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+.pkm-pgd-gr-notew { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.pkm-pgd-gr-est { font-size: 9.5px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase; color: #9AA8C3; }
 @media (max-width: 360px) { .pkm-pgd-gr-note { min-width: 72px; height: 72px; } .pkm-pgd-gr-note b { font-size: 32px; } .pkm-pgd-gr .pkm-pgd-co-logo { width: 58px; height: 34px; } }
 @media (prefers-reduced-motion: reduce) { .pkm-pgd-gr, .pkm-pgd-gr-note, .pkm-pgd-gr-shine, .pkm-pgd-gr-done { animation: none !important; } }
 html.pkm-calm .pkm-pgd-gr, html.pkm-calm .pkm-pgd-gr-note, html.pkm-calm .pkm-pgd-gr-shine { animation: none; }

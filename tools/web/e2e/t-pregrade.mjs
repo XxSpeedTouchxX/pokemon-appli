@@ -174,7 +174,8 @@ ok('PCA : 3 experts affichés ; CCC et PCA : 4 sous-notes', await page.locator('
 ok('PSA : centrage recto/verso et tolérance', /Recto (\d+\/\d+|—) · verso (\d+\/\d+|—)/.test(await txt('.pkm-pgd-gr-psa .pkm-pgd-psa')));
 const coTxt = await page.locator('section[aria-label="Notes par entreprise"]').innerText().catch(() => '');
 ok('barèmes écrits (ex. « Gem Mint », « Mint », « Near Mint »)', /Gem Mint|Mint|Near Mint|Excellent|Collector|Pristine/.test(coTxt));
-ok('chances de chaque note sous chaque carte', await page.locator('.pkm-pgd-gr .pkm-pgd-chs').count() === 3);
+ok('chances de chaque note sous chaque carte, écrites « Note X : N % »', await page.locator('.pkm-pgd-gr .pkm-pgd-chs').count() === 3 && /^Note [0-9,+ A-Za-z]+ : [0-9]+ %$/.test((await page.locator('.pkm-pgd-ch').first().innerText()).trim()));
+ok('mention « estimations, pas la note que tu obtiendras »', /pas la note que tu obtiendras/.test(await txt('.pkm-pgd-grs-warn')) && await page.locator('.pkm-pgd-gr-est').count() === 3);
 await page.locator('section[aria-label="Notes par entreprise"]').scrollIntoViewIfNeeded().catch(() => {});
 await page.waitForTimeout(300);
 await page.waitForTimeout(1500);

@@ -679,8 +679,18 @@
       // Un pli et son ombre : une seule marque.
       for (let i = found.length - 1; i >= 0; i--) { const f = found[i]; if (f.kind === 'rayure' && found.some(p2 => p2 !== f && p2.kind === 'pli' && Math.hypot((p2.x - f.x) * 63, (p2.y - f.y) * 88) < 3)) found.splice(i, 1); }
       found.sort((a, b2) => b2.sev - a.sev);
-      const sev = found.reduce((s, f) => s + f.sev, 0);
-      return { score: fromT(sev, SURF_T), sev: +sev.toFixed(2), defects: found.slice(0, 12), count: found.length, readable: area ? smooth / area : 0, glare: glareN / n };
+      // Micro-marques (2026-11-30, porteur : « une carte sortie de booster sur fond noir obtient 5 ; dès qu'il voit une
+      // poussière il descend la note ») : fibre ou poussière probable = trait clair très court (moins de 3 mm) ou court et
+      // courbe (moins de 5 mm, peu plein), point clair de moins de 1,5 mm (sombre : moins de 1 mm, point d'impression
+      // probable), voile de moins de 1,5 mm. Elles ne baissent la surface que nombreuses
+      // (3 et plus : 9,5 ; 6 et plus : 9) ; les vraies marques (rayure longue, tache, éraflure, pli) comptent entières.
+      found.forEach(f => { f.micro = f.kind !== 'pli' && ((f.kind === 'rayure' && (f.len < 3 || (f.sol < 0.6 && f.len < 5))) || (f.kind === 'tache' && f.d < (f.dark ? 1 : 1.5)) || (f.kind === 'éraflure' && f.d < 1.5)); });
+      const real = found.filter(f => !f.micro), micro = found.length - real.length;
+      const sev = real.reduce((s, f) => s + f.sev, 0);
+      let score = fromT(sev, SURF_T);
+      if (micro >= 6) score = Math.min(score, 9); else if (micro >= 3) score = Math.min(score, 9.5);
+      found.sort((a, b2) => (a.micro === b2.micro ? b2.sev - a.sev : a.micro ? 1 : -1));
+      return { score: score, sev: +sev.toFixed(2), micro: micro, defects: found.slice(0, 12), count: real.length, readable: area ? smooth / area : 0, glare: glareN / n };
     }
 
     // ——— Une face : tout le contrôle d'une carte recadrée ———
@@ -712,7 +722,12 @@
       const faces = [front, back].filter(Boolean);
       const cen = centerScore(front && front.centering.ok ? front.centering.worst : null, back && back.centering.ok ? back.centering.worst : null);
       const pc = physical(front, back, 'corners'), pe = physical(front, back, 'edges');
-      const corners = critOf(pc), edges = critOf(pe);
+      // Défaut isolé (2026-11-30, porteur : « la plupart des gens utiliseront l'outil avec des cartes sorties de booster, en
+      // très bon état ») : un seul coin (ou bord) touché sur les 8 vus, les autres parfaits → poussière ou reflet possible,
+      // un cran de mieux (jusqu'à 9,5 ; un demi-point sous 8, un vrai défaut reste bas).
+      const flawed = pc.concat(pe).filter(x => x.score < 10).length;
+      const lift = v => (flawed === 1 && v < 10 ? Math.min(9.5, v + (v >= 8 ? 1 : 0.5)) : v);
+      const corners = lift(critOf(pc)), edges = lift(critOf(pe));
       // Surface notée seulement si elle est lisible (au moins 30 % de zones unies sur chaque face) ; sinon « à vérifier ».
       const sure = faces.every(f => f.surface.readable >= 0.3);
       const surf = Math.min(...faces.map(f => f.surface.score));
@@ -813,7 +828,7 @@
     // Gravité d'une marque de surface (comme surface()) ; point d'impression probable : petite tache sombre (≤ 1,2 mm).
     const defSev = d => (d.sev !== undefined ? d.sev : d.kind === 'pli' ? 6 + (d.len || 12) / 10 : d.kind === 'rayure' ? 0.6 + (d.len || 2) / 8 : d.kind === 'éraflure' ? 0.5 + (d.d || 2) / 4 : 1 + (d.d || 1) / 2);
     const isOrigin = d => d.kind === 'tache' && d.dark && (d.d || 0) <= 1.2;
-    const surfFrom = (lists, w) => Math.min(...lists.map(L => fromT(L.reduce((a, d) => a + defSev(d) * (isOrigin(d) ? w : 1), 0), SURF_T)));
+    const surfFrom = (lists, w) => Math.min(...lists.map(L => { const n = L.filter(d => d.micro).length; let v = fromT(L.filter(d => !d.micro).reduce((a, d) => a + defSev(d) * (isOrigin(d) ? w : 1), 0), SURF_T); if (n >= 6) v = Math.min(v, 9); else if (n >= 3) v = Math.min(v, 9.5); return v; }));
     // Centrage selon chaque entreprise (part du côté le plus large, recto / verso).
     const CCC_CEN = [[10, 55, 65], [9.5, 60, 70], [9, 65, 75], [8.5, 70, 80], [8, 80, 90]];
     const PCA_CEN = [[10, 55, 70], [9.5, 60, 75], [9, 65, 85], [8, 70, 90], [7, 75, 90], [6, 80, 90], [5, 85, 90], [4, 90, 90]];
@@ -862,8 +877,8 @@
       const caps = [['coins', psaOf(m.corners)], ['bords', psaOf(m.edges)], ['surface', psaSurf(m.surface)]];
       let worst = caps.reduce((a, x) => (x[1] < a[1] ? x : a)), g = worst[1], why;
       const flaws = caps.filter(x => x[1] < 10).length;
-      if (g === 9 && flaws > 1) { g = 8; why = 'Plusieurs petits défauts (' + caps.filter(x => x[1] < 10).map(x => x[0]).join(', ') + ') : 8 au plus (un seul défaut mineur pour un 9).'; }
-      else why = g >= 10 ? 'Aucun défaut repéré sur les coins, les bords et la surface.' : 'Le défaut le plus marqué (' + worst[0] + ') plafonne la note à ' + g + '.';
+      // Plusieurs micro-défauts (9,5) : toujours 9 (2026-11-30, porteur : outil trop sévère sur les cartes neuves).
+      why = g >= 10 ? 'Aucun défaut repéré sur les coins, les bords et la surface.' : 'Le défaut le plus marqué (' + worst[0] + ') plafonne la note à ' + g + '.';
       if (m.pli) { if (g > 4) { g = 4; why = 'Pli repéré sur la surface : PSA plafonne à 4.'; } }
       if (cen !== null && cen < g) { g = cen; why = 'Centrage ' + cenTxt(m.fr) + ' au recto, ' + cenTxt(m.br) + ' au verso : palier PSA ' + cen + ' au plus.'; }
       return { key: String(g), why: why };

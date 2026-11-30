@@ -6,6 +6,18 @@
 
 ---
 
+## 2026-11-30 — Pré-gradation moins sévère sur les cartes neuves (poussière), « Note 6 : 43 % », mention « estimation »
+
+- **Demande** (porteur, 2026-11-30) : « une carte sortie de booster, sur fond noir, obtient 5 […] dès qu'il voit une poussière il descend la note » ; la plupart des cartes seront neuves (8,5 à 10), c'est là qu'il faut être précis ; rappeler que ce n'est qu'une estimation ; chances écrites « note 6 : 43 % ».
+- **Cause trouvée** (banc d'essai, nouvelles options `--dust --black` : poussières et fibres claires sur la carte et ses bords, fond noir) : coins et bords justes (2 à 4 % de fausses alertes) ; la **surface** prenait les fibres pour des rayures et les poussières pour des taches (43 % des faces propres signalées).
+- **Corrigé** (`pregrade-core.js`) :
+  - micro-marques (trait clair de moins de 3 mm, ou courbe de moins de 5 mm ; point clair de moins de 1,5 mm, sombre de moins de 1 mm ; voile de moins de 1,5 mm) : poussière, fibre ou point d'impression probable ; elles ne baissent la surface que nombreuses (3 et plus : 9,5 ; 6 et plus : 9) ; montrées « à vérifier » ;
+  - défaut isolé (un seul coin ou bord touché sur les 8) : un cran de mieux (jusqu'à 9,5 ; un demi-point sous 8) ;
+  - PSA : plusieurs micro-défauts (9,5) donnent 9, plus 8.
+- **Mesures** : cartes neuves poussiéreuses sur fond noir (30) : PSA 9 ou 10 pour 26 cartes au lieu de 10, plus aucun PSA 4 ou 5 ; écart à la vraie note 0,77 → 0,30 point. Cartes abîmées (60) : écart 0,57 → 0,61 point, les cartes abîmées restent notées bas.
+- **Écran** : « Ce ne sont que des estimations faites à partir de photos, pas la note que tu obtiendras » en tête des notes, « Estimation » au-dessus de chaque note, chances écrites « Note 10 : 50 % ». Cache v323.
+- **Limite** : de petits vrais défauts (rayure de 2 mm, point blanc de 1 mm) passent désormais pour de la poussière ; réglage sur de vraies photos à faire.
+
 ## 2026-11-30 — Pré-gradation : une note par entreprise (PSA, PCA, CCC), plus de note globale
 
 - **Demande** (porteur, 2026-11-30) : « ne définis pas une note globale mais une note générale par entreprise de gradation : PSA en premier, puis PCA, puis CCC », chacune selon ses propres critères ; « très visuel, design et satisfaisant », logo de l'entreprise en haut, « le plus clair possible ».

@@ -24,6 +24,10 @@ const { launch, BASE, OUT } = await import('./helpers.mjs');
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith('--' + k + '=')); return a ? a.slice(k.length + 3) : d; };
 const N = +arg('n', 60), SEED = +arg('seed', 1), SHOTS = +arg('shots', 0), JSON_OUT = arg('json', ''), ONLY = arg('only', '');
 const CLEAN = process.argv.includes('--clean');
+// Carte sortie de booster (2026-11-30, porteur : « une carte sortie de booster sur fond noir obtient 5 ») : --dust ajoute
+// des poussières et des fibres claires sur la carte et sur ses bords (la vérité ne change pas : une poussière s'enlève),
+// --black pose la carte sur un fond noir.
+const DUST = process.argv.includes('--dust'), BLACK = process.argv.includes('--black');
 const CORE = arg('core', new URL('../pregrade-core.js', import.meta.url).pathname);
 const BENCH = new URL('./files/bench/', import.meta.url);
 // Scans écartés : marge blanche du scanner autour de la carte, coins du fond du scan ou bord du bas d'une autre couleur
@@ -352,12 +356,26 @@ await page.evaluate(() => {
   BENCH.photo = async (face, seed, opt) => {
     const rnd = rng(seed * 6007 + 3), PH = 1150 + rnd() * 450, k = PH / CH, W = Math.round(CW * k * 1.5), H = Math.round(PH * 1.32);
     const c = canvas(W, H), g = c.getContext('2d');
-    const bgL = 18 + rnd() * 34, tint = [rnd() * 8, rnd() * 6, rnd() * 10];
+    const bgL = opt.black ? 4 + rnd() * 10 : 18 + rnd() * 34, tint = [rnd() * 8, rnd() * 6, rnd() * 10];
     g.fillStyle = 'rgb(' + (bgL + tint[0]) + ',' + (bgL + tint[1]) + ',' + (bgL + tint[2]) + ')'; g.fillRect(0, 0, W, H);
     const ang = (rnd() - 0.5) * 3.2 * Math.PI / 180, cx = W / 2 + (rnd() - 0.5) * W * 0.06, cy = H / 2 + (rnd() - 0.5) * H * 0.05;
     // Ombre portée douce.
     g.save(); g.translate(cx + 4 + rnd() * 6, cy + 5 + rnd() * 6); g.rotate(ang); g.filter = 'blur(' + (5 + rnd() * 6) + 'px)'; g.fillStyle = 'rgba(0, 0, 0, 0.45)'; roundRect(g, -CW * k / 2, -PH / 2, CW * k, PH, RC * k); g.fill(); g.restore();
-    g.save(); g.translate(cx, cy); g.rotate(ang); g.imageSmoothingQuality = 'high'; g.drawImage(face, -CW * k / 2, -PH / 2, CW * k, PH); g.restore();
+    g.save(); g.translate(cx, cy); g.rotate(ang); g.imageSmoothingQuality = 'high'; g.drawImage(face, -CW * k / 2, -PH / 2, CW * k, PH);
+    if (opt.dust) {
+      // Poussières (0,1 à 0,5 mm) et fibres (1 à 4 mm, très fines) claires ; 1 sur 3 sur un bord ou un coin, quelques-unes
+      // sur le fond tout près de la carte.
+      const mm = CW * k / 63, n = 8 + Math.floor(rnd() * 22), w2 = CW * k / 2, h2 = PH / 2;
+      for (let q = 0; q < n; q++) {
+        const onEdge = rnd() < 0.35, l = 200 + rnd() * 55, a = 0.35 + rnd() * 0.55;
+        let x = (rnd() - 0.5) * 2 * w2, y = (rnd() - 0.5) * 2 * h2;
+        if (onEdge) { if (rnd() < 0.5) x = (rnd() < 0.5 ? -1 : 1) * (w2 + (rnd() - 0.6) * 1.2 * mm); else y = (rnd() < 0.5 ? -1 : 1) * (h2 + (rnd() - 0.6) * 1.2 * mm); }
+        g.fillStyle = g.strokeStyle = 'rgba(' + l + ',' + l + ',' + l + ',' + a + ')';
+        if (rnd() < 0.3) { const L = (1 + rnd() * 3) * mm, t = rnd() * 6.28; g.lineWidth = (0.05 + rnd() * 0.08) * mm; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(t + 0.6) * L / 2, y + Math.sin(t + 0.6) * L / 2, x + Math.cos(t) * L, y + Math.sin(t) * L); g.stroke(); }
+        else { g.beginPath(); g.arc(x, y, (0.05 + rnd() * 0.2) * mm, 0, 6.29); g.fill(); }
+      }
+    }
+    g.restore();
     // Lumière inégale et teinte.
     const lg = g.createLinearGradient(rnd() * W, 0, rnd() * W, H); lg.addColorStop(0, 'rgba(0, 0, 0, ' + rnd() * 0.22 + ')'); lg.addColorStop(1, 'rgba(255, 255, 255, ' + rnd() * 0.06 + ')');
     g.fillStyle = lg; g.fillRect(0, 0, W, H);
@@ -415,6 +433,7 @@ const rows = [];
 const t0 = Date.now();
 const IDX = arg('idx', '') ? arg('idx', '').split(',').map(Number) : null;
 if (process.argv.includes('--dbg')) await page.evaluate(() => { window.__dbg = true; });
+await page.evaluate(([d, k]) => { window.__dust = d; window.__black = k; }, [DUST, BLACK]);
 for (let i = 0; i < N; i++) {
   if (IDX && !IDX.includes(i)) continue;
   const seed = SEED * 1000 + i, ci = (seed * 7) % IMGS.length, silver = ((seed * 13) % 5) === 0;
@@ -422,14 +441,14 @@ for (let i = 0; i < N; i++) {
     const rnd = ((s) => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296))(seed);
     const front = await BENCH.front(src, silver, rnd), back = BENCH.back(rnd);
     const P = BENCH.plan(seed, clean), T = BENCH.damage(front, back, P, seed);
-    const pf = await BENCH.photo(front, seed * 2 + 1, { keep: keep }), pb = await BENCH.photo(back, seed * 2 + 2, { keep: keep });
+    const pf = await BENCH.photo(front, seed * 2 + 1, { keep: keep, dust: window.__dust, black: window.__black }), pb = await BENCH.photo(back, seed * 2 + 2, { keep: keep, dust: window.__dust, black: window.__black });
     if (pf.err || pb.err) return { err: pf.err || pb.err };
     const t1 = performance.now();
     if (window.__dbg && pf.pad) { pf.pad.dbg = window.__dbgF = {}; pb.pad.dbg = window.__dbgB = {}; }
     const F = PGCore.face(pf.card, pf.pad), B = PGCore.face(pb.card, Object.assign({}, pb.pad, { back: true }));
     // Centrage hors du banc (non abîmé ici) : la note finale ne dépend que des coins, des bords et de la surface.
     [F, B].forEach(x => { x.centering = Object.assign({}, x.centering, { ok: false }); });
-    const G = PGCore.grade(F, B);
+    const G = PGCore.grade(F, B), CO = PGCore.graders ? PGCore.companies(G, F, B) : null;
     const ms = performance.now() - t1;
     const out = {
       truth: T, plan: P, ms: ms, glare: [!!pf.glare, !!pb.glare], blur: [pf.blur, pb.blur],
@@ -437,7 +456,7 @@ for (let i = 0; i < N; i++) {
         edges: [F, B].map(x => x.wear.edges.map(c => ({ name: c.name, score: c.score, f: c.f, len: c.len, gone: c.gone, chips: c.chips ? c.chips.length : null, light: c.light, unread: c.unread, tex: c.tex, contrast: c.contrast }))),
         meta: [F, B].map(x => ({ rc: x.wear.rc, blur: x.wear.blur, white: x.wear.white, bg: x.wear.bg })),
         surf: [{ score: F.surface.score, readable: F.surface.readable, defects: F.surface.defects }, { score: B.surface.score, readable: B.surface.readable, defects: B.surface.defects }],
-        light: [F.wear.light, B.wear.light], grade: G.grade, subs: G.subs, rel: G.reliability }
+        light: [F.wear.light, B.wear.light], grade: G.grade, subs: G.subs, rel: G.reliability, co: CO ? { PSA: CO.PSA.best.key, PCA: CO.PCA.best.key, CCC: CO.CCC.best.key } : null }
     };
     if (keep) out.shots = { padF: pf.pad ? BENCH.toUrl(pf.pad.pad) : null, padB: pb.pad ? BENCH.toUrl(pb.pad.pad) : null, f: BENCH.toUrl(pf.card, 375), b: BENCH.toUrl(pb.card, 375), marks: [F, B].map(x => ({ wear: x.wear.marks || [], surf: (x.surface.defects || []).map(d => ({ x: d.x, y: d.y, kind: d.kind })) })) };
     return out;
@@ -466,7 +485,7 @@ for (let i = 0; i < N; i++) {
   const byName = (list, name) => list.find(c => c.name === name);
   const ec = [0, 1, 2, 3].map(pc => Math.min(byName(r.est.corners[0], NAMES[pc]).score, byName(r.est.corners[1], NAMES[MIR_C[pc]]).score));
   const ee = [0, 1, 2, 3].map(pe => Math.min(byName(r.est.edges[0], EDGES[pe]).score, byName(r.est.edges[1], EDGES[MIR_E[pe]]).score));
-  const row = { seed, card: LIST[ci].id, silver, truth: truthSub, tc, te, ts, est: { corners: r.est.subs.corners, edges: r.est.subs.edges, surface: r.est.subs.surface, grade: r.est.grade },
+  const row = { seed, card: LIST[ci].id, silver, co: r.est.co, truth: truthSub, tc, te, ts, est: { corners: r.est.subs.corners, edges: r.est.subs.edges, surface: r.est.subs.surface, grade: r.est.grade },
     ec, ee, es: [r.est.surf[0].score, r.est.surf[1].score], readable: r.est.surf.map(s => +s.readable.toFixed(2)), light: r.est.light, glare: r.glare, ms: r.ms,
     tcEff: T.corners.map(c => +c.eff.toFixed(3)), teEff: T.edges.map(e => +e.eff.toFixed(2)), sev: [+sevF.toFixed(2), +sevB.toFixed(2)],
     estC: r.est.corners, estE: r.est.edges, meta: r.est.meta, defects: r.est.surf.map(s => s.defects), truthDefects: [T.surf.f, T.surf.b], rel: r.est.rel };
@@ -511,6 +530,9 @@ const sum = {
   surface: { facesPropres: surfClean.length, propresAlerte: surfClean.length ? +(surfClean.filter(([, e]) => e < 9.5).length / surfClean.length).toFixed(3) : null,
     defautsRetrouves: recN ? +(rec / recN).toFixed(2) : null, defautsVrais: recN, visiblesRetrouves: visN ? +(vis / visN).toFixed(2) : null, defautsVisibles: visN, faussesMarques: +(fp / Math.max(1, ok.length * 2)).toFixed(2), illisible: ok.filter(r => r.est.surface === null).length }
 };
+// Notes par entreprise (cartes sans défaut : toutes devraient être à 10 ou proches).
+const hist = co => { const h = {}; ok.forEach(r => { const k = r.co ? r.co[co] : '?'; h[k] = (h[k] || 0) + 1; }); return h; };
+sum.entreprises = { PSA: hist('PSA'), PCA: hist('PCA'), CCC: hist('CCC') };
 console.log(JSON.stringify(sum, null, 1));
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify({ sum, rows }, null, 1));
 await b.close();

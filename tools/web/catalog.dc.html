@@ -2915,16 +2915,17 @@ PKCOUNTER
 <section class="pkm-pgd-grs" aria-label="Notes par entreprise">
 <div class="pkm-pgd-grs-hd"><h3 class="pkm-pgd-h">Tes notes par entreprise</h3><span class="pkm-pgd-grs-chips"><span class="{{ pgr.relCls }}">{{ pgr.rel }}</span><span class="pkm-pgd-chip pkm-pgd-chip-state">{{ pgr.state }}</span></span></div>
 <p class="pkm-pgd-muted">{{ pgr.coIntro }}</p>
+<p class="pkm-pgd-grs-warn" role="note"><b aria-hidden="true">!</b><span>{{ pgr.coWarn }}</span></p>
 <sc-for list="{{ pgr.companies }}" as="pgo" hint-placeholder-count="3"><article class="{{ pgo.cls }}" style="{{ pgo.style }}" aria-label="{{ pgo.aria }}">
 <div class="pkm-pgd-gr-top"><span class="{{ pgo.logoCls }}"><img src="{{ pgo.logoSrc }}" alt="{{ pgo.co }}"></span><span class="pkm-pgd-gr-id"><b>{{ pgo.co }}</b><span>{{ pgo.full }}</span></span>
-<span class="{{ pgo.noteCls }}"><span class="pkm-pgd-gr-shine" aria-hidden="true"></span><b class="pkm-pgd-gr-big">{{ pgo.big }}</b><sc-if value="{{ pgo.hasLabel }}" hint-placeholder-val="{{ false }}"><em>{{ pgo.label }}</em></sc-if></span></div>
+<span class="pkm-pgd-gr-notew"><span class="pkm-pgd-gr-est">Estimation</span><span class="{{ pgo.noteCls }}"><span class="pkm-pgd-gr-shine" aria-hidden="true"></span><b class="pkm-pgd-gr-big">{{ pgo.big }}</b><sc-if value="{{ pgo.hasLabel }}" hint-placeholder-val="{{ false }}"><em>{{ pgo.label }}</em></sc-if></span></span></div>
 <p class="pkm-pgd-gr-name"><b>{{ pgo.name }}</b> · {{ pgo.short }}</p>
 <p class="pkm-pgd-gr-rule">{{ pgo.rule }}</p>
 <sc-if value="{{ pgo.isPsa }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ pgo.psa }}" as="pgp" hint-placeholder-count="1"><div class="pkm-pgd-psa"><span>{{ pgp.label }}</span><b class="{{ pgp.cls }}">{{ pgp.value }}</b><em>{{ pgp.note }}</em></div></sc-for></sc-if>
 <sc-if value="{{ pgo.hasSubs }}" hint-placeholder-val="{{ false }}"><div class="pkm-pgd-subs"><sc-for list="{{ pgo.subs }}" as="pgu" hint-placeholder-count="4"><span class="{{ pgu.cls }}"><b>{{ pgu.v }}</b>{{ pgu.label }}</span></sc-for></div></sc-if>
 <sc-if value="{{ pgo.hasExperts }}" hint-placeholder-val="{{ false }}"><div class="pkm-pgd-exps" aria-label="Les 3 experts"><sc-for list="{{ pgo.experts }}" as="pge" hint-placeholder-count="3"><span class="pkm-pgd-exp"><i aria-hidden="true"></i><span>{{ pge.n }}</span><b>{{ pge.v }}</b></span></sc-for></div></sc-if>
 <p class="pkm-pgd-gr-why">{{ pgo.why }}</p>
-<div class="pkm-pgd-chs"><span>Chances</span><sc-for list="{{ pgo.chances }}" as="pgb" hint-placeholder-count="3"><span class="{{ pgb.cls }}"><b>{{ pgb.key }}</b>{{ pgb.pct }}</span></sc-for></div>
+<div class="pkm-pgd-chs"><span class="pkm-pgd-chs-t">Chances estimées</span><sc-for list="{{ pgo.chances }}" as="pgb" hint-placeholder-count="3"><span class="{{ pgb.cls }}">{{ pgb.text }}</span></sc-for></div>
 </article></sc-for>
 </section>
 <div class="pkm-pgd-crit"><sc-for list="{{ pgr.crit }}" as="pgx" hint-placeholder-count="4"><section class="pkm-pgd-critbox pkm-dark" aria-label="{{ pgx.label }}"><div class="pkm-pgd-crit-hd"><span class="pkm-pgd-ring"><svg viewBox="0 0 46 46" width="46" height="46" aria-hidden="true"><circle cx="23" cy="23" r="19" class="pkm-pgd-gauge-bg"></circle><circle cx="23" cy="23" r="19" class="pkm-pgd-ring-fg" stroke-dasharray="{{ pgx.dash }}" stroke="{{ pgx.color }}"></circle></svg><b>{{ pgx.score }}</b></span><span class="pkm-pgd-crit-n">{{ pgx.label }}</span></div><p>{{ pgx.text }}</p></section></sc-for></div>

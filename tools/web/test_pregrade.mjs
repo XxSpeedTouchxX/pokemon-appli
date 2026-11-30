@@ -112,14 +112,15 @@ test('surface : propre, rayure, frottement ; texte imprimé ignoré', () => {
   const scr = paint(cardOnly({}), (x, y) => (x > 150 && x < 300 && Math.abs(y - (630 + (x - 150) * 0.2)) < 1 ? [236, 236, 238] : null));
   const s1 = P.surface(scr);
   assert.ok(s1.defects.some(d => d.kind === 'rayure') && s1.score <= 9, JSON.stringify(s1.defects));
-  const st = paint(cardOnly({}), (x, y) => (Math.hypot(x - 420, y - 700) < 7 ? [232, 228, 220] : null));
+  // Poussière probable (point clair d'environ 1 mm) : notée « micro », la surface reste à 10 (carte sortie de booster).
+  const st = paint(cardOnly({}), (x, y) => (Math.hypot(x - 420, y - 700) < 8 ? [232, 228, 220] : null));
   const s2 = P.surface(st);
-  assert.ok(s2.defects.some(d => d.kind === 'tache') && s2.score <= 9, JSON.stringify(s2.defects));
+  assert.ok(s2.defects.some(d => d.kind === 'tache' && d.micro) && s2.score === 10, JSON.stringify(s2.defects));
   assert.ok(Math.abs(s2.defects[0].x - 420 / 630) < 0.03 && Math.abs(s2.defects[0].y - 700 / 880) < 0.03, 'position de la tache');
   // Tache sombre (salissure brune) : repérée elle aussi.
   const ink = paint(cardOnly({}), (x, y) => (Math.hypot(x - 548, y - 700) < 9 ? [110, 96, 78] : null));
   const s3 = P.surface(ink);
-  assert.ok(s3.defects.some(d => d.kind === 'tache' && d.dark) && s3.score <= 9, JSON.stringify(s3.defects));
+  assert.ok(s3.defects.some(d => d.kind === 'tache' && d.dark && !d.micro) && s3.score <= 9, JSON.stringify(s3.defects));
   // Lignes de texte imprimées (zone du bas) : jamais prises pour des rayures.
   assert.ok(!s0.defects.length, 'texte imprimé');
 });
@@ -186,7 +187,8 @@ test('une note par entreprise selon ses règles (PSA, PCA, CCC)', () => {
   assert.equal(psa({ fr: 63 }), '9');
   assert.equal(psa({ fr: 72 }), '7');
   assert.equal(psa({ corners: 9.5 }), '9');
-  assert.equal(psa({ corners: 9.5, edges: 9.5 }), '8');
+  assert.equal(psa({ corners: 9.5, edges: 9.5 }), '9');
+  assert.equal(psa({ corners: 9, edges: 9.5 }), '8');
   assert.equal(psa({ surface: 9, defF: [{ kind: 'pli', len: 20 }] }), '4');
   // Recto décentré (≈ 58/42) : ni PCA 10+ ni CCC Black Label.
   const off = P.face(cardOnly({ border: { l: 35, r: 25, t: 30, b: 30 } })), G2 = P.grade(off, back), C2 = P.companies(G2, off, back);
