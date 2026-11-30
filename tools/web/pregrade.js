@@ -52,7 +52,8 @@
   // ——— Ouverture ———
   // Un seul changement d'état avec push : la page arrive en glissant comme les autres (un second setState juste après
   // annulait le glissement, 2026-11-14, porteur : « transition trop brusque »).
-  const PG_FRESH = { pgMsg: '', pgChecks: null, pgReal: false, pgPick: null, pgFreeze: null, pgQ: '', pgAna: null, pgProg: 0 };
+  // Caméra remise à zéro à chaque ouverture : un refus passé est redemandé (ou retrouvé tout de suite s'il est gardé).
+  const PG_FRESH = { pgMsg: '', pgChecks: null, pgReal: false, pgPick: null, pgFreeze: null, pgQ: '', pgAna: null, pgProg: 0, pgCam: '', pgCamHelp: false, pgCamManual: false };
   pgProto.pgOpen = function () {
     const q = this.pgQuota();
     if (q.locked && typeof this.dpLock === 'function') { this.dpLock('pg'); return; }
@@ -96,14 +97,116 @@
       const play = v.play(); if (play && play.catch) play.catch(() => {});
       const track = stream.getVideoTracks()[0];
       try { const caps = track && track.getCapabilities ? track.getCapabilities() : {}; if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch (e) { /* réglage indisponible */ }
-      inst.setState({ pgCam: 'live' });
+      const back = PG.wasDenied; PG.wasDenied = false; PG.askAt = 0; PG.wantBack = false;
+      inst.setState(Object.assign({ pgCam: 'live', pgCamHelp: false }, back ? { toast: 'Caméra autorisée : tu peux prendre la photo' } : {}));
       PG.loop(inst, gen);
     }).catch(e => {
       if (gen !== PG.gen) return;
       PG.starting = false;
-      const n = e && e.name;
-      inst.setState({ pgCam: /NotAllowed|Security|PermissionDenied/.test(n) ? 'denied' : /NotReadable|TrackStart|Abort/.test(n) ? 'busy' : 'nocam' });
+      const n = e && e.name, kind = /NotAllowed|Security|PermissionDenied/.test(n) ? 'denied' : /NotReadable|TrackStart|Abort/.test(n) ? 'busy' : 'nocam';
+      // Refus sans fenêtre du téléphone (réponse en moins de 0,9 s après l'appui) : le navigateur ou Android ne redemande
+      // plus ; la fenêtre d'aide de Dropicards s'ouvre avec le chemin le plus court pour réautoriser.
+      const asked = PG.askAt, fast = asked && Date.now() - asked < 900, quiet = PG.quiet;
+      PG.askAt = 0; PG.quiet = false;
+      const st = { pgCam: kind };
+      if (kind === 'denied') { PG.wasDenied = true; PG.watchPerm(); if (fast && !quiet) st.pgCamHelp = true; }
+      else if (asked && !quiet) st.toast = kind === 'busy' ? 'La caméra est encore utilisée par une autre app' : 'Aucune caméra trouvée : importe une photo';
+      inst.setState(st);
     });
+  };
+  // ——— Caméra refusée (2026-11-30, porteur : « s'il met non, il doit ouvrir ses réglages de téléphone, c'est trop
+  // fastidieux ») ———
+  // L'appareil photo reste actif : un appui redemande la caméra. Si le téléphone peut encore poser la question, sa
+  // fenêtre revient (« Autoriser » / « Ne pas autoriser »). Sinon (refus gardé par le navigateur ou par Android), la
+  // fenêtre « Autoriser la caméra » donne le chemin le plus court selon le téléphone : recharger la page sur iPhone
+  // (Safari redemande), l'icône à gauche de l'adresse dans Chrome, les réglages de l'app Android en un appui
+  // (module natif « Reglages », mobile/android). La caméra repart d'elle-même dès qu'elle est autorisée.
+  PG.askCam = function (inst, quiet) {
+    const md = navigator.mediaDevices;
+    if (!md || !md.getUserMedia) { if (!quiet) inst.setState({ toast: 'Pas de caméra sur cet appareil : importe une photo' }); return; }
+    PG.stopCam();
+    PG.askAt = Date.now(); PG.quiet = !!quiet;
+    inst.setState(quiet ? { pgCam: '' } : { pgCam: '', pgCamHelp: false });
+    PG.startCam(inst);
+  };
+  // Changement d'autorisation pendant que l'app est ouverte (Chrome : icône de l'adresse › Autorisations).
+  PG.watchPerm = function () {
+    const P = navigator.permissions;
+    if (PG.perm || !P || !P.query) return;
+    PG.perm = 1;
+    try {
+      P.query({ name: 'camera' }).then(p => {
+        PG.perm = p;
+        p.onchange = () => {
+          const i = PG.inst, s = i && i.st();
+          if (s && p.state !== 'denied' && s.screen === 'pregrade' && (s.pgStep === 'front' || s.pgStep === 'back') && s.pgCam === 'denied') PG.askCam(i, true);
+        };
+      }, () => { PG.perm = 0; });
+    } catch (e) { PG.perm = 0; }
+  };
+  // Téléphone : 'app' (app Android), 'ios', 'ios-home' (iPhone, app ajoutée à l'écran d'accueil), 'android',
+  // 'android-home' (app web installée), 'desktop'.
+  const pgPlat = () => {
+    const ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+    let home = false;
+    try { home = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { home = false; }
+    if (!ios && pgStore() && window.Capacitor) return 'app';
+    if (ios) return home ? 'ios-home' : 'ios';
+    if (/Android/.test(ua)) return home ? 'android-home' : 'android';
+    return 'desktop';
+  };
+  // Réglages de l'app Android (module natif « Reglages », mobile/android, depuis la version qui l'ajoute) ; false si
+  // l'app installée est plus ancienne.
+  const pgAppSettings = () => new Promise(res => {
+    const C = window.Capacitor;
+    let done = false; const end = v => { if (!done) { done = true; res(v); } };
+    setTimeout(() => end(false), 2500);
+    try {
+      const p = C && C.nativePromise ? C.nativePromise('Reglages', 'ouvrirApp', {}) : C && C.Plugins && C.Plugins.Reglages ? C.Plugins.Reglages.ouvrirApp() : null;
+      if (p && p.then) p.then(() => end(true), () => end(false)); else end(false);
+    } catch (e) { end(false); }
+  });
+  // iPhone : Safari redemande la caméra après un rechargement ; on revient directement sur la prise de vue.
+  const PG_RESUME = (() => { try { const v = sessionStorage.getItem('pkm-pg-resume'); if (v) sessionStorage.removeItem('pkm-pg-resume'); return v === '1'; } catch (e) { return false; } })();
+  pgProto.pgCamReload = function () {
+    try { sessionStorage.setItem('pkm-pg-resume', '1'); } catch (e) { /* stockage bloqué : simple rechargement */ }
+    try { if (this.saveFlush) this.saveFlush(); } catch (e) { /* rien à enregistrer */ }
+    location.reload();
+  };
+  pgProto.vPgCamHelp = function (s) {
+    const plat = pgPlat(), self = this, close = () => { PG.wantBack = false; self.setState({ pgCamHelp: false }); };
+    const retry = () => { PG.wantBack = true; PG.askCam(self); };
+    const h = { open: true, close: close, plat: plat, note: '', hasNote: false, fallback: false, main: 'C’est fait, réessayer', act: retry,
+      importPhoto: () => { close(); const el = document.getElementById('pkm-pgd-file'); if (el) { el.value = ''; el.click(); } } };
+    if (plat === 'app') {
+      h.sub = 'Android a gardé ton refus : autorise la caméra dans les réglages de Dropicards.';
+      h.steps = ['Touche « Ouvrir les réglages » ci-dessous', 'Touche « Autorisations », puis « Appareil photo »', 'Choisis « Autoriser seulement si l’appli est en cours d’utilisation », puis reviens ici'];
+      h.main = 'Ouvrir les réglages';
+      h.act = () => { PG.wantBack = true; pgAppSettings().then(ok => { if (!ok) self.setState({ pgCamManual: true }); }); };
+      if (s.pgCamManual) { h.fallback = true; h.note = 'Ta version de l’app ne sait pas encore ouvrir ses réglages : ouvre les Réglages du téléphone › Applications › Dropicards › Autorisations › Appareil photo › Autoriser.'; h.hasNote = true; }
+      h.note = h.note || 'La caméra se relance toute seule quand tu reviens.'; h.hasNote = true;
+    } else if (plat === 'ios' || plat === 'ios-home') {
+      h.sub = 'Safari te reposera la question après un rechargement de la page.';
+      h.steps = ['Touche « Recharger et autoriser » ci-dessous', 'Tu reviens directement ici : Safari te demande l’accès à l’appareil photo', 'Touche « Autoriser »'];
+      h.main = 'Recharger et autoriser';
+      h.act = () => this.pgCamReload();
+      h.note = plat === 'ios' ? 'Rien ne s’affiche ? Touche « aA » à gauche de l’adresse › Réglages du site web › Appareil photo › Autoriser. Vérifie aussi Réglages › Safari › Appareil photo : « Demander ».'
+        : 'Rien ne s’affiche ? Ouvre Réglages › Safari › Appareil photo et choisis « Demander » ou « Autoriser ».';
+      h.hasNote = true;
+    } else if (plat === 'android') {
+      h.sub = 'Chrome a gardé ton refus : 3 appuis suffisent pour l’autoriser.';
+      h.steps = ['Touche l’icône à gauche de « dropicards.fr », dans la barre d’adresse', 'Touche « Autorisations », puis « Appareil photo »', 'Choisis « Autoriser », puis reviens ici'];
+      h.note = 'La caméra se relance toute seule dès qu’elle est autorisée.'; h.hasNote = true;
+    } else if (plat === 'android-home') {
+      h.sub = 'Ton téléphone a gardé ton refus : autorise la caméra pour dropicards.fr.';
+      h.steps = ['Ouvre Chrome › ⋮ › Paramètres › Paramètres des sites', 'Touche « Appareil photo », puis « dropicards.fr »', 'Choisis « Autoriser », puis reviens ici'];
+      h.note = 'La caméra se relance toute seule quand tu reviens.'; h.hasNote = true;
+    } else {
+      h.sub = 'Ton navigateur a gardé ton refus : autorise la caméra pour dropicards.fr.';
+      h.steps = ['Clique sur l’icône à gauche de l’adresse du site', 'Ouvre « Appareil photo » (ou « Caméra »)', 'Choisis « Autoriser », puis réessaie'];
+    }
+    h.steps = h.steps.map((t, i) => ({ n: String(i + 1), text: t }));
+    return h;
   };
   // Zone du cadre affiché, en pixels de la vidéo.
   PG.frameRect = function () {
@@ -169,7 +272,14 @@
     else if (!want && (PG.stream || PG.starting)) { PG.stopCam(); if (s.pgCam === 'live') inst.setState({ pgCam: '' }); }
     PG.attach();
   };
-  document.addEventListener('visibilitychange', () => { if (PG.inst) PG.sync(PG.inst); });
+  document.addEventListener('visibilitychange', () => {
+    const i = PG.inst;
+    if (!i) return;
+    // Retour des réglages (fenêtre « Autoriser la caméra » ouverte ou bouton touché) : nouvel essai sans bruit.
+    const s = i.st();
+    if (!document.hidden && s.screen === 'pregrade' && (s.pgStep === 'front' || s.pgStep === 'back') && s.pgCam === 'denied' && (s.pgCamHelp || PG.wantBack)) { PG.askCam(i, true); return; }
+    PG.sync(i);
+  });
 
   // ——— Photo ———
   // Image entière de la vidéo (pleine définition), puis contrôle ; une photo refusée laisse la caméra ouverte.
@@ -482,10 +592,16 @@
       r.allGreen = has && !!ch.all;
       r.hint = !has ? 'Place le ' + r.side + ' dans le cadre' : r.allGreen ? 'Tout est vert : appuie sur l’appareil photo' : first ? first[2] : 'Place le ' + r.side + ' dans le cadre';
       r.camOff = ['nocam', 'denied', 'busy'].includes(cam);
-      r.camText = cam === 'denied' ? 'Caméra refusée : autorise-la dans les réglages du navigateur, ou importe une photo.' : cam === 'busy' ? 'Caméra occupée par une autre app.' : 'Pas de caméra disponible : importe une photo de la carte.';
-      r.shoot = () => { if (!r.camOff && !s.pgFreeze) this.pgShoot(); };
-      r.shootLabel = 'Prendre la photo du ' + r.side.toLowerCase();
-      r.shutCls = 'pkm-pgd-shutter' + (r.allGreen ? ' pkm-pgd-shutter-go' : '') + (r.camOff ? ' pkm-pgd-shutter-off' : '');
+      // Caméra refusée ou occupée : l'appareil photo reste actif et redemande la caméra (2026-11-30, porteur).
+      const md = navigator.mediaDevices, canAsk = !!(md && md.getUserMedia);
+      r.camRetry = r.camOff && canAsk;
+      r.camText = cam === 'denied' ? 'Caméra refusée. Touche l’appareil photo pour l’autoriser, ou importe une photo.' : cam === 'busy' ? 'Caméra occupée par une autre app. Touche l’appareil photo pour réessayer.' : canAsk ? 'Pas de caméra trouvée. Touche l’appareil photo pour réessayer, ou importe une photo.' : 'Pas de caméra disponible : importe une photo de la carte.';
+      r.camBtn = cam === 'denied' ? 'Autoriser la caméra' : 'Réessayer';
+      r.askCam = () => PG.askCam(this);
+      r.shoot = () => { if (r.camRetry) { PG.askCam(this); return; } if (!r.camOff && !s.pgFreeze) this.pgShoot(); };
+      r.shootLabel = cam === 'denied' ? 'Autoriser la caméra' : 'Prendre la photo du ' + r.side.toLowerCase();
+      r.shootOff = r.camOff && !r.camRetry;
+      r.shutCls = 'pkm-pgd-shutter' + (r.allGreen ? ' pkm-pgd-shutter-go' : '') + (r.shootOff ? ' pkm-pgd-shutter-off' : '') + (r.camRetry ? ' pkm-pgd-shutter-ask' : '');
       r.importPhoto = () => { const el = document.getElementById('pkm-pgd-file'); if (el) { el.value = ''; el.click(); } };
       r.onFile = e => this.pgFile(e);
       r.tips = [['Sans étui ni sleeve', 'tip-sleeve'], ['À plat, fond sombre', 'tip-flat'], ['Lumière douce, sans reflet', 'tip-light'], ['Téléphone parallèle', 'tip-phone']].map(([t, k]) => ({ text: t, cls: 'pkm-pgd-tip pkm-pgd-' + k }));
@@ -702,8 +818,9 @@
     try { document.documentElement.classList.toggle('pkm-pg-on', ui.isPregrade); } catch (e) { /* page sans racine */ }
     if (ui.isPregrade) {
       r.pgr = this.vPregrade(s);
+      r.pgr.camHelp = s.pgCamHelp && r.pgr.isCap ? this.vPgCamHelp(s) : { open: false, steps: [] };
       Object.assign(ui, { title: 'Pré-gradation', subtitle: 'Version Proto · estimation à partir de photos', hasSubtitle: true, hasSubRow: false, headerHome: false, headerBig: false, headerDetail: true });
-    } else r.pgr = { steps: [], checks: [], tips: [], ana: [], hist: [], crit: [], defTabs: [], marks: [], zooms: [], companies: [], coTabs: [], wLines: [], realCos: [], realNotes: [], cands: [], found: [], cmp: [], svcs: [], feeNotes: [] };
+    } else r.pgr = { steps: [], checks: [], tips: [], ana: [], hist: [], crit: [], defTabs: [], marks: [], zooms: [], companies: [], coTabs: [], wLines: [], realCos: [], realNotes: [], cands: [], found: [], cmp: [], svcs: [], feeNotes: [], camHelp: { open: false, steps: [] } };
     PG.inst = this;
     setTimeout(() => { PG.sync(this); if (PG.reveal && s.pgStep === 'result') PG.revealRun(); }, 0);
     return r;
@@ -714,7 +831,11 @@
   const pgBaseSt = pgProto.st;
   pgProto.st = function () {
     const d = pgBaseSt.call(this), p = this.props || {};
-    if (!(this.state && this.state.screen) && p.start === 'pregrade') { d.screen = 'pregrade'; d.stack = ['home']; if (!d.pgStep) d.pgStep = 'front'; }
+    if (!(this.state && this.state.screen) && (p.start === 'pregrade' || PG_RESUME)) {
+      d.screen = 'pregrade'; d.stack = ['home'];
+      // Retour après « Recharger et autoriser » (iPhone) : prise de vue du recto, sans l'animation d'ouverture.
+      if (PG_RESUME) { d.pgStep = 'front'; if (!PG.warmed) { PG.warmed = true; setTimeout(() => PG.warm(), 0); } } else if (!d.pgStep) d.pgStep = 'front';
+    }
     return d;
   };
   // Arrivée sur le résultat (2026-11-14, porteur : « transition satisfaisante ») : la jauge se remplit (CSS), la note

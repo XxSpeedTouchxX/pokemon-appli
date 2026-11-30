@@ -392,7 +392,10 @@
     var q = location.search, force = /[?&]intro=(1|court)(&|$)/.test(q);
     var admin = {};
     try { admin = (JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}') || {}).admin || {}; } catch (e) { admin = {}; }
-    if (!force && (navigator.webdriver || /[?&]intro=0(&|$)/.test(q) || (admin.on && admin.flags && admin.flags.motion === false))) { el.parentNode.removeChild(el); el = null; return; }
+    // Retour après « Recharger et autoriser » (caméra de la pré-gradation, iPhone) : pas d'animation, on revient sur la photo.
+    var resume = false;
+    try { resume = sessionStorage.getItem('pkm-pg-resume') === '1'; } catch (e) { resume = false; }
+    if (!force && (resume || navigator.webdriver || /[?&]intro=0(&|$)/.test(q) || (admin.on && admin.flags && admin.flags.motion === false))) { el.parentNode.removeChild(el); el = null; return; }
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var kind = function () { return calm ? 'pi-calm' : /[?&]intro=court(&|$)/.test(q) ? 'pi-short' : 'pi-full'; };
     el.addEventListener('animationend', function (e) { if (e.target === el) done(); });

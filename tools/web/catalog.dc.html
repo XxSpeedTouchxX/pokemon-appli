@@ -2834,6 +2834,23 @@ PKCOUNTER
 </section>
 </sc-if>
 
+<!-- fragment: pgcam-help -->
+<sc-if value="{{ pgr.camHelp.open }}" hint-placeholder-val="{{ false }}">
+<div class="pkm-pgcam-wrap"><button type="button" aria-label="Fermer l’aide de la caméra" onClick="{{ pgr.camHelp.close }}" class="pkm-pas-scrim"></button>
+<section aria-labelledby="pkm-pgcam-t" role="dialog" aria-modal="true" class="pkm-dark pkm-sheet pkm-pgcam">
+<span class="pkm-scanhelp-grab" aria-hidden="true"></span>
+<span class="pkm-pgcam-ill" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 22a5 5 0 0 1 5-5h5l3-5h18l3 5h5a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H15a5 5 0 0 1-5-5z" class="pkm-pgcam-body"></path><circle cx="32" cy="33" r="9" class="pkm-pgcam-lens"></circle><circle cx="48" cy="46" r="11" class="pkm-pgcam-ok"></circle><path d="M43 46l3.5 3.5L53 43" class="pkm-pgcam-okline"></path></svg></span>
+<h2 id="pkm-pgcam-t">Autoriser la caméra</h2>
+<p class="pkm-scanhelp-sub">{{ pgr.camHelp.sub }}</p>
+<ol class="pkm-pgcam-steps"><sc-for list="{{ pgr.camHelp.steps }}" as="pcs" hint-placeholder-count="3"><li><b aria-hidden="true">{{ pcs.n }}</b><span>{{ pcs.text }}</span></li></sc-for></ol>
+<sc-if value="{{ pgr.camHelp.hasNote }}" hint-placeholder-val="{{ true }}"><p class="pkm-pgcam-note">{{ pgr.camHelp.note }}</p></sc-if>
+<button type="button" onClick="{{ pgr.camHelp.act }}" class="pkm-tks-buy pkm-pgcam-main">{{ pgr.camHelp.main }}</button>
+<button type="button" onClick="{{ pgr.camHelp.importPhoto }}" class="pkm-scanhelp-search">Importer une photo à la place</button>
+<button type="button" onClick="{{ pgr.camHelp.close }}" data-sheet-close="1" class="pkm-pgcam-close">Fermer</button>
+</section>
+</div>
+</sc-if>
+
 <!-- fragment: pregrade -->
 <sc-if value="{{ ui.isPregrade }}" hint-placeholder-val="{{ false }}">
 <div class="pkm-pgd">
@@ -2855,11 +2872,11 @@ PKCOUNTER
 <div id="pkm-pgd-frame" class="pkm-pgd-frame" aria-hidden="true"><i class="pkm-pgd-br pkm-pgd-br-tl"></i><i class="pkm-pgd-br pkm-pgd-br-tr"></i><i class="pkm-pgd-br pkm-pgd-br-bl"></i><i class="pkm-pgd-br pkm-pgd-br-br"></i></div>
 <p class="pkm-pgd-hint" role="status">{{ pgr.hint }}</p>
 <div class="pkm-pgd-checks" aria-label="Vérifications de la photo"><sc-for list="{{ pgr.checks }}" as="pgc" hint-placeholder-count="4"><span class="{{ pgc.cls }}"><b aria-hidden="true">{{ pgc.mark }}</b>{{ pgc.label }}</span></sc-for></div>
-<sc-if value="{{ pgr.camOff }}" hint-placeholder-val="{{ false }}"><p class="pkm-pgd-camoff">{{ pgr.camText }}</p></sc-if>
+<sc-if value="{{ pgr.camOff }}" hint-placeholder-val="{{ false }}"><div class="pkm-pgd-camoff" role="status"><p>{{ pgr.camText }}</p><sc-if value="{{ pgr.camRetry }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ pgr.askCam }}" class="pkm-pgd-camask"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"></path><circle cx="12" cy="12.5" r="3.6"></circle></svg>{{ pgr.camBtn }}</button></sc-if></div></sc-if>
 <sc-if value="{{ pgr.hasFreeze }}" hint-placeholder-val="{{ false }}"><div class="{{ pgr.frzCls }}"><img src="{{ pgr.frzImg }}" alt="Photo prise" class="{{ pgr.frzImgCls }}"><span class="pkm-pgd-frz-msg" role="status"><b aria-hidden="true">{{ pgr.frzIcon }}</b>{{ pgr.frzText }}</span><sc-if value="{{ pgr.frzBad }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ pgr.retake }}" class="pkm-pgd-retake">Reprendre la photo</button></sc-if></div></sc-if>
 <div class="pkm-pgd-cambar">
 <button type="button" onClick="{{ pgr.sideAct }}" aria-disabled="{{ pgr.sideOff }}" class="{{ pgr.sideCls }}"><i class="pkm-pgd-side-th" style="{{ pgr.sideStyle }}" aria-hidden="true"></i><span>{{ pgr.sideLabel }}</span></button>
-<button type="button" onClick="{{ pgr.shoot }}" aria-label="{{ pgr.shootLabel }}" aria-disabled="{{ pgr.camOff }}" class="{{ pgr.shutCls }}"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"></path><circle cx="12" cy="12.5" r="3.6"></circle></svg></button>
+<button type="button" onClick="{{ pgr.shoot }}" aria-label="{{ pgr.shootLabel }}" aria-disabled="{{ pgr.shootOff }}" class="{{ pgr.shutCls }}"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"></path><circle cx="12" cy="12.5" r="3.6"></circle></svg></button>
 <button type="button" onClick="{{ pgr.importPhoto }}" class="pkm-pgd-side"><i class="pkm-pgd-side-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"></rect><circle cx="9" cy="10" r="1.8"></circle><path d="M5 17l5-5 3.5 3.5L16 13l3.5 4"></path></svg></i><span>Importer</span></button>
 </div>
 </div>

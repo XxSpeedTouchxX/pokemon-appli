@@ -10,6 +10,7 @@
   - aucune offre payante : ni bannière ni écran Premium, ni « Recharger mes PA », ni « Découvrir Premium » (Google Play impose son propre paiement, pas encore branché) ;
   - un compte déjà Premium garde ses avantages.
 - Autorisations demandées par le téléphone : **caméra** (scan des cartes) et **position** (Radar, boutiques autour de toi), seulement au moment où on s'en sert.
+- **Caméra refusée** (2026-11-30) : dans la pré-gradation, après un « Ne pas autoriser » gardé par Android, la fenêtre « Autoriser la caméra » ouvre en un appui la page « Infos sur l'appli » de Dropicards (module natif `Reglages`, `android/app/src/main/java/fr/dropicards/app/ReglagesPlugin.java`, enregistré dans `MainActivity.java`) ; la caméra repart toute seule au retour. Il faut **publier une nouvelle version** de l'app pour en profiter ; d'ici là, la fenêtre écrit le chemin (Réglages › Applications › Dropicards › Autorisations › Appareil photo).
 - L'app reste **toujours à la verticale**, même si on tourne le téléphone (verrou `android:screenOrientation="portrait"` dans `android/app/src/main/AndroidManifest.xml`, 2026-11-16).
 - Sans internet : écran « Pas de connexion » avec « Réessayer » (`www/hors-ligne.html`).
 - Icônes et écran de démarrage : le logo « D » et la carte, sur le jaune de l'app (`icone-play-store-512.png` sert aussi pour la fiche du Play Store).

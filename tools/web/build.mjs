@@ -355,6 +355,8 @@ patch('<sc-if value="{{ ui.isProfile }}"', FRAG['grade-screen'] + '\n<sc-if valu
 // Panneau « Mes PK » (pk.js), ouvert par le compteur de l'en-tête.
 // « Mes points » (points.js, 2026-11-23) à la place de « Mes PK » et « Mes PA ».
 patch('<sc-if value="{{ ui.hasToast }}"', FRAG['points-sheet'] + '\n<sc-if value="{{ ui.hasToast }}"');
+// Pré-gradation : fenêtre « Autoriser la caméra » (2026-11-30, pregrade.js), au-dessus de toute la page.
+patch('<sc-if value="{{ ui.hasToast }}"', FRAG['pgcam-help'] + '\n<sc-if value="{{ ui.hasToast }}"');
 // Didacticiel (tuto.js, 2026-10-25) : question à la première installation, choix du starter, visite en 7 bulles.
 patch('<sc-if value="{{ ui.hasToast }}"', FRAG['tuto'] + '\n' + FRAG['tk-zoom'] + FRAG['xp-tip'] + '<sc-if value="{{ ui.hasToast }}"');
 // Profil : « Revoir le didacticiel », sous « Revoir l'accueil ».

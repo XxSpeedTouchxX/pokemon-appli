@@ -6,6 +6,13 @@
 
 ---
 
+## 2026-11-30 — Pré-gradation : la caméra refusée se redemande depuis l'app
+
+- **Demande** (porteur, 2026-11-30) : « Lorsque l'utilisateur met "non" en autorisation de l'appareil photo sur l'outil de pré-gradation, je veux qu'il ait la possibilité de revoir la notification [...] ce bouton réapparaîtra si l'utilisateur appuie sur le bouton "appareil photo" ; actuellement s'il met non il doit ouvrir ses réglages de téléphone et autoriser la caméra, c'est trop fastidieux. »
+- **Fait** : l'appareil photo n'est plus grisé après un refus ; un appui (ou le bouton « Autoriser la caméra » du message) redemande la caméra. Si le téléphone peut encore poser la question, sa fenêtre revient. Sinon (refus gardé), la fenêtre « Autoriser la caméra » donne le chemin le plus court selon le téléphone : iPhone « Recharger et autoriser » (Safari redemande après un rechargement ; retour direct sur la photo du recto, sans l'animation d'ouverture), Android Chrome (icône à gauche de « dropicards.fr » › Autorisations › Appareil photo › Autoriser), app Android « Ouvrir les réglages » (page de Dropicards dans les réglages d'Android, module natif `Reglages`), ordinateur. La caméra repart toute seule dès qu'elle est autorisée (changement vu par le navigateur, ou retour dans l'app). « Importer une photo à la place » reste proposé.
+- **Limite** : quand Chrome, Safari (« Ne jamais autoriser ») ou Android (2 refus) ont gardé le refus, aucune app ne peut faire réapparaître la fenêtre du téléphone ; d'où le chemin le plus court. L'app Android doit être **republiée** pour avoir le bouton « Ouvrir les réglages » (d'ici là, le chemin est écrit).
+- **Tests** : `tools/web/e2e/t-pgcam.mjs` (28 vérifications, caméra simulée). Cache v320.
+
 ## 2026-11-30 — Pré-gradation : coins, bords et surface refaits et mesurés sur un banc d'essai
 
 - **Demande** (porteur, 2026-11-29) : « Sur l'outil de pré-gradation, je veux qu'il soit optimisé au max pour avoir une tendance la plus précise possible, même si la surface est difficilement vérifiable grâce à une photo recto-verso, mais je veux vraiment que tu m'optimises les critères de coin, bord et surface. »
