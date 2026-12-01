@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T17:23:33Z",
+ "updated": "2026-12-01T07:14:50Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,13 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon GO : Journée de Raids des clones !",
+   "url": "https://www.pokebip.com/news/7649/pokemon-go-journee-de-raids-des-clones",
+   "date": "2026-11-30T20:00:02Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Pokémon JCC : L’extension Poings Fluides se dévoile",
    "url": "https://www.margxt.fr/pokemon-jcc-lextension-poings-fluides-se-devoile/",
@@ -134,13 +141,6 @@
    "title": "Journée Communauté classique de janvier : retour d'Arcko !",
    "url": "https://www.pokebip.com/news/7650/journee-communaute-classique-de-janvier-retour-darcko",
    "date": "2026-11-20T16:27:00Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Journée de Raids clones !",
-   "url": "https://www.pokebip.com/news/7649/pokemon-go-journee-de-raids-clones",
-   "date": "2026-11-20T16:16:44Z",
    "source": "Pokébip",
    "tcg": false
   },
