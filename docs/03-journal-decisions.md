@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-02 — Requête « tout débloquer » pour un compte
+
+- **Demande** (porteur) : « la commande pour mettre une adresse mail en compte avec tout de débloqué sur l'application ».
+- **Fait** : `tools/supabase/requetes_tout_debloquer.sql`, à coller dans Studio : grade Grand maître Pokémon (Pokédex complet), **DropiPass offert** (12 mois par défaut, sans Stripe, s'arrête seul à la date de fin ; un abonnement payé n'est jamais modifié), PA offerts (5 000 par défaut), ligne au journal admin. Pas le rôle admin. Essayé sur la base de test locale.
+
 ## 2026-11-30 (suite) — Ouverture : la languette ne « se rebouche » plus ; vidéo des 3 sons du scan
 
 - **Demande** (porteur) : « la languette se met à bouger une fois puis rebouche une fois et le booster s'ouvre ; je veux uniquement qu'elle bouge une fois et se soulève pour ouvrir le booster ».
