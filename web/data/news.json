@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T00:17:33Z",
+ "updated": "2026-12-02T14:06:07Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,34 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon Champions : Participez au \"Défi mondial III (2027)\" !",
+   "url": "https://www.pokebip.com/news/7675/pokemon-champions-participez-au-defi-mondial-iii-2027",
+   "date": "2026-12-02T08:57:33Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Champions : Participez au \"Défi Mensuel de décembre 2026\" !",
+   "url": "https://www.pokebip.com/news/7674/pokemon-champions-participez-au-defi-mensuel-de-decembre-2026",
+   "date": "2026-12-02T08:53:56Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Champions : Arrivée du Lot Novice !",
+   "url": "https://www.pokebip.com/news/7673/pokemon-champions-arrivee-du-lot-novice",
+   "date": "2026-12-02T08:46:57Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Champions : Saison M-9 des combats classés !",
+   "url": "https://www.pokebip.com/news/7672/pokemon-champions-saison-m-9-des-combats-classes",
+   "date": "2026-12-02T08:26:27Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Pokémon Sleep : Maintenance, mise à jour 3.10.0 et nouveautés à venir !",
    "url": "https://www.pokebip.com/news/7671/pokemon-sleep-maintenance-mise-a-jour-3100-et-nouveautes-a-venir",
@@ -106,34 +134,6 @@
    "title": "Écarlate et Violet : Retour de Serpente-Eau et Vert-de-Fer !",
    "url": "https://www.pokebip.com/news/7667/ecarlate-et-violet-retour-de-serpente-eau-et-vert-de-fer",
    "date": "2026-11-27T08:29:10Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Écarlate et Violet : Retour de Glaivodo surpuissant",
-   "url": "https://www.pokebip.com/news/7666/ecarlate-et-violet-retour-de-glaivodo-surpuissant",
-   "date": "2026-11-27T08:23:28Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Sleep : Évènement Journée de la nouvelle lune n°20",
-   "url": "https://www.pokebip.com/news/7665/pokemon-sleep-evenement-journee-de-la-nouvelle-lune-n20",
-   "date": "2026-11-27T08:16:06Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Masters EX : 97ème message des développeurs",
-   "url": "https://www.pokebip.com/news/7664/pokemon-masters-ex-97eme-message-des-developpeurs",
-   "date": "2026-11-27T08:09:29Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Champions x Pokémon GO : Obtenez la tenue du Professeur Willow !",
-   "url": "https://www.pokebip.com/news/7663/pokemon-champions-x-pokemon-go-obtenez-la-tenue-du-professeur-willow",
-   "date": "2026-11-26T08:32:09Z",
    "source": "Pokébip",
    "tcg": false
   },
