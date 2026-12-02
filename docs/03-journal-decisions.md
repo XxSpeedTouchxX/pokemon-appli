@@ -6,6 +6,15 @@
 
 ---
 
+## 2026-12-02 (suite) — Nouvelle cote : prix Cardmarket le plus haut × 1,25 ; eBay × 1,30, Vinted × 1,15 ; Vinted sans « pokemon » ; drapeau français seul
+
+- **Demande** (porteur) : « prends le montant le plus haut de ces valeurs et multiplie par 1,25 pour toutes les valeurs Cardmarket, × 1,15 sur les valeurs Vinted et × 1,30 pour les valeurs eBay » ; choix du porteur (même jour) : le plus haut des **3** prix Cardmarket (tendance, moyennes 7 et 30 jours, sans la moyenne d'un jour) ; la ligne « Cardmarket » du « Prix du marché » garde le **vrai prix** Cardmarket ; eBay et Vinted partent du même prix le plus haut.
+- **Fait** : cote Dropicards = plus haut des 3 prix × 1,25, pour les cartes et le scellé, partout (classeur, fiche, valeur de la collection, scan, « Les plus chères ») ; cote « à confirmer » trop haute (c30) : moyenne 30 jours × 1,25. Ligne Dropicards = la cote (« Cardmarket × 1,25 ») ; ligne Cardmarket = le prix le plus haut, sans majoration ; eBay = ce prix × 1,30, Vinted × 1,15, toujours « Estimation ». Remplace la médiane du 2026-10-16 et les coefficients eBay 1,10 / Vinted 0,90 du 2026-11-14.
+- **Historique du prix** : archive refaite avec la nouvelle règle pour tous les jours depuis le 3 octobre (`history.py --backfill`), pour qu'aucune courbe ne saute.
+- **Vinted** : « pokemon » n'est plus ajouté à la recherche des liens « Voir sur Vinted » (porteur : « cela fausse la recherche »).
+- **Drapeau** : le choix de la langue à côté de « Prix du marché » est retiré (porteur : « laisse uniquement le drapeau français ») ; seul le drapeau français reste, sans menu, liens en français.
+- **Point d'attention** : la cote n'est plus le prix du marché Cardmarket mais un prix majoré (+25 % sur le plus haut des 3) ; le prix le plus haut suit davantage les pics isolés que la médiane. Cache v326.
+
 ## 2026-12-02 — Requête « tout débloquer » pour un compte
 
 - **Demande** (porteur) : « la commande pour mettre une adresse mail en compte avec tout de débloqué sur l'application ».

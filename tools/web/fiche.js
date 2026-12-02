@@ -482,7 +482,9 @@
   // marquée « ≈ » et « estimation », jamais comptée dans la cote. Coefficients validés par le porteur le 2026-11-14 :
   // eBay × 1,10 (ventes réussies en général un peu au-dessus de Cardmarket : frais des vendeurs répercutés, acheteurs
   // de plusieurs pays), Vinted × 0,90 (vendeurs particuliers sans commission, prix négociés).
-  const FM_EST = { ebay: 1.10, vinted: 0.90 };
+  // Nouveaux coefficients (2026-12-02, porteur : « × 1,15 sur les valeurs Vinted et × 1,30 pour les valeurs eBay ») :
+  // appliqués au prix Cardmarket le plus haut (tendance, moyennes 7 et 30 jours), comme la cote (× 1,25, catalog.js).
+  const FM_EST = { ebay: 1.30, vinted: 1.15 };
   // Langue de la carte (2026-11-14, porteur) : drapeau et flèche à droite de « Prix du marché », 3 choix (français par
   // défaut à chaque fiche, japonais, anglais) ; les liens « Voir sur » cherchent la carte dans cette langue
   // (Cardmarket : offres filtrées par langue, idLanguage 2 = français, 1 = anglais ; japonais : produits japonais à part
@@ -518,17 +520,20 @@
     const name = (p.name || '') + (sealed || !p.numShort ? '' : ' ' + p.numShort), set = sealed ? '' : p.setName || '';
     const body = 'Bonjour,\n\nLe prix de cette ' + (sealed ? 'référence' : 'carte') + ' me semble faux :\n- ' + name + (set ? ' (' + set + ')' : '') +
       '\n- Cote affichée : ' + (k !== null ? this.eur(k) : 'aucune') + (day ? ' (' + this.d2(day) + ')' : '') + '\n- Prix qui me semble juste et où je l’ai vu : \n\nMerci !';
-    const lang = FM_LANGS.some(l => l[0] === s.fiLang) ? s.fiLang : 'fr', L = FM_LANGS.find(l => l[0] === lang), links = fmLinks(p, lang, sealed);
-    const cmV = k, ebV = k !== null ? k * FM_EST.ebay : null, vtV = k !== null ? k * FM_EST.vinted : null;
-    const vals = [cmV, ebV, vtV].filter(v => v !== null), dp = vals.length ? vals.reduce((a, v) => a + v, 0) / vals.length : null;
+    // Choix de la langue retiré (2026-12-02, porteur : « laisse uniquement le drapeau français ») : toujours en français.
+    const lang = 'fr', L = FM_LANGS[0], links = fmLinks(p, lang, sealed);
+    // Ligne Cardmarket = le vrai prix Cardmarket de départ (le plus haut des 3, sans les 25 %, choix du porteur du
+    // 2026-12-02) ; ligne Dropicards = la cote de l'app (ce prix × 1,25).
+    const ref = k !== null ? (this.coteRef(p) || k / TCG.COTE_MULT) : null;
+    const cmV = ref, ebV = ref !== null ? ref * FM_EST.ebay : null, vtV = ref !== null ? ref * FM_EST.vinted : null, dp = k;
     return {
       lang: lang, langLabel: L[1], flag: this.flag(L[2]), langOpen: !!s.fiLangOpen, langAria: 'Langue de la carte : ' + L[1].toLowerCase() + ' (changer)',
       chevCls: 'pkm-fm-chev' + (s.fiLangOpen ? ' pkm-fm-chev-up' : ''),
       toggleLang: () => this.setState({ fiLangOpen: !this.st().fiLangOpen }),
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang, cls: 'pkm-fm-langopt' + (l[0] === lang ? ' pkm-fm-langopt-on' : ''),
         pick: () => this.setState({ fiLang: l[0], fiLangOpen: false }) })),
-      dpVal: dp !== null ? '≈ ' + this.eur(dp) : '—',
-      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Estimation · moyenne des 3 plateformes',
+      dpVal: dp !== null ? this.eur(dp) : '—',
+      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards · Cardmarket × 1,25',
       hasConf: !!lvl, conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
       cmVal: cmV !== null ? this.eur(cmV) : '—', cmSub: cmV === null ? 'Pas encore de prix' : (p.ed1 ? 'Édition 1 · toutes langues' : 'Toutes langues') + (day ? ' · au ' + this.d2(day) : ''),
       // Set de Base (2026-11-20) : prix du tirage illimité sous la cote du premier tirage, affiché, jamais compté.

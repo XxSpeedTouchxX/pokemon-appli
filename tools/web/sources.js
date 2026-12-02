@@ -37,7 +37,7 @@
   };
 
   const SRC_METHOD = {
-    pkm: 'la cote Dropicards : prix Cardmarket (médiane de la tendance et des moyennes 7 et 30 jours)',
+    pkm: 'la cote Dropicards : prix Cardmarket le plus haut (tendance, moyennes 7 et 30 jours) × 1,25',
     cm: 'la tendance Cardmarket (calculée sur les ventes)',
     low: 'le plus bas Cardmarket : un prix demandé, pas un prix vendu'
   };
@@ -90,6 +90,6 @@
         : ['Vinted', 'Annonces en cours, prix demandés (hors cote) · mise en place sur le serveur', '#F5B14C', 'en attente']
     ];
     r.sources = rows.map((q, i) => Object.assign({}, r.sources[i] || {}, { label: q[0], sub: q[1], dot: q[2], state: q[3] }));
-    if (x.s.valuation === 'pkm' || !x.s.valuation) r.valHelp = 'Recommandé. Prix Cardmarket : médiane de la tendance et des moyennes 7 et 30 jours. Les ventes réussies eBay s’ajouteront dès qu’un accès officiel sera ouvert.';
+    if (x.s.valuation === 'pkm' || !x.s.valuation) r.valHelp = 'Recommandé. Le plus haut des 3 prix Cardmarket (tendance, moyennes 7 et 30 jours), × 1,25.';
     return r;
   };

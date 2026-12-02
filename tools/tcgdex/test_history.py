@@ -9,24 +9,24 @@ def doc(cards, fields=("id", "set", "cm", "avg30", "avg7")):
 
 
 class TestHistory(unittest.TestCase):
-    def test_mediane_comme_l_app(self):
+    def test_plus_haut_x_1_25_comme_l_app(self):
         c = H.cotes(doc([("a", "s1", 10, 12, 30), ("b", "s1", 5, None, None), ("c", "s1", None, None, None)]))
-        self.assertEqual(c["a"], ("s1", 1200))
-        self.assertEqual(c["b"], ("s1", 500))
+        self.assertEqual(c["a"], ("s1", 3750))
+        self.assertEqual(c["b"], ("s1", 625))
         self.assertEqual(c["c"], ("s1", None))
 
-    def test_deux_valeurs_moyenne(self):
-        self.assertEqual(H.med(10, None, 20), 15)
+    def test_deux_valeurs_la_plus_haute(self):
+        self.assertEqual(H.med(10, None, 20), 25)
 
     def test_cote_recopiee_ignoree(self):
         c = H.cotes(doc([("a", "s1", 5550, 5000, 5100), ("b", "s1", 5550, 5000, 5100), ("d", "s2", 5550, 5000, 5100)]))
         self.assertIsNone(c["a"][1])
         self.assertIsNone(c["b"][1])
-        self.assertEqual(c["d"][1], 510000)
+        self.assertEqual(c["d"][1], 693750)
 
     def test_ancien_format_sans_moyenne_7_jours(self):
         c = H.cotes(doc([("a", "s1", 8, 10)], fields=("id", "set", "cm", "avg30")))
-        self.assertEqual(c["a"], ("s1", 900))
+        self.assertEqual(c["a"], ("s1", 1250))
 
     def test_jours_ajoutes_et_remplaces(self):
         days, by_set = [], {}

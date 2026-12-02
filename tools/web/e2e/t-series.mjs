@@ -195,7 +195,8 @@ for (const name of ['Écarlate et Violet', 'Épée et Bouclier']) {
   await page.waitForSelector('main button[aria-label^="Dracaufeu"]');
   await page.locator('main button[aria-label^="Dracaufeu"]').first().click(); await page.waitForTimeout(1500);
   const cmRow = page.locator('section.pkm-fi .pkm-fm-cm'), cmTxt = (await cmRow.count()) ? (await cmRow.innerText()).replace(/\s+/g, ' ') : '';
-  ok('Dracaufeu : cote du premier tirage « ' + cmTxt + ' » (Édition 1, tirage illimité à côté)', /Édition 1 · toutes langues/.test(cmTxt) && /2[\s\u202f]?698,24/.test(cmTxt) && /Tirage illimité : 441,79/.test(cmTxt));
+  // Cote × 1,25 (2026-12-02) : la ligne Cardmarket montre le plus haut des 3 prix, qui change chaque jour.
+ok('Dracaufeu : cote du premier tirage « ' + cmTxt + ' » (Édition 1, tirage illimité à côté)', /Édition 1 · toutes langues/.test(cmTxt) && /\d[\s\u202f]?\d{3},\d{2} €/.test(cmTxt.replace(/Tirage illimité : [^€]*€/, '')) && /Tirage illimité : 441,79/.test(cmTxt));
   const eb = await page.locator('section.pkm-fi a.pkm-fi-ebay').getAttribute('href');
   ok('recherche eBay limitée à l’Édition 1', /edition%2C%C3%A9dition/.test(eb), eb);
   await c4.close();

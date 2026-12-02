@@ -41,7 +41,7 @@
       sub: [TYPE_LABEL[code] || 'Produit scellé', setName].filter(Boolean).join(' · ') + ' · FR',
       img: '', logo: logo, set: SET_ART[set] || set, setId: set, setName: setName, lang: 'FR', grade: null,
       // Avant la sortie, pas de cote : le prix Cardmarket des précommandes est affiché comme prix demandé.
-      cm: upcoming ? null : trend, low: upcoming ? (low || trend) : low, avg30: r[F.avg30], ebay: null, tcp: null, seed: seed,
+      cm: upcoming ? null : trend, low: upcoming ? (low || trend) : low, avg30: upcoming ? null : r[F.avg30], avg7: upcoming || F.avg7 === undefined ? null : r[F.avg7], ebay: null, tcp: null, seed: seed,
       release: upcoming ? rel : null, released: rel, releaseText: r[F.releaseText] || '', year: r[F.year],
       // Sans visuel enregistré : visuel officiel affiché directement depuis le site de Pokémon (imgUrl, 2026-11-15 ;
       // si lui aussi manque, le logo de l'extension, comme avant).

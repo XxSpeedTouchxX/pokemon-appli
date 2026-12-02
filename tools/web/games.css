@@ -2175,3 +2175,4 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-lockable, .pkm-cal-locked { position: relative; }
 .pkm-lockable > :not(.pkm-lock-veil), .pkm-cal-locked > :not(.pkm-lock-veil) { filter: blur(6px); opacity: 0.75; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .pkm-lock-veil { top: 0; border-radius: inherit; }
+.pkm-fm-lang-fixed { cursor: default; }

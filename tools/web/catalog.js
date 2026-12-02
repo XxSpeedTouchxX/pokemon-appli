@@ -125,10 +125,10 @@
   };
   // - Vinted (2026-11-14, « go » du porteur) : le fil d'annonces Vinted est bloqué par Vinted (403 anti-robot, docs/42),
   //   on ne contourne pas ce blocage ; à la place, un lien vers la recherche Vinted. Même recherche qu'eBay (carte) ou le
-  //   nom (scellé), avec « pokemon » si le mot n'y est pas, annonces les plus récentes d'abord. Lien sortant simple :
-  //   pas d'affiliation, Dropicards ne vend rien.
+  //   nom (scellé), annonces les plus récentes d'abord. Lien sortant simple : pas d'affiliation, Dropicards ne vend rien.
+  //   « pokemon » n'est plus ajouté à la recherche (2026-12-02, porteur : « cela fausse la recherche »).
   const vintedLink = q => {
-    const t = String(q || '').replace(/\s+/g, ' ').trim(), s = /pok[eé]mon/i.test(t) ? t : (t + ' pokemon').trim();
+    const s = String(q || '').replace(/\s+/g, ' ').trim();
     return 'https://www.vinted.fr/catalog?search_text=' + encodeURIComponent(s) + '&order=newest_first';
   };
   // - Cardmarket : page du produit quand le catalogue connaît son identifiant (cmid : celui de TCGdex ou des fichiers
@@ -152,18 +152,23 @@
   // Une cote recopiée sur plusieurs cartes d'une même extension (erreur de rattachement chez TCGdex, ex. promos XY à
   // 5 550 €) n'est pas comptée : « cote à confirmer ». Les cartes dont les indicateurs Cardmarket divergent de plus de
   // 2,5 fois (marché trop mince) gardent leur cote mais sortent de « Les plus chères ».
-  const COTE_SPREAD = 2.5;
+  // Nouvelle cote (2026-12-02, porteur : « prends le montant le plus haut et multiplie par 1,25 pour toutes les valeurs
+  // Cardmarket ») : le plus haut des 3 prix Cardmarket (tendance, moyennes 7 et 30 jours) × 1,25, pour les cartes et le
+  // scellé ; une cote « à confirmer » trop haute (c30) part de la moyenne 30 jours, × 1,25 aussi. La ligne « Cardmarket »
+  // du « Prix du marché » garde le vrai prix (choix du porteur) ; eBay et Vinted partent du même prix le plus haut
+  // (fiche.js, FM_EST). Remplace la médiane du 2026-10-16.
+  const COTE_SPREAD = 2.5, COTE_MULT = 1.25;
   const coteNum = v => typeof v === 'number' && v > 0;
-  function coteMed(cm, a30, a7) {
-    const v = [cm, a30, a7].filter(coteNum).sort((a, b) => a - b), m = v.length >> 1;
-    if (!v.length) return 0;
-    return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+  function coteBase(cm, a30, a7) {
+    const v = [cm, a30, a7].filter(coteNum);
+    return v.length ? Math.max.apply(null, v) : 0;
   }
+  const coteMed = (cm, a30, a7) => coteBase(cm, a30, a7) * COTE_MULT;
   const coteSpread = (cm, a30, a7) => { const k = [cm, a30, a7].filter(coteNum); return k.length > 1 ? Math.max(...k) / Math.min(...k) : 1; };
   // Cote « à confirmer » plus de 3 fois au-dessus de TCGplayer (c30 = 1, tools/tcgdex/build_index.py, cap_doubtful ;
   // 2026-11-13, « go » du porteur) : moyenne 30 jours de Cardmarket (Dracaufeu ex : 863 € au lieu de 1 867 €).
   const coteC30 = (r, F) => F.c30 !== undefined && r[F.c30] === 1 && coteNum(r[F.avg30]);
-  function coteOf(r, F) { return TCG.dup.has(r[F.id]) ? 0 : coteC30(r, F) ? r[F.avg30] : coteMed(r[F.cm], r[F.avg30], r[F.avg7]); }
+  function coteOf(r, F) { return TCG.dup.has(r[F.id]) ? 0 : coteC30(r, F) ? r[F.avg30] * COTE_MULT : coteMed(r[F.cm], r[F.avg30], r[F.avg7]); }
   // Marché assez régulier pour figurer dans « Les plus chères ».
   const coteSteady = (r, F) => coteSpread(r[F.cm], r[F.avg30], r[F.avg7]) <= COTE_SPREAD;
   // Cote confirmée (2026-11-01, porteur : « il en manque dans Les plus chères ») : marché mince (cote douteuse ou
@@ -378,14 +383,20 @@
   }
 
   const proto = Component.prototype;
-  // Cote d'une carte du catalogue : médiane des indicateurs (voir coteMed) ; les articles de démo gardent la règle de la maquette.
+  // Cote d'une carte du catalogue et d'un produit scellé réel : prix Cardmarket le plus haut × 1,25 (voir coteBase) ;
+  // les articles de démo gardent la règle de la maquette. coteRef : le prix Cardmarket de départ (sans les 25 %).
   const baseCote = proto.cote;
-  proto.cote = function (p) {
-    if (!p || !p.tcg) return baseCote.call(this, p);
-    if (p.dup) return null;
-    const v = p.c30 && coteNum(p.avg30) ? p.avg30 : coteMed(p.cm, p.avg30, p.avg7);
+  proto.coteRef = function (p) {
+    if (!p || p.dup) return null;
+    const v = p.tcg && p.c30 && coteNum(p.avg30) ? p.avg30 : coteBase(p.cm, p.avg30, p.avg7);
     return v > 0 ? v : null;
   };
+  proto.cote = function (p) {
+    if (!p || !(p.tcg || (p.real && p.type === 'sealed'))) return baseCote.call(this, p);
+    const v = this.coteRef(p);
+    return v ? v * COTE_MULT : null;
+  };
+  TCG.COTE_MULT = COTE_MULT;
   // Date du jour (2026-10-11) : la logique de la maquette comptait depuis le 3 octobre 2026 (today() figé), d'où des
   // périodes de ventes, une marge sur 30 jours, des semaines actives et des comptes à rebours faux. Date réelle
   // désormais (?today= et la date simulée de l'Admin compris) ; les liens de démonstration gardent celle de la maquette.
@@ -577,7 +588,7 @@
       it.sources.forEach((so, i) => { so.border = x.line(i); });
       it.coteRule = p.dup ? 'Cote à confirmer : TCGdex donne la même cote Cardmarket à plusieurs cartes de cette extension (rattachement erroné). Aucune cote n’est comptée pour cette carte.'
         : p.c30 ? 'Cote à confirmer : la tendance Cardmarket de cette carte est plus de 3 fois au-dessus de son prix TCGplayer (quelques ventes très chères, souvent des cartes gradées). La cote retenue est la moyenne des ventes Cardmarket sur 30 jours.'
-        : typeof p.cm === 'number' ? 'Cote Dropicards = Cardmarket uniquement : médiane de la tendance et des moyennes 7 et 30 jours de cette version. Une médiane écarte un pic isolé ; le prix demandé est affiché, jamais compté. Les ventes réussies eBay s’ajouteront dès qu’un accès officiel sera ouvert.' + (coteSpread(p.cm, p.avg30, p.avg7) > COTE_SPREAD ? ' Marché peu actif : les prix Cardmarket varient fortement, cote à confirmer.' : '')
+        : typeof p.cm === 'number' ? 'Cote Dropicards : le plus haut des 3 prix Cardmarket de cette version (tendance, moyennes 7 et 30 jours), × 1,25. Le prix demandé est affiché, jamais compté.' + (coteSpread(p.cm, p.avg30, p.avg7) > COTE_SPREAD ? ' Marché peu actif : les prix Cardmarket varient fortement, cote à confirmer.' : '')
           : 'Pas encore de prix Cardmarket pour cette carte : pas de cote pour l’instant.';
       if (p.ed1 && typeof p.cm === 'number') it.coteRule += ' Set de Base : cote du premier tirage (Édition 1 et sans ombre, toutes langues), d’après la fiche « V2 » de Cardmarket ; le tirage illimité est affiché à côté, jamais compté.';
       if (it.noCote) it.release = 'Pas encore de prix Cardmarket pour cette carte. Tu peux quand même l’ajouter à ta collection.';

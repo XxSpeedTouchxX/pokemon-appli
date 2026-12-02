@@ -2386,8 +2386,7 @@ PKCOUNTER
 <section aria-label="Prix du marché" class="pkm-fi-box pkm-fm">
 <div class="pkm-fm-head">
 <h3 class="pkm-fi-h3">Prix du marché</h3>
-<button type="button" onClick="{{ fi.mkt.toggleLang }}" aria-label="{{ fi.mkt.langAria }}" aria-haspopup="menu" class="pkm-fm-lang"><span class="pkm-fi-flag pkm-fm-lflag" style="background: {{ fi.mkt.flag }}"></span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" class="{{ fi.mkt.chevCls }}"><path d="M6 9l6 6 6-6"></path></svg></button>
-<sc-if value="{{ fi.mkt.langOpen }}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Langue de la carte" class="pkm-fm-langs"><sc-for list="{{ fi.mkt.langs }}" as="fml" hint-placeholder-count="3"><button type="button" role="menuitemradio" aria-checked="{{ fml.on }}" onClick="{{ fml.pick }}" class="{{ fml.cls }}"><span class="pkm-fi-flag pkm-fm-lflag" style="background: {{ fml.flag }}"></span>{{ fml.label }}</button></sc-for></div></sc-if>
+<span role="img" aria-label="Carte française" class="pkm-fm-lang pkm-fm-lang-fixed"><span class="pkm-fi-flag pkm-fm-lflag" style="background: {{ fi.mkt.flag }}"></span></span>
 </div>
 <div class="pkm-fm-list">
 <div class="pkm-fm-row"><span class="pkm-fm-logo pkm-fm-logo-dp"><img src="icons/icon-192.png" alt="" width="44" height="44"></span><span class="pkm-fm-txt"><span class="pkm-fm-name">Dropicards</span><span class="pkm-fm-sub">{{ fi.mkt.dpSub }}</span><sc-if value="{{ fi.mkt.hasConf }}" hint-placeholder-val="{{ true }}"><span class="{{ fi.mkt.confCls }}">{{ fi.mkt.conf }}</span></sc-if></span><span class="pkm-fm-end"><span class="pkm-fm-v">{{ fi.mkt.dpVal }}</span></span></div>

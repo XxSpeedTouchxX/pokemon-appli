@@ -50,7 +50,7 @@ ok('retour à Near Mint : « ' + await price() + ' »', /^99,00 € Prix du marc
 await page.locator('div[role="status"] button:has-text("Annuler")').click(); await page.waitForTimeout(400);
 ok('« Annuler » rend Mint : « ' + await price() + ' »', /^113,85 €/.test(await price()));
 // Bloc « Prix du marché » (2026-11-14, porteur) : drapeau et flèche pour choisir la langue de la carte (français par
-// défaut, japonais, anglais) ; 4 lignes Dropicards (estimation = moyenne des 3 plateformes), Cardmarket (toutes langues :
+// défaut, japonais, anglais) ; 4 lignes Dropicards (cote Dropicards, Cardmarket × 1,25 depuis le 2026-12-02), Cardmarket (toutes langues :
 // aucune source ouverte par langue), eBay et Vinted (estimations) ; dessous, seulement « Voir sur Cardmarket / eBay /
 // Vinted », liens qui suivent la langue choisie.
 const N = t => String(t || '').replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
@@ -66,11 +66,11 @@ const linksOf = async loc => {
 const fmRows = await rowsOf(fm);
 ok('prix du marché : 4 lignes Dropicards, Cardmarket, eBay, Vinted (« ' + fmRows.map(r => r.text).join(' | ') + ' »)', fmRows.length === 4 && /^Dropicards /.test(fmRows[0].text) && /^Cardmarket /.test(fmRows[1].text) && /^eBay /.test(fmRows[2].text) && /^Vinted /.test(fmRows[3].text));
 const confBand = t => { const m = /(Confiance bonne|Confiance moyenne|Cote à confirmer) · (\d+) %/.exec(N(t)); if (!m) return false; const v = +m[2]; return m[1] === 'Confiance bonne' ? v >= 75 && v <= 100 : m[1] === 'Confiance moyenne' ? v >= 50 && v <= 74 : v >= 10 && v <= 49; };
-ok('Dropicards : estimation = moyenne des 3 plateformes (≈ 99,00 €), confiance en %', /Estimation · moyenne des 3 plateformes/.test(fmRows[0].text) && /≈ 99,00 €$/.test(fmRows[0].text) && confBand(fmRows[0].text));
+ok('Dropicards : cote Dropicards (Cardmarket × 1,25), 99,00 €, confiance en %', /Cote Dropicards · Cardmarket × 1,25/.test(fmRows[0].text) && / 99,00 €$/.test(fmRows[0].text) && confBand(fmRows[0].text));
 ok('Cardmarket : 99,00 €, écrit « Toutes langues » (aucun prix par langue)', /^Cardmarket Toutes langues 99,00 €$/.test(fmRows[1].text));
 // 2026-11-15 (porteur) : les 4 lignes ne sont plus cliquables, seuls les boutons « Voir sur … » mènent aux sites.
 ok('les 4 lignes ne sont pas des liens (seuls « Voir sur Cardmarket / eBay / Vinted »)', fmRows.every(r => r.tag === 'DIV' && !r.href) && (await fm.locator('a').count()) === 3);
-ok('eBay ≈ 108,90 € et Vinted ≈ 89,10 €, marqués « Estimation »', /^eBay Ventes réussies Estimation ≈ 108,90 €$/.test(fmRows[2].text) && /^Vinted Annonces en ligne Estimation ≈ 89,10 €$/.test(fmRows[3].text));
+ok('eBay ≈ 128,70 € (× 1,30) et Vinted ≈ 113,85 € (× 1,15), marqués « Estimation »', /^eBay Ventes réussies Estimation ≈ 128,70 €$/.test(fmRows[2].text) && /^Vinted Annonces en ligne Estimation ≈ 113,85 €$/.test(fmRows[3].text));
 ok('détail Cardmarket, note d’explication, date et « Signaler » retirés', await fm.locator('.pkm-fm-detail, .pkm-fm-estnote, .pkm-fm-date, .pkm-fm-report').count() === 0);
 const logos = await fm.locator('img').evaluateAll(els => els.map(e => ({ src: e.getAttribute('src'), w: e.naturalWidth })));
 ok('logos chargés (' + logos.length + ')', ['cardmarket.svg', 'ebay.svg', 'vinted.svg', 'icon-192.png'].every(n => logos.some(l => l.src.split('?')[0].endsWith(n) && l.w > 0)) && logos.every(l => l.w > 0));
@@ -78,33 +78,19 @@ const btns = await fm.locator('a.pkm-fi-buy, a.pkm-fi-ebay, a.pkm-fi-vinted').ev
 ok('dessous : seulement « Voir sur Cardmarket / eBay / Vinted » avec logos (« ' + btns.join(' | ') + ' »)', btns.length === 3 && btns[0] === 'Voir sur Cardmarket ↗ [cardmarket.svg|_blank]' && btns[1] === 'Voir sur eBay ↗ [ebay.svg|_blank]' && btns[2] === 'Voir sur Vinted ↗ [vinted.svg|_blank]');
 const geo = await fm.locator('a.pkm-fi-buy, a.pkm-fi-ebay, a.pkm-fi-vinted').evaluateAll(els => els.map(e => { const b = e.getBoundingClientRect(), l = e.querySelector('.pkm-fm-blogo').getBoundingClientRect(), a = e.querySelector('.pkm-fm-ar').getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), lx: Math.round(l.left), ax: Math.round(a.right) }; }));
 ok('boutons les uns sous les autres, même taille, alignés', geo.length === 3 && geo[0].y < geo[1].y && geo[1].y < geo[2].y && geo.every(g => g.x === geo[0].x && g.w === geo[0].w && g.h === geo[0].h && g.lx === geo[0].lx && g.ax === geo[0].ax));
-// Langue de la carte.
-const flagBtn = fm.locator('button.pkm-fm-lang');
-ok('drapeau français et flèche à droite de « Prix du marché » (« ' + await flagBtn.getAttribute('aria-label') + ' »)', /français/.test(await flagBtn.getAttribute('aria-label')) && await flagBtn.locator('svg').count() === 1 && !(await fm.locator('.pkm-fm-langs').count()));
+// Langue de la carte : seulement le drapeau français, sans menu (2026-12-02, porteur).
+const flag = fm.locator('.pkm-fm-lang');
+ok('drapeau français seul à droite de « Prix du marché », sans menu de langue', await flag.count() === 1 && (await flag.evaluate(e => e.tagName)) === 'SPAN' && /française/.test(await flag.getAttribute('aria-label')) && !(await fm.locator('button.pkm-fm-lang, .pkm-fm-langs').count()));
 const fr = await linksOf(fm);
-ok('français : eBay ventes réussies de la carte française (« ' + fr.eb + ' »), Vinted (« ' + fr.vt + ' »), Cardmarket filtré en français', fr.ebSold && /^Pikachu ex /.test(fr.eb) && /\(fr,français,vf\)$/.test(fr.eb) && fr.vtOk && /Pikachu ex/.test(fr.vt) && /pokemon/i.test(fr.vt) && /cardmarket\.com/.test(fr.cm) && (/language=2/.test(fr.cm) || /Search\?searchString=/.test(fr.cm)));
-await flagBtn.click(); await page.waitForTimeout(300);
-const opts = (await fm.locator('.pkm-fm-langs button').allInnerTexts()).map(N);
-ok('menu : 3 drapeaux Français, Japonais, Anglais (' + opts.join(', ') + ')', opts.join(',') === 'Français,Japonais,Anglais' && await fm.locator('.pkm-fm-langs .pkm-fm-lflag').count() === 3);
-await fm.locator('.pkm-fm-langs button', { hasText: 'Anglais' }).click(); await page.waitForTimeout(300);
-const en = await linksOf(fm), enRows = await rowsOf(fm);
-ok('anglais choisi : menu fermé, drapeau anglais', !(await fm.locator('.pkm-fm-langs').count()) && /anglais/.test(await flagBtn.getAttribute('aria-label')));
-ok('anglais : liens de la carte anglaise (eBay « ' + en.eb + ' », Vinted « ' + en.vt + ' »)', en.ebSold && /\(anglais,english,eng\)$/.test(en.eb) && /anglaise/.test(en.vt) && (/language=1/.test(en.cm) || /Search\?searchString=/.test(en.cm)) && enRows.length === 4);
-await flagBtn.click(); await page.waitForTimeout(250);
-await fm.locator('.pkm-fm-langs button', { hasText: 'Japonais' }).click(); await page.waitForTimeout(300);
-const ja = await linksOf(fm);
-ok('japonais : recherche Cardmarket par le nom, eBay et Vinted en japonais (« ' + ja.eb + ' »)', /Products\/Search\?searchString=/.test(ja.cm) && /\(japonais,japanese,jap\)$/.test(ja.eb) && /japonaise/.test(ja.vt) && ja.ebSold && ja.vtOk);
+ok('français : eBay ventes réussies de la carte française (« ' + fr.eb + ' »), Vinted sans « pokemon » (« ' + fr.vt + ' »), Cardmarket filtré en français', fr.ebSold && /^Pikachu ex /.test(fr.eb) && /\(fr,français,vf\)$/.test(fr.eb) && fr.vtOk && /Pikachu ex/.test(fr.vt) && !/pokemon/i.test(fr.vt) && /cardmarket\.com/.test(fr.cm) && (/language=2/.test(fr.cm) || /Search\?searchString=/.test(fr.cm)));
 await fm.screenshot({ path: shot('fiche-marche.png') });
-await page.locator('section.pkm-fi button[aria-label="Fermer"]').click(); await page.waitForTimeout(400);
-await page.locator(TILE).click(); await page.waitForTimeout(700);
-ok('fiche rouverte : de nouveau en français', /français/.test(await fi.locator('section.pkm-fm button.pkm-fm-lang').getAttribute('aria-label')));
 await page.locator('section.pkm-fi button[aria-label="Fermer"]').click(); await page.waitForTimeout(400);
 // Produit scellé : la recherche est son nom.
 await page.goto(URL + '&debug', { waitUntil: 'load' }); await page.waitForTimeout(2500);
 const sid = await page.evaluate(() => { const c = window.__pkm.catalog().find(p => p.kind === 'sealed' || p.sealed || /ETB|Display|Coffret/i.test(p.name)); return c ? c.id : null; });
 await page.evaluate(id => window.__pkm.fiOpen(id), sid); await page.waitForTimeout(800);
 const sname = await page.evaluate(id => (window.__pkm.catalog().find(p => p.id === id) || {}).name || '', sid), sl = await linksOf(fi.locator('section.pkm-fm'));
-ok('scellé (' + sname + ') : Vinted et eBay avec son nom (« ' + sl.vt + ' »)', !!sid && sl.vtOk && sl.vt === (/pok[eé]mon/i.test(sname) ? sname : sname + ' pokemon') && sl.eb === sname);
+ok('scellé (' + sname + ') : Vinted et eBay avec son nom (« ' + sl.vt + ' »)', !!sid && sl.vtOk && sl.vt === sname && sl.eb === sname);
 await page.locator('section.pkm-fi button[aria-label="Fermer"]').click().catch(() => {}); await page.waitForTimeout(300);
 // Carte du catalogue (extension) : date de la cote dans la ligne Cardmarket.
 await page.goto(URL + '&debug&start=set&setId=sv08', { waitUntil: 'load' }); await page.waitForTimeout(3000);

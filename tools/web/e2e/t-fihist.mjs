@@ -84,7 +84,9 @@ const open = async (w, h, route, prem = true) => {
   ok('logos : ' + logos.join(', '), logos.join(',') === 'pca.png:true,ccc.svg:true,psa-color.png:true');
   const k = Number(cote.replace(/[^\d,]/g, '').replace(',', '.')), psa10 = N(await G.locator('.pkm-fg-co').nth(2).locator('.pkm-fg-v').first().innerText());
   const want = '≈ ' + (Math.round(k * 2.5 * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\u202f\u00a0]/g, ' ') + ' €';
-  ok('PSA 10 « ' + psa10 + ' » = cote × 2,5 (' + want + ')', psa10 === want);
+  // Cote × 1,25 (2026-12-02) : la cote affichée est arrondie, l'app multiplie la cote exacte : 1 centime d'écart permis.
+  const num = t => Number(String(t).replace(/[^\d,]/g, '').replace(',', '.'));
+  ok('PSA 10 « ' + psa10 + ' » = cote × 2,5 (' + want + ')', Math.abs(num(psa10) - num(want)) <= 0.011);
   ok('chaque note est une estimation signalée', (await G.locator('.pkm-fg-est').count()) === 19 && /aucune vente réelle/.test(await G.innerText()));
   const col = async sel => G.locator(sel).first().evaluate(e => { const c = getComputedStyle(e); return c.backgroundImage !== 'none' ? 'dégradé' : c.backgroundColor; });
   const cols = [await col('.pkm-fg-g10'), await col('.pkm-fg-g95'), await col('.pkm-fg-g9'), await col('.pkm-fg-g8'), await col('.pkm-fg-g7'), await col('.pkm-fg-g6'), await col('.pkm-fg-black'), await col('.pkm-fg-gold')];
