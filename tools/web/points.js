@@ -35,6 +35,8 @@
   ptsProto.ptsShop = function (label) { this.ptsGo(() => { this.tab('pkshop'); if (label) ptsScroll('main section[aria-label="' + label + '"]'); }); };
 
   // 2XP PK actif (xppk.js) : gains annoncés doublés, comme le serveur les donne (2026-11-24).
+  // Logo de « Mon avatar » : l'avatar du joueur, le même que dans l'en-tête (2026-12-03, porteur).
+  const ptsAvatar = self => { try { const a = typeof self.img === 'function' && self.img().avatar; if (a) return a; } catch (e) { /* avatar indisponible */ } return 'img/brand/pa.svg'; };
   const ptsXpPk = self => !!(typeof self.xpUntilMs === 'function' && self.xpUntilMs());
   // Ce qui est prêt maintenant ou bientôt. Un jeu fermé par le grade ou par le serveur n'est jamais « prêt ».
   const ptsToday = (self, s) => {
@@ -131,7 +133,7 @@
         ].concat(canRe ? [step('img/brand/pa.svg', 'Recharger mes PA', 'Des packs de PA, si tu veux aller plus vite.', '', () => self.ptsGo(() => self.paStoreOpen()), 'Voir')] : []),
         use: [
           step('img/brand/pokedex.svg', 'Pokédex', 'Débloque des Pokémon et fais évoluer ton compagnon. Débloquer des Pokémon te fait aussi monter en grade (dès Collectionneur).', '', () => self.ptsDex(), 'Pokédex'),
-          step('img/brand/pa.svg', 'Mon avatar', 'Pokémon, shiny, coiffures, décors et cadres de ton avatar.', '', () => self.ptsGo(() => self.avOpen()), 'Avatar'),
+          Object.assign(step(ptsAvatar(self), 'Mon avatar', 'Pokémon, shiny, coiffures, décors et cadres de ton avatar.', '', () => self.ptsGo(() => self.avOpen()), 'Avatar'), { icoCls: 'pkm-pts-ico-av' }),
           step('img/mybox/' + myVis().id + '-base.svg', 'Boîte mystère', '2XP PK ou PA, scans bonus, ou un légendaire, au PK shop.', ptsNum(MY_PRICE) + ' PA', () => self.ptsShop('Boîte mystère'), 'PK shop')
         ],
         evo: R.evo, tips: ['Les PA se récupèrent à la main : touche ton solde de PA en haut de l’écran (pastille « 1 »).', 'Les PA ne comptent pas comme des PK gagnés : ils font monter en grade par les Pokémon qu’ils débloquent.'],
