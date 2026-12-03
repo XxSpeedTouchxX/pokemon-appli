@@ -2682,6 +2682,12 @@ PKCOUNTER
 <div role="tablist" aria-label="Ma ligue" class="pkm-pg-tabs"><sc-for list="{{ pg.tabs }}" as="pgt" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ pgt.on }}" onClick="{{ pgt.pick }}" class="{{ pgt.cls }}">{{ pgt.label }}</button></sc-for></div>
 </div>
 <sc-if value="{{ pg.isBoard }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ pg.wait100 }}" hint-placeholder-val="{{ true }}"><section aria-label="La saison commencera dès qu’il y aura 100 dresseurs" class="pkm-pg-100 pkm-dark">
+<p class="pkm-pg-100-t">La saison commencera dès qu’il y aura</p>
+<p class="pkm-pg-100-n"><b>100</b><span>dresseurs</span></p>
+<p class="pkm-pg-100-s">Invite plein d’amis pour lancer la saison plus vite et gagner des PL à chaque ami inscrit !</p>
+<button type="button" onClick="{{ pg.invite }}" class="pkm-pg-100-go"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"></circle><path d="M2.8 19.5c.7-3.3 3.2-5.2 6.2-5.2s5.5 1.9 6.2 5.2"></path><path d="M18.5 8v6M15.5 11h6"></path></svg>Inviter mes amis</button>
+</section></sc-if>
 <section aria-label="{{ pg.card.aria }}" class="pkm-pg-card pkm-dark">
 <div class="pkm-pg-card-top">
 <span class="pkm-pg-ava"><img src="{{ pg.card.avatar }}" alt="" width="84" height="84"><img src="{{ pg.card.gImg }}" alt="" width="40" height="40" class="pkm-pg-ava-g"></span>
@@ -2720,7 +2726,7 @@ PKCOUNTER
 </section>
 <section aria-label="Lots de la saison" class="pkm-pg-rewards pkm-dark">
 <h2>Lots de la saison</h2>
-<sc-for list="{{ pg.rewards }}" as="pgw" hint-placeholder-count="3"><div class="{{ pgw.cls }}"><sc-if value="{{ pgw.hasImg }}" hint-placeholder-val="{{ true }}"><span class="{{ pgw.imgCls }}"><img src="{{ pgw.img }}" alt="" width="64" height="64"><sc-if value="{{ pgw.two }}" hint-placeholder-val="{{ false }}"><img src="{{ pgw.img }}" alt="" width="64" height="64" class="pkm-pg-rwimg-b"></sc-if></span></sc-if><sc-if value="{{ pgw.noImg }}" hint-placeholder-val="{{ false }}"><span class="pkm-pg-rwduo" aria-hidden="true"><span class="pkm-pg-rwdp"><img src="img/brand/dropipass-2b.svg" alt="" width="64" height="64"><i>1M</i></span><small>ou</small><span class="{{ pgw.tkCls }}"><span class="pkm-shop-ticket-in">{{ pgw.tag }}</span></span></span></sc-if><span class="pkm-pg-rwt"><b>{{ pgw.range }}</b><span>{{ pgw.prize }}</span><sc-if value="{{ pgw.hasNote }}" hint-placeholder-val="{{ true }}"><small>{{ pgw.note }}</small></sc-if></span></div></sc-for>
+<sc-for list="{{ pg.rewards }}" as="pgw" hint-placeholder-count="3"><div class="{{ pgw.cls }}"><span class="pkm-pg-rwvis" aria-hidden="true"><sc-if value="{{ pgw.hasImg }}" hint-placeholder-val="{{ true }}"><span class="{{ pgw.imgCls }}"><img src="{{ pgw.img }}" alt="" width="64" height="64"><sc-if value="{{ pgw.two }}" hint-placeholder-val="{{ false }}"><img src="{{ pgw.img }}" alt="" width="64" height="64" class="pkm-pg-rwimg-b"></sc-if><sc-if value="{{ pgw.three }}" hint-placeholder-val="{{ false }}"><img src="{{ pgw.img }}" alt="" width="64" height="64" class="pkm-pg-rwimg-c"></sc-if></span></sc-if><sc-if value="{{ pgw.plus }}" hint-placeholder-val="{{ false }}"><small class="pkm-pg-rwplus">+</small></sc-if><sc-if value="{{ pgw.dp }}" hint-placeholder-val="{{ false }}"><span class="pkm-pg-rwdp"><img src="img/brand/dropipass-2b.svg" alt="" width="64" height="64"><i>1M</i></span></sc-if><sc-if value="{{ pgw.hasTk }}" hint-placeholder-val="{{ false }}"><span class="{{ pgw.tkCls }}"><span class="pkm-shop-ticket-in">{{ pgw.tag }}</span></span></sc-if></span><span class="pkm-pg-rwt"><b>{{ pgw.range }}</b><span>{{ pgw.prize }}</span><sc-if value="{{ pgw.hasNote }}" hint-placeholder-val="{{ true }}"><small>{{ pgw.note }}</small></sc-if></span></div></sc-for>
 <p class="pkm-pg-rules">{{ pg.rewardsNote }}</p>
 <p class="pkm-pg-rules">{{ pg.rules }}</p>
 <button type="button" onClick="{{ pg.ligueReplay }}" class="pkm-pg-replay"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"></path><path d="M12 16.8v.2"></path></svg>Revoir l’explication de la ligue</button>

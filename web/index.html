@@ -3483,6 +3483,40 @@ button.pkm-pg-row:active, .pkm-pg-podbtn:active { transform: scale(0.98); }
 .pkm-tc-ppl { display: flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 800; color: #FFD60A; white-space: nowrap; }
 .pkm-tc-note { text-align: center; }
 
+/* Lots de la saison v3 (2026-12-03, porteur) : un seul cadre de visuel (30 %) ; boosters en éventail (1 à 3), « + »,
+   logo du DropiPass « 1M », ou le ticket du PK shop seul et plus grand. */
+.pkm-pg-rwvis { flex: 0 0 30%; width: 30%; min-width: 0; height: 64px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.pkm-pg-rwvis .pkm-pg-rwimg { flex: none; width: 76px; }
+.pkm-pg-rwvis .pkm-pg-rwimg-three { width: 80px; max-width: 100%; }
+.pkm-pg-rwvis .pkm-pg-rwimg-three img { position: absolute; top: 50%; left: 50%; max-width: 36px; max-height: 58px; margin: 0; }
+.pkm-pg-rwvis .pkm-pg-rwimg-three > img:first-child { transform: translate(-112%, -48%) rotate(-14deg); }
+.pkm-pg-rwvis .pkm-pg-rwimg-three .pkm-pg-rwimg-b { transform: translate(-50%, -54%); z-index: 1; }
+.pkm-pg-rwvis .pkm-pg-rwimg-three .pkm-pg-rwimg-c { transform: translate(12%, -48%) rotate(14deg); z-index: 2; }
+.pkm-pg-rwvis .pkm-pg-rwimg-mini { width: 34px; }
+.pkm-pg-rwvis .pkm-pg-rwimg-mini img { max-width: 34px; max-height: 56px; transform: rotate(-6deg); }
+.pkm-pg-rwplus { flex: none; font-size: 15px; font-weight: 800; color: #FFD60A; }
+.pkm-pg-rwvis .pkm-pg-rwdp { width: 40px; height: 40px; }
+.pkm-pg-rwvis .pkm-pg-rwimg-mini ~ .pkm-pg-rwdp { width: 32px; height: 32px; margin-right: 6px; }
+.pkm-pg-rwvis .pkm-pg-rwimg-mini { width: 30px; }
+.pkm-pg-rwvis .pkm-pg-rwimg-mini img { max-width: 30px; }
+.pkm-pg-rwvis { gap: 3px; }
+.pkm-pg-rwvis .pkm-pg-rwtk { flex: none; width: 66px; height: 42px; border-width: 2.5px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); }
+.pkm-pg-rwvis .pkm-pg-rwtk::before, .pkm-pg-rwvis .pkm-pg-rwtk::after { width: 12px; height: 12px; margin-top: -6px; border-width: 2.5px; background: #0B1120; }
+.pkm-pg-rwvis .pkm-pg-rwtk::before { left: -7px; } .pkm-pg-rwvis .pkm-pg-rwtk::after { right: -7px; }
+.pkm-pg-rwvis .pkm-pg-rwtk .pkm-shop-ticket-in { font-size: 9px; padding: 1px 3px; border-width: 1.5px; letter-spacing: 0; }
+/* Départ de la saison à 100 dresseurs : le « 100 » bien visible et un bouton pour inviter. */
+.pkm-pg-100 { margin: 12px 0 0; padding: 16px 14px 14px; border-radius: 18px; text-align: center; border: 1.5px solid rgba(255, 214, 10, 0.7); background: radial-gradient(120% 90% at 50% 0%, rgba(255, 214, 10, 0.22), rgba(255, 214, 10, 0) 70%), #0B1120; box-shadow: 0 0 22px rgba(255, 200, 0, 0.18); }
+.pkm-pg-100 p { margin: 0; }
+.pkm-pg-100-t { font-size: 14px; font-weight: 700; color: #E6ECFA; }
+.pkm-pg-100-n { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin: 2px 0 6px !important; }
+.pkm-pg-100-n b { font-family: 'Luckiest Guy', 'Sora', sans-serif; font-weight: 400; font-size: 64px; line-height: 1; color: #FFD60A; -webkit-text-stroke: 2px #2A1300; paint-order: stroke fill; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 214, 10, 0.55); animation: pkmPg100 2.4s ease-in-out infinite; }
+.pkm-pg-100-n span { font-size: 20px; font-weight: 800; color: #FFFFFF; }
+.pkm-pg-100-s { font-size: 13px; line-height: 1.4; color: #B9C4DC; }
+.pkm-pg-100-go { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 0; border-radius: 999px; background: #FFD60A; color: #141A26; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.pkm-pg-100-go svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@keyframes pkmPg100 { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { .pkm-pg-100-n b { animation: none; } }
+
 /* Messages rapides entre joueurs de « Ma ligue » (qmsg.js, 2026-11-16, porteur : option B de docs/43, maquette
    docs/43-maquette-messagerie/option-b.png). Fenêtre sombre comme la carte de dresseur, dans les 3 apparences. */
 .pkm-qm-wrap { z-index: 29; }
@@ -5677,6 +5711,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=6c2eb9e0"></script>
+<script src="app.js?v=b2af77f0"></script>
 </body>
 </html>

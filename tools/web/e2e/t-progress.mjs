@@ -23,7 +23,7 @@ ok('Ma ligue : 2 onglets « Classement et récompenses » et « Mes missions »,
 ok('page « Ma ligue » ouverte', (await page.locator('section.pkm-pg-card').count()) === 1);
 const season = await page.locator('section.pkm-pg-season').innerText();
 // Saison 1 « Commence bientôt » (2026-11-24, porteur : « lève le chrono ») : ni compte à rebours, ni dates, ni barre.
-ok('saison 1 : « Commence bientôt », sans compte à rebours, dates ni barre (' + season.replace(/\s+/g, ' ') + ')', /Saison 1/.test(season) && /Commence bientôt/.test(season) && !/Se termine/.test(season) && !/novembre|janvier/.test(season) && /assez de dresseurs/.test(season) && (await page.locator('.pkm-pg-sbar').count()) === 0);
+ok('saison 1 : « Commence bientôt », sans compte à rebours, dates ni barre (' + season.replace(/\s+/g, ' ') + ')', /Saison 1/.test(season) && /Commence bientôt/.test(season) && !/Se termine/.test(season) && !/novembre|janvier/.test(season) && /100 dresseurs/.test(season) && (await page.locator('.pkm-pg-sbar').count()) === 0);
 ok('sans serveur : carte sans place, invitation à se connecter', /Connecte-toi pour voir ta place/.test(await page.locator('section.pkm-pg-card').innerText()));
 // Classement du serveur imité : 40 joueurs, moi 34ᵉ.
 await page.evaluate(() => {
@@ -56,17 +56,20 @@ ok('classement : 4ᵉ à 30ᵉ avec le grade à côté du pseudo', (await page.l
 ok('ma ligne en bas (34ᵉ), en jaune', (await page.locator('section[aria-label="Classement général"] > .pkm-pg-me').count()) === 1 && /34/.test(await page.locator('section[aria-label="Classement général"] > .pkm-pg-me').innerText()));
 await page.locator('section[aria-label="Classement général"]').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('progress-podium.png') });
 const rw = await page.locator('section[aria-label="Lots de la saison"]').innerText();
-ok('lots (grille du porteur, 2026-11-14) : ETB, coffret poster, 2 boosters Règne Delta (2026-11-24), puis Premium ou ticket jusqu’à la 10ᵉ place', /1ʳᵉ place/.test(rw) && /ETB des 30 ans/.test(rw) && /coffret poster des 30 ans/.test(rw) && /2 boosters Règne Delta/.test(rw) && !/boosters des 30 ans/.test(rw) && /8ᵉ à 10ᵉ place/.test(rw) && /ticket Bronze/.test(rw) && !/11ᵉ à 30ᵉ place/.test(rw));
-const lotImgs = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rwimg img').evaluateAll(els => els.map(e => e.getAttribute('src').split('/').pop() + ':' + e.naturalWidth));
-ok('lots : visuels ETB, coffret poster, 2 boosters Règne Delta au Méga-Rayquaza (' + lotImgs.join(', ') + ')', lotImgs.length === 4 && /30th-celebration-elite-trainer-box\.webp:[1-9]/.test(lotImgs[0]) && /30th-poster-collection\.webp:[1-9]/.test(lotImgs[1]) && lotImgs.slice(2).every(t => /shop-booster-regne-delta\.webp:[1-9]/.test(t)));
-const duo = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rwduo').evaluateAll(els => els.map(e => (e.querySelector('.pkm-pg-rwdp img[src$="dropipass-2b.svg"]') && /^1M$/.test(e.querySelector('.pkm-pg-rwdp i').textContent) && !e.querySelector('svg') ? 'Premium' : '') + '+' + ((e.querySelector('.pkm-shop-ticket-in') || {}).textContent || '')));
-// 2026-11-15 (porteur) : logo du DropiPass (carte holo 2b) avec une bulle « 1M » ; visuels sur 30 % du cadre, textes alignés.
-ok('lots 4ᵉ à 10ᵉ : logo du DropiPass avec « 1M » ou ticket Or, Argent, Bronze (' + duo.join(', ') + ')', duo.join(',') === 'Premium+OR,Premium+ARGENT,Premium+BRONZE');
+// Grille du 2026-12-03 (porteur) : 3 boosters ; 1 booster + 1 mois de DropiPass ; 1 mois de DropiPass ; tickets Or, Argent, Bronze.
+ok('lots (grille du porteur, 2026-12-03) : 3 boosters, booster + DropiPass, DropiPass, puis tickets Or, Argent, Bronze', /1ʳᵉ place\s+3 boosters Règne Delta/.test(rw) && /2ᵉ place\s+1 booster Règne Delta \+ 1 mois de DropiPass/.test(rw) && /3ᵉ place\s+1 mois de DropiPass/.test(rw)
+  && /4ᵉ et 5ᵉ place\s+1 ticket Or offert/.test(rw) && /6ᵉ et 7ᵉ place\s+1 ticket Argent offert/.test(rw) && /8ᵉ à 10ᵉ place\s+1 ticket Bronze offert/.test(rw) && !/ETB|coffret|50 joueurs/.test(rw));
+const vis = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rwvis').evaluateAll(els => els.map(e => e.querySelectorAll('img[src$="shop-booster-regne-delta.webp"]').length + 'b' + (e.querySelector('.pkm-pg-rwdp img[src$="dropipass-2b.svg"]') ? '+DP' : '') + ((e.querySelector('.pkm-shop-ticket-in') || {}).textContent || '')));
+ok('lots : visuels 3 boosters, booster + DropiPass, DropiPass, tickets OR, ARGENT, BRONZE (' + vis.join(', ') + ')', vis.join(',') === '3b,1b+DP,0b+DP,0bOR,0bARGENT,0bBRONZE');
+const bimg = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rwimg img').evaluateAll(els => els.every(e => e.naturalWidth > 0));
+ok('lots : visuels des boosters chargés', bimg);
+const s100 = page.locator('section.pkm-pg-100');
+ok('départ à 100 dresseurs : « 100 » en grand et bouton « Inviter mes amis »', (await s100.count()) === 1 && /La saison commencera dès qu’il y aura\s+100\s+dresseurs/.test(await s100.innerText()) && parseFloat(await s100.locator('.pkm-pg-100-n b').evaluate(e => getComputedStyle(e).fontSize)) >= 48 && (await s100.locator('button.pkm-pg-100-go').count()) === 1);
 // Lots alignés (2026-11-14, porteur) : tous les textes des lots commencent au même endroit.
 const lx = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rwt').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().left)));
 ok('lots alignés : textes au même bord gauche (' + lx.join(', ') + ')', lx.length === 6 && new Set(lx).size === 1);
 // Visuels sur 30 % de la largeur utile de chaque lot, textes sur le reste (2026-11-15, porteur).
-const share = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rw').evaluateAll(els => els.map(r => { const cs = getComputedStyle(r), w = r.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); return Math.round(r.querySelector('.pkm-pg-rwimg, .pkm-pg-rwduo').getBoundingClientRect().width / w * 100); }));
+const share = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rw').evaluateAll(els => els.map(r => { const cs = getComputedStyle(r), w = r.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); return Math.round(r.querySelector('.pkm-pg-rwvis').getBoundingClientRect().width / w * 100); }));
 ok('lots : visuels sur 30 % du cadre (' + share.join(', ') + ' %)', share.length === 6 && share.every(v => v >= 29 && v <= 31));
 // Saison et onglets figés en haut : seul le contenu dessous défile.
 const pin = await page.evaluate(async () => { const main = document.querySelector('#app main'), sea = document.querySelector('.pkm-pg-season'), tabs = document.querySelector('.pkm-pg-tabs');

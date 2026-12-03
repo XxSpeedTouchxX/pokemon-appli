@@ -22,22 +22,24 @@
   // donne dans Studio (tools/supabase/requetes_saison.sql : nouvelle date de départ de game_season) : dès que le serveur
   // annonce un départ après le 8 novembre, l'app le suit d'elle-même (« Commence le … » puis le compte à rebours).
   const PROG_SOON = true;
-  // Lots de la saison (grille du porteur, docs/38 §4, L8) ; podium seulement avec au moins 50 joueurs classés.
-  // Visuels des lots (2026-11-14, porteur) : 1ʳᵉ place l'ETB des 30 ans, 2ᵉ le coffret poster des 30 ans, 3ᵉ deux
-  // boosters Règne Delta au Méga-Rayquaza (2026-11-24, porteur ; avant : boosters des 30 ans) ; de la 4ᵉ à la 10ᵉ, le
-  // logo Premium (1 mois) ou le ticket Or, Argent ou Bronze du PK shop.
+  // Lots de la saison (grille du porteur, 2026-12-03 ; remplace celle du 2026-11-14, docs/38 §4, L8). Visuel à gauche de
+  // chaque lot : boosters Règne Delta au Méga-Rayquaza (3, ou 1 avec le DropiPass), logo du DropiPass « 1M », ou le ticket
+  // Or, Argent ou Bronze du PK shop. La saison ne commence qu'à 100 dresseurs inscrits (porteur) : plus de seuil de 50.
+  const PROG_BOOSTER = 'img/shop-booster-regne-delta.webp';
   const PROG_REWARDS = [
-    { range: '1ʳᵉ place', prize: 'Un ETB des 30 ans', note: 'Coffret Dresseur d’élite du 30ᵉ anniversaire', img: 'img/products/30th-celebration-elite-trainer-box.webp', cls: 'pkm-pg-rw pkm-pg-rw-top' },
-    { range: '2ᵉ place', prize: 'Un coffret poster des 30 ans', note: 'Collection poster du 30ᵉ anniversaire', img: 'img/products/30th-poster-collection.webp', cls: 'pkm-pg-rw pkm-pg-rw-top' },
-    { range: '3ᵉ place', prize: '2 boosters Règne Delta', note: 'Boosters Méga-Évolution Règne Delta', img: 'img/shop-booster-regne-delta.webp', two: true, cls: 'pkm-pg-rw pkm-pg-rw-top' },
-    { range: '4ᵉ et 5ᵉ place', prize: '1 mois de DropiPass ou 1 ticket Or', note: 'Au choix, en fin de saison', tier: 'or', tag: 'OR', img: '', cls: 'pkm-pg-rw pkm-pg-rw-prem pkm-pg-rw-or' },
-    { range: '6ᵉ et 7ᵉ place', prize: '1 mois de DropiPass ou 1 ticket Argent', note: 'Au choix, en fin de saison', tier: 'argent', tag: 'ARGENT', img: '', cls: 'pkm-pg-rw pkm-pg-rw-prem pkm-pg-rw-ag' },
-    { range: '8ᵉ à 10ᵉ place', prize: '1 mois de DropiPass ou 1 ticket Bronze', note: 'Au choix, en fin de saison', tier: 'bronze', tag: 'BRONZE', img: '', cls: 'pkm-pg-rw pkm-pg-rw-prem pkm-pg-rw-bz' }
+    { range: '1ʳᵉ place', prize: '3 boosters Règne Delta', note: 'Boosters Méga-Évolution Règne Delta', boosters: 3, cls: 'pkm-pg-rw pkm-pg-rw-top' },
+    { range: '2ᵉ place', prize: '1 booster Règne Delta + 1 mois de DropiPass', note: 'Les deux lots ensemble', boosters: 1, dp: true, cls: 'pkm-pg-rw pkm-pg-rw-top' },
+    { range: '3ᵉ place', prize: '1 mois de DropiPass', note: 'Tous les avantages du DropiPass pendant 1 mois', dp: true, cls: 'pkm-pg-rw pkm-pg-rw-top' },
+    { range: '4ᵉ et 5ᵉ place', prize: '1 ticket Or offert', note: 'Pour le tirage du PK shop', tier: 'or', tag: 'OR', cls: 'pkm-pg-rw pkm-pg-rw-prem pkm-pg-rw-or' },
+    { range: '6ᵉ et 7ᵉ place', prize: '1 ticket Argent offert', note: 'Pour le tirage du PK shop', tier: 'argent', tag: 'ARGENT', cls: 'pkm-pg-rw pkm-pg-rw-prem pkm-pg-rw-ag' },
+    { range: '8ᵉ à 10ᵉ place', prize: '1 ticket Bronze offert', note: 'Pour le tirage du PK shop', tier: 'bronze', tag: 'BRONZE', cls: 'pkm-pg-rw pkm-pg-rw-prem pkm-pg-rw-bz' }
   ];
-  PROG_REWARDS.forEach(w => { if (!w.note) w.note = ''; w.hasNote = !!w.note; });
   PROG_REWARDS.forEach(w => {
-    w.hasImg = !!w.img; w.noImg = !w.img; w.two = !!w.two;
-    w.imgCls = 'pkm-pg-rwimg' + (w.two ? ' pkm-pg-rwimg-two' : '');
+    w.note = w.note || ''; w.hasNote = !!w.note;
+    const n = w.boosters || 0;
+    w.img = n ? PROG_BOOSTER : ''; w.hasImg = n > 0; w.two = n >= 2; w.three = n >= 3;
+    w.imgCls = 'pkm-pg-rwimg' + (n >= 3 ? ' pkm-pg-rwimg-three' : n === 2 ? ' pkm-pg-rwimg-two' : '') + (n && w.dp ? ' pkm-pg-rwimg-mini' : '');
+    w.dp = !!w.dp; w.plus = n > 0 && w.dp; w.hasTk = !!w.tier;
     w.tkCls = 'pkm-shop-ticket pkm-pg-rwtk pkm-shop-t-' + (w.tier || 'or'); w.tag = w.tag || '';
   });
   let progTick = null;
@@ -106,10 +108,12 @@
     const tab = s.pgTab === 'earn' ? 'earn' : 'board'; // « Échanges » retiré le 2026-11-21 (dans Ma vitrine)
     return {
       seasonN: 'Saison ' + se.n, seasonLabel: 'Saison ' + se.n, soon: soon, hasBar: !soon,
+      // Départ à 100 dresseurs (2026-12-03, porteur : « fait bien ressortir le 100 … et donc invite plein d'autres personnes »).
+      wait100: soon && !later, invite: () => { if (typeof this.coinGo === 'function') this.coinGo('par'); },
       left: later ? 'Commence le ' + dayFr(se.start).replace(/^1 /, '1ᵉʳ ') : soon ? 'Commence bientôt' : progLeft(se.end - now),
       barW: 'width: ' + Math.round(done * 100) + '%',
       dates: later ? 'Dans ' + progLeft(se.start - now).replace(/^Se termine dans /, '') + ' · 60 jours de championnat'
-        : soon ? 'Départ dès qu’il y aura assez de dresseurs · 60 jours de championnat'
+        : soon ? 'Départ dès qu’il y aura 100 dresseurs · 60 jours de championnat'
         : 'Du ' + dayFr(se.start) + ' au ' + new Date(se.end - 1).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) + ' · 60 jours',
       card: {
         avatar: this.img().avatar, pseudo: pseudo, gImg: my.img, gName: my.name, gColor: my.color, gStyle: 'color: ' + my.color,
@@ -127,7 +131,7 @@
       hasMeRow: !inList && !!me,
       busy: !!s.progBusy && !b, empty: !s.progBusy && !top.length, emptyText: s.progErr || (online ? 'Le classement de la saison s’affiche dès les premiers ' + unit + ' gagnés.' : 'Le classement s’affiche une fois connecté à ton compte Dropicards.'),
       rewards: PROG_REWARDS, refresh: () => this.progLoad(true), refreshing: !!s.progBusy,
-      rewardsNote: 'Lots des 3 premières places remis si au moins 50 joueurs sont classés (sinon, 1 mois de DropiPass pour chacun).',
+      rewardsNote: 'Lots remis à la fin de la saison aux 10 premiers du classement.',
       tabs: [['board', 'Classement et récompenses'], ['earn', 'Mes missions']].map(([k, label]) => ({ label: label, on: tab === k, cls: 'pkm-pg-tab' + (tab === k ? ' pkm-pg-tab-on' : ''), pick: () => this.progTab(k) })),
       isBoard: tab === 'board', isEarn: tab === 'earn',
       // Mini-tuto de « Ma ligue » (tuto.js) : à revoir depuis le bas du classement.
