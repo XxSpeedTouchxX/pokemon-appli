@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-03 (suite 7) — « Voir sur … » en bas à droite
+
+- **Demande** (porteur) : « Voir sur Cardmarket / eBay / Vinted » avec le logo en bas à droite de la bulle, prix recentré à droite au milieu de la bulle.
+- **Fait** : lignes Cardmarket, eBay et Vinted un peu plus hautes (92 px), « Voir sur … » + icône dans le coin bas droit, prix centré en hauteur à droite ; test `t-fietat` (prix centré, mention à 6-12 px du bas). Cache v336.
+
 ## 2026-12-03 (suite 6) — « Cardmarket × 1,25 » retiré de la ligne Dropicards
 
 - **Demande** (porteur) : enlever la mention « Cardmarket × 1,25 » sous la cote Dropicards.
