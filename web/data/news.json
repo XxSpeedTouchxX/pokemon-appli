@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T14:06:07Z",
+ "updated": "2026-12-03T05:33:03Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,27 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon Pokopia : Starmilly et nouvelles fonctionnalités pour le 2ème DLC !",
+   "url": "https://www.pokebip.com/news/7678/pokemon-pokopia-starmilly-et-nouvelles-fonctionnalites-pour-le-2eme-dlc",
+   "date": "2026-12-02T15:50:00Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Pokopia : Nouvel évènement annoncé !",
+   "url": "https://www.pokebip.com/news/7677/pokemon-pokopia-nouvel-evenement-annonce",
+   "date": "2026-12-02T15:18:18Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Pocket : Nouvelle extension Légende des Océans d’Argent !",
+   "url": "https://www.pokebip.com/news/7676/pokemon-pocket-nouvelle-extension-legende-des-oceans-dargent",
+   "date": "2026-12-02T15:12:31Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Pokémon Champions : Participez au \"Défi mondial III (2027)\" !",
    "url": "https://www.pokebip.com/news/7675/pokemon-champions-participez-au-defi-mondial-iii-2027",
@@ -106,27 +127,6 @@
    "title": "Pokémon GO : Célébration pour Pokémon Champions !",
    "url": "https://www.pokebip.com/news/7660/pokemon-go-celebration-pour-pokemon-champions",
    "date": "2026-11-27T20:50:01Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Journée Combat Max : Lézargus Gigamax !",
-   "url": "https://www.pokebip.com/news/7647/pokemon-go-journee-combat-max-lezargus-gigamax",
-   "date": "2026-11-27T14:35:02Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Programme du mois de décembre !",
-   "url": "https://www.pokebip.com/news/7652/pokemon-go-programme-du-mois-de-decembre",
-   "date": "2026-11-27T14:35:02Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Passe GO de décembre 2026 !",
-   "url": "https://www.pokebip.com/news/7659/pokemon-go-passe-go-de-decembre-2026",
-   "date": "2026-11-27T14:35:02Z",
    "source": "Pokébip",
    "tcg": false
   },
