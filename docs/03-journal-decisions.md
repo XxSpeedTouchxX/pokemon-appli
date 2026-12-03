@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-03 (suite 8) — Bulles de même taille, « Estimation » sous le prix
+
+- **Demande** (porteur) : les 4 bulles du « Prix du marché » de la même taille que celle de Dropicards ; « Estimation » juste sous le prix.
+- **Fait** : 4 bulles de 100 px ; étiquette « Estimation » sous le prix d'eBay et de Vinted, alignée à droite ; prix et étiquette centrés au-dessus de « Voir sur … » ; test `t-fietat` (hauteurs égales, place de l'étiquette). Cache v338.
+
 ## 2026-12-03 (suite 7) — « Voir sur … » en bas à droite
 
 - **Demande** (porteur) : « Voir sur Cardmarket / eBay / Vinted » avec le logo en bas à droite de la bulle, prix recentré à droite au milieu de la bulle.

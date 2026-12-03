@@ -354,8 +354,13 @@ details[open] > .pkm-gm-sum .pkm-gm-chev { transform: rotate(180deg); }
 .pkm-fm-link { cursor: pointer; transition: transform 0.12s ease, background-color 0.12s ease; }
 .pkm-fm-link:active { transform: scale(0.98); background: #1F2C4D; }
 /* « Voir sur … » posé en bas à droite de la bulle, prix centré à droite (2026-12-03, porteur). */
-.pkm-fm-link { position: relative; min-height: 92px; }
+/* Les 4 bulles de la même taille (2026-12-03, porteur : « la même grosseur que la bulle de Dropicards ») ; « Estimation »
+   juste sous le prix ; prix (et « Estimation ») centrés dans la partie au-dessus de « Voir sur … ». */
+.pkm-fm-row { box-sizing: border-box; min-height: 100px; }
+.pkm-fm-link { position: relative; }
+.pkm-fm-link .pkm-fm-end { align-self: stretch; justify-content: center; gap: 3px; padding-bottom: 26px; }
 .pkm-fm-link .pkm-fm-see { position: absolute; right: 12px; bottom: 9px; }
+.pkm-fm-conf.pkm-fm-est-chip { align-self: flex-end; margin-top: 0; padding: 1px 8px; font-size: 10.5px; }
 /* « Voir sur eBay » + petite icône carrée à flèche (2026-12-03, porteur, d'après sa capture) sous le prix. */
 .pkm-fm-see { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; white-space: nowrap; color: #C9D3EA; }
 .pkm-fm-ext { flex: none; width: 22px; height: 22px; border-radius: 7px; background: #FFFFFF; color: #1B2235; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
