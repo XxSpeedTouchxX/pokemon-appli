@@ -6,6 +6,13 @@
 
 ---
 
+## 2026-12-03 (suite 3) — Vinted : espaces insécables, tri par pertinence
+
+- **Demande** (porteur, capture de l'app Vinted sur iPhone) : « Mega+Rayquaza+ex+13… » en haut et des cartes qui ne sont pas Mega Rayquaza ex ; plus de texte jaune « recherche sur Vinted » au toucher du lien.
+- **Constat** : l'iPhone ouvre l'app Vinted même après la page de passage ; l'app change chaque espace ordinaire en « + ». Les cartes sans rapport venaient du tri « plus récents d'abord » (`order=newest_first`) : sans lui, Vinted ne donne que des Mega Rayquaza ex 138/103 (vérifié).
+- **Fait** : espaces du lien en espaces insécables (`%C2%A0`, lus comme des espaces par Vinted, vérifié), tri retiré, lien direct vers vinted.fr ; page `web/vinted.html` (texte jaune) supprimée ; cache v330.
+- **À vérifier sur le téléphone** : barre de recherche de l'app Vinted sans « + ».
+
 ## 2026-12-03 (suite 2) — Lien Vinted par une page de passage
 
 - **Demande** (porteur) : « il y a encore les "+" » dans la recherche Vinted.

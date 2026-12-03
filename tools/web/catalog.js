@@ -131,12 +131,14 @@
     const s = String(q || '').replace(/\s+/g, ' ').trim();
     // « / » du numéro laissé tel quel (2026-12-03, porteur : Vinted affichait « Mega+Rayquaza+ex+138/103 » avec %2F) ;
     // une barre est permise dans la partie « ? » d'une adresse.
-    // Passage par web/vinted.html (2026-12-03, porteur : « il y a encore les "+" ») : le site de Vinted affiche la
-    // recherche exacte, l'app Vinted (ouverte d'office par un lien touché) montrait des « + » ; la page de passage
-    // redirige vers le site de Vinted sans réveiller l'app.
-    return 'vinted.html?q=' + encodeURIComponent(s).replace(/%2F/gi, '/');
+    // Espaces insécables et tri de Vinted (2026-12-03, porteur, capture de l'app Vinted sur iPhone : « Mega+Rayquaza+ex+13… »
+    // et des cartes qui ne sont pas Mega Rayquaza ex) : l'app Vinted, ouverte d'office par le lien, change chaque espace
+    // ordinaire en « + » ; un espace insécable (U+00A0) reste un espace à l'écran et Vinted le lit comme un espace (même
+    // recherche que « %20 », vérifié). « order=newest_first » retiré : avec lui, Vinted mêlait des cartes sans rapport
+    // (Suicune, Akwakwak…) ; son tri par pertinence ne donne que la bonne carte (vérifié sur Mega Rayquaza ex 138/103).
+    return 'https://www.vinted.fr/catalog?search_text=' + encodeURIComponent(s.replace(/ /g, '\u00A0')).replace(/%2F/gi, '/');
   };
-  const vintedQuery = url => { try { return new URL(url, location.href).searchParams.get('q') || ''; } catch (e) { return ''; } };
+  const vintedQuery = url => { try { return (new URL(url, location.href).searchParams.get('search_text') || '').replace(/\u00A0/g, ' '); } catch (e) { return ''; } };
   // - Cardmarket : page du produit quand le catalogue connaît son identifiant (cmid : celui de TCGdex ou des fichiers
   //   publics de Cardmarket ; lien officiel « Products?idProduct= », qui renvoie vers la page de la carte) ; sinon la
   //   recherche Cardmarket par le nom anglais (noms des produits Cardmarket : « Groudon Gold Star »).

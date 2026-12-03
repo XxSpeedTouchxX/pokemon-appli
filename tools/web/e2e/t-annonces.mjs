@@ -90,7 +90,7 @@ await scr.locator('input[type=search]').fill('zzz introuvable'); await page.wait
 ok('aucun résultat : message', /Aucune annonce ne correspond/.test(N(await scr.innerText())));
 const vb = scr.locator('a.pkm-anl-vinted');
 ok('aucun résultat : « Chercher “zzz introuvable” sur Vinted ↗ »', (await vb.count()) === 1 && N(await vb.innerText()) === 'Chercher “zzz introuvable” sur Vinted ↗'
-  && (await vb.getAttribute('href')) === 'vinted.html?q=zzz%20introuvable' && (await vb.getAttribute('target')) === '_blank');
+  && (await vb.getAttribute('href')) === 'https://www.vinted.fr/catalog?search_text=zzz%C2%A0introuvable' && (await vb.getAttribute('target')) === '_blank');
 await scr.locator('input[type=search]').fill('dracaufeu'); await page.waitForTimeout(300);
 ok('annonces trouvées : pas de bouton Vinted', (await scr.locator('a.pkm-anl-vinted').count()) === 0);
 ok('aucune donnée de vendeur dans la page', !/vendeur|login|quelquun/i.test(await page.evaluate(() => JSON.stringify(window.__pkmAn.rows))));
