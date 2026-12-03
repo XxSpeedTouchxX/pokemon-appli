@@ -629,8 +629,11 @@ details[open] > .pkm-gm-sum .pkm-gm-chev { transform: rotate(180deg); }
 .pkm-fm .pkm-fi-h3 .pkm-fi-flag { flex: none; }
 .pkm-fm-list { display: flex; flex-direction: column; gap: 8px; }
 .pkm-fm-row { min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; border: 1px solid #24345C; background: #18233F; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
-/* Lignes du prix du marché : simples lignes d'information (2026-11-15, porteur) ; seuls « Voir sur Cardmarket / eBay /
-   Vinted » mènent aux sites. */
+/* Lignes Cardmarket, eBay et Vinted = liens vers le site (2026-12-03, porteur : « tout au même endroit ») : les 3 boutons
+   « Voir sur … » du dessous sont retirés ; flèche ↗ à droite du prix ; Dropicards reste une ligne d'information. */
+.pkm-fm-link { cursor: pointer; transition: transform 0.12s ease, background-color 0.12s ease; }
+.pkm-fm-link:active { transform: scale(0.98); background: #1F2C4D; }
+.pkm-fm-link .pkm-fm-ar { margin-left: -4px; font-size: 15px; font-weight: 700; color: #9AA8C3; }
 .pkm-fm-logo { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .pkm-fm-logo img { display: block; max-width: 34px; max-height: 30px; width: auto; height: auto; }
 .pkm-fm-logo-dp { background: transparent; }
@@ -5656,6 +5659,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=92b23495"></script>
+<script src="app.js?v=3aef8dcf"></script>
 </body>
 </html>

@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-03 (suite 4) — « Prix du marché » : liens dans les lignes
+
+- **Demande** (porteur) : retirer les 3 liens sous les prix et les mettre directement dans les lignes eBay, Vinted et Cardmarket (« tout au même endroit », plus de répétition).
+- **Fait** : un appui sur la ligne Cardmarket, eBay ou Vinted ouvre le site (même lien qu'avant, nouvelle page), petite flèche ↗ à droite du prix ; bloc « Voir sur Cardmarket / eBay / Vinted » supprimé ; la ligne Dropicards ne mène nulle part. Remplace la décision du 2026-11-15 (lignes non cliquables). Tests `t-fietat`, `t-series`, `t-games` ; cache v331.
+
 ## 2026-12-03 (suite 3) — Vinted : espaces insécables, tri par pertinence
 
 - **Demande** (porteur, capture de l'app Vinted sur iPhone) : « Mega+Rayquaza+ex+13… » en haut et des cartes qui ne sont pas Mega Rayquaza ex ; plus de texte jaune « recherche sur Vinted » au toucher du lien.

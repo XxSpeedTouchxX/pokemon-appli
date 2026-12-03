@@ -56,10 +56,10 @@ ok('« Annuler » rend Mint : « ' + await price() + ' »', /^113,85 €/.test(a
 const N = t => String(t || '').replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
 const fm = fi.locator('section.pkm-fm');
 await fm.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
-const rowsOf = loc => loc.locator('.pkm-fm-row').evaluateAll(els => els.map(e => ({ tag: e.tagName, text: e.innerText.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim(), href: e.getAttribute('href') || '', logo: e.querySelector('.pkm-fm-logo img') ? e.querySelector('.pkm-fm-logo img').getAttribute('src') : '' })));
+const rowsOf = loc => loc.locator('.pkm-fm-row').evaluateAll(els => els.map(e => ({ tag: e.tagName, arrow: !!e.querySelector('.pkm-fm-ar'), target: e.getAttribute('target') || '', text: e.innerText.replace(/↗/g, '').replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim(), href: e.getAttribute('href') || '', logo: e.querySelector('.pkm-fm-logo img') ? e.querySelector('.pkm-fm-logo img').getAttribute('src') : '' })));
 const linksOf = async loc => {
   const g = async c => loc.locator(c).getAttribute('href');
-  const cm = await g('a.pkm-fi-buy'), eb = await g('a.pkm-fi-ebay'), vt = await g('a.pkm-fi-vinted');
+  const cm = await g('a.pkm-fm-cm'), eb = await g('a.pkm-fm-eb'), vt = await g('a.pkm-fm-vt');
   return { cm: cm, eb: new globalThis.URL(eb).searchParams.get('_nkw') || '', ebSold: /LH_Sold=1&LH_Complete=1/.test(eb) && /^https:\/\/www\.ebay\.fr\/sch\//.test(eb),
     vt: (new globalThis.URL(vt).searchParams.get('search_text') || '').replace(/\u00A0/g, ' '), vu: vt, vtOk: /^https:\/\/www\.vinted\.fr\/catalog\?search_text=[^&\s+]+$/.test(vt) && !/%20/.test(vt) };
 };
@@ -68,16 +68,16 @@ ok('prix du marché : 4 lignes Dropicards, Cardmarket, eBay, Vinted (« ' + fmRo
 const confBand = t => { const m = /(Confiance bonne|Confiance moyenne|Cote à confirmer) · (\d+) %/.exec(N(t)); if (!m) return false; const v = +m[2]; return m[1] === 'Confiance bonne' ? v >= 75 && v <= 100 : m[1] === 'Confiance moyenne' ? v >= 50 && v <= 74 : v >= 10 && v <= 49; };
 ok('Dropicards : cote Dropicards (Cardmarket × 1,25), 99,00 €, confiance en %', /Cote Dropicards · Cardmarket × 1,25/.test(fmRows[0].text) && / 99,00 €$/.test(fmRows[0].text) && confBand(fmRows[0].text));
 ok('Cardmarket : 99,00 €, écrit « Toutes langues » (aucun prix par langue)', /^Cardmarket Toutes langues 99,00 €$/.test(fmRows[1].text));
-// 2026-11-15 (porteur) : les 4 lignes ne sont plus cliquables, seuls les boutons « Voir sur … » mènent aux sites.
-ok('les 4 lignes ne sont pas des liens (seuls « Voir sur Cardmarket / eBay / Vinted »)', fmRows.every(r => r.tag === 'DIV' && !r.href) && (await fm.locator('a').count()) === 3);
+// 2026-12-03 (porteur : « tout au même endroit ») : les lignes Cardmarket, eBay et Vinted sont les liens (flèche ↗),
+// plus de boutons « Voir sur … » en dessous ; la ligne Dropicards reste une information.
+ok('Cardmarket, eBay, Vinted : la ligne est le lien (↗, nouvelle page) ; Dropicards non', fmRows[0].tag === 'DIV' && !fmRows[0].arrow && fmRows.slice(1).every(r => r.tag === 'A' && r.arrow && r.target === '_blank' && /^https:/.test(r.href)) && (await fm.locator('a').count()) === 3);
+ok('plus de boutons « Voir sur … » sous les prix', (await fm.locator('.pkm-fm-btns, a.pkm-fi-buy, a.pkm-fi-ebay, a.pkm-fi-vinted').count()) === 0);
 ok('eBay ≈ 128,70 € (× 1,30) et Vinted ≈ 113,85 € (× 1,15), marqués « Estimation »', /^eBay Ventes réussies Estimation ≈ 128,70 €$/.test(fmRows[2].text) && /^Vinted Annonces en ligne Estimation ≈ 113,85 €$/.test(fmRows[3].text));
 ok('détail Cardmarket, note d’explication, date et « Signaler » retirés', await fm.locator('.pkm-fm-detail, .pkm-fm-estnote, .pkm-fm-date, .pkm-fm-report').count() === 0);
 const logos = await fm.locator('img').evaluateAll(els => els.map(e => ({ src: e.getAttribute('src'), w: e.naturalWidth })));
 ok('logos chargés (' + logos.length + ')', ['cardmarket.svg', 'ebay.svg', 'vinted.svg', 'icon-192.png'].every(n => logos.some(l => l.src.split('?')[0].endsWith(n) && l.w > 0)) && logos.every(l => l.w > 0));
-const btns = await fm.locator('a.pkm-fi-buy, a.pkm-fi-ebay, a.pkm-fi-vinted').evaluateAll(els => els.map(e => e.innerText.replace(/\s+/g, ' ').trim() + ' [' + e.querySelector('img').getAttribute('src').split('/').pop() + '|' + e.getAttribute('target') + ']'));
-ok('dessous : seulement « Voir sur Cardmarket / eBay / Vinted » avec logos (« ' + btns.join(' | ') + ' »)', btns.length === 3 && btns[0] === 'Voir sur Cardmarket ↗ [cardmarket.svg|_blank]' && btns[1] === 'Voir sur eBay ↗ [ebay.svg|_blank]' && btns[2] === 'Voir sur Vinted ↗ [vinted.svg|_blank]');
-const geo = await fm.locator('a.pkm-fi-buy, a.pkm-fi-ebay, a.pkm-fi-vinted').evaluateAll(els => els.map(e => { const b = e.getBoundingClientRect(), l = e.querySelector('.pkm-fm-blogo').getBoundingClientRect(), a = e.querySelector('.pkm-fm-ar').getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height), lx: Math.round(l.left), ax: Math.round(a.right) }; }));
-ok('boutons les uns sous les autres, même taille, alignés', geo.length === 3 && geo[0].y < geo[1].y && geo[1].y < geo[2].y && geo.every(g => g.x === geo[0].x && g.w === geo[0].w && g.h === geo[0].h && g.lx === geo[0].lx && g.ax === geo[0].ax));
+const geo = await fm.locator('.pkm-fm-row').evaluateAll(els => els.map(e => { const b = e.getBoundingClientRect(), a = e.querySelector('.pkm-fm-ar'), v = e.querySelector('.pkm-fm-v'); return { x: Math.round(b.left), w: Math.round(b.width), r: Math.round(b.right), ar: a ? Math.round(a.getBoundingClientRect().right) : null, vr: Math.round(v.getBoundingClientRect().right), ok: e.scrollWidth <= e.clientWidth + 1 }; }));
+ok('4 lignes de même largeur, flèches alignées dans la ligne, rien ne dépasse', geo.length === 4 && geo.every(g => g.x === geo[0].x && g.w === geo[0].w && g.ok) && geo.slice(1).every(g => g.ar === geo[1].ar && g.ar <= g.r && g.vr < g.ar));
 // Langue de la carte : seulement le drapeau français, sans menu (2026-12-02, porteur).
 const flag = fm.locator('.pkm-fm-lang');
 ok('drapeau français seul à droite de « Prix du marché », sans menu de langue', await flag.count() === 1 && (await flag.evaluate(e => e.tagName)) === 'SPAN' && /française/.test(await flag.getAttribute('aria-label')) && !(await fm.locator('button.pkm-fm-lang, .pkm-fm-langs').count()));

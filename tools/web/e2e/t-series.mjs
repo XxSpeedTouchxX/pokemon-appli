@@ -197,7 +197,7 @@ for (const name of ['Écarlate et Violet', 'Épée et Bouclier']) {
   const cmRow = page.locator('section.pkm-fi .pkm-fm-cm'), cmTxt = (await cmRow.count()) ? (await cmRow.innerText()).replace(/\s+/g, ' ') : '';
   // Cote × 1,25 (2026-12-02) : la ligne Cardmarket montre le plus haut des 3 prix, qui change chaque jour.
 ok('Dracaufeu : cote du premier tirage « ' + cmTxt + ' » (Édition 1, tirage illimité à côté)', /Édition 1 · toutes langues/.test(cmTxt) && /\d[\s\u202f]?\d{3},\d{2} €/.test(cmTxt.replace(/Tirage illimité : [^€]*€/, '')) && /Tirage illimité : 441,79/.test(cmTxt));
-  const eb = await page.locator('section.pkm-fi a.pkm-fi-ebay').getAttribute('href');
+  const eb = await page.locator('section.pkm-fi a.pkm-fm-eb').getAttribute('href');
   // Recherche « nom imprimé + numéro/total » pour toutes les cartes (2026-12-03, porteur) : plus de mot « édition ».
   ok('recherche eBay « Dracaufeu 4/102 » (' + decodeURIComponent((/_nkw=([^&]*)/.exec(eb || '') || ['', ''])[1]) + ')', /_nkw=Dracaufeu%204%2F102&/.test(eb), eb);
   await c4.close();
