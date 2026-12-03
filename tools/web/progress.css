@@ -293,8 +293,12 @@ button.pkm-pg-row:active, .pkm-pg-podbtn:active { transform: scale(0.98); }
 .pkm-pg-rwvis .pkm-pg-rwimg-mini { width: 34px; }
 .pkm-pg-rwvis .pkm-pg-rwimg-mini img { max-width: 34px; max-height: 56px; transform: rotate(-6deg); }
 .pkm-pg-rwplus { flex: none; font-size: 15px; font-weight: 800; color: #FFD60A; }
-.pkm-pg-rwvis .pkm-pg-rwdp { width: 40px; height: 40px; }
-.pkm-pg-rwvis .pkm-pg-rwimg-mini ~ .pkm-pg-rwdp { width: 32px; height: 32px; margin-right: 6px; }
+.pkm-pg-rwvis .pkm-pg-rwdp { width: 60px; height: 60px; }
+.pkm-pg-rwvis .pkm-pg-rwdp i { right: -8px; bottom: -2px; padding: 2px 5px; border-radius: 7px; font-size: 11px; }
+.pkm-pg-rwvis .pkm-pg-rwimg-mini ~ .pkm-pg-rwdp { width: 46px; height: 46px; margin-right: 6px; }
+.pkm-pg-rwvis .pkm-pg-rwimg-mini ~ .pkm-pg-rwdp i { right: -6px; padding: 1px 4px; font-size: 9.5px; }
+/* Petit écran : le booster et la carte DropiPass tiennent dans les 30 % du lot. */
+@media (max-width: 370px) { .pkm-pg-rwvis .pkm-pg-rwimg-mini ~ .pkm-pg-rwdp { width: 38px; height: 38px; } .pkm-pg-rwvis .pkm-pg-rwimg-mini, .pkm-pg-rwvis .pkm-pg-rwimg-mini img { width: 24px; max-width: 24px; } .pkm-pg-rwvis .pkm-pg-rwdp i { font-size: 8.5px; } }
 .pkm-pg-rwvis .pkm-pg-rwimg-mini { width: 30px; }
 .pkm-pg-rwvis .pkm-pg-rwimg-mini img { max-width: 30px; }
 .pkm-pg-rwvis { gap: 3px; }
