@@ -353,7 +353,11 @@ details[open] > .pkm-gm-sum .pkm-gm-chev { transform: rotate(180deg); }
    « Voir sur … » du dessous sont retirés ; flèche ↗ à droite du prix ; Dropicards reste une ligne d'information. */
 .pkm-fm-link { cursor: pointer; transition: transform 0.12s ease, background-color 0.12s ease; }
 .pkm-fm-link:active { transform: scale(0.98); background: #1F2C4D; }
-.pkm-fm-link .pkm-fm-ar { margin-left: -4px; font-size: 15px; font-weight: 700; color: #9AA8C3; }
+.pkm-fm-link .pkm-fm-end { gap: 6px; }
+/* « Voir sur eBay » + petite icône carrée à flèche (2026-12-03, porteur, d'après sa capture) sous le prix. */
+.pkm-fm-see { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; white-space: nowrap; color: #C9D3EA; }
+.pkm-fm-ext { flex: none; width: 22px; height: 22px; border-radius: 7px; background: #FFFFFF; color: #1B2235; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.pkm-fm-ext svg { display: block; }
 .pkm-fm-logo { flex: none; width: 44px; height: 44px; border-radius: 12px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .pkm-fm-logo img { display: block; max-width: 34px; max-height: 30px; width: auto; height: auto; }
 .pkm-fm-logo-dp { background: transparent; }
@@ -2085,6 +2089,12 @@ nav[aria-label="Navigation principale"] > button[aria-current] > svg { transform
 .pkm-afx-sealed .pkm-afx-item { width: 128px; aspect-ratio: 1; background: transparent; box-shadow: none; border-radius: 0; overflow: visible; }
 .pkm-afx-sealed .pkm-afx-item img { object-fit: contain; object-position: center; filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.55)); }
 @keyframes pkmAfxFly { 0% { opacity: 0; transform: translateY(-40px) scale(0.7) rotate(-8deg); } 12% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); } 24% { opacity: 1; transform: translateY(-10px) scale(1.04) rotate(-2deg); } 44% { opacity: 1; transform: translateY(150px) scale(0.24) rotate(10deg); } 47%, 100% { opacity: 0; transform: translateY(156px) scale(0.12) rotate(12deg); } }
+/* Multi-scan (2026-12-03, porteur) : toutes les cartes de la page en grille, qui plongent vite l'une après l'autre. */
+.pkm-afx-panel { position: absolute; left: 50%; }
+.pkm-afx-mini { position: absolute; border-radius: 4px; overflow: hidden; background: #0E1526; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.16); opacity: 0; animation: pkmAfxMiniIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.3) forwards, pkmAfxMiniFly 0.42s cubic-bezier(0.55, 0, 0.75, 0.6) 0.75s forwards; }
+.pkm-afx-mini img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+@keyframes pkmAfxMiniIn { from { opacity: 0; transform: translateY(-18px) scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes pkmAfxMiniFly { 0% { opacity: 1; transform: none; } 85% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(0.25) rotate(10deg); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.1) rotate(12deg); } }
 .pkm-afx-sparks { position: absolute; left: 50%; top: 214px; width: 0; height: 0; }
 .pkm-afx-sparks i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #FFE46B; box-shadow: 0 0 10px 2px rgba(255, 214, 10, 0.7); opacity: 0; transform: rotate(var(--a)) translateY(0); animation: pkmAfxSpark 3.3s ease-out forwards; }
 .pkm-afx-sparks i:nth-child(2n) { width: 6px; height: 6px; background: #FFFFFF; }
@@ -2110,7 +2120,7 @@ nav[aria-label="Navigation principale"] > button[aria-current] > svg { transform
 .pkm-afx-out .pkm-afx-gain { color: #FF6B6B; }
 .pkm-afx-undo { position: absolute; left: 0; right: 0; top: 376px; width: max-content; margin: 0 auto; min-height: 44px; padding: 0 22px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; background: rgba(11, 17, 32, 0.82); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; pointer-events: auto; opacity: 0; animation: pkmAfxText 3.3s ease forwards; }
 @media (prefers-reduced-motion: reduce) {
-  .pkm-afx-item, .pkm-afx-sparks { display: none; }
+  .pkm-afx-item, .pkm-afx-sparks, .pkm-afx-panel { display: none; }
   .pkm-afx-binder, .pkm-afx-out .pkm-afx-binder { animation-name: pkmAfxVeil; transform: none; }
   .pkm-afx-gain, .pkm-afx-what, .pkm-afx-total { animation-name: pkmAfxVeil; transform: none; }
 }

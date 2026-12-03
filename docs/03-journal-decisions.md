@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-03 (suite 5) — « Voir sur … », multi-scan en 4 × 3 et ajout de toute la page
+
+- **Demandes** (porteur) : « Voir sur eBay » et « Voir sur Vinted » avec un petit logo carré à flèche (capture fournie) ; bulles « 9 cartes » et « 12 cartes » bien centrées ; 12 cartes en 4 × 3 et non 3 × 4 ; grille du multi-scan un peu plus grande ; à l'ajout, voir toutes les cartes de la page arriver dans le classeur, pas une seule.
+- **Fait** : sous le prix de chaque ligne Cardmarket, eBay et Vinted, « Voir sur … » + icône carrée blanche à flèche (Cardmarket aussi, pour que les 3 lignes se ressemblent) ; `MSCAN.L[12] = [4, 3]` ; grille 9 cartes 44 → 50 % de la hauteur de l'écran, 12 cartes sur 94 % de la largeur ; bulles centrées ; `addFx(…, many)` : grille des cartes ajoutées (3 × 3 ou 4 × 3) qui plongent toutes les 55 ms dans le classeur, compteur de la valeur prolongé d'autant ; banc d'essai 4 × 3 : 94 % justes du premier coup, 0 fausse sûre, 0 manquée. Cache v334.
+
 ## 2026-12-03 (suite 4) — « Prix du marché » : liens dans les lignes
 
 - **Demande** (porteur) : retirer les 3 liens sous les prix et les mettre directement dans les lignes eBay, Vinted et Cardmarket (« tout au même endroit », plus de répétition).

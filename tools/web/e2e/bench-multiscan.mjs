@@ -17,8 +17,8 @@ const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').sl
 // Prises de vue : [nom, disposition, largeur d'une carte (px de la caméra), flou, luminosité, inclinaison de la page
 // (degrés), grille décalée (fraction), reflets des pochettes (0 à 1), cases vides par page].
 // Largeur d'une carte : 4K, page de 9 qui remplit l'écran ≈ 330 px ; 1080p ≈ 160-220 px.
-const SCENES = [['nette 3×3 (4K)', 9, 320, 0.5, 1, 0, 0, 0.15, 0], ['3×4 (4K)', 12, 260, 0.6, 1, 0.5, 0.01, 0.2, 0],
-  ['3×3 (1080p)', 9, 200, 0.6, 0.95, 0.5, 0.01, 0.2, 0], ['3×4 (1080p)', 12, 160, 0.7, 0.95, 0.8, 0.015, 0.2, 0],
+const SCENES = [['nette 3×3 (4K)', 9, 320, 0.5, 1, 0, 0, 0.15, 0], ['4×3 (4K)', 12, 260, 0.6, 1, 0.5, 0.01, 0.2, 0],
+  ['3×3 (1080p)', 9, 200, 0.6, 0.95, 0.5, 0.01, 0.2, 0], ['4×3 (1080p)', 12, 160, 0.7, 0.95, 0.8, 0.015, 0.2, 0],
   ['reflets des pochettes', 9, 280, 0.6, 1.05, 0.5, 0.01, 0.8, 0], ['page de travers, grille mal calée', 9, 280, 0.7, 0.9, 2.2, 0.035, 0.3, 0],
   ['sombre et floue', 12, 240, 1.2, 0.68, 1, 0.02, 0.3, 0], ['page incomplète (6 sur 9)', 9, 280, 0.6, 1, 0.5, 0.01, 0.3, 3]];
 let scenes = SCENES;

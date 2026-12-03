@@ -56,7 +56,7 @@ ok('« Annuler » rend Mint : « ' + await price() + ' »', /^113,85 €/.test(a
 const N = t => String(t || '').replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim();
 const fm = fi.locator('section.pkm-fm');
 await fm.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
-const rowsOf = loc => loc.locator('.pkm-fm-row').evaluateAll(els => els.map(e => ({ tag: e.tagName, arrow: !!e.querySelector('.pkm-fm-ar'), target: e.getAttribute('target') || '', text: e.innerText.replace(/↗/g, '').replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim(), href: e.getAttribute('href') || '', logo: e.querySelector('.pkm-fm-logo img') ? e.querySelector('.pkm-fm-logo img').getAttribute('src') : '' })));
+const rowsOf = loc => loc.locator('.pkm-fm-row').evaluateAll(els => els.map(e => ({ tag: e.tagName, arrow: !!e.querySelector('.pkm-fm-ext svg'), see: e.querySelector('.pkm-fm-see') ? e.querySelector('.pkm-fm-see').innerText.trim() : '', target: e.getAttribute('target') || '', text: (e.querySelector('.pkm-fm-see') ? e.innerText.replace(e.querySelector('.pkm-fm-see').innerText, '') : e.innerText).replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim(), href: e.getAttribute('href') || '', logo: e.querySelector('.pkm-fm-logo img') ? e.querySelector('.pkm-fm-logo img').getAttribute('src') : '' })));
 const linksOf = async loc => {
   const g = async c => loc.locator(c).getAttribute('href');
   const cm = await g('a.pkm-fm-cm'), eb = await g('a.pkm-fm-eb'), vt = await g('a.pkm-fm-vt');
@@ -70,14 +70,14 @@ ok('Dropicards : cote Dropicards (Cardmarket × 1,25), 99,00 €, confiance en %
 ok('Cardmarket : 99,00 €, écrit « Toutes langues » (aucun prix par langue)', /^Cardmarket Toutes langues 99,00 €$/.test(fmRows[1].text));
 // 2026-12-03 (porteur : « tout au même endroit ») : les lignes Cardmarket, eBay et Vinted sont les liens (flèche ↗),
 // plus de boutons « Voir sur … » en dessous ; la ligne Dropicards reste une information.
-ok('Cardmarket, eBay, Vinted : la ligne est le lien (↗, nouvelle page) ; Dropicards non', fmRows[0].tag === 'DIV' && !fmRows[0].arrow && fmRows.slice(1).every(r => r.tag === 'A' && r.arrow && r.target === '_blank' && /^https:/.test(r.href)) && (await fm.locator('a').count()) === 3);
+ok('Cardmarket, eBay, Vinted : la ligne est le lien, « Voir sur … » + icône carrée (« ' + fmRows.slice(1).map(r => r.see).join(' / ') + ' ») ; Dropicards non', fmRows[0].tag === 'DIV' && !fmRows[0].arrow && !fmRows[0].see && ['Voir sur Cardmarket', 'Voir sur eBay', 'Voir sur Vinted'].every((t, i) => fmRows[i + 1].see === t) && fmRows.slice(1).every(r => r.tag === 'A' && r.arrow && r.target === '_blank' && /^https:/.test(r.href)) && (await fm.locator('a').count()) === 3);
 ok('plus de boutons « Voir sur … » sous les prix', (await fm.locator('.pkm-fm-btns, a.pkm-fi-buy, a.pkm-fi-ebay, a.pkm-fi-vinted').count()) === 0);
 ok('eBay ≈ 128,70 € (× 1,30) et Vinted ≈ 113,85 € (× 1,15), marqués « Estimation »', /^eBay Ventes réussies Estimation ≈ 128,70 €$/.test(fmRows[2].text) && /^Vinted Annonces en ligne Estimation ≈ 113,85 €$/.test(fmRows[3].text));
 ok('détail Cardmarket, note d’explication, date et « Signaler » retirés', await fm.locator('.pkm-fm-detail, .pkm-fm-estnote, .pkm-fm-date, .pkm-fm-report').count() === 0);
 const logos = await fm.locator('img').evaluateAll(els => els.map(e => ({ src: e.getAttribute('src'), w: e.naturalWidth })));
 ok('logos chargés (' + logos.length + ')', ['cardmarket.svg', 'ebay.svg', 'vinted.svg', 'icon-192.png'].every(n => logos.some(l => l.src.split('?')[0].endsWith(n) && l.w > 0)) && logos.every(l => l.w > 0));
-const geo = await fm.locator('.pkm-fm-row').evaluateAll(els => els.map(e => { const b = e.getBoundingClientRect(), a = e.querySelector('.pkm-fm-ar'), v = e.querySelector('.pkm-fm-v'); return { x: Math.round(b.left), w: Math.round(b.width), r: Math.round(b.right), ar: a ? Math.round(a.getBoundingClientRect().right) : null, vr: Math.round(v.getBoundingClientRect().right), ok: e.scrollWidth <= e.clientWidth + 1 }; }));
-ok('4 lignes de même largeur, flèches alignées dans la ligne, rien ne dépasse', geo.length === 4 && geo.every(g => g.x === geo[0].x && g.w === geo[0].w && g.ok) && geo.slice(1).every(g => g.ar === geo[1].ar && g.ar <= g.r && g.vr < g.ar));
+const geo = await fm.locator('.pkm-fm-row').evaluateAll(els => els.map(e => { const b = e.getBoundingClientRect(), a = e.querySelector('.pkm-fm-ext'), v = e.querySelector('.pkm-fm-v'); return { x: Math.round(b.left), w: Math.round(b.width), r: Math.round(b.right), ar: a ? Math.round(a.getBoundingClientRect().right) : null, vr: Math.round(v.getBoundingClientRect().right), ok: e.scrollWidth <= e.clientWidth + 1 }; }));
+ok('4 lignes de même largeur, icônes alignées à droite, rien ne dépasse', geo.length === 4 && geo.every(g => g.x === geo[0].x && g.w === geo[0].w && g.ok) && geo.slice(1).every(g => g.ar === geo[1].ar && g.ar <= g.r && Math.abs(g.vr - g.ar) <= 1));
 // Langue de la carte : seulement le drapeau français, sans menu (2026-12-02, porteur).
 const flag = fm.locator('.pkm-fm-lang');
 ok('drapeau français seul à droite de « Prix du marché », sans menu de langue', await flag.count() === 1 && (await flag.evaluate(e => e.tagName)) === 'SPAN' && /française/.test(await flag.getAttribute('aria-label')) && !(await fm.locator('button.pkm-fm-lang, .pkm-fm-langs').count()));

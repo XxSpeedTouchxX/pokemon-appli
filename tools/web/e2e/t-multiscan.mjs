@@ -40,7 +40,13 @@ let grid = null;
   await page.waitForSelector('#pkm-ms-frame', { timeout: 10000 });
   ok('grille de la page : 9 cases (3 × 3)', (await page.locator('#pkm-ms-frame .pkm-ms-cell').count()) === 9);
   await page.locator('button[role="radio"]:has-text("12 cartes")').click(); await page.waitForTimeout(150);
-  ok('page de 12 : 12 cases (3 × 4), grille plus haute', (await page.locator('#pkm-ms-frame .pkm-ms-cell').count()) === 12);
+  ok('page de 12 : 12 cases (4 × 3)', (await page.locator('#pkm-ms-frame .pkm-ms-cell').count()) === 12);
+  // 4 colonnes, 3 lignes ; texte des bulles « 9 cartes » / « 12 cartes » centré (2026-12-03, porteur).
+  const geo12 = await page.evaluate(() => { const c = [...document.querySelectorAll('#pkm-ms-frame .pkm-ms-cell')].map(e => e.getBoundingClientRect()); return { cols: new Set(c.map(r => Math.round(r.left))).size, rows: new Set(c.map(r => Math.round(r.top))).size, w: document.getElementById('pkm-ms-frame').getBoundingClientRect().width }; });
+  ok('page de 12 : 4 colonnes et 3 lignes, grille large (' + Math.round(geo12.w) + ' px)', geo12.cols === 4 && geo12.rows === 3 && geo12.w >= 330);
+  const lays = await page.evaluate(() => [...document.querySelectorAll('.pkm-ms-lay')].map(b => { const r = b.getBoundingClientRect(), k = [...b.children].map(e => e.getBoundingClientRect()), l = Math.min(...k.map(x => x.left)), rr = Math.max(...k.map(x => x.right)), t = Math.min(...k.map(x => x.top)), bt = Math.max(...k.map(x => x.bottom)); return { dx: Math.abs((l + rr) / 2 - (r.left + r.right) / 2), dy: Math.abs((t + bt) / 2 - (r.top + r.bottom) / 2), txt: b.innerText.replace(/\s+/g, ' ') }; }));
+  ok('bulles « ' + lays.map(l => l.txt).join(' / ') + ' » : texte centré', lays.length === 2 && lays.every(l => l.dx <= 1.5 && l.dy <= 1.5) && /4 × 3/.test(lays[1].txt));
+  await page.screenshot({ path: shot('multiscan-grille-12.png') });
   await page.locator('button[role="radio"]:has-text("9 cartes")').click(); await page.waitForTimeout(200);
   ok('déclencheur « Scanner la page » au milieu de la barre du bas', (await page.locator('button.pkm-ms-shoot').count()) === 1);
   // Grille dans la vidéo (même calcul que l'app : vidéo affichée en « cover » dans #pkm-scan-cam).

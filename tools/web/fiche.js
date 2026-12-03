@@ -145,40 +145,63 @@
   const FI_AFX_MS = 3300, FI_AFX_SPARKS = 10;
   // out (2026-11-20, porteur : « l'animation inverse, la carte sort du classeur avec le solde qui descend ») : retrait.
   // undo : bouton « Annuler » dans l'animation (retrait seulement), qui remet l'exemplaire.
-  fiProto.addFx = function (p, before, after, out, undo) {
+  // many (2026-12-03, porteur : multi-scan « on voit un panel de toutes les cartes qui s'ajoutent, pas une seule ; les 9
+  // arrivent très rapidement dans le classeur, pareil pour 12 ») : { items: [cartes], cols } ; toutes les cartes de la page
+  // apparaissent en grille (3 × 3 ou 4 × 3), puis plongent l'une après l'autre (55 ms d'écart) dans le classeur.
+  fiProto.addFx = function (p, before, after, out, undo, many) {
     if (typeof document === 'undefined' || !p) return;
+    const list = many && many.items && many.items.length > 1 ? many.items.slice(0, 12) : null;
     const host = document.getElementById('app') || document.body, old = document.querySelector('.pkm-afx');
     if (old) old.remove();
     const sealed = p.type === 'sealed', l = this.look(p), src = sealed ? (l.photo || l.logo || '') : (l.img || '');
     const hide = !!this.st().masked, money = v => (hide ? '•••• €' : this.eur(v));
     const el = document.createElement('div');
-    el.className = 'pkm-afx' + (sealed ? ' pkm-afx-sealed' : '') + (out ? ' pkm-afx-out' : '');
+    el.className = 'pkm-afx' + (sealed ? ' pkm-afx-sealed' : '') + (out ? ' pkm-afx-out' : '') + (list ? ' pkm-afx-many' : '');
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
     const sparks = Array.from({ length: FI_AFX_SPARKS }, (_, i) => '<i style="--a: ' + Math.round(i * 360 / FI_AFX_SPARKS) + 'deg"></i>').join('');
     el.innerHTML = '<div class="pkm-afx-veil"></div><div class="pkm-afx-stage"><div class="pkm-afx-sparks" aria-hidden="true">' + sparks + '</div>'
       + '<div class="pkm-afx-binder" aria-hidden="true"><img src="img/brand/classeur.svg" alt=""></div>'
-      + (src ? '<div class="pkm-afx-item" aria-hidden="true"><img alt=""></div>' : '')
+      + (list ? '<div class="pkm-afx-panel" aria-hidden="true"></div>' : src ? '<div class="pkm-afx-item" aria-hidden="true"><img alt=""></div>' : '')
       + '<p class="pkm-afx-gain"></p><p class="pkm-afx-what"></p><p class="pkm-afx-total"><span></span><b class="pkm-strict-text"></b></p>'
       + (out && undo ? '<button type="button" class="pkm-afx-undo">Annuler</button>' : '') + '</div>';
-    if (src) {
+    if (list) {
+      // Grille centrée au-dessus du classeur ; chaque carte connaît le chemin jusqu'au classeur (--dx, --dy).
+      const cols = Math.max(1, Math.min(4, many.cols || 3)), rows = Math.ceil(list.length / cols), W = cols === 4 ? 54 : 62, H = W * 88 / 63, G = 6;
+      const pw = cols * W + (cols - 1) * G, ph = rows * H + (rows - 1) * G, top = 150 - ph, bx = 130, by = 214;
+      const panel = el.querySelector('.pkm-afx-panel');
+      panel.style.cssText = 'width: ' + pw + 'px; height: ' + ph + 'px; margin-left: ' + (-pw / 2) + 'px; top: ' + top + 'px';
+      list.forEach((q, i) => {
+        const lq = this.look(q), c = i % cols, r = Math.floor(i / cols), x = c * (W + G), y = r * (H + G);
+        const d = document.createElement('div');
+        d.className = 'pkm-afx-mini';
+        d.style.cssText = 'left: ' + x + 'px; top: ' + y + 'px; width: ' + W + 'px; height: ' + H + 'px; --dx: ' + Math.round(bx - (130 - pw / 2 + x + W / 2)) + 'px; --dy: ' + Math.round(by - (top + y + H / 2)) + 'px; animation-delay: ' + (i * 55) + 'ms, ' + (750 + i * 55) + 'ms';
+        const im = document.createElement('img');
+        im.alt = '';
+        im.onerror = () => { if (lq.fallback && im.src.indexOf(lq.fallback) < 0) im.src = lq.fallback; else im.style.visibility = 'hidden'; };
+        im.src = lq.img || '';
+        d.appendChild(im);
+        panel.appendChild(d);
+      });
+    }
+    if (src && !list) {
       const im = el.querySelector('.pkm-afx-item img');
       im.onerror = () => { if (l.fallback && im.src.indexOf(l.fallback) < 0) im.src = l.fallback; else im.style.visibility = 'hidden'; };
       im.src = src;
     }
     const gain = Math.max(0, out ? before - after : after - before), label = sealed ? 'Valeur de mes produits scellés' : 'Valeur de mes cartes';
-    const what = out ? (sealed ? 'Retiré de Mes produits scellés' : 'Retirée de Mes cartes') : (sealed ? 'Ajouté à Mes produits scellés' : 'Ajoutée à Mes cartes');
+    const what = list ? list.length + ' cartes ajoutées à Mes cartes' : out ? (sealed ? 'Retiré de Mes produits scellés' : 'Retirée de Mes cartes') : (sealed ? 'Ajouté à Mes produits scellés' : 'Ajoutée à Mes cartes');
     el.querySelector('.pkm-afx-gain').textContent = (out ? '−' : '+') + money(gain);
     el.querySelector('.pkm-afx-what').textContent = what;
     el.querySelector('.pkm-afx-total span').textContent = label;
     const b = el.querySelector('.pkm-afx-total b');
     b.textContent = money(before);
-    el.setAttribute('aria-label', p.name + ' ' + what.charAt(0).toLowerCase() + what.slice(1) + ' · ' + label + ' : ' + money(after));
+    el.setAttribute('aria-label', list ? what + ' · ' + label + ' : ' + money(after) : p.name + ' ' + what.charAt(0).toLowerCase() + what.slice(1) + ' · ' + label + ' : ' + money(after));
     const ub = el.querySelector('.pkm-afx-undo');
     if (ub) ub.onclick = () => { el.remove(); undo(); };
     host.appendChild(el);
     // La valeur du classeur monte (ajout) ou descend (retrait) de l'ancienne à la nouvelle quand l'article passe.
-    const t0 = Date.now() + (out ? 1250 : 1520), dur = 900, raf = window.requestAnimationFrame || (f => setTimeout(f, 16));
+    const t0 = Date.now() + (out ? 1250 : 1520), dur = list ? 900 + (list.length - 1) * 55 : 900, raf = window.requestAnimationFrame || (f => setTimeout(f, 16));
     const tick = () => {
       if (!el.isConnected) return;
       const k = Math.min(1, Math.max(0, (Date.now() - t0) / dur)), e = 1 - Math.pow(1 - k, 3);

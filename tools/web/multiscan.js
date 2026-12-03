@@ -3,7 +3,7 @@
   // par 9 ou par 12 […] il peut en avoir que 6, 12 est le maximum ; une fois scannés, qu'ils apparaissent quelque part
   // pour que l'utilisateur soit ok ; s'il y a une erreur il pourra le modifier manuellement ; mets vraiment l'accent sur
   // le scan ») ———
-  // - Grille à l'écran de la forme d'une page (3 × 3 ou 3 × 4 pochettes) ; on cale les cartes du classeur dedans et on
+  // - Grille à l'écran de la forme d'une page (3 × 3 ou 4 × 3 pochettes, 2026-12-03 : 4 colonnes et 3 lignes pour 12, porteur) ; on cale les cartes du classeur dedans et on
   //   appuie sur « Scanner la page ». Caméra demandée en 4K dans ce mode (chaque carte garde assez de pixels).
   // - 3 images de la caméra prises de suite (≈ 0,3 s) ; chaque case est découpée avec une marge, puis passe par le même
   //   chemin que le scan d'une carte (SCAN.look : bords de la carte dans sa pochette, redressement, reflets de la
@@ -21,7 +21,7 @@
   const MSCAN = {
     // Disposition de la page : [colonnes, lignes]. G : écart entre deux cartes voisines (mm), M : marge de découpe
     // autour d'une case (fraction de la carte), N : images prises par page, GAP : pause entre deux images (ms).
-    L: { 9: [3, 3], 12: [3, 4] }, G: 5, M: 0.1, FLAT: 6, ZOOM: 1.8, N: 3, GAP: 140, OCR_MS: 6000, cv: {}, gen: 0
+    L: { 9: [3, 3], 12: [4, 3] }, G: 5, M: 0.1, FLAT: 6, ZOOM: 1.8, N: 3, GAP: 140, OCR_MS: 6000, cv: {}, gen: 0
   };
   // Rapport largeur / hauteur de la grille (les cartes et leurs écarts, sans le bord de la page).
   MSCAN.aspect = n => { const l = MSCAN.L[n] || MSCAN.L[9], G = MSCAN.G; return (l[0] * 63 + (l[0] - 1) * G) / (l[1] * 88 + (l[1] - 1) * G); };
@@ -279,6 +279,7 @@
     let st = this.st();
     const before = this.fiBinderVal(st, false), cond = COPY.conds.card[typeof s0.msCond === 'number' ? s0.msCond : 1][0];
     let added = 0, top = null, blocked = false;
+    const done = [];
     for (const c of cells) {
       const p = TCG.item(c.id);
       this.__copy = { lang: c.lang || 'FR', cond: cond };
@@ -287,14 +288,14 @@
       if (r.blocked) { blocked = true; break; }
       st = Object.assign({}, st, { purchases: r.purchases, seq: st.seq + 1 });
       added++;
+      done.push(p);
       if (!top || (this.cote(p) || 0) > (this.cote(top) || 0)) top = p;
     }
     if (!added) return;
     if (this._tt) { clearTimeout(this._tt); this._tt = null; }
     this.setState({ purchases: st.purchases, seq: st.seq, toast: null, edUndo: null, scanAdded: (s0.scanAdded || 0) + added, msPhase: null, msCells: [], msEdit: null, scanMsg: blocked ? 'Classeur plein : ' + added + ' carte' + (added > 1 ? 's ajoutées' : ' ajoutée') : '' });
-    this.addFx(top, before, this.fiBinderVal(this.st(), false));
-    const w = document.querySelector('.pkm-afx-what');
-    if (w && added > 1) w.textContent = added + ' cartes ajoutées à Mes cartes';
+    // Toutes les cartes ajoutées, en grille de la page, qui plongent dans le classeur (fiche.js, addFx « many »).
+    this.addFx(top, before, this.fiBinderVal(this.st(), false), false, null, { items: done, cols: (MSCAN.L[msN(s0)] || MSCAN.L[9])[0] });
   };
 
   // Valeurs de l'écran (scan.js : vScan ; ici ms.*).
@@ -310,7 +311,9 @@
         .map(t => Object.assign(t, { cls: 'pkm-ms-tab' + (t.on ? ' pkm-ms-tab-on' : '') })),
       layouts: [9, 12].map(k => ({ label: k + ' cartes', sub: MSCAN.L[k][0] + ' × ' + MSCAN.L[k][1], on: n === k, cls: 'pkm-ms-lay' + (n === k ? ' pkm-ms-lay-on' : ''), pick: () => this.msSetLayout(k), aria: 'Page de ' + k + ' cartes (' + MSCAN.L[k][0] + ' colonnes, ' + MSCAN.L[k][1] + ' lignes)' })),
       live: on && !ph, running: ph === 'run', res: ph === 'res',
-      frameStyle: 'aspect-ratio: ' + MSCAN.aspect(n).toFixed(4) + '; height: min(' + (n === 12 ? 50 : 44) + 'dvh, ' + (n === 12 ? 560 : 500) + 'px, calc(86vw / ' + MSCAN.aspect(n).toFixed(4) + '))',
+      // Grille un peu plus grande (2026-12-03, porteur : « agrandis un tout petit peu, c'est très petit ») : 9 cartes 44 → 50 % de
+      // la hauteur, 12 cartes en 4 × 3 sur 94 % de la largeur.
+      frameStyle: 'aspect-ratio: ' + MSCAN.aspect(n).toFixed(4) + '; height: min(' + (n === 12 ? 52 : 50) + 'dvh, ' + (n === 12 ? 600 : 580) + 'px, calc(94vw / ' + MSCAN.aspect(n).toFixed(4) + '))',
       gridStyle: 'grid-template-columns: repeat(' + L[0] + ', minmax(0, 1fr)); grid-template-rows: repeat(' + L[1] + ', minmax(0, 1fr)); column-gap: ' + (MSCAN.G / (L[0] * 63 + (L[0] - 1) * MSCAN.G) * 100).toFixed(2) + '%; row-gap: ' + (MSCAN.G / (L[1] * 88 + (L[1] - 1) * MSCAN.G) * 100).toFixed(2) + '%',
       still: ph === 'run' ? s.msStill || '' : '', hasStill: ph === 'run' && !!s.msStill,
       hint: 'Cale les ' + n + ' pochettes de la page dans la grille, bien à plat',
