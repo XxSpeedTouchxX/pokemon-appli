@@ -61,7 +61,7 @@ const linksOf = async loc => {
   const g = async c => loc.locator(c).getAttribute('href');
   const cm = await g('a.pkm-fi-buy'), eb = await g('a.pkm-fi-ebay'), vt = await g('a.pkm-fi-vinted');
   return { cm: cm, eb: new globalThis.URL(eb).searchParams.get('_nkw') || '', ebSold: /LH_Sold=1&LH_Complete=1/.test(eb) && /^https:\/\/www\.ebay\.fr\/sch\//.test(eb),
-    vt: new globalThis.URL(vt).searchParams.get('search_text') || '', vu: vt, vtOk: /^https:\/\/www\.vinted\.fr\/catalog\?search_text=[^&\s]+&order=newest_first$/.test(vt) };
+    vt: new globalThis.URL(vt, 'https://dropicards.fr/').searchParams.get('q') || '', vu: vt, vtOk: /^vinted\.html\?q=[^&\s+]+$/.test(vt) };
 };
 const fmRows = await rowsOf(fm);
 ok('prix du marché : 4 lignes Dropicards, Cardmarket, eBay, Vinted (« ' + fmRows.map(r => r.text).join(' | ') + ' »)', fmRows.length === 4 && /^Dropicards /.test(fmRows[0].text) && /^Cardmarket /.test(fmRows[1].text) && /^eBay /.test(fmRows[2].text) && /^Vinted /.test(fmRows[3].text));
@@ -101,8 +101,15 @@ ok('carte d’une extension : Dropicards avec sa confiance en % (« ' + (r3[0] |
 // Recherche « nom imprimé + numéro/total » (2026-12-03, porteur : « Mega Rayquaza ex 138/102 »).
 ok('carte d’une extension : eBay et Vinted « ' + l3.eb + ' » (nom + numéro/total)', l3.ebSold && /^[^()]+ \d+\/\d+$/.test(l3.eb) && l3.eb === l3.vt && l3.vtOk);
 // Vinted (2026-12-03, porteur : « Mega+Rayquaza+ex+138/103 ») : barre laissée telle quelle, espaces en %20, jamais de « + ».
-ok('lien Vinted sans %2F ni « + » (' + l3.vu + ')', /search_text=[^&]*\d\/\d/.test(l3.vu) && !/%2F|\+/i.test(l3.vu));
+ok('lien Vinted sans %2F ni « + » (' + l3.vu + ')', /q=[^&]*\d\/\d/.test(l3.vu) && !/%2F|\+/i.test(l3.vu));
 await fm3.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await fm3.screenshot({ path: shot('fiche-marche-serie.png') });
+// Page de passage (2026-12-03) : vinted.html redirige vers la recherche exacte du site de Vinted (jamais de « + »).
+const vp = await ctx.newPage(); let vReq = '';
+await vp.route(/vinted\.fr/, r => { vReq = r.request().url(); r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }); });
+await vp.goto(E2E + '/' + l3.vu, { waitUntil: 'load' }); await vp.waitForTimeout(800);
+const vDec = (() => { try { return new globalThis.URL(vReq).searchParams.get('search_text'); } catch (e) { return ''; } })();
+ok('vinted.html → site Vinted avec « ' + vDec + ' » (' + vReq + ')', /^https:\/\/www\.vinted\.fr\/catalog\?search_text=[^&+]+&order=newest_first$/.test(vReq) && vDec === l3.vt && / /.test(vDec));
+await vp.close();
 console.log(res.join('\n'));
 console.log(errors.length ? 'Erreurs : ' + errors.join(' | ') : 'aucune erreur');
 await browser.close();

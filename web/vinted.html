@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vers Vinted…</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #FFD60A; font: 600 16px/1.4 system-ui, -apple-system, sans-serif; }
+  body { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<p>Ouverture de la recherche sur Vinted…</p>
+<script>
+  // Passage par dropicards.fr avant Vinted (2026-12-03, porteur : « il y a encore les "+" » sur Vinted).
+  // Le site de Vinted affiche bien « Mega Rayquaza ex 138/103 » dans sa barre de recherche (vérifié) ; les « + »
+  // venaient de l'app Vinted, ouverte d'office par un lien touché. Une redirection faite par la page (et non un
+  // lien touché) reste sur le site de Vinted, dans le navigateur, avec la recherche exacte.
+  (function () {
+    var q = '';
+    try { q = new URLSearchParams(location.search).get('q') || ''; } catch (e) { q = ''; }
+    q = q.replace(/\s+/g, ' ').trim().slice(0, 200);
+    var url = 'https://www.vinted.fr/catalog?search_text=' + encodeURIComponent(q).replace(/%2F/gi, '/') + '&order=newest_first';
+    location.replace(url);
+  })();
+</script>
+</body>
+</html>

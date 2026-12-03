@@ -6,6 +6,13 @@
 
 ---
 
+## 2026-12-03 (suite 2) — Lien Vinted par une page de passage
+
+- **Demande** (porteur) : « il y a encore les "+" » dans la recherche Vinted.
+- **Constat** : le site de Vinted reçoit bien le lien et met « Mega Rayquaza ex 138/103 » dans sa barre de recherche (page vérifiée, sans « + ») ; les « + » viennent de l'app Vinted, que le téléphone ouvre d'office quand on touche un lien vinted.fr.
+- **Fait** : le bouton « Voir sur Vinted » (fiche, Annonces) ouvre `web/vinted.html?q=…`, qui redirige vers la recherche du site de Vinted ; une redirection faite par la page ne réveille pas l'app, la recherche reste exacte dans le navigateur. Tests `t-fietat` (redirection vérifiée) et `t-annonces` ; cache v329.
+- **À vérifier sur le téléphone** : la recherche s'ouvre sur le site de Vinted, sans « + ». Sur Android, l'app Vinted peut encore s'ouvrir selon le navigateur.
+
 ## 2026-12-03 (suite) — Lien Vinted sans « + »
 
 - **Demande** (porteur) : la recherche Vinted s'affichait « Mega+Rayquaza+ex+138/103 » (eBay correct) : la mettre exactement comme sur eBay.

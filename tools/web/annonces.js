@@ -92,7 +92,7 @@
     // Rien à montrer (2026-11-14, porteur) : bouton vers la même recherche sur Vinted (vintedLink, catalog.js) ; ta
     // recherche, sinon le type d'annonce choisi. Le fil Vinted est bloqué par Vinted (docs/42) : on ne le contourne pas.
     const typed = String(s.anQ || '').replace(/\s+/g, ' ').trim();
-    const vq = typed || AN_VQ[kind] || AN_VQ.all, vUrl = vintedLink(vq), vShown = decodeURIComponent(vUrl.split('search_text=')[1].split('&')[0]);
+    const vq = typed || AN_VQ[kind] || AN_VQ.all, vUrl = vintedLink(vq), vShown = vintedQuery(vUrl);
     return {
       q: s.anQ || '', onQ: e => this.setState({ anQ: e && e.target ? e.target.value : '', anShow: AN_PAGE }),
       kinds: AN_KINDS.map(([k, label]) => ({ label: label, cls: 'pkm-anl-chip' + (k === kind ? ' pkm-anl-chip-on' : ''), pressed: k === kind ? 'true' : 'false', go: () => this.setState({ anKind: k, anShow: AN_PAGE }) })),
