@@ -129,7 +129,9 @@
   //   « pokemon » n'est plus ajouté à la recherche (2026-12-02, porteur : « cela fausse la recherche »).
   const vintedLink = q => {
     const s = String(q || '').replace(/\s+/g, ' ').trim();
-    return 'https://www.vinted.fr/catalog?search_text=' + encodeURIComponent(s) + '&order=newest_first';
+    // « / » du numéro laissé tel quel (2026-12-03, porteur : Vinted affichait « Mega+Rayquaza+ex+138/103 » avec %2F) ;
+    // une barre est permise dans la partie « ? » d'une adresse.
+    return 'https://www.vinted.fr/catalog?search_text=' + encodeURIComponent(s).replace(/%2F/gi, '/') + '&order=newest_first';
   };
   // - Cardmarket : page du produit quand le catalogue connaît son identifiant (cmid : celui de TCGdex ou des fichiers
   //   publics de Cardmarket ; lien officiel « Products?idProduct= », qui renvoie vers la page de la carte) ; sinon la

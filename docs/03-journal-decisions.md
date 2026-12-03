@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-03 (suite) — Lien Vinted sans « + »
+
+- **Demande** (porteur) : la recherche Vinted s'affichait « Mega+Rayquaza+ex+138/103 » (eBay correct) : la mettre exactement comme sur eBay.
+- **Fait** : la barre du numéro n'est plus encodée (« %2F ») dans le lien Vinted (`vintedLink`, `catalog.js`), seul changement depuis la version qui s'affichait bien ; espaces toujours en « %20 ». Test `t-fietat.mjs` (pas de « %2F » ni de « + »). **Essai sur téléphone à faire** (Vinted refuse les connexions depuis nos machines de test). Cache v328.
+
 ## 2026-12-03 — Multi-scan d'une page de classeur ; recherche eBay et Vinted « nom + numéro »
 
 - **Demande** (porteur) : (1) liens eBay et Vinted d'une carte : chercher exactement « nom du Pokémon en haut de la carte + numéro/total de la série » (ex. « Mega Rayquaza ex 138/102 »), pour toutes les cartes ; (2) un mode « multi scan » à cocher dans le scan, pour scanner d'un seul coup une page de classeur de 9 ou de 12 cartes (moins possible), les cartes trouvées montrées pour validation, corrigeables à la main ; « mets vraiment l'accent sur le scan ».
