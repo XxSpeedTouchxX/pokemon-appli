@@ -400,6 +400,8 @@
     // Retour après « Recharger et autoriser » (caméra de la pré-gradation, iPhone) : pas d'animation, on revient sur la photo.
     var resume = false;
     try { resume = sessionStorage.getItem('pkm-pg-resume') === '1'; } catch (e) { resume = false; }
+    // Rechargement pour une mise à jour, juste après l'ouverture (2026-12-03) : l'animation a déjà été vue, pas de 2ᵉ fois.
+    try { if (sessionStorage.getItem('pkm-intro-skip') === '1') { sessionStorage.removeItem('pkm-intro-skip'); resume = true; } } catch (e) { /* stockage indisponible */ }
     if (!force && (resume || navigator.webdriver || /[?&]intro=0(&|$)/.test(q) || (admin.on && admin.flags && admin.flags.motion === false))) { el.parentNode.removeChild(el); el = null; return; }
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var kind = function () { return calm ? 'pi-calm' : /[?&]intro=court(&|$)/.test(q) ? 'pi-short' : 'pi-full'; };

@@ -1089,7 +1089,17 @@ ${code}
     // version arrivait pendant l'ouverture mais ne s'appliquait qu'après un passage en arrière-plan. Désormais, tant que
     // rien n'a été touché depuis l'ouverture ou le retour sur l'app, elle s'applique tout de suite (rechargement).
     let swHad = !!navigator.serviceWorker.controller, swPending = false, swTouched = false;
-    const swReload = () => { swPending = false; inst.saveFlush(); location.reload(); };
+    // Mise à jour pendant l'animation d'ouverture (2026-12-03, porteur : « la languette bouge une fois et rien ne se passe,
+    // puis une seconde fois et là le booster se déchire ») : le rechargement relançait l'ouverture depuis le début. Il
+    // attend désormais la fin de l'animation (8 s au plus), et la page rechargée s'ouvre sans la rejouer.
+    const swIntroOn = () => { const e = document.getElementById('pkm-intro'); return !!(e && e.style.display !== 'none' && e.className); };
+    let swWait = 0;
+    const swReload = () => {
+      if (swIntroOn() && swWait < 40) { swWait++; setTimeout(swReload, 200); return; }
+      swPending = false; inst.saveFlush();
+      try { sessionStorage.setItem('pkm-intro-skip', '1'); } catch (e) { /* l'animation sera rejouée */ }
+      location.reload();
+    };
     const swTouch = () => { swTouched = true; };
     window.addEventListener('pointerdown', swTouch, { capture: true, passive: true });
     window.addEventListener('keydown', swTouch, { capture: true, passive: true });

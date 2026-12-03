@@ -58,6 +58,20 @@ ok('éclair : ' + (Date.now() - t0) + ' ms', !(await has()) && Date.now() - t0 <
 // Navigateur de test sans forçage : rien.
 await page.goto(B, { waitUntil: 'domcontentloaded' });
 ok('navigateur de test : pas d’animation', !(await has()));
+// Mise à jour au démarrage (2026-12-03, porteur : « la languette bouge une fois et rien ne se passe, puis une seconde fois ») :
+// la page rechargée pour la mise à jour ne rejoue pas l'ouverture, déjà vue juste avant.
+const ctx3 = await browser.newContext({ viewport: { width: 360, height: 740 } }); await withFonts(ctx3);
+const p3 = await ctx3.newPage();
+await p3.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); });
+await p3.goto(B, { waitUntil: 'domcontentloaded' }); await p3.waitForTimeout(150);
+const shown = await p3.evaluate(() => { const e = document.getElementById('pkm-intro'); return !!(e && e.className); });
+await p3.evaluate(() => sessionStorage.setItem('pkm-intro-skip', '1'));
+await p3.reload({ waitUntil: 'domcontentloaded' }); await p3.waitForTimeout(150);
+const skipped = await p3.evaluate(() => ({ none: !document.getElementById('pkm-intro'), flag: sessionStorage.getItem('pkm-intro-skip') }));
+await p3.reload({ waitUntil: 'domcontentloaded' }); await p3.waitForTimeout(150);
+const again = await p3.evaluate(() => { const e = document.getElementById('pkm-intro'); return !!(e && e.className); });
+ok('mise à jour au démarrage : ouverture jouée une seule fois (vue ' + shown + ', rechargement sans animation ' + skipped.none + ', ouverture suivante ' + again + ')', shown && skipped.none && skipped.flag === null && again);
+await ctx3.close();
 // Animations réduites.
 const ctx2 = await browser.newContext({ viewport: { width: 360, height: 740 }, reducedMotion: 'reduce' }); await withFonts(ctx2);
 const p2 = await ctx2.newPage();
