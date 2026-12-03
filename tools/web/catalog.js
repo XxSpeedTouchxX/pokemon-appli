@@ -111,18 +111,18 @@
   const setOf = id => (TCG.doc && TCG.doc.sets[id]) || [id, '', '', '', '', 'fr'];
   // Liens de la fiche vers la bonne carte (2026-11-11, porteur : Groudon ☆ d'EX Espèces Delta, 111/113, « le lien des
   // ventes réussies eBay ouvre une mauvaise carte »).
-  // - eBay : nom anglais de la carte (TCGdex, champ en du catalogue ; sinon le nom affiché) et numéro imprimé
+  // - eBay (jusqu'au 2026-12-02, remplacé par cardSearch ci-dessous) : nom anglais de la carte et numéro imprimé
   //   (« Groudon Star 111/113 »). ☆ devient « Star » (annonces « Groudon Star » et « Groudon Gold Star »), ◇ « Prism »,
   //   δ et les autres symboles sont retirés (eBay ne les lit pas). Plus de « FR » : absent de la plupart des annonces, il
   //   faisait élargir la recherche par eBay à d'autres cartes. Numéro sans total (promos « 045 ») : « Promo » en plus.
   //   Réimpression de la Collection Classique (30 ans) : la recherche d'avant (nom, numéro d'origine, « 30 ans », « FR »).
   const ebayWords = t => String(t || '').replace(/☆/g, ' Star ').replace(/◇/g, ' Prism ')
     .replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ'’./ -]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const ebayQuery = p => {
-    if (p.reprintOf) return [p.name, p.numShort, '30 ans', p.lang === 'EN' ? '' : 'FR'].filter(Boolean).join(' ');
-    const num = String(p.numShort || '');
-    return [ebayWords(p.en || p.name), num, /^\d+$/.test(num) ? 'Promo' : ''].filter(Boolean).join(' ');
-  };
+  // Recherche eBay et Vinted des fiches (2026-12-03, porteur : « nom du Pokémon sur le haut de la carte + numéro/numéro de
+  // la série », ex. « Mega Rayquaza ex 138/103 ») : nom français imprimé, sans accents ni traits d'union, et numéro
+  // imprimé ; rien d'autre (plus de mots de langue, d'« Édition 1 » ni de « Promo »). ☆ devient « Star » (ebayWords).
+  const cardSearch = p => [ebayWords(String(p.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-\u2010-\u2015]/g, ' ')),
+    String(p.numShort || '')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
   // - Vinted (2026-11-14, « go » du porteur) : le fil d'annonces Vinted est bloqué par Vinted (403 anti-robot, docs/42),
   //   on ne contourne pas ce blocage ; à la place, un lien vers la recherche Vinted. Même recherche qu'eBay (carte) ou le
   //   nom (scellé), annonces les plus récentes d'abord. Lien sortant simple : pas d'affiliation, Dropicards ne vend rien.
@@ -618,7 +618,7 @@
     }
     // Ventes réussies eBay : pas d'API ouverte ni de scraping autorisé, donc un lien vers la recherche eBay
     // (annonces terminées et vendues) au lieu d'un chiffre inventé.
-    const q = p.tcg ? ebayQuery(p) : p.name;
+    const q = p.tcg ? cardSearch(p) : p.name;
     it.ebayUrl = 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q) + '&LH_Sold=1&LH_Complete=1';
     it.ebayText = 'Ventes réussies eBay pour « ' + q + ' »';
     it.vintedUrl = vintedLink(q);

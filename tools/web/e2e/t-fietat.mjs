@@ -82,7 +82,7 @@ ok('boutons les uns sous les autres, même taille, alignés', geo.length === 3 &
 const flag = fm.locator('.pkm-fm-lang');
 ok('drapeau français seul à droite de « Prix du marché », sans menu de langue', await flag.count() === 1 && (await flag.evaluate(e => e.tagName)) === 'SPAN' && /française/.test(await flag.getAttribute('aria-label')) && !(await fm.locator('button.pkm-fm-lang, .pkm-fm-langs').count()));
 const fr = await linksOf(fm);
-ok('français : eBay ventes réussies de la carte française (« ' + fr.eb + ' »), Vinted sans « pokemon » (« ' + fr.vt + ' »), Cardmarket filtré en français', fr.ebSold && /^Pikachu ex /.test(fr.eb) && /\(fr,français,vf\)$/.test(fr.eb) && fr.vtOk && /Pikachu ex/.test(fr.vt) && !/pokemon/i.test(fr.vt) && /cardmarket\.com/.test(fr.cm) && (/language=2/.test(fr.cm) || /Search\?searchString=/.test(fr.cm)));
+ok('français : eBay et Vinted cherchent exactement « nom + numéro » (« ' + fr.eb + ' » / « ' + fr.vt + ' »), Cardmarket filtré en français', fr.ebSold && /^Pikachu ex/.test(fr.eb) && !/fr,français|\(/.test(fr.eb) && fr.eb === fr.vt && fr.vtOk && /Pikachu ex/.test(fr.vt) && !/pokemon/i.test(fr.vt) && /cardmarket\.com/.test(fr.cm) && (/language=2/.test(fr.cm) || /Search\?searchString=/.test(fr.cm)));
 await fm.screenshot({ path: shot('fiche-marche.png') });
 await page.locator('section.pkm-fi button[aria-label="Fermer"]').click(); await page.waitForTimeout(400);
 // Produit scellé : la recherche est son nom.
@@ -98,7 +98,8 @@ await page.locator('main button[aria-label]').filter({ hasText: /€|cote/i }).f
 const fm3 = fi.locator('section.pkm-fm'), r3 = await rowsOf(fm3), l3 = await linksOf(fm3);
 ok('carte d’une extension : Cardmarket « Toutes langues · au jj/mm » (« ' + (r3[1] || {}).text + ' »)', r3.length === 4 && /^Cardmarket Toutes langues · au \d{2}\/\d{2}/.test((r3[1] || {}).text));
 ok('carte d’une extension : Dropicards avec sa confiance en % (« ' + (r3[0] || {}).text + ' »)', /^Dropicards /.test((r3[0] || {}).text) && (confBand(r3[0].text) || /Pas encore de cote/.test(r3[0].text)));
-ok('carte d’une extension : liens en français (« ' + l3.eb + ' »)', l3.ebSold && /\(fr,français,vf\)$/.test(l3.eb) && /\d/.test(l3.eb) && l3.vtOk);
+// Recherche « nom imprimé + numéro/total » (2026-12-03, porteur : « Mega Rayquaza ex 138/102 »).
+ok('carte d’une extension : eBay et Vinted « ' + l3.eb + ' » (nom + numéro/total)', l3.ebSold && /^[^()]+ \d+\/\d+$/.test(l3.eb) && l3.eb === l3.vt && l3.vtOk);
 await fm3.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await fm3.screenshot({ path: shot('fiche-marche-serie.png') });
 console.log(res.join('\n'));
 console.log(errors.length ? 'Erreurs : ' + errors.join(' | ') : 'aucune erreur');

@@ -156,7 +156,12 @@
         const sl = tok.lastIndexOf('/');
         if (sl >= 0) {
           const L = tok.slice(0, sl), R = tok.slice(sl + 1), a = L ? tail(L, known) : null, b = R ? head(R, known) : null;
-          if (a && b) addPair(a, b, 1, 'slash');
+          if (a && b) {
+            addPair(a, b, 1, 'slash');
+            // Symbole de rareté collé au total et lu comme un chiffre (2026-12-03, multi-scan : « 66/984 » pour 66/98,
+            // cartes anciennes) : le total sur 2 chiffres est aussi essayé, avec moins de confiance.
+            if (!b.pre && b.s.length === 3 && b.s[0] !== '0') addPair(a, { pre: '', s: b.s.slice(0, 2), subs: b.subs }, 0.8, 'slash');
+          }
           else if (!L && b) out.totals.push({ pre: b.pre, T: +b.s, q: 0.8 });
           return;
         }
@@ -371,7 +376,10 @@
       // propositions au hasard au bout de 3 s) : les indices faibles qui s'additionnent (dessin lointain d'une table,
       // d'un mur ; chiffres lus dans le bruit) ne suffisent plus. La carte en tête doit être désignée nettement sur au
       // moins 2 des 8 dernières lectures (ScanCore.strong : dessin proche, ou numéro et nom lus).
-      if (frames.length >= 6 && order.length && acc.get(order[0]) >= 1.2
+      // Égalité en tête (2026-12-03 : même numéro dans plusieurs extensions, « TG05/TG30 », nom pas encore lu sur un
+      // téléphone lent) : 4 lectures de plus pour laisser le nom ou le dessin départager, avant de proposer.
+      const tie = order.length > 1 && acc.get(order[0]) - acc.get(order[1]) < 0.3;
+      if (frames.length >= (tie ? 10 : 6) && order.length && acc.get(order[0]) >= 1.2
         && last.filter(f => f.some(c => c.id === order[0] && strong(c))).length >= ASK.n) return { state: 'ask', ids: order.slice(0, 3) };
       return { state: 'wait', ids: order.slice(0, 3) };
     }

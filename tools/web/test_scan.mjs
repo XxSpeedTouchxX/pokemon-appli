@@ -153,8 +153,11 @@ test('arrêt de la lecture continue', () => {
   assert.equal(S.decide([[c('a', 0.88, 1, 0.76), c('b', 0.75, 1, 0.5)]]).state, 'wait', 'une autre carte trop proche');
   assert.equal(S.decide([[c('a', 0.88, 1, 0.76)], [c('a', 0.88, 1, 0.76)]]).state, 'auto', 'deux lectures de suite');
   assert.equal(S.decide([[c('a', 0.9, 1, 0.8), c('b', 0.85, 1, 0.7)]]).state, 'wait', 'écart trop faible');
-  // Numéro lu sur 2 cartes (même numéro dans 2 extensions), sans empreintes : propositions après 6 lectures.
-  const weak = Array.from({ length: 6 }, () => [c('a', 0.53, 1, 0), c('b', 0.53, 1, 0)]);
+  // Numéro lu sur 2 cartes (même numéro dans 2 extensions), sans empreintes : à égalité, propositions après 10 lectures
+  // (2026-12-03 : le nom ou le dessin ont le temps de départager), 6 sinon.
+  assert.equal(S.decide(Array.from({ length: 6 }, () => [c('a', 0.53, 1, 0), c('b', 0.53, 1, 0)])).state, 'wait', 'égalité : 6 lectures ne suffisent pas');
+  assert.equal(S.decide(Array.from({ length: 6 }, () => [c('a', 0.8, 1, 0.6), c('b', 0.4, 1, 0)])).state, 'ask', 'sans égalité : 6 lectures');
+  const weak = Array.from({ length: 10 }, () => [c('a', 0.53, 1, 0), c('b', 0.53, 1, 0)]);
   const ask = S.decide(weak);
   assert.equal(ask.state, 'ask');
   assert.deepEqual(ask.ids.slice().sort(), ['a', 'b']);

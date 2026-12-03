@@ -505,7 +505,9 @@
     const q = words.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
     const vq = (sealed ? [frName, lang === 'en' ? 'anglais' : lang === 'ja' ? 'japonais' : '']
       : lang === 'fr' ? [frName, num, p.ed1 ? 'édition 1' : ''] : lang === 'en' ? [enName, num, 'anglaise', p.ed1 ? '1st edition' : ''] : [enName, 'japonaise']).filter(Boolean).join(' ');
-    return { cm: cm, ebay: 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q) + '&LH_Sold=1&LH_Complete=1', vinted: vintedLink(vq) };
+    // Carte en français (2026-12-03, porteur) : exactement « nom imprimé + numéro/total » sur eBay et Vinted (cardSearch).
+    const cq = !sealed && lang === 'fr' ? cardSearch(p) : '';
+    return { cm: cm, ebay: 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(cq || q) + '&LH_Sold=1&LH_Complete=1', vinted: vintedLink(cq || vq) };
   };
   function fiMarket(p, k, rows, sealed, day, s) {
     const num = v => typeof v === 'number' && v > 0, n = [p.cm, p.avg7, p.avg30].filter(num).length;
@@ -641,7 +643,7 @@
       cmUrl: p.tcg ? cmLink(p) : 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + q,
       ebayUrl: it.ebayUrl || 'https://www.ebay.fr/sch/i.html?_nkw=' + q + '&LH_Sold=1&LH_Complete=1',
       // Vinted (2026-11-14, porteur) : recherche des annonces récentes, la même qu'eBay (vintedLink, catalog.js).
-      vintedUrl: it.vintedUrl || vintedLink(p.tcg ? ebayQuery(p) : p.name),
+      vintedUrl: it.vintedUrl || vintedLink(p.tcg ? cardSearch(p) : p.name),
       hist: hist,
       conds: conds, condOpen: !!s.fiCond, toggleCond: () => this.setState({ fiCond: !s.fiCond }),
       condNote: 'Estimation Dropicards : cote × coefficient de l’état (les cotes Cardmarket sont celles d’un exemplaire ' + (sealed ? 'scellé d’origine' : 'Near Mint') + ').',

@@ -40,7 +40,9 @@
     const gen = ++SCAN.gen, md = navigator.mediaDevices;
     if (!md || !md.getUserMedia) { inst.setState({ scanPhase: 'nocam' }); return; }
     SCAN.starting = true;
-    md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }).then(stream => {
+    // Multi-scan (2026-12-03) : 4K demandée, pour garder assez de pixels à chaque carte d'une page de classeur.
+    const big = !!inst.st().scanMulti;
+    md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: big ? 3840 : 1920 }, height: { ideal: big ? 2160 : 1080 } } }).then(stream => {
       if (gen !== SCAN.gen) { stream.getTracks().forEach(t => t.stop()); return; }
       SCAN.stream = stream; SCAN.starting = false; SCAN.back = null;
       if (inst.st().scanTorch) inst.setState({ scanTorch: false });
@@ -232,7 +234,7 @@
     const step = () => {
       if (gen !== SCAN.gen) return;
       const s = inst.st();
-      if (s.screen !== 'scan' || s.scanPhase !== 'live' || s.scanSheet || s.sheet || document.hidden || SCAN.fine || !SCAN.pidx) { SCAN.visTimer = setTimeout(step, 300); return; }
+      if (s.screen !== 'scan' || s.scanPhase !== 'live' || s.scanSheet || s.sheet || document.hidden || SCAN.fine || !SCAN.pidx || s.scanMulti) { SCAN.visTimer = setTimeout(step, 300); return; }
       const shot = SCAN.grab('cvVis');
       if (shot) {
         const look = SCAN.look(shot.canvas, shot.rect, 'Vis');
@@ -334,7 +336,7 @@
     const step = () => {
       if (gen !== SCAN.gen) return;
       const s = inst.st();
-      if (s.screen !== 'scan' || s.scanPhase !== 'live' || s.scanSheet || s.sheet || document.hidden || SCAN.fine) { SCAN.timer = setTimeout(step, 400); return; }
+      if (s.screen !== 'scan' || s.scanPhase !== 'live' || s.scanSheet || s.sheet || document.hidden || SCAN.fine || s.scanMulti) { SCAN.timer = setTimeout(step, 400); return; }
       // Dernière image de la reconnaissance du dessin, si elle a moins de 250 ms (2026-11-26) : sa carte trouvée et ses
       // dessins proches servent aussi à la lecture du texte (deux fois moins de calcul sur le téléphone pendant le scan).
       // La lecture copie ses bandes tout de suite (avant la prochaine image du dessin) : l'image peut ensuite changer.
@@ -479,7 +481,8 @@
         // retour au scan rechargeait le moteur).
         clearTimeout(SCAN.stopWorker);
         SCAN.stopWorker = setTimeout(() => { if (!SCAN.on) ScanOcr.stop(); }, 600000);
-        if (s.scanPhase !== 'idle' || s.scanPid) inst.setState({ scanPhase: 'idle', scanCands: [], scanPid: null, scanEv: null, scanMsg: '' });
+        if (s.scanPhase !== 'idle' || s.scanPid || s.msPhase) inst.setState({ scanPhase: 'idle', scanCands: [], scanPid: null, scanEv: null, scanMsg: '', msPhase: null, msCells: [], msEdit: null });
+        if (typeof MSCAN !== 'undefined') MSCAN.gen++;
       }
       return;
     }
@@ -590,7 +593,8 @@
     if (!was && this.scanLockNeeded()) { this.scanLock(); return; }
     SCAN.lockShown = false;
     baseOpenScan.call(this);
-    if (!was) this.setState({ scanPhase: 'idle', scanCands: [], scanPid: null, scanEv: null, scanMsg: '', scanMode: 'card', scanAdded: 0, scanCard: false });
+    // Multi-scan (2026-12-03) : le mode choisi est gardé d'une ouverture à l'autre ; la page en cours repart à zéro.
+    if (!was) this.setState({ scanPhase: 'idle', scanCands: [], scanPid: null, scanEv: null, scanMsg: '', scanMode: 'card', scanAdded: 0, scanCard: false, msPhase: null, msCells: [], msEdit: null });
   };
   // Recherche à la main (2026-11-29, porteur : plus de page de recherche du Marché, qui montrait des articles au
   // hasard ; « Rechercher une carte à la main » de l'aide et « Rechercher une carte » quand la caméra est refusée) : la
@@ -616,7 +620,7 @@
       : ph === 'loading' ? 'Préparation de la lecture… ' + (s.scanProg || 0) + ' % (une seule fois)'
         : ph === 'photo' ? 'Lecture de la photo…'
           : panel ? s.scanMsg || ''
-            : s.scanMsg || (live && !s.scanCard ? 'En attente d’une carte…' : 'Lecture en cours…');
+            : s.scanMsg || (s.scanMulti ? (s.msPhase === 'run' ? 'Analyse de la page…' : '') : live && !s.scanCard ? 'En attente d’une carte…' : 'Lecture en cours…');
     const n = s.scanAdded || 0, ev = s.scanEv || {};
     const r = {
       close: () => this.pop(),
@@ -635,18 +639,18 @@
       torchOn: !!s.scanTorch, torchLabel: s.scanTorch ? 'Éteindre la lampe' : 'Allumer la lampe',
       torchBg: s.scanTorch ? 'var(--pkm-accent)' : 'rgba(var(--pkm-ink-rgb), 0.66)', torchFg: s.scanTorch ? 'var(--pkm-on-accent)' : 'var(--pkm-white)',
       torch: () => SCAN.setTorch(this, !s.scanTorch),
-      showFrame: !panel, hasPanel: !!panel, panelTitle: panel ? panel[0] : '', panelText: panel ? panel[1] + (sealed ? '' : ' ' + (quota.left > 0 ? quota.text.charAt(0).toUpperCase() + quota.text.slice(1) + '.' : quota.over)) : '', panelRetry: !!(panel && panel[2]),
+      showFrame: !panel, showCardFrame: !panel && !s.scanMulti, showMsFrame: !panel && !!s.scanMulti, hasPanel: !!panel, panelTitle: panel ? panel[0] : '', panelText: panel ? panel[1] + (sealed ? '' : ' ' + (quota.left > 0 ? quota.text.charAt(0).toUpperCase() + quota.text.slice(1) + '.' : quota.over)) : '', panelRetry: !!(panel && panel[2]),
       retryCam: () => this.setState({ scanPhase: 'idle', scanMsg: '' }),
       hint: quota.left > 0 ? 'Place la carte dans le cadre, bien à plat' : 'Plus de scan aujourd’hui',
       // Trait de lecture seulement quand une carte est devant la caméra (2026-11-29, porteur).
-      reading: (live && !!s.scanCard) || ph === 'photo',
-      status: status, hasStatus: !panel || !!s.scanMsg, dot: panel ? 'var(--pkm-orange)' : live && s.scanCard ? 'var(--pkm-green)' : 'var(--pkm-t3)',
-      count: n > 0 ? n + (n > 1 ? ' articles ajoutés depuis l’ouverture' : ' article ajouté depuis l’ouverture') : 'Lecture sur ton téléphone : aucune image n’est envoyée',
+      reading: !s.scanMulti && ((live && !!s.scanCard) || ph === 'photo'),
+      status: status, hasStatus: (!panel && !(s.scanMulti && !s.msPhase && !s.scanMsg)) || !!s.scanMsg, dot: panel ? 'var(--pkm-orange)' : live && s.scanCard ? 'var(--pkm-green)' : 'var(--pkm-t3)',
+      hasCount: !s.scanMulti, count: s.scanMulti ? '' : n > 0 ? n + (n > 1 ? ' articles ajoutés depuis l’ouverture' : ' article ajouté depuis l’ouverture') : 'Lecture sur ton téléphone : aucune image n’est envoyée',
       // Aide (2026-11-08, porteur) : à la place de la loupe, 4 astuces illustrées ; la recherche reste dans l'aide.
       help: !!s.scanHelp, helpOpen: () => this.setState({ scanHelp: true }), helpClose: () => this.setState({ scanHelp: false }),
       helpSearch: () => this.scanSearch(),
       takePhoto: clickInput('pkm-scan-photo'), importPhoto: clickInput('pkm-scan-file'),
-      onFile: e => SCAN.photo(this, e && e.target && e.target.files && e.target.files[0]),
+      onFile: e => { const f = e && e.target && e.target.files && e.target.files[0]; if (s.scanMulti) this.msPhoto(f); else SCAN.photo(this, f); },
       search: () => this.scanSearch(),
       // Propositions.
       picking: ph === 'pick' && !s.scanSheet && (s.scanCands || []).length > 0, cands: [],

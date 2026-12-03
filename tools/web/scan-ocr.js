@@ -89,12 +89,13 @@
     async function readNow(src, rect, opts) {
       const o = opts || {}, t0 = performance.now();
       await start();
-      const nb = band(src, rect, 'num', { invert: o.invert }), nm = band(src, rect, 'name', {});
+      // opts.zoom (multi-scan, 2026-12-03) : bande du numéro encore agrandie pour une petite carte (page de classeur).
+      const nb = band(src, rect, 'num', { invert: o.invert, zoom: o.zoom }), nm = band(src, rect, 'name', {});
       // Nom lu en même temps que le numéro quand le second worker est prêt.
       const nameJob = st.worker2 ? recognize('name', nm.canvas, o.psmName, true) : null;
       let num = await recognize('num', nb.canvas, o.psmNum), alt = null;
       if (o.fine && !/\d\s*\/\s*\d/.test(num.text)) {
-        alt = band(src, rect, 'num', { invert: !nb.inverted });
+        alt = band(src, rect, 'num', { invert: !nb.inverted, zoom: o.zoom });
         const r = await recognize('num', alt.canvas, o.psmNum);
         num = { text: num.text + '\n' + r.text, conf: Math.max(num.conf, r.conf) };
       }
