@@ -558,7 +558,7 @@
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang, cls: 'pkm-fm-langopt' + (l[0] === lang ? ' pkm-fm-langopt-on' : ''),
         pick: () => this.setState({ fiLang: l[0], fiLangOpen: false }) })),
       dpVal: dp !== null ? this.eur(dp) : '—',
-      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards · Cardmarket × 1,25',
+      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards', // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
       hasConf: !!lvl, conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
       cmVal: cmV !== null ? this.eur(cmV) : '—', cmSub: cmV === null ? 'Pas encore de prix' : (p.ed1 ? 'Édition 1 · toutes langues' : 'Toutes langues') + (day ? ' · au ' + this.d2(day) : ''),
       // Set de Base (2026-11-20) : prix du tirage illimité sous la cote du premier tirage, affiché, jamais compté.

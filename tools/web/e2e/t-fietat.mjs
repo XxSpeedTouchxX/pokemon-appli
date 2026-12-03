@@ -66,7 +66,7 @@ const linksOf = async loc => {
 const fmRows = await rowsOf(fm);
 ok('prix du marché : 4 lignes Dropicards, Cardmarket, eBay, Vinted (« ' + fmRows.map(r => r.text).join(' | ') + ' »)', fmRows.length === 4 && /^Dropicards /.test(fmRows[0].text) && /^Cardmarket /.test(fmRows[1].text) && /^eBay /.test(fmRows[2].text) && /^Vinted /.test(fmRows[3].text));
 const confBand = t => { const m = /(Confiance bonne|Confiance moyenne|Cote à confirmer) · (\d+) %/.exec(N(t)); if (!m) return false; const v = +m[2]; return m[1] === 'Confiance bonne' ? v >= 75 && v <= 100 : m[1] === 'Confiance moyenne' ? v >= 50 && v <= 74 : v >= 10 && v <= 49; };
-ok('Dropicards : cote Dropicards (Cardmarket × 1,25), 99,00 €, confiance en %', /Cote Dropicards · Cardmarket × 1,25/.test(fmRows[0].text) && / 99,00 €$/.test(fmRows[0].text) && confBand(fmRows[0].text));
+ok('Dropicards : « Cote Dropicards » sans « Cardmarket × 1,25 », 99,00 €, confiance en %', /Cote Dropicards/.test(fmRows[0].text) && !/1,25/.test(fmRows[0].text) && / 99,00 €$/.test(fmRows[0].text) && confBand(fmRows[0].text));
 ok('Cardmarket : 99,00 €, écrit « Toutes langues » (aucun prix par langue)', /^Cardmarket Toutes langues 99,00 €$/.test(fmRows[1].text));
 // 2026-12-03 (porteur : « tout au même endroit ») : les lignes Cardmarket, eBay et Vinted sont les liens (flèche ↗),
 // plus de boutons « Voir sur … » en dessous ; la ligne Dropicards reste une information.

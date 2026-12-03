@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-03 (suite 6) — « Cardmarket × 1,25 » retiré de la ligne Dropicards
+
+- **Demande** (porteur) : enlever la mention « Cardmarket × 1,25 » sous la cote Dropicards.
+- **Fait** : la ligne Dropicards du « Prix du marché » affiche « Cote Dropicards » seul ; calcul inchangé ; les textes d'explication (aide de « Toutes les séries », sources des prix) gardent la méthode. Cache v335.
+
 ## 2026-12-03 (suite 5) — « Voir sur … », multi-scan en 4 × 3 et ajout de toute la page
 
 - **Demandes** (porteur) : « Voir sur eBay » et « Voir sur Vinted » avec un petit logo carré à flèche (capture fournie) ; bulles « 9 cartes » et « 12 cartes » bien centrées ; 12 cartes en 4 × 3 et non 3 × 4 ; grille du multi-scan un peu plus grande ; à l'ajout, voir toutes les cartes de la page arriver dans le classeur, pas une seule.
