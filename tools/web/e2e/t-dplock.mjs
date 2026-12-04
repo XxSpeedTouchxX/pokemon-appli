@@ -26,7 +26,7 @@ const close = async page => { await page.locator(LW + ' button:has-text("Compris
   await page.evaluate(() => window.__pkm.openScan()); await page.waitForTimeout(600);
   let t = await lockText(page);
   ok('scans épuisés : fenêtre au lieu du scanner (« ' + t.slice(0, 150) + ' »)', /Tes 5 scans du jour sont utilisés\. Atteins le grade « Chasseur » pour avoir 10 scans par jour\./.test(t)
-    && /Ou prends le DropiPass : tes scans sont illimités/.test(t) && /Découvrir le DropiPass/.test(t) && /Voir le grade Chasseur/.test(t)
+    && /Avec le DropiPass, tes scans sont illimités/.test(t) && /Découvrir le DropiPass/.test(t) && /Voir le grade Chasseur/.test(t)
     && (await page.evaluate(() => window.__pkm.st().screen)) !== 'scan');
   await page.screenshot({ path: shot('dplock-scan.png') });
   await close(page);
@@ -62,18 +62,18 @@ const close = async page => { await page.locator(LW + ' button:has-text("Compris
   const room = await page.evaluate(() => { const i = window.__pkm, s = i.st(), p = i.catalog().find(x => x.type === 'sealed'); const r = i.binderRoom(s, p.id, 500); if (r) i.setState({ shopLock: r }); return !!r; });
   await page.waitForTimeout(400);
   t = await lockText(page);
-  ok('classeur plein : grade suivant et DropiPass (« ' + t.slice(0, 160) + ' »)', room && /Ton classeur est plein/.test(t) && /Ou prends le DropiPass : ton classeur devient illimité/.test(t) && /Voir le grade/.test(t));
+  ok('classeur plein : grade suivant et DropiPass (« ' + t.slice(0, 160) + ' »)', room && /Ton classeur est plein/.test(t) && /Avec le DropiPass, ton classeur devient illimité/.test(t) && /Voir le grade/.test(t));
   await close(page);
 
   // 4. Achats fermés aux joueurs (NOBUY, compte non admin) : pas de bouton, l'avantage reste annoncé.
   await page.evaluate(() => { window.__pkm.buyLocked = () => true; window.__pkm.dpLock('pg', { wait: '2 j 23 h' }); }); await page.waitForTimeout(400);
   t = await lockText(page);
-  ok('achats fermés : « Le DropiPass arrive très bientôt » sans bouton', /Le DropiPass arrive très bientôt : 60 pré-gradations par mois y seront incluses/.test(t) && !/Découvrir le DropiPass/.test(t));
+  ok('achats fermés : « Le DropiPass arrive très bientôt » sans bouton', /Le DropiPass arrive très bientôt\. 60 pré-gradations par mois y seront incluses/.test(t) && !/Découvrir le DropiPass/.test(t));
   await close(page);
   // Radar dans le même cas.
   await page.evaluate(() => window.__pkm.openRadar()); await page.waitForTimeout(400);
   t = await lockText(page);
-  ok('achats fermés : Radar « Le DropiPass arrive très bientôt : le Radar des boutiques y sera inclus »', /arrive très bientôt : le Radar des boutiques y sera inclus/.test(t) && !/Découvrir le DropiPass/.test(t));
+  ok('achats fermés : Radar « Le DropiPass arrive très bientôt. Le Radar des boutiques y sera inclus »', /arrive très bientôt\. Le Radar des boutiques y sera inclus/.test(t) && !/Découvrir le DropiPass/.test(t));
   await close(page);
   await ctx.close();
 }

@@ -306,11 +306,17 @@
   // succès sont retirés. Les lignes indiquent la condition d'obtention (PK gagnés, compagnons, méga-évolutions).
   const pfBaseTiersView = proto.vTiers;
   proto.vTiers = function (x) {
-    const r = pfBaseTiersView.call(this, x), T = this.tiers(), s = x.s;
+    const r = pfBaseTiersView.call(this, x), T = this.tiers(), s = x.s, tr = this.tierOf();
     r.value = pfNum(pfEarned(s)) + ' PK gagnés · ' + pfComp(s) + ' compagnons · ' + pfMega(s) + (pfMega(s) > 1 ? ' méga-évolutions' : ' méga-évolution');
     r.ladder = (r.ladder || []).map(ld => {
       const i = T.findIndex(t => t.name === ld.name), t = T[i];
-      return Object.assign(ld, { min: t ? t.cond : ld.min, open: () => this.push('grade', { gradeIx: i }), aria: 'Voir le grade ' + ld.name + ' et ses avantages' });
+      // État de chaque palier (2026-12-04, porteur : « je suis Collectionneur et il y a marqué "Collectionneur en cours
+      // 14 %" ») : le grade actuel et ceux d'avant sont « Atteint » ; le grade suivant est « En cours » avec le pourcentage
+      // déjà fait pour l'obtenir ; les autres « À venir ».
+      const st = i <= tr.i ? { state: 'Atteint', stateColor: '#3DDC84', op: '1', bg: i === tr.i ? 'rgba(61, 220, 132, 0.08)' : 'transparent' }
+        : i === tr.i + 1 ? { state: 'En cours · ' + Math.floor(tr.pct) + ' %', stateColor: t ? t.color : '#A8B6FF', op: '1', bg: 'rgba(168, 182, 255, 0.08)' }
+        : { state: 'À venir', stateColor: '#7D8BA8', op: '0.6', bg: 'transparent' };
+      return Object.assign(ld, st, { min: t ? t.cond : ld.min, open: () => this.push('grade', { gradeIx: i }), aria: 'Voir le grade ' + ld.name + ' et ses avantages' + ' (' + st.state + ')' });
     });
     return r;
   };

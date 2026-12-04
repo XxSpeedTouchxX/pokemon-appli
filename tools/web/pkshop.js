@@ -124,37 +124,40 @@
   // jour épuisés (grade suivant), classeur plein (grade suivant), pré-gradation gratuite déjà utilisée et historique
   // complet du prix (DropiPass seulement, sans grade). Texte du DropiPass (avec le bouton « Découvrir le DropiPass ») :
   const SHOP_DP = {
-    radar: 'Tu peux aussi l’avoir tout de suite avec le DropiPass : le Radar des boutiques y est inclus.',
-    scan: 'Ou prends le DropiPass : tes scans sont illimités, tous les jours.',
-    binder: 'Ou prends le DropiPass : ton classeur devient illimité.',
+    radar: 'Tu peux aussi l’avoir tout de suite avec le DropiPass, qui inclut le Radar des boutiques.',
+    scan: 'Avec le DropiPass, tes scans sont illimités, tous les jours.',
+    binder: 'Avec le DropiPass, ton classeur devient illimité.',
     pg: 'Avec le DropiPass, tu as 60 pré-gradations par mois.',
     cal: 'Avec le DropiPass, tu as tout le calendrier JCC et ses rappels.',
     hist: 'Avec le DropiPass, tu vois toute l’évolution du prix de chaque carte.'
   };
   // Achats fermés aux joueurs (store.js, NOBUY_ON) : pas de bouton, mais la même information.
   const SHOP_DP_SOON = {
-    radar: 'Le DropiPass arrive très bientôt : le Radar des boutiques y sera inclus.',
-    scan: 'Le DropiPass arrive très bientôt : tes scans y seront illimités.',
-    binder: 'Le DropiPass arrive très bientôt : ton classeur y sera illimité.',
-    pg: 'Le DropiPass arrive très bientôt : 60 pré-gradations par mois y seront incluses.',
-    cal: 'Le DropiPass arrive très bientôt : le calendrier JCC y sera inclus.',
-    hist: 'Le DropiPass arrive très bientôt : l’historique du prix y sera inclus.'
+    radar: 'Le DropiPass arrive très bientôt. Le Radar des boutiques y sera inclus.',
+    scan: 'Le DropiPass arrive très bientôt. Tes scans y seront illimités.',
+    binder: 'Le DropiPass arrive très bientôt. Ton classeur y sera illimité.',
+    pg: 'Le DropiPass arrive très bientôt. 60 pré-gradations par mois y seront incluses.',
+    cal: 'Le DropiPass arrive très bientôt. Le calendrier JCC y sera inclus.',
+    hist: 'Le DropiPass arrive très bientôt. L’historique du prix y sera inclus.'
   };
+  // Typographie française (2026-12-04, porteur : « des ":" en début de ligne ») : espace insécable avant « : ; ! ? »
+  // et à l'intérieur des guillemets, pour qu'un signe ne commence jamais une ligne.
+  const shopNb = t => String(t || '').replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
   shopProto.dpLock = function (kind, extra) { this.setState({ shopLock: Object.assign({ g: -1, kind: kind }, extra || {}), toast: null }); };
   // Fenêtre « Accès verrouillé », pour tout l'app (PK shop, Radar, classeur plein ; 2026-11-07).
   const shopLockText = lk => {
     const g = lk.g >= 0 ? shopGradeName(lk.g) : '', store = typeof storeApp !== 'undefined' && storeApp;
     if (lk.kind === 'scan') return 'Tes ' + lk.n + ' scans du jour sont utilisés.' + (lk.g >= 0 ? ' Atteins le grade « ' + g + ' » pour avoir ' + lk.next + ' scans par jour.' : ' Reviens demain.');
     if (lk.kind === 'pg') return store ? 'La pré-gradation n’est pas encore disponible dans cette version.'
-      : 'La pré-gradation est réservée au DropiPass : centrage, coins, bords et surface de ta carte analysés, et la note qu’elle pourrait obtenir.';
+      : 'La pré-gradation est réservée au DropiPass. Elle analyse le centrage, les coins, les bords et la surface de ta carte, puis estime la note qu’elle pourrait obtenir chez PSA, PCA et CCC.';
     if (lk.kind === 'cal') return store ? 'Le calendrier JCC n’est pas encore disponible dans cette version.'
-      : 'Le calendrier JCC est réservé au DropiPass : toutes les sorties, de l’Édition 1 aux prochaines extensions, et les rappels « Préviens-moi ».';
+      : 'Le calendrier JCC est réservé au DropiPass. Tu y retrouves toutes les sorties, de l’Édition 1 aux prochaines extensions, avec les rappels « Préviens-moi ».';
     if (lk.kind === 'hist') return store ? 'L’historique du prix n’est pas encore disponible dans cette version.'
-      : 'L’historique du prix est réservé au DropiPass : l’évolution de la cote sur 1 semaine, 1 mois et depuis le début.';
+      : 'L’historique du prix est réservé au DropiPass. Tu y vois l’évolution de la cote sur 1 semaine, 1 mois et depuis le début.';
     if (lk.kind === 'radar') return 'Tu ne peux pas accéder au Radar tant que tu n’as pas atteint le grade « ' + g + ' ».';
     if (lk.kind === 'safari') return 'Tu ne peux pas jouer au Safari éclair tant que tu n’as pas atteint le grade « ' + g + ' ». Il reste ensuite ouvert à tous les grades au-dessus.';
     if (lk.kind === 'coin') return 'Tu ne peux pas lancer la pièce tant que tu n’as pas atteint le grade « ' + g + ' ». Elle reste ensuite ouverte à tous les grades au-dessus.';
-    if (lk.kind === 'binder') return 'Ton classeur est plein : ' + lk.lim + ' ' + lk.what + ' au maximum au grade ' + shopGradeName(lk.cur) + '. Tu dois d’abord déverrouiller le grade ' + g + ' pour en ajouter plus.';
+    if (lk.kind === 'binder') return 'Ton classeur est plein. Au grade ' + shopGradeName(lk.cur) + ', il contient ' + lk.lim + ' ' + lk.what + ' au maximum. Tu dois d’abord déverrouiller le grade ' + g + ' pour en ajouter plus.';
     return 'Tu dois d’abord déverrouiller le grade ' + g + ' pour avoir accès à ' + (lk.kind === 'ticket' ? 'cette loterie.' : 'cet item.');
   };
   // Classeur limité selon le grade (2026-11-07, porteur) : cartes et items scellés comptés à part (exemplaires
@@ -678,14 +681,14 @@
     if (typeof window !== 'undefined' && window.__pkmLockGuardSet) window.__pkmLockGuardSet(!!lk);
     const hasG = !!lk && lk.g >= 0, dpOnly = { pg: 'img/brand/pregrade.svg', hist: 'img/brand/historique.svg', cal: 'img/brand/calendrier.svg' };
     r.lockw = lk ? {
-      open: true, hasGrade: hasG, grade: hasG ? shopGradeName(lk.g) : '', text: shopLockText(lk),
+      open: true, hasGrade: hasG, grade: hasG ? shopGradeName(lk.g) : '', text: shopNb(shopLockText(lk)),
       img: hasG ? 'img/grades/grade-' + (lk.g + 1) + '.svg' : lk.icon || dpOnly[lk.kind] || 'img/grades/grade-' + (this.shopGrade() + 1) + '.svg',
       cond: hasG ? 'Condition : ' + (this.tiers()[lk.g] || {}).cond + '.' : '',
       close: () => this.setState({ shopLock: null }),
       // Avantage aussi inclus dans le DropiPass (Radar depuis le 2026-11-07 ; scans, classeur, pré-gradation et
       // historique depuis le 2026-11-15) : texte et bouton vers l'offre. soon : achats fermés (store.js).
       prem: !!SHOP_DP[lk.kind] && typeof this.premOpen === 'function',
-      premText: SHOP_DP[lk.kind] || '', soon: false, soonText: SHOP_DP_SOON[lk.kind] || '',
+      premText: shopNb(SHOP_DP[lk.kind] || ''), soon: false, soonText: shopNb(SHOP_DP_SOON[lk.kind] || ''),
       premGo: () => { this.setState({ shopLock: null }); this.premOpen(); },
       grades: () => { this.setState({ shopLock: null, shopTk: null }); if (lk.g >= 0) this.push('grade', { gradeIx: lk.g }); }
     } : { open: false };
