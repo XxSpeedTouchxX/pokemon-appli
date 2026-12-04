@@ -6,6 +6,13 @@
 
 ---
 
+## 2026-12-04 — Étui jusqu'au classeur, cœur « Je la cherche », alerte quand la carte arrive dans une vitrine
+
+- **Demande** (porteur) : après l'étui de gradation, la carte dans son boîtier entre dans le classeur ; au retrait d'une carte gradée, la carte et le boîtier sortent ; un petit cœur sur les cartes de « Je cherche » ; une notification au joueur qui cherche une carte dès qu'un autre joueur la met dans sa vitrine, pour entrer en contact (échange ou vente).
+- **Fait** : animations (`graded.js`, `fiche.js` : `addFx` avec la note, `gradeSlabFx` suivi de l'envol) ; cœur (`setview.js`, `catalog.js`, `vitrine.css`) ; alerte : serveur `tools/supabase/047_alerte_cherche.sql` (déclencheur sur la vitrine, notification par la fonction « push » déjà installée, bandeau dans l'app, lien vers les propositions de la carte, case dans Notifications) ; tests `test_047.sql` (22), `t-graded` (+3), `t-vitrine` (+6), `t-push`, `t-notif` ; cache v346.
+- **Défauts à confirmer** : alerte seulement pour une carte « Pour trade » ou « À vendre » (pas une carte seulement montrée) ; une alerte par carte et par dresseur, de nouveau après 30 jours ; notification envoyée dans les 3 jours (sinon seulement le bandeau, 30 jours).
+- **À faire par le porteur** : coller `tools/supabase/install_043_a_047.sql` dans Studio (043 à 047 d'un coup, remplace `install_043_a_045.sql`), puis `000_verifier.sql`. Sans 047, le cœur et les animations marchent, l'alerte non.
+
 ## 2026-12-03 (suite 8) — Bulles de même taille, « Estimation » sous le prix
 
 - **Demande** (porteur) : les 4 bulles du « Prix du marché » de la même taille que celle de Dropicards ; « Estimation » juste sous le prix.

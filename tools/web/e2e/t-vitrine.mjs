@@ -29,6 +29,8 @@ const setup = async (S, role) => {
     if (fn === 'quick_msg_inbox') return send(200, { off: false, unread: S.items.filter(x => !x.read).length, left: S.left, trade: true, items: S.items.map(x => Object.assign({}, x)) });
     if (fn === 'quick_msg_read') { S.items.forEach(x => { x.read = true; }); return send(200, { ok: true }); }
     if (fn === 'quick_msg_reply') { const it = S.items.find(x => x.id === body.msg_id); it.replied = body.code; S.left--; return send(200, { ok: true, left: S.left }); }
+    if (fn === 'want_alerts_take') { const a = S.alerts || []; S.alerts = []; return send(200, a); }
+    if (fn === 'showcase_offers') return send(200, S.offers || []);
     if (/^(showcase_set|wants_set|trade_)/.test(fn) || fn === 'player_showcase') {
       if (S.off33) return send(404, { code: 'PGRST202', message: 'not found' });
       if (fn === 'trade_state') return send(200, { adult: S.adult, age_ok: S.ageOk, mine: S.vit.map((x, i) => ({ ref: x.ref, sid: 900 + i, deal: !!S.deal[x.ref] })), demand: { [S.ids[0]]: 2 }, supply: { [S.ids[5]]: 1 } });
@@ -262,6 +264,37 @@ const newS = o => Object.assign({ calls: {}, left: 10, adult: false, ageOk: true
   const { ctx, page } = await setup(S, 'admin');
   await page.evaluate(() => window.__pkm.coinGo('vit')); await page.waitForTimeout(1800);
   ok('sans 033 : l’admin voit le fichier à installer', /install_024_a_034\.sql/.test(N(await page.locator('section.pkm-vt-tab').innerText().catch(() => ''))));
+  await ctx.close();
+}
+
+// H. « Je la cherche » (2026-12-04, porteur) : cœur sur la carte suivie, bandeau quand elle arrive dans une vitrine,
+// lien de la notification (?cherche=<carte>) vers ses propositions.
+{
+  const S = newS();
+  const { ctx, page } = await setup(S);
+  const want = S.ids[6];
+  S.alerts = [{ card_id: want, at: ago(2), seller: { id: 'u-ond', pseudo: 'Ondine' } }];
+  S.offers = [{ sid: 502, card_id: want, lang: 'FR', cond: 'EX', grade: null, trade: true, sale: false, price_cents: null, owner: { id: 'u-ond', pseudo: 'Ondine', grade: 3, avatar: null } }];
+  await page.evaluate(id => window.__pkm.setState({ wants: [id, 'base1-4'] }), want); await page.waitForTimeout(900);
+  await page.goto(E2E + '/?debug&start=set&setId=base1' + Q, { waitUntil: 'load' }); await page.waitForTimeout(3600);
+  const wal = page.locator('.pkm-wal');
+  ok('bandeau : « Une carte que tu cherches est dispo ! » avec la carte et le dresseur', (await wal.count()) === 1 && /Une carte que tu cherches est dispo/.test(N(await wal.innerText())) && /vitrine de Ondine/.test(N(await wal.innerText())) && /Entre en contact/.test(N(await wal.innerText())));
+  await page.screenshot({ path: shot('want-alert.png') });
+  const hearts = await page.evaluate(() => [...document.querySelectorAll('.pkm-sv-card')].filter(c => c.querySelector('.pkm-want-heart')).map(c => c.querySelector('.pkm-sv-open').getAttribute('aria-label')));
+  ok('extension : cœur sur la seule carte suivie (' + hearts.join(' | ').slice(0, 60) + ')', hearts.length === 1 && /^Dracaufeu/.test(hearts[0]));
+  await page.evaluate(() => { const c = [...document.querySelectorAll('.pkm-sv-card')].find(x => x.querySelector('.pkm-want-heart')); if (c) c.scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(500);
+  await page.screenshot({ path: shot('want-heart.png') });
+  await wal.locator('.pkm-wal-main').click(); await page.waitForTimeout(1500);
+  ok('appui : Ma vitrine sur les propositions de la carte', (S.calls.showcase_offers || []).some(b => b.ids.length === 1 && b.ids[0] === want) && /Ondine/.test(N(await page.locator('section.pkm-vt-tab').innerText().catch(() => ''))));
+  ok('alertes lues une seule fois', (S.calls.want_alerts_take || []).length === 1);
+  await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1800);
+  await page.evaluate(() => { window.__pkm.tab('collection'); window.__pkm.setState({ hq: 'Dracaufeu', hqn: 40 }); }); await page.waitForTimeout(1500);
+  const sh = await page.evaluate(() => [...document.querySelectorAll('.pkm-want-heart-s')].map(h => h.closest('button').innerText.replace(/\s+/g, ' ')));
+  ok('recherche : cœur sur la carte suivie seulement (' + sh.join(' | ') + ')', sh.length === 1 && /Dracaufeu/.test(sh[0]));
+  // Lien d'une notification.
+  S.calls = {};
+  await page.goto(E2E + '/?debug&cherche=' + want + Q, { waitUntil: 'load' }); await page.waitForTimeout(3200);
+  ok('notification touchée (?cherche=) : propositions de la carte ouvertes, lien retiré de l’adresse', (S.calls.showcase_offers || []).some(b => b.ids[0] === want) && !/cherche=/.test(page.url()));
   await ctx.close();
 }
 

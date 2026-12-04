@@ -148,21 +148,29 @@
   // many (2026-12-03, porteur : multi-scan « on voit un panel de toutes les cartes qui s'ajoutent, pas une seule ; les 9
   // arrivent très rapidement dans le classeur, pareil pour 12 ») : { items: [cartes], cols } ; toutes les cartes de la page
   // apparaissent en grille (3 × 3 ou 4 × 3), puis plongent l'une après l'autre (55 ms d'écart) dans le classeur.
-  fiProto.addFx = function (p, before, after, out, undo, many) {
-    if (typeof document === 'undefined' || !p || (this.__noAfx && !out)) return; // carte gradée : l'étui la remplace (graded.js)
+  // gr (2026-12-04, porteur : « la carte + le boîtier ») : note de l'exemplaire (« PSA-10 ») ; une carte gradée voyage
+  // dans son étui de gradation (étiquette de l'entreprise et note), à l'entrée comme à la sortie du classeur.
+  fiProto.addFx = function (p, before, after, out, undo, many, gr) {
+    if (typeof document === 'undefined' || !p) return;
+    // Ajout d'une carte gradée : l'animation attend la fin de l'étui de gradation (graded.js), puis la joue.
+    if (this.__afxHold && !out) { this.__afxHold.push([p, before, after, out, undo, many, gr]); return; }
     const list = many && many.items && many.items.length > 1 ? many.items.slice(0, 12) : null;
     const host = document.getElementById('app') || document.body, old = document.querySelector('.pkm-afx');
     if (old) old.remove();
     const sealed = p.type === 'sealed', l = this.look(p), src = sealed ? (l.photo || l.logo || '') : (l.img || '');
+    const G = !list && !sealed && gr && typeof this.gradeInfo === 'function' ? this.gradeInfo(gr) : null;
     const hide = !!this.st().masked, money = v => (hide ? '•••• €' : this.eur(v));
     const el = document.createElement('div');
-    el.className = 'pkm-afx' + (sealed ? ' pkm-afx-sealed' : '') + (out ? ' pkm-afx-out' : '') + (list ? ' pkm-afx-many' : '');
+    el.className = 'pkm-afx' + (sealed ? ' pkm-afx-sealed' : '') + (out ? ' pkm-afx-out' : '') + (list ? ' pkm-afx-many' : '')
+      + (G ? ' pkm-afx-slab pkm-afx-slab-' + G.co.toLowerCase() + (G.lab ? ' pkm-afx-slab-' + (G.lab === 'Black Label' ? 'bl' : 'gl') : '') : '');
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
     const sparks = Array.from({ length: FI_AFX_SPARKS }, (_, i) => '<i style="--a: ' + Math.round(i * 360 / FI_AFX_SPARKS) + 'deg"></i>').join('');
     el.innerHTML = '<div class="pkm-afx-veil"></div><div class="pkm-afx-stage"><div class="pkm-afx-sparks" aria-hidden="true">' + sparks + '</div>'
       + '<div class="pkm-afx-binder" aria-hidden="true"><img src="img/brand/classeur.svg" alt=""></div>'
-      + (list ? '<div class="pkm-afx-panel" aria-hidden="true"></div>' : src ? '<div class="pkm-afx-item" aria-hidden="true"><img alt=""></div>' : '')
+      + (list ? '<div class="pkm-afx-panel" aria-hidden="true"></div>'
+        : G ? '<div class="pkm-afx-item" aria-hidden="true"><span class="pkm-afx-slab-lab"><img class="pkm-afx-slab-logo" alt=""><b class="pkm-fg-' + G.tone + '">' + String(G.g).replace(/[&<>]/g, '') + '</b></span><span class="pkm-afx-slab-win"><img class="pkm-afx-pic" alt=""></span></div>'
+        : src ? '<div class="pkm-afx-item" aria-hidden="true"><img class="pkm-afx-pic" alt=""></div>' : '')
       + '<p class="pkm-afx-gain"></p><p class="pkm-afx-what"></p><p class="pkm-afx-total"><span></span><b class="pkm-strict-text"></b></p>'
       + (out && undo ? '<button type="button" class="pkm-afx-undo">Annuler</button>' : '') + '</div>';
     if (list) {
@@ -185,7 +193,8 @@
       });
     }
     if (src && !list) {
-      const im = el.querySelector('.pkm-afx-item img');
+      const im = el.querySelector('.pkm-afx-item img.pkm-afx-pic');
+      if (G) el.querySelector('.pkm-afx-slab-logo').src = G.mark;
       im.onerror = () => { if (l.fallback && im.src.indexOf(l.fallback) < 0) im.src = l.fallback; else im.style.visibility = 'hidden'; };
       im.src = src;
     }
@@ -237,7 +246,7 @@
     this.addFx(p, before, this.fiBinderVal(this.st(), sealed), true, () => {
       this.setState({ purchases: prev });
       if (wasOpen && !this.st().fiId) this.fiOpen(p.id, { from: from });
-    });
+    }, null, l.gr || ''); // carte gradée : elle sort du classeur dans son étui (2026-12-04, porteur)
   };
   // « Ajouter » du formulaire d'ajout (fiche d'une carte ou d'un produit, catalogue du scellé…) : l'animation à la place
   // du message du bas. Rien n'est joué si rien n'a été ajouté (classeur plein au grade actuel, quantité nulle).

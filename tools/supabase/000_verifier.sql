@@ -45,6 +45,8 @@ from (values
   ('044_safari_delai', coalesce(obj_description(to_regprocedure('public._safari_free(uuid)'), 'pg_proc'), '') like '044%', 'Safari éclair : 1 partie toutes les X heures selon le grade, pour tous (admins compris)'),
   ('045_grade_admin', coalesce(obj_description(to_regprocedure('public.admin_force_grade(integer)'), 'pg_proc'), '') like '045%', 'mode Admin : le grade choisi vaut aussi sur le serveur (pièce, Safari)'),
   ('041_messages_modifier', to_regprocedure('public.quick_msg_sent(integer)') is not null and position('41' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.quick_msg_state()')), '')) > 0, 'Mes messages : messages envoyés, modifier ou supprimer un message'),
+  ('046_lots_saison', position('3 boosters Règne Delta' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.season_winners(integer)')), '')) > 0, 'Ma ligue : nouvelle grille des lots de la saison'),
+  ('047_alerte_cherche', to_regclass('public.want_alerts') is not null, 'alerte « Je la cherche » : notification quand la carte arrive dans une vitrine'),
   ('036_notifications_push', to_regprocedure('public.push_due(timestamp with time zone,integer)') is not null, 'notifications envoyées par le serveur (installation à part, docs/46)'),
   ('020_premium_formules', exists (select 1 from pg_constraint where conname = 'premium_plan_check' and pg_get_constraintdef(oid) like '%quarter%'), 'Premium trimestriel et semestriel')
 ) as t(script, ok, role)

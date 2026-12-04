@@ -475,7 +475,7 @@
     r.list = r.list.concat(res.items.map((p, i) => {
       const k = this.cote(p), st = x.c.stock[p.id];
       return Object.assign(this.look(p), {
-        name: p.name, sub: p.sub, border: x.line(start + i), owned: !!(st && st.qty > 0),
+        name: p.name, sub: p.sub, border: x.line(start + i), owned: !!(st && st.qty > 0), wanted: (s.wants || []).indexOf(p.id) >= 0,
         cote: k !== null ? this.eur(k) : '—', coteLabel: k !== null ? 'cote PKM' : 'sans prix',
         right: k !== null ? 'cote PKM' : 'sans prix', rightColor: 'var(--pkm-t3)',
         open: () => this.openTcg(p.id)

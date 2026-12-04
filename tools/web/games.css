@@ -2244,3 +2244,24 @@ html, body { touch-action: pan-x pan-y; }
 }
 .pkm-slfx-note { position: relative; margin: 6px 0 0; font-size: 13px; font-weight: 700; color: #9FE3B0; animation: pkmSlTxt 0.4s ease-out 1.65s both; }
 @media (prefers-reduced-motion: reduce) { .pkm-slfx-note { animation: none; } }
+
+/* Carte gradée dans son étui qui entre dans le classeur, ou en sort (2026-12-04, porteur : « la carte + le boîtier ») :
+   fiche.js, addFx avec la note ; même trajet que la carte seule, mais dans un petit étui (étiquette, logo, note). */
+.pkm-afx-slab .pkm-afx-item { --sl-acc: #D31F2B; width: 96px; aspect-ratio: 196 / 318; margin-left: -48px; border-radius: 9px; overflow: hidden; box-sizing: border-box; padding: 5px;
+  background: linear-gradient(180deg, #2A3550, #1A2238); border: 3px solid rgba(226, 236, 255, 0.6); display: flex; flex-direction: column; gap: 5px; }
+.pkm-afx-slab-pca .pkm-afx-item { --sl-acc: #2F5BD3; }
+.pkm-afx-slab-ccc .pkm-afx-item { --sl-acc: #1B1F27; }
+.pkm-afx-slab-bl .pkm-afx-item { --sl-acc: #0A0A0A; }
+.pkm-afx-slab-gl .pkm-afx-item { --sl-acc: #C9A227; }
+.pkm-afx-slab-lab { flex: none; height: 26px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 4px; border-radius: 4px; border: 2px solid var(--sl-acc); background: #FFFFFF; }
+.pkm-afx-slab .pkm-afx-item .pkm-afx-slab-logo { display: block; flex: 0 1 38px; max-width: 38px; min-width: 0; width: 38px; height: 16px; object-fit: contain; object-position: left center; }
+.pkm-afx-slab-lab b { flex: none; min-width: 20px; height: 18px; padding: 0 3px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-family: 'Luckiest Guy', 'Sora', sans-serif; font-weight: 400; font-size: 13px; line-height: 1; padding-top: 2px; box-sizing: border-box; color: #10151F; }
+.pkm-afx-slab-win { flex: 1 1 auto; min-height: 0; border-radius: 4px; overflow: hidden; background: linear-gradient(150deg, #FFD60A, #F2A900); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.pkm-afx-slab-win img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.pkm-afx-slab .pkm-afx-item::after { content: ''; position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.1) 100%); pointer-events: none; }
+/* CCC : logo blanc, étiquette sombre (étui de gradation et étui qui entre dans le classeur). */
+.pkm-slfx-ccc .pkm-slfx-label { background: #1B1F27; color: #F3F6FC; }
+.pkm-slfx-ccc .pkm-slfx-name small { color: #AEB8CF; }
+.pkm-afx-slab-ccc .pkm-afx-slab-lab { background: #1B1F27; }
+.pkm-slfx-ccc.pkm-slfx-gl .pkm-slfx-stage, .pkm-afx-slab-ccc.pkm-afx-slab-gl .pkm-afx-item { --sl-acc: #C9A227; }
+.pkm-slfx-ccc.pkm-slfx-bl .pkm-slfx-stage, .pkm-afx-slab-ccc.pkm-afx-slab-bl .pkm-afx-item { --sl-acc: #5A6378; }

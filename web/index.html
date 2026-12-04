@@ -2525,6 +2525,27 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-slfx-note { position: relative; margin: 6px 0 0; font-size: 13px; font-weight: 700; color: #9FE3B0; animation: pkmSlTxt 0.4s ease-out 1.65s both; }
 @media (prefers-reduced-motion: reduce) { .pkm-slfx-note { animation: none; } }
 
+/* Carte gradée dans son étui qui entre dans le classeur, ou en sort (2026-12-04, porteur : « la carte + le boîtier ») :
+   fiche.js, addFx avec la note ; même trajet que la carte seule, mais dans un petit étui (étiquette, logo, note). */
+.pkm-afx-slab .pkm-afx-item { --sl-acc: #D31F2B; width: 96px; aspect-ratio: 196 / 318; margin-left: -48px; border-radius: 9px; overflow: hidden; box-sizing: border-box; padding: 5px;
+  background: linear-gradient(180deg, #2A3550, #1A2238); border: 3px solid rgba(226, 236, 255, 0.6); display: flex; flex-direction: column; gap: 5px; }
+.pkm-afx-slab-pca .pkm-afx-item { --sl-acc: #2F5BD3; }
+.pkm-afx-slab-ccc .pkm-afx-item { --sl-acc: #1B1F27; }
+.pkm-afx-slab-bl .pkm-afx-item { --sl-acc: #0A0A0A; }
+.pkm-afx-slab-gl .pkm-afx-item { --sl-acc: #C9A227; }
+.pkm-afx-slab-lab { flex: none; height: 26px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 4px; border-radius: 4px; border: 2px solid var(--sl-acc); background: #FFFFFF; }
+.pkm-afx-slab .pkm-afx-item .pkm-afx-slab-logo { display: block; flex: 0 1 38px; max-width: 38px; min-width: 0; width: 38px; height: 16px; object-fit: contain; object-position: left center; }
+.pkm-afx-slab-lab b { flex: none; min-width: 20px; height: 18px; padding: 0 3px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-family: 'Luckiest Guy', 'Sora', sans-serif; font-weight: 400; font-size: 13px; line-height: 1; padding-top: 2px; box-sizing: border-box; color: #10151F; }
+.pkm-afx-slab-win { flex: 1 1 auto; min-height: 0; border-radius: 4px; overflow: hidden; background: linear-gradient(150deg, #FFD60A, #F2A900); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.pkm-afx-slab-win img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.pkm-afx-slab .pkm-afx-item::after { content: ''; position: absolute; inset: 0; border-radius: 6px; background: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 30%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.1) 100%); pointer-events: none; }
+/* CCC : logo blanc, étiquette sombre (étui de gradation et étui qui entre dans le classeur). */
+.pkm-slfx-ccc .pkm-slfx-label { background: #1B1F27; color: #F3F6FC; }
+.pkm-slfx-ccc .pkm-slfx-name small { color: #AEB8CF; }
+.pkm-afx-slab-ccc .pkm-afx-slab-lab { background: #1B1F27; }
+.pkm-slfx-ccc.pkm-slfx-gl .pkm-slfx-stage, .pkm-afx-slab-ccc.pkm-afx-slab-gl .pkm-afx-item { --sl-acc: #C9A227; }
+.pkm-slfx-ccc.pkm-slfx-bl .pkm-slfx-stage, .pkm-afx-slab-ccc.pkm-afx-slab-bl .pkm-afx-item { --sl-acc: #5A6378; }
+
 /* Pokédex (2026-10-28, demande du porteur) : l'ancien jeu « Évolution » de l'onglet Jeux. En tête, le Pokédex rouge
    dessiné (web/img/brand/pokedex.svg, gemme des PK sur l'objectif) : le Pokémon du moment sur l'écran de gauche, le solde
    de PA sur celui de droite. Puis l'écran « Route d'évolution » d'après la « Digivolution Route » de Digimon World Dusk
@@ -3928,6 +3949,32 @@ button.pkm-pg-row:active, .pkm-pg-podbtn:active { transform: scale(0.98); }
 .pkm-qm-cancel { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #2A3A5C; background: transparent; color: #F3F6FC; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
 .pkm-qm-del { flex: 1 1 auto; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 0; background: #E5394D; color: #FFFFFF; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
 .pkm-qm-del[disabled] { opacity: 0.6; }
+
+/* Alerte « Je la cherche » (2026-12-04, porteur) : bandeau en haut de l'écran quand une carte de ma liste arrive dans
+   une vitrine (vitrine.js, vtWantPop). Un appui ouvre les propositions de la carte ; × ferme ; 12 s puis il remonte. */
+.pkm-wal { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); z-index: 430; width: min(420px, calc(100vw - 24px)); transform: translateX(-50%);
+  display: flex; align-items: stretch; border-radius: 18px; background: #16213A; border: 1.5px solid #FF6B8A; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(255, 107, 138, 0.16);
+  color: #F3F6FC; animation: pkmWalIn 0.42s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.pkm-wal-out { animation: pkmWalOut 0.26s ease-in forwards; }
+.pkm-wal-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 4px 10px 12px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pkm-wal-img { flex: none; width: 44px; height: 61px; border-radius: 5px; object-fit: cover; background: #0E1526; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.pkm-wal-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.25; }
+.pkm-wal-txt b { font-size: 14px; font-weight: 800; }
+.pkm-wal-txt b i { font-style: normal; color: #FF6B8A; }
+.pkm-wal-txt span { font-size: 13px; color: #C9D3E8; }
+.pkm-wal-txt em { font-style: normal; font-size: 12.5px; font-weight: 700; color: #FFD60A; }
+.pkm-wal-x { flex: none; width: 44px; border: 0; background: transparent; color: #9AA8C3; font-size: 24px; line-height: 1; cursor: pointer; }
+@keyframes pkmWalIn { 0% { opacity: 0; transform: translate(-50%, -24px) scale(0.96); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+@keyframes pkmWalOut { 100% { opacity: 0; transform: translate(-50%, -24px); } }
+@media (prefers-reduced-motion: reduce) { .pkm-wal, .pkm-wal-out { animation: none; } }
+
+/* Cœur « Je la cherche » sur les cartes (2026-12-04, porteur : « un petit logo cœur qui apparaisse sur la carte pour
+   faire savoir directement à l'utilisateur quelle carte il a voulu suivre ») : écran d'une extension et recherche. */
+.pkm-want-heart { position: absolute; top: 5%; left: 5%; z-index: 2; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: #FF4F7A; box-shadow: 0 0 0 2px #FFFFFF, 0 3px 8px rgba(0, 0, 0, 0.45); pointer-events: none; }
+.pkm-want-heart svg { width: 13px; height: 13px; fill: #FFFFFF; }
+.pkm-want-heart-s { top: 2px; left: 2px; width: 17px; height: 17px; box-shadow: 0 0 0 1.5px #FFFFFF, 0 2px 5px rgba(0, 0, 0, 0.45); }
+.pkm-want-heart-s svg { width: 10px; height: 10px; }
 
 /* Application toujours à la verticale (orient.js, 2026-11-16, porteur). Téléphone à l'horizontale (iPhone,
    navigateur) : écran plein « Remets ton téléphone droit », au-dessus de tout ; l'app reste en place derrière. */
@@ -5766,6 +5813,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=1ad30f7f"></script>
+<script src="app.js?v=928f4cbe"></script>
 </body>
 </html>

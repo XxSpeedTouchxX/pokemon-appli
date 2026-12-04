@@ -59,7 +59,7 @@
     const all = top ? serTopIds().map(id => TCG.item(id)).filter(p => p && this.cote(p) !== null).sort((a, b) => this.cote(b) - this.cote(a))
       : TCG.bySet[e.id].map(x => TCG.item(x.r[TCG.F.id]));
     const rank = new Map(all.map((p, i) => [p.id, i]));
-    const mine = all.filter(p => qty(p) > 0);
+    const mine = all.filter(p => qty(p) > 0), wants = new Set(s.wants || []);
     // Réglages propres à l'extension ouverte : recherche et raretés repartent de zéro sur une autre extension.
     const here = s.setKey === s.setId, q = here ? String(s.setQ || '') : '', rarOn = here && !top && Array.isArray(s.setRar) ? s.setRar : [];
     const tab = !top && s.setFilter === 'items' ? 'items' : 'cards';
@@ -135,6 +135,8 @@
           // Un appui ouvre la fiche en panneau, la même que dans « Mon classeur » (2026-11-01, porteur) ; le cœur (favori)
           // est retiré, seul le « + » reste pour l'ajout immédiat.
           open: () => this.fiOpen(p.id),
+          // Cœur « Je la cherche » (2026-12-04, porteur) : la carte suivie se voit tout de suite.
+          wanted: wants.has(p.id),
           addLabel: 'Ajouter un exemplaire de ' + p.name + ' à ma collection' + (k !== null ? ', au prix de sa cote, ' + this.eur(k) : ''), add: () => this.svQuickAdd(p)
         };
       })

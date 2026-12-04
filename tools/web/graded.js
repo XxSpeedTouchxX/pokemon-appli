@@ -122,9 +122,13 @@
     const s = this.st(), f = s.f || {}, gr = f.grOn && gradeOf(f.gr) ? f.gr : '', prev = s.purchases;
     // Carte gradée ajoutée (2026-12-04, porteur : « dès que l'utilisateur dit qu'elle a été gradée et rentre la note, cette
     // animation prend effet ») : l'étui de gradation remplace l'envol dans le classeur.
-    if (gr) this.__noAfx = true;
+    // 2026-12-04 (porteur, 2ᵉ demande) : « une fois l'animation de la carte dans le boîtier, qu'il y ait l'animation de
+    // la carte dans le boîtier qui arrive dans l'animation actuelle pour la faire rentrer dans mon classeur » : l'envol
+    // dans le classeur (fiche.js, addFx) est gardé de côté, puis joué à la fin de l'étui, la carte dans son étui.
+    const hold = gr ? [] : null;
+    if (hold) this.__afxHold = hold;
     let r;
-    try { r = gradeBaseSaveBuy.call(this); } finally { this.__noAfx = false; }
+    try { r = gradeBaseSaveBuy.call(this); } finally { if (hold) this.__afxHold = null; }
     const s2 = this.st();
     if (gr && s2.purchases !== prev) {
       if (s2.fiId === f.pid) this.setState({ fiFrom: 'binder', fiGrSel: gr });
@@ -132,9 +136,10 @@
       if (p && G) {
         const raw = this.rawVal(p, s.valuation) || 0, on = this.valOn(), rec = (s2.purchases || []).slice(-1)[0], ln = (rec && rec.lines || []).find(x => x.pid === f.pid) || {};
         const lang = ln.lang || f.lang || 'FR', cond = ln.cond || copyDef(p);
-        this.gradeSlabFx(p, G, raw ? raw * (on ? valCoefG(lang, cond, '') : 1) : 0, raw ? raw * (on ? valCoefG(lang, cond, G.key) : 1) : 0, false, 'Ajoutée à Mes cartes');
+        const next = hold.length ? () => { const a = hold[0].slice(); a[6] = gr; this.addFx.apply(this, a); } : null;
+        this.gradeSlabFx(p, G, raw ? raw * (on ? valCoefG(lang, cond, '') : 1) : 0, raw ? raw * (on ? valCoefG(lang, cond, G.key) : 1) : 0, false, '', next);
       }
-    }
+    } else if (hold && hold.length) hold.forEach(a => this.addFx.apply(this, a));
     return r;
   };
 
@@ -142,7 +147,8 @@
   // de l'entreprise et la note s'impriment, un reflet passe sur le plastique, puis l'ancienne et la nouvelle valeur. 3,6 s ;
   // un appui la ferme ; animations réduites : simple apparition.
   const GRADE_SLAB_MS = 3600;
-  gradeProto.gradeSlabFx = function (p, G, before, after, change, note) {
+  gradeProto.gradeInfo = key => gradeOf(key) || null; // pour fiche.js (addFx : carte gradée dans son étui)
+  gradeProto.gradeSlabFx = function (p, G, before, after, change, note, then) {
     if (typeof document === 'undefined' || !p || !G) return;
     const old = document.querySelector('.pkm-slfx');
     if (old) old.remove();
@@ -167,11 +173,14 @@
     if (ci) { ci.onerror = () => { if (l.fallback && ci.src !== l.fallback) ci.src = l.fallback; else ci.style.visibility = 'hidden'; }; ci.src = img; }
     el.querySelector('.pkm-slfx-logo').src = G.mark;
     let gone = false;
-    const end = () => { if (gone) return; gone = true; el.remove(); };
+    // then : la suite (l'étui qui entre dans le classeur), lancée à la fin de l'étui ou au toucher.
+    const end = () => { if (gone) return; gone = true; el.remove(); if (typeof then === 'function') then(); };
     el.addEventListener('click', end);
     host.appendChild(el);
     try { if (navigator.vibrate) setTimeout(() => { try { navigator.vibrate([18, 30, 26]); } catch (e) { /* pas de vibreur */ } }, 1000); } catch (e) { /* pas de vibreur */ }
     if (typeof this.sfxSlab === 'function') this.sfxSlab();
+    // L'étui commence à s'effacer quand la suite démarre dessous : les deux se fondent l'un dans l'autre.
+    setTimeout(() => { if (!gone && typeof then === 'function') { const t = then; then = null; t(); } }, GRADE_SLAB_MS - 420);
     setTimeout(end, GRADE_SLAB_MS);
   };
 

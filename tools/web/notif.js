@@ -21,7 +21,10 @@
     { k: 'coin', label: 'Pièce prête', sub: 'Quand tu peux relancer la pièce pour gagner des PK' },
     // Safari éclair (2026-11-14, porteur) : quand une nouvelle partie est possible (délai du grade, safari.js).
     { k: 'safari', label: 'Safari éclair prêt', sub: 'Quand tu peux rejouer au Safari éclair' },
-    { k: 'alerts', label: 'Sorties et boutiques suivies', sub: 'Le jour d’une sortie que tu suis, la veille pour tes boutiques' }
+    { k: 'alerts', label: 'Sorties et boutiques suivies', sub: 'Le jour d’une sortie que tu suis, la veille pour tes boutiques' },
+    // Alerte « Je la cherche » (2026-12-04, porteur) : envoyée par le serveur (047) quand une carte de ma liste arrive
+    // dans la vitrine d'un dresseur (Pour trade ou à vendre).
+    { k: 'wants', label: 'Une carte que je cherche est dispo', sub: 'Quand une carte de « Je cherche » arrive dans la vitrine d’un dresseur' }
   ];
   const ntProto = Component.prototype;
   const ntOn = (s, k) => !(s.notif && s.notif[k] === false);
@@ -121,7 +124,10 @@
     try {
       if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => {
         const d = e.data || {};
-        if (d.type === 'pkm-open') this.setState({ screen: /#marche/.test(String(d.url || '')) ? 'market' : 'home', stack: [] });
+        if (d.type !== 'pkm-open') return;
+        const m = /[?&]cherche=([A-Za-z0-9._-]{1,60})/.exec(String(d.url || ''));
+        if (m && typeof this.vtWantOpen === 'function') { this.vtWantOpen(m[1]); return; }
+        this.setState({ screen: /#marche/.test(String(d.url || '')) ? 'market' : 'home', stack: [] });
       });
     } catch (e) { /* rien */ }
   };

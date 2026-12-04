@@ -56,10 +56,12 @@
       const r = vtParse(ref), v = vit[ref] || {};
       if (!vtGroups(s, r.pid).some(g => g.lang === r.lang && g.cond === r.cond && g.gr === r.gr)) return;
       keep[ref] = v;
-      out.push({ ref: ref, card_id: r.pid, lang: r.lang, cond: r.cond, grade: r.gr || null, trade: !!v.t, sale: !!v.s, price: v.s ? v.p : null, deal_off: !!v.off });
+      out.push({ ref: ref, card_id: r.pid, name: vtName(r.pid), lang: r.lang, cond: r.cond, grade: r.gr || null, trade: !!v.t, sale: !!v.s, price: v.s ? v.p : null, deal_off: !!v.off });
     });
     return { items: out.slice(0, VT_MAX), keep: keep };
   };
+  // Nom de la carte envoyé avec la vitrine (047) : texte de la notification « Je la cherche » chez les autres joueurs.
+  const vtName = id => { let p = null; try { p = typeof TCG !== 'undefined' && TCG.item ? TCG.item(id) : null; } catch (e) { p = null; } return p && p.name ? String(p.name).slice(0, 80) : ''; };
   vtProto.vtSync = function () { clearTimeout(this.__vtT); this.__vtT = setTimeout(() => this.vtPush(), 500); };
   // Pseudo sur le serveur (2026-11-16, porteur : « Compte suspendu ou sans pseudo » en mettant une carte en vitrine) :
   // un compte créé dans Studio n'a pas de pseudo ; on y met celui du dresseur de l'appareil (sinon « Dresseur » et
@@ -659,15 +661,71 @@
     return r;
   };
 
+  // ——— Alerte « Je la cherche » (2026-12-04, porteur : « lorsqu'un utilisateur met cette carte dans sa vitrine, que ça
+  // envoie directement une notif à l'utilisateur qui cherche sa carte pour l'avertir et lui dire qu'il peut entrer en
+  // contact pour s'échanger ou se vendre la carte ») ———
+  // Le serveur crée l'alerte (047, want_alerts) et envoie la notification du téléphone. Dans l'app, les alertes pas
+  // encore vues arrivent en bandeau en haut de l'écran (want_alerts_take, à l'ouverture et au retour sur l'app) ; un
+  // appui, ou un appui sur la notification (?cherche=<carte>), ouvre Le coin des dresseurs › Ma vitrine sur les
+  // propositions de cette carte (« Je suis intéressé », « Je te propose une de mes cartes »).
+  vtProto.vtWantOpen = function (id) {
+    if (!id) return;
+    const n = vtName(id) || 'Carte';
+    if (typeof this.coinGo === 'function') this.coinGo('vit');
+    this.setState({ coinQ: n, coinRes: { q: n, list: [], offers: [], ids: 1, busy: false, cBusy: true, err: '', cErr: '' } });
+    if (!vtOnline()) return;
+    const put = o => { const c = this.st().coinRes; if (c && c.q === n) this.setState({ coinRes: Object.assign({}, c, o) }); };
+    Cloud.rpc('showcase_offers', { ids: [id], lim: 40 }).then(d => put({ offers: Array.isArray(d) ? d : [], cBusy: false }), () => put({ cBusy: false, cErr: 'err' }));
+  };
+  vtProto.vtWantAlerts = function () {
+    if (!vtOnline() || this.__vtWaBusy || typeof document === 'undefined') return;
+    this.__vtWaBusy = true;
+    Cloud.rpc('want_alerts_take', {}).then(list => { this.__vtWaBusy = false; if (Array.isArray(list) && list.length) this.vtWantPop(list); }, () => { this.__vtWaBusy = false; });
+  };
+  vtProto.vtWantPop = function (list) {
+    const old = document.querySelector('.pkm-wal');
+    if (old) old.remove();
+    const a = list[0], id = a.card_id, c = this.vtCard(id), who = (a.seller && a.seller.pseudo) || 'un dresseur';
+    const el = document.createElement('div');
+    el.className = 'pkm-wal';
+    el.setAttribute('role', 'alert');
+    const esc = t => String(t).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
+    el.innerHTML = '<button type="button" class="pkm-wal-main">' + (c.img ? '<img class="pkm-wal-img" alt="">' : '<span class="pkm-wal-img"></span>')
+      + '<span class="pkm-wal-txt"><b><i aria-hidden="true">♥</i> Une carte que tu cherches est dispo !</b><span>' + esc(c.name) + ' est dans la vitrine de ' + esc(who) + '.'
+      + (list.length > 1 ? ' Et ' + (list.length - 1) + ' autre' + (list.length > 2 ? 's' : '') + '.' : '') + '</span><em>Entre en contact pour l’échanger ou l’acheter ›</em></span></button>'
+      + '<button type="button" class="pkm-wal-x" aria-label="Fermer">×</button>';
+    const im = el.querySelector('img.pkm-wal-img');
+    if (im) { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = c.img; }
+    let t = null;
+    const close = () => { clearTimeout(t); el.classList.add('pkm-wal-out'); setTimeout(() => el.remove(), 260); };
+    el.querySelector('.pkm-wal-main').onclick = () => { close(); this.vtWantOpen(id); };
+    el.querySelector('.pkm-wal-x').onclick = close;
+    (document.getElementById('app') || document.body).appendChild(el);
+    t = setTimeout(close, 12000);
+  };
+  // Lien d'une notification (?cherche=<carte>) : ouvert une fois l'app prête, puis retiré de l'adresse.
+  vtProto.vtWantLink = function () {
+    if (this.__vtWl) return;
+    this.__vtWl = true;
+    let id = '';
+    try { id = new URLSearchParams(location.search).get('cherche') || ''; } catch (e) { id = ''; }
+    if (!/^[A-Za-z0-9._-]{1,60}$/.test(id)) return;
+    try { const u = new URL(location.href); u.searchParams.delete('cherche'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { /* adresse gardée */ }
+    setTimeout(() => this.vtWantOpen(id), 1200);
+  };
+
   // ——— Rendu ———
   const vtBaseRender = vtProto.renderVals;
   vtProto.renderVals = function () {
     const s = this.st(), r = vtBaseRender.call(this);
+    if (!this.__vtWl && vtOnline()) this.vtWantLink();
     r.tdx = { show: false, mine: [], wants: [], matches: [] }; // rempli par coin.js (Ma vitrine)
     r.tcs = this.vTradeSheet(s);
     // Vitrine envoyée au démarrage, puis à chaque changement du classeur (une carte vendue ou retirée en sort).
     if (vtOnline() && (s.vtEver || Object.keys(s.vit || {}).length || (s.wants || []).length)) {
-      if (!this.__vtBoot) { this.__vtBoot = true; setTimeout(() => this.vtPush().then(st => { if (!st) this.vtLoadState(false); }), 900); }
+      if (!this.__vtBoot) { this.__vtBoot = true; setTimeout(() => this.vtPush().then(st => { if (!st) this.vtLoadState(false); }), 900); setTimeout(() => this.vtWantAlerts(), 2600);
+        // Au retour sur l'app (au plus une fois toutes les 5 minutes).
+        try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (this.__vtWaAt || 0) > 300000) { this.__vtWaAt = Date.now(); this.vtWantAlerts(); } }); } catch (e) { /* rien */ } }
       else if (this.__vtP !== s.purchases || this.__vtS !== s.sales) this.vtSync();
       this.__vtP = s.purchases; this.__vtS = s.sales;
     }

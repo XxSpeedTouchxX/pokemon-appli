@@ -93,7 +93,7 @@ const openNotif = async page => {
   ok('navigateur abonné : visible seulement, clé de 65 octets (' + JSON.stringify(ps.subscribe) + ')', ps.subscribe.length === 1 && ps.subscribe[0].user === true && ps.subscribe[0].len === 65 && ps.subscribe[0].first === 4);
   const sub = (S.calls.push_subscribe || [])[0];
   ok('adresse envoyée au serveur (push_subscribe) avec le jeton du compte', !!sub && sub.body.endpoint === 'https://fcm.googleapis.com/fcm/send/abc-123' && /^BPk/.test(sub.body.p256dh) && sub.body.auth === 'YXV0aC1zZWNyZXQtMTY' && sub.auth === 'Bearer ' + TOKEN && /Android/.test(sub.body.ua));
-  ok('cases envoyées avec l’adresse (' + JSON.stringify(sub && sub.body.prefs) + ')', !!sub && JSON.stringify(sub.body.prefs) === JSON.stringify({ pa: true, booster: true, coin: true, safari: true, alerts: true }));
+  ok('cases envoyées avec l’adresse (' + JSON.stringify(sub && sub.body.prefs) + ')', !!sub && JSON.stringify(sub.body.prefs) === JSON.stringify({ pa: true, booster: true, coin: true, safari: true, alerts: true, wants: true }));
   const sec = await openNotif(page);
   const txt = await sec.innerText();
   ok('état : « Notifications actives sur ce téléphone, même quand l’app est fermée »', /Notifications actives sur ce téléphone, même quand l’app est fermée/.test(txt));

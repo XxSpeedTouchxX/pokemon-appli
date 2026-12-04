@@ -60,7 +60,7 @@
       if (this.sfSync) this.sfSync(true);
     }, e => {
       if (want < 0 || !e) return;
-      this.setState({ toast: e.code === 'not_installed' ? 'Grade choisi dans l’app seulement : installe install_043_a_045.sql dans Studio pour la pièce et le Safari' : (e.message || 'Grade non envoyé au serveur') });
+      this.setState({ toast: e.code === 'not_installed' ? 'Grade choisi dans l’app seulement : installe install_043_a_047.sql dans Studio pour la pièce et le Safari' : (e.message || 'Grade non envoyé au serveur') });
       this.flash();
     });
   };
