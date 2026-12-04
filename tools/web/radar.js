@@ -592,10 +592,15 @@
     const fail = why => this.setState({ rmsg: why + ' : touche une région sur la carte ou dans la liste, puis « Scanner ma zone ».' });
     if (!navigator.geolocation) { fail('Position indisponible sur cet appareil'); return; }
     this.setState({ rmsg: 'Recherche de ta position…' });
+    const t0 = Date.now();
     navigator.geolocation.getCurrentPosition(p => {
       this.setState({ rlevel: 'around', raround: { lat: Math.round(p.coords.latitude * 1e4) / 1e4, lon: Math.round(p.coords.longitude * 1e4) / 1e4 }, rregion: '', rdept: '', rscan: '', rstore: '', rwhy: false, rmsg: '' });
       later();
-    }, () => fail('Position refusée ou introuvable'), { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+    }, err => {
+      // Refus gardé par le téléphone (réponse immédiate) : fenêtre « Autoriser la position » (geoask.js, 2026-12-04).
+      if (this.geoDenied && this.geoDenied(err, t0, () => this.radarZone(), 'radar')) { this.setState({ rmsg: '' }); return; }
+      fail(err && err.code === 1 ? 'Position refusée (touche de nouveau « Scanner ma zone » pour l’autoriser)' : 'Position introuvable');
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
   };
   // Distance de la zone : elle s'applique autour de la position (demandée au moment du scan).
   radarProto.radarKm = function (km) {

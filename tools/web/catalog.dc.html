@@ -2908,6 +2908,23 @@ PKCOUNTER
 </div>
 </sc-if>
 
+<!-- fragment: geo-help -->
+<sc-if value="{{ geoHelp.open }}" hint-placeholder-val="{{ false }}">
+<div class="pkm-pgcam-wrap"><button type="button" aria-label="Fermer l’aide de la position" onClick="{{ geoHelp.close }}" class="pkm-pas-scrim"></button>
+<section aria-labelledby="pkm-geo-t" role="dialog" aria-modal="true" class="pkm-dark pkm-sheet pkm-pgcam">
+<span class="pkm-scanhelp-grab" aria-hidden="true"></span>
+<span class="pkm-pgcam-ill" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M30 8c-9.4 0-17 7.4-17 16.6C13 37 30 54 30 54s17-17 17-29.4C47 15.4 39.4 8 30 8z" class="pkm-pgcam-body"></path><circle cx="30" cy="25" r="6.5" class="pkm-pgcam-lens"></circle><circle cx="48" cy="46" r="11" class="pkm-pgcam-ok"></circle><path d="M43 46l3.5 3.5L53 43" class="pkm-pgcam-okline"></path></svg></span>
+<h2 id="pkm-geo-t">Autoriser la position</h2>
+<p class="pkm-scanhelp-sub">{{ geoHelp.sub }}</p>
+<ol class="pkm-pgcam-steps"><sc-for list="{{ geoHelp.steps }}" as="gst" hint-placeholder-count="3"><li><b aria-hidden="true">{{ gst.n }}</b><span>{{ gst.text }}</span></li></sc-for></ol>
+<sc-if value="{{ geoHelp.hasNote }}" hint-placeholder-val="{{ true }}"><p class="pkm-pgcam-note">{{ geoHelp.note }}</p></sc-if>
+<button type="button" onClick="{{ geoHelp.act }}" class="pkm-tks-buy pkm-pgcam-main">{{ geoHelp.main }}</button>
+<p class="pkm-pgcam-note">{{ geoHelp.map }}</p>
+<button type="button" onClick="{{ geoHelp.close }}" data-sheet-close="1" class="pkm-pgcam-close">Fermer</button>
+</section>
+</div>
+</sc-if>
+
 <!-- fragment: pregrade -->
 <sc-if value="{{ ui.isPregrade }}" hint-placeholder-val="{{ false }}">
 <div class="pkm-pgd">

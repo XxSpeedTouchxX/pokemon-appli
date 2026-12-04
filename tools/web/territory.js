@@ -18,15 +18,17 @@
   };
   const roundPos = v => Math.round(v * 1000) / 1000; // ≈ 100 m
   const TER_WAIT = 15000; // demande d'autorisation restée sans réponse
-  proto.terLocate = function (silent) {
+  proto.terLocate = function (silent, auto) {
     if (!navigator.geolocation) { if (!silent) this.setState({ tmsg: 'Position indisponible sur cet appareil : parcours la carte de France.' }); return; }
     if (!silent) this.setState({ tmsg: 'Recherche de ta position…' });
     let done = false;
+    const t0 = Date.now();
     const wait = silent ? null : setTimeout(() => { if (!done) this.setState({ tmsg: 'Pas de réponse : autorise la position dans ton navigateur, ou parcours la carte de France.' }); }, TER_WAIT);
     const end = () => { done = true; clearTimeout(wait); };
     navigator.geolocation.getCurrentPosition(
       p => { end(); this.setState({ tpos: { lat: roundPos(p.coords.latitude), lon: roundPos(p.coords.longitude) }, tmsg: '' }); },
-      () => { end(); if (!silent) this.setState({ tmsg: 'Position refusée ou introuvable : autorise-la dans les réglages du navigateur, ou parcours la carte de France.' }); },
+      // Refus gardé par le téléphone (réponse immédiate) : fenêtre « Autoriser la position » (geoask.js, 2026-12-04).
+      err => { end(); if (silent) return; if (this.geoDenied && this.geoDenied(err, auto ? 0 : t0, () => this.terLocate(false), 'ter')) { this.setState({ tmsg: '' }); return; } this.setState({ tmsg: 'Position refusée ou introuvable : touche de nouveau le radar pour l’autoriser, ou parcours la carte de France.' }); },
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
   };
   // Autorisation déjà donnée : position retrouvée sans rien demander, une fois par ouverture de l'app.

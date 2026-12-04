@@ -32,7 +32,9 @@ const mk = async granted => {
   await page.click('button:has-text("Me localiser")'); await page.waitForTimeout(400);
   ok('recherche en cours : ' + await page.locator('p[role="status"]').first().textContent(), /Recherche de ta position/.test(await page.locator('p[role="status"]').first().textContent()));
   await page.waitForTimeout(900);
-  ok('position refusée : message', (await page.locator('text=Position refusée ou introuvable').count()) === 1);
+  // Refus gardé (navigateur des tests : réponse immédiate) : fenêtre « Autoriser la position » (geoask.js, 2026-12-04).
+  ok('position refusée : fenêtre « Autoriser la position »', (await page.locator('section[aria-labelledby="pkm-geo-t"]').count()) === 1);
+  await page.locator('section[aria-labelledby="pkm-geo-t"] .pkm-pgcam-close').click(); await page.waitForTimeout(300);
   await page.screenshot({ path: shot('ter-1-sans-position.png') });
   await page.context().close();
 }

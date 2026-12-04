@@ -501,7 +501,7 @@
         homeRadarAsked = true;
         const s = inst.state || {};
         if (s.tpos || s.raround) return;
-        const ask = () => inst.terLocate(false);
+        const ask = () => inst.terLocate(false, true); // demande automatique : jamais la fenêtre d'aide (geoask.js), seulement sur un appui
         if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(p => { if (p.state !== 'denied') ask(); }).catch(ask);
         else ask();
       }, { threshold: 0.35 });
