@@ -1341,7 +1341,7 @@ html:has(.pkm-lockw-wrap), html:has(.pkm-lockw-wrap) body { overflow: hidden; ov
 .pkm-xp-ask { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 18px; border: 1px solid #24345C; background: #111A2C; color: #F3F6FC; }
 .pkm-xp-ask p { margin: 0; font-size: 14px; font-weight: 700; }
 .pkm-xp-ask .pkm-xp-miss { color: #F5B14C; font-size: 13px; }
-.pkm-xp-won { position: relative; padding: 2px 10px; border-radius: 8px; background: #0B1120; border: 2px solid #FFD60A; color: #FFD60A; font-family: 'Luckiest Guy', 'Sora', sans-serif; font-size: 15px; }
+.pkm-xp-won { position: relative; padding: 3.2px 10px 0.8px; border-radius: 8px; background: #0B1120; border: 2px solid #FFD60A; color: #FFD60A; font-family: 'Luckiest Guy', 'Sora', sans-serif; font-size: 15px; }
 @keyframes pkmXpSpin { to { transform: rotate(360deg); } }
 @keyframes pkmXpBob { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -56%) scale(1.06); } }
 @keyframes pkmXpPulse { 0%, 100% { opacity: 0.55; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
@@ -1559,7 +1559,7 @@ html:has(.pkm-lockw-wrap), html:has(.pkm-lockw-wrap) body { overflow: hidden; ov
 .pkm-my-tag { padding: 4px 12px; border-radius: 999px; background: #7B3FE4; color: #FFFFFF; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .pkm-my-pz { position: relative; display: flex; align-items: center; justify-content: center; width: 150px; height: 150px; }
 .pkm-my-pz img { width: 92px; height: 92px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.5)); }
-.pkm-my-pz b { position: absolute; right: 2px; top: 8px; padding: 3px 9px; border-radius: 10px; background: #FFD23F; color: #2A1260; font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 800; box-shadow: 0 0 14px rgba(255, 210, 63, 0.7); }
+.pkm-my-pz b { position: absolute; right: 2px; top: 8px; padding: 6px 9px; line-height: 1; border-radius: 10px; background: #FFD23F; color: #2A1260; font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 800; box-shadow: 0 0 14px rgba(255, 210, 63, 0.7); }
 .pkm-my-pz-xp img { position: absolute; width: 80px; height: 80px; left: 22px; top: 36px; } .pkm-my-pz-xp .pkm-my-pz-b { left: 48px; top: 26px; opacity: 0.85; }
 .pkm-my-pz-xp i { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); padding: 2px 10px; border-radius: 999px; background: #5EE0CF; color: #0B1120; font-style: normal; font-size: 14px; font-weight: 800; }
 .pkm-my-pz-sc svg { width: 96px; height: 96px; fill: none; stroke: #5EE0CF; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 10px rgba(94, 224, 207, 0.7)); }
@@ -1779,7 +1779,7 @@ input, textarea, select, [contenteditable="true"], input *, textarea * { -webkit
 .pkm-xptip-badge { flex: none; position: relative; width: 58px; height: 58px; display: flex; align-items: center; justify-content: center; border-radius: 18px; background: radial-gradient(circle at 50% 35%, rgba(255, 228, 107, 0.35), rgba(255, 214, 10, 0.06) 70%); animation: pkmXptipPop 0.7s 0.18s cubic-bezier(0.3, 1.6, 0.4, 1) both; }
 .pkm-xptip-pa .pkm-xptip-badge { background: radial-gradient(circle at 50% 35%, rgba(213, 160, 255, 0.4), rgba(123, 63, 228, 0.08) 70%); }
 .pkm-xptip-badge img { width: 34px; height: 34px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
-.pkm-xptip-badge b { position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); padding: 2px 6px; border-radius: 8px; border: 1.5px solid #FFFFFF; background: linear-gradient(135deg, #FFF3A6, #FFD60A 45%, #F2A900); color: #0B1120; font: 900 10px/1 'Sora', sans-serif; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.pkm-xptip-badge b { position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%); padding: 2.4px 6px 1.6px; border-radius: 8px; border: 1.5px solid #FFFFFF; background: linear-gradient(135deg, #FFF3A6, #FFD60A 45%, #F2A900); color: #0B1120; font: 900 10px/1 'Sora', sans-serif; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
 .pkm-xptip-pa .pkm-xptip-badge b { background: linear-gradient(135deg, #F3C8FF, #B26BFF 50%, #7B3FE4); color: #FFFFFF; }
 .pkm-xptip-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .pkm-xptip-t { font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 800; color: #FFD60A; }
