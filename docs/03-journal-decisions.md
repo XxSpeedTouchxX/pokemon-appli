@@ -11,6 +11,7 @@
 - **Demande** (porteur, prompt « passer tous les paiements sur Apple (StoreKit), retirer Stripe ») ; plan présenté, réponse « A, oui et go » : Apple dans l'app iPhone, Stripe gardé sur le site ; prix du site alignés sur les paliers d'Apple.
 - **Fait** : serveur `048_paiements_apple.sql` (produits, abonnement Apple dans la ligne `premium`, recharges `apple_pa`, journal des messages d'Apple, 1ʳᵉ recharge doublée commune au site et à l'iPhone ; 33 tests) ; fonction `apple` (vérification d'un achat, messages d'Apple V2 ; 27 tests ; `install-apple.sh`) ; fonction `stripe` aux nouveaux prix (9,99 / 24,99 / 39,99 / 69,99 €) et sans arrêt Stripe d'un abonnement Apple (60 tests) ; app `iap.js` (test `t-iap`, 28) ; projet `mobile/ios/` ; `codemagic.yaml` ; textes légaux ; guide `docs/50`. Cache v348.
 - **Base à jour (porteur, même jour)** : 035 et 043 à 048 installés et vérifiés (`install_035_043_a_048.sql` arrêté après 045, fini avec `install_046_a_048.sql`).
+- **Serveur prêt (porteur, même jour)** : `stripe` réinstallée, `apple` installée, ses 3 clés réglées dans Coolify et vérifiées.
 - **Choix validés par le porteur (même jour)** : app iPhone seulement (iPad non) ; un abonnement pris sur le site reste géré sur le site, même dans l'app iPhone ; achats toujours réservés aux admins tant que `NOBUY_ON`.
 - **À faire par le porteur** : `docs/50`, étapes 1 à 8 (serveur, compte Apple Developer, produits, clé, messages d'Apple, Codemagic, Sandbox, soumission).
 
