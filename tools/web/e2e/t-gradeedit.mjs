@@ -27,6 +27,11 @@ const save = N(await pick.locator('button.pkm-fi-gradesave').innerText());
 ok('« ' + save + ' »', save === 'Enregistrer · CCC 9,5');
 await page.screenshot({ path: shot('gradeedit-pick.png') });
 await pick.locator('button.pkm-fi-gradesave').click(); await page.waitForTimeout(500);
+// Étui de gradation (2026-12-04, porteur) : la carte entre dans un étui, l'étiquette porte l'entreprise et la note.
+const slab = await page.evaluate(() => { const e = document.querySelector('.pkm-slfx'); return e ? { cls: e.className, label: e.querySelector('.pkm-slfx-label').innerText.replace(/\s+/g, ' '), logo: e.querySelector('.pkm-slfx-logo').getAttribute('src'), title: e.querySelector('.pkm-slfx-title').innerText, val: (e.querySelector('.pkm-slfx-val') || {}).innerText || '' } : null; });
+ok('étui de gradation : « ' + (slab && slab.title) + ' », étiquette « ' + (slab && slab.label) + ' », ' + (slab && slab.val.replace(/\s+/g, ' ')), !!slab && /pkm-slfx-ccc/.test(slab.cls) && /ccc\.svg$/.test(slab.logo) && /9,5/.test(slab.label) && slab.title === 'Carte gradée · CCC 9,5' && /→/.test(slab.val));
+await page.waitForFunction(() => !document.querySelector('.pkm-slfx'), null, { timeout: 6000 }).catch(() => {});
+ok('étui : disparaît tout seul', await page.evaluate(() => !document.querySelector('.pkm-slfx')));
 const lines = await page.evaluate(() => window.__pkm.st().purchases[0].lines);
 ok('un exemplaire gradé, l’autre non : ' + JSON.stringify(lines), lines.length === 2 && lines[0].qty === 1 && !lines[0].gr && lines[1].qty === 1 && lines[1].gr === 'CCC-9.5');
 const toast = N(await page.locator('[role="status"]').filter({ hasText: 'Carte gradée' }).first().innerText().catch(() => ''));

@@ -2196,3 +2196,49 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-lockable > :not(.pkm-lock-veil), .pkm-cal-locked > :not(.pkm-lock-veil) { filter: blur(6px); opacity: 0.75; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .pkm-lock-veil { top: 0; border-radius: inherit; }
 .pkm-fm-lang-fixed { cursor: default; }
+
+/* Étui de gradation (2026-12-04, porteur : « une petite animation, comme quoi la carte rentre dans une sorte d'étui de
+   gradation ») : graded.js, gradeSlabFx. 0-0,35 s étui vide ; 0,35-1 s la carte monte dans l'étui ; 1 s clic et éclat ;
+   1,05 s l'étiquette s'imprime ; 1,5 s reflet ; 3,2-3,6 s tout s'efface. Un appui ferme. */
+.pkm-slfx { position: fixed; inset: 0; z-index: 420; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; animation: pkmSlOut 3.6s ease forwards; }
+.pkm-slfx-veil { position: absolute; inset: 0; background: rgba(4, 7, 14, 0.88); }
+.pkm-slfx-stage { --sl-acc: #D31F2B; position: relative; width: 196px; height: 318px; animation: pkmSlIn 0.35s ease-out both; }
+.pkm-slfx-pca .pkm-slfx-stage { --sl-acc: #2F5BD3; }
+.pkm-slfx-ccc .pkm-slfx-stage { --sl-acc: #1B1F27; }
+.pkm-slfx-bl .pkm-slfx-stage { --sl-acc: #0A0A0A; }
+.pkm-slfx-gl .pkm-slfx-stage { --sl-acc: #C9A227; }
+.pkm-slfx-back { position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(180deg, #2A3550, #1A2238); box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55); }
+.pkm-slfx-card { position: absolute; left: 23px; top: 84px; width: 150px; height: 209px; border-radius: 7px; overflow: hidden; animation: pkmSlCard 0.65s cubic-bezier(0.2, 0.75, 0.25, 1) 0.35s both; }
+.pkm-slfx-card { background: linear-gradient(150deg, #FFD60A, #F2A900); }
+.pkm-slfx-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pkm-slfx-front { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; border: 5px solid rgba(226, 236, 255, 0.55); box-sizing: border-box;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 28%, rgba(255, 255, 255, 0) 60%, rgba(255, 255, 255, 0.1) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), inset 0 -60px 60px -60px rgba(255, 255, 255, 0.25); animation: pkmSlSnap 0.32s ease-out 1s both; }
+.pkm-slfx-front::after { content: ''; position: absolute; left: 14px; right: 14px; top: 76px; bottom: 14px; border-radius: 8px; border: 1.5px solid rgba(255, 255, 255, 0.32); }
+.pkm-slfx-label { position: absolute; left: 10px; right: 10px; top: 10px; height: 56px; box-sizing: border-box; border-radius: 6px; border: 3px solid var(--sl-acc); background: #FFFFFF; color: #10151F;
+  display: flex; align-items: center; gap: 6px; padding: 0 6px; animation: pkmSlLabel 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 1.05s both; }
+.pkm-slfx-logo { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.pkm-slfx-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
+.pkm-slfx-name b { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pkm-slfx-name small { font-size: 9.5px; color: #4A5672; }
+.pkm-slfx-grade { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 36px; height: 40px; padding: 0 4px; border-radius: 5px; color: #10151F; }
+.pkm-slfx-grade b { font-family: 'Luckiest Guy', 'Sora', sans-serif; font-weight: 400; font-size: 22px; line-height: 1; padding-top: 3px; }
+.pkm-slfx-grade small { font-size: 6.5px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
+.pkm-slfx-shine { position: absolute; top: -40%; bottom: -40%; left: -60%; width: 38%; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0)); transform: rotate(18deg); opacity: 0; animation: pkmSlShine 0.75s ease-in-out 1.5s both; }
+.pkm-slfx-flash { position: absolute; inset: -6px; border-radius: 18px; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 34px 10px rgba(255, 236, 160, 0.75); opacity: 0; animation: pkmSlFlash 0.5s ease-out 1s both; }
+.pkm-slfx-title { position: relative; margin: 6px 0 0; font-size: 17px; font-weight: 800; color: #FFFFFF; text-align: center; animation: pkmSlTxt 0.4s ease-out 1.25s both; }
+.pkm-slfx-val { position: relative; margin: 0; display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: #C9D3E8; animation: pkmSlTxt 0.4s ease-out 1.45s both; }
+.pkm-slfx-val s { opacity: 0.75; }
+.pkm-slfx-val b { font-size: 20px; font-weight: 800; color: #FFD60A; }
+@keyframes pkmSlOut { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pkmSlIn { 0% { opacity: 0; transform: scale(0.86); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes pkmSlCard { 0% { transform: translateY(330px) rotate(-6deg); } 80% { transform: translateY(-5px) rotate(0deg); } 100% { transform: translateY(0) rotate(0deg); } }
+@keyframes pkmSlSnap { 0% { transform: scale(1); } 35% { transform: scale(1.045, 0.975); } 70% { transform: scale(0.99, 1.01); } 100% { transform: scale(1); } }
+@keyframes pkmSlLabel { 0% { opacity: 0; transform: scale(1.5); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes pkmSlShine { 0% { opacity: 0; left: -60%; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; left: 130%; } }
+@keyframes pkmSlFlash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pkmSlTxt { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .pkm-slfx-stage, .pkm-slfx-card, .pkm-slfx-front, .pkm-slfx-label, .pkm-slfx-title, .pkm-slfx-val { animation: none; }
+  .pkm-slfx-shine, .pkm-slfx-flash { display: none; }
+}

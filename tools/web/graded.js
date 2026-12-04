@@ -103,10 +103,64 @@
       return Object.assign({}, a, { lines: lines });
     });
     const G = gradeOf(to), msg = (G ? 'Carte gradée : ' + gradeName(G) : 'Note retirée') + ' · collection à ' + this.eur(this.snap(s, { purchases: purchases }).total);
-    this.setState({ purchases: purchases, fiGr: null, fiEtat: null, fiGrSel: to || '', toast: msg, edUndo: { msg: msg, purchases: s.purchases } });
+    // Le grand prix de la fiche devient celui de l'exemplaire (2026-12-04, porteur : « que ce soit bien le prix gradé »).
+    this.setState({ purchases: purchases, fiGr: null, fiEtat: null, fiGrSel: to || '', fiFrom: 'binder', toast: msg, edUndo: { msg: msg, purchases: s.purchases } });
+    // Carte qui entre dans son étui de gradation (2026-12-04, porteur : « une petite animation, comme quoi la carte rentre
+    // dans une sorte d'étui de gradation »).
+    if (G) {
+      const raw = this.rawVal(p, s.valuation) || 0, on = this.valOn();
+      this.gradeSlabFx(p, G, raw ? raw * (on ? valCoefG(lang, cond, from || '') : 1) : 0, raw ? raw * (on ? valCoefG(lang, cond, G.key) : 1) : 0, !!from);
+    }
     if (this._tt) clearTimeout(this._tt);
     this._tt = setTimeout(() => { this._tt = null; this.setState({ toast: null, edUndo: null }); }, ED_UNDO_MS);
   };
+  // Ajout d'une carte gradée (2026-12-04, porteur : « que lorsqu'on rajoute une gradation on ait le nouveau prix, de 250
+  // on passe à 500, et que ce soit bien 500 qui rentre dans notre classeur ») : le classeur comptait déjà la note, mais la
+  // fiche restée ouverte affichait encore la cote Near Mint. Elle montre désormais la valeur de l'exemplaire gradé ajouté.
+  const gradeBaseSaveBuy = gradeProto.saveBuy;
+  gradeProto.saveBuy = function () {
+    const s = this.st(), f = s.f || {}, gr = f.grOn && gradeOf(f.gr) ? f.gr : '', prev = s.purchases;
+    const r = gradeBaseSaveBuy.call(this), s2 = this.st();
+    if (gr && s2.purchases !== prev && s2.fiId === f.pid) this.setState({ fiFrom: 'binder', fiGrSel: gr });
+    return r;
+  };
+
+  // Animation de l'étui (2026-12-04) : la carte monte dans un étui transparent, l'étui se referme (clic, éclat), l'étiquette
+  // de l'entreprise et la note s'impriment, un reflet passe sur le plastique, puis l'ancienne et la nouvelle valeur. 3,6 s ;
+  // un appui la ferme ; animations réduites : simple apparition.
+  const GRADE_SLAB_MS = 3600;
+  gradeProto.gradeSlabFx = function (p, G, before, after, change) {
+    if (typeof document === 'undefined' || !p || !G) return;
+    const old = document.querySelector('.pkm-slfx');
+    if (old) old.remove();
+    const host = document.getElementById('app') || document.body, l = this.look(p);
+    // Le visuel déjà affiché par la fiche (repli compris), sinon celui du catalogue.
+    const shown = document.querySelector('section.pkm-fi .pkm-fi-visual img'), img = (shown && shown.complete && shown.naturalWidth && (shown.currentSrc || shown.src)) || l.img || '';
+    const hide = !!this.st().masked, money = v => (hide ? '•••• €' : this.eur(v));
+    const el = document.createElement('div');
+    el.className = 'pkm-slfx pkm-slfx-' + G.co.toLowerCase() + (G.lab ? ' pkm-slfx-' + (G.lab === 'Black Label' ? 'bl' : 'gl') : '');
+    el.setAttribute('aria-hidden', 'true'); // le message du bas annonce déjà la note et la collection
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    el.innerHTML = '<div class="pkm-slfx-veil"></div><div class="pkm-slfx-stage" aria-hidden="true">'
+      + '<div class="pkm-slfx-back"></div>'
+      + (img ? '<div class="pkm-slfx-card"><img alt=""></div>' : '')
+      + '<div class="pkm-slfx-front"><div class="pkm-slfx-label"><img class="pkm-slfx-logo" alt=""><span class="pkm-slfx-name"><b>' + esc(p.name) + '</b><small>' + esc(p.numShort || '') + '</small></span>'
+      + '<span class="pkm-slfx-grade pkm-fg-' + G.tone + '"><b>' + esc(G.g) + '</b>' + (G.lab ? '<small>' + esc(G.lab) + '</small>' : '') + '</span></div><i class="pkm-slfx-shine"></i></div>'
+      + '<div class="pkm-slfx-flash"></div></div>'
+      + '<p class="pkm-slfx-title">' + (change ? 'Nouvelle note · ' : 'Carte gradée · ') + esc(gradeName(G)) + '</p>'
+      + (before && after ? '<p class="pkm-slfx-val"><s>' + money(before) + '</s><span>→</span><b>' + money(after) + '</b></p>' : '');
+    const ci = el.querySelector('.pkm-slfx-card img');
+    if (ci) { ci.onerror = () => { if (l.fallback && ci.src !== l.fallback) ci.src = l.fallback; else ci.style.visibility = 'hidden'; }; ci.src = img; }
+    el.querySelector('.pkm-slfx-logo').src = G.mark;
+    let gone = false;
+    const end = () => { if (gone) return; gone = true; el.remove(); };
+    el.addEventListener('click', end);
+    host.appendChild(el);
+    try { if (navigator.vibrate) setTimeout(() => { try { navigator.vibrate([18, 30, 26]); } catch (e) { /* pas de vibreur */ } }, 1000); } catch (e) { /* pas de vibreur */ }
+    if (typeof this.sfxSlab === 'function') this.sfxSlab();
+    setTimeout(end, GRADE_SLAB_MS);
+  };
+
   const gradeBaseFiView = gradeProto.fiView;
   gradeProto.fiView = function (s) {
     const v = gradeBaseFiView.call(this, s);

@@ -18,10 +18,17 @@ const add = async graded => {
   await page.click('section.pkm-fi button.pkm-fi-main'); await page.waitForTimeout(300);
   const SH = 'section[aria-label="Saisie"]';
   if (graded) await graded(SH);
+  const vBefore = await page.evaluate(() => window.__pkm.fiBinderVal(window.__pkm.st(), false));
   await page.locator(SH + ' button:has-text("Ajouter à ma collection"), ' + SH + ' button:has-text("Ajouter un exemplaire")').last().click(); await page.waitForTimeout(500);
+  if (graded) {
+    gain = await page.evaluate(() => window.__pkm.fiBinderVal(window.__pkm.st(), false)) - vBefore; // 2026-12-04 (porteur) : après l'ajout d'une carte gradée, la fiche montre la valeur gradée, plus la cote Near Mint.
+    await page.evaluate(() => { const e = document.querySelector('.pkm-afx'); if (e) e.remove(); });
+    afterAdd = N(await page.locator('section.pkm-fi .pkm-fi-price').first().innerText().catch(() => ''));
+  }
   await page.locator('section.pkm-fi button[aria-label="Fermer"]').click(); await page.waitForTimeout(700); // la fiche redescend d'abord (sheet.js)
 };
 const SH = 'section[aria-label="Saisie"]';
+let afterAdd = '', gain = 0;
 await add(null);
 let nm = 0, psa = 0, coteNM = 0;
 await add(async SH => {
@@ -45,6 +52,8 @@ await add(async SH => {
   ok('note d’estimation : « ' + N(await page.locator(SH + ' .pkm-gr-note').innerText()).slice(0, 70) + '… »', /PSA 10 : environ/.test(await page.locator(SH + ' .pkm-gr-note').innerText()));
   await page.screenshot({ path: shot('graded-add.png') });
 });
+ok('classeur : +' + gain.toFixed(2) + ' € pour le PSA 10 (valeur gradée, pas la cote Near Mint)', Math.abs(gain - coteNM * 2.5) < 0.05);
+ok('fiche après l’ajout gradé : « ' + afterAdd + ' » (valeur PSA 10, plus la cote Near Mint)', /Selon la note/.test(afterAdd) && Math.abs(num(afterAdd.split('Selon')[0]) - Math.round(coteNM * 2.5 * 100) / 100) < 0.02);
 const line = await page.evaluate(() => window.__pkm.st().purchases.slice(-1)[0].lines[0]);
 ok('ligne enregistrée : ' + JSON.stringify(line), line.gr === 'PSA-10' && line.pid === 'sv08-238');
 // Classeur : deux cartes, dont une avec le logo PSA et la note 10.

@@ -1072,6 +1072,22 @@
       x.play(ac, sfxBus(ac, ac.destination, 0.9), ac.currentTime + 0.02 + (delay || 0), Math.max(0.3, dur || 1.2), k);
     } catch (e) { /* son indisponible */ }
   };
+  // Carte mise dans son étui de gradation (graded.js, gradeSlabFx ; 2026-12-04) : glissement de la carte dans le
+  // plastique, clic de l'étui qui se referme à 1 s, puis petite sonnette quand l'étiquette de la note s'imprime.
+  sfxProto.sfxSlab = function () {
+    try {
+      if (sfxMuted()) return;
+      const ac = sfxCtx();
+      if (!ac) return;
+      const out = sfxBus(ac, ac.destination, 0.9), t0 = ac.currentTime + 0.02;
+      sfxHiss(ac, out, t0 + 0.38, 0.55, 0.05, 'bandpass', 2600, 900, 0.8, 0.12);
+      sfxTone(ac, out, 'square', 1800, t0 + 1.0, 0.016, 0.16, 0.001, 900);
+      sfxThump(ac, out, t0 + 1.0, 0.45, 210, 80, 0.16);
+      sfxHiss(ac, out, t0 + 1.0, 0.06, 0.12, 'highpass', 4000, 0, 0.7, 0.001);
+      sfxBell(ac, out, 2093, t0 + 1.18, 1.1, 0.22, [1, 2.0, 3.01], [1, 0.3, 0.12]);
+      sfxBell(ac, out, 3136, t0 + 1.3, 1.0, 0.16, [1, 2.0], [1, 0.25]);
+    } catch (e) { /* son indisponible */ }
+  };
   // Perte de PK (pa.js, pkFlyLoss).
   sfxProto.sfxLoss = function () {
     try { if (sfxMuted()) return; const ac = sfxCtx(); if (ac) sfxSchedule(ac, ac.destination, 'loss', '', ac.currentTime + 0.02); } catch (e) { /* son indisponible */ }

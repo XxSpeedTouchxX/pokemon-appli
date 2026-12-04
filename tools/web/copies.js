@@ -62,9 +62,12 @@
   const baseCopyRecord = copyProto.addRecord;
   copyProto.addRecord = function (s, pid, qty, price, where, by) {
     const r = baseCopyRecord.call(this, s, pid, qty, price, where, by), meta = this.__copy;
-    if (meta) {
-      const rec = r.purchases[r.purchases.length - 1];
-      rec.lines = rec.lines.map(l => (l.pid === pid ? Object.assign({}, l, meta) : l));
+    if (meta && r.purchases && r.purchases.length && r.purchases !== s.purchases) {
+      // Nouvelle liste (2026-12-04, porteur : carte gradée ajoutée au prix non gradé) : modifier l'ajout en place gardait
+      // la même liste, et la valeur du classeur, déjà calculée et mise en mémoire sans la note, n'était pas refaite.
+      const list = r.purchases.slice(), rec = list[list.length - 1];
+      list[list.length - 1] = Object.assign({}, rec, { lines: rec.lines.map(l => (l.pid === pid ? Object.assign({}, l, meta) : l)) });
+      r.purchases = list;
     }
     return r;
   };
