@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T06:18:32Z",
+ "updated": "2026-12-04T23:30:28Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -12,9 +12,16 @@
  ],
  "items": [
   {
-   "title": "Pokémon GO : Fêtes d'hiver !",
-   "url": "https://www.pokebip.com/news/7679/pokemon-go-fetes-dhiver",
-   "date": "2026-12-03T21:36:13Z",
+   "title": "Pokémon GO : Fêtes d'hiver 2026 !",
+   "url": "https://www.pokebip.com/news/7679/pokemon-go-fetes-dhiver-2026",
+   "date": "2026-12-04T08:15:01Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon GO : Journée Éclosion de Korillon !",
+   "url": "https://www.pokebip.com/news/7648/pokemon-go-journee-eclosion-de-korillon",
+   "date": "2026-12-04T07:55:01Z",
    "source": "Pokébip",
    "tcg": false
   },
@@ -141,13 +148,6 @@
    "title": "Journée Communauté classique de janvier : retour d'Arcko !",
    "url": "https://www.pokebip.com/news/7650/journee-communaute-classique-de-janvier-retour-darcko",
    "date": "2026-11-20T16:27:00Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Journée Éclosion de Korillon !",
-   "url": "https://www.pokebip.com/news/7648/pokemon-go-journee-eclosion-de-korillon",
-   "date": "2026-11-20T16:08:46Z",
    "source": "Pokébip",
    "tcg": false
   },
