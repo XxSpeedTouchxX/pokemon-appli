@@ -124,6 +124,8 @@ const newS = o => Object.assign({ calls: {}, left: 10, adult: false, ageOk: true
   ok('carte que je n’ai pas : pas d’interrupteur de vitrine', (await page.locator('section.pkm-fi .pkm-vt [role="switch"]').count()) === 0);
   await W.locator('button').click(); await page.waitForTimeout(1400);
   ok('Je la cherche : wants_set [carte]', JSON.stringify(S.wants) === JSON.stringify([c5]) && (await W.locator('button').getAttribute('aria-pressed')) === 'true');
+  ok('Je la cherche : « Retrouve-la dans Le coin des dresseurs › Ma vitrine »', /Retrouve-la dans Le coin des dresseurs › Ma vitrine, rubrique « Je cherche »/.test(N(await W.innerText())) && !/Ajoute-la à ta liste/.test(await W.innerText()));
+  await page.screenshot({ path: shot('want-sub.png') });
   await page.evaluate(() => window.__pkm.setState({ fiId: null })); await page.waitForTimeout(300);
   // Garde sur l'appareil.
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}'));

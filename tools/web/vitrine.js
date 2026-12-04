@@ -278,7 +278,7 @@
     if (i >= 0) w.splice(i, 1);
     else if (w.length >= WANT_MAX) { this.setState({ toast: 'Ta liste « Je cherche » peut contenir 50 cartes au plus.' }); this.flash(); return; }
     else w.unshift(id);
-    this.setState({ wants: w, vtEver: true, toast: i >= 0 ? 'Retirée de « Je cherche »' : 'Ajoutée à « Je cherche » : tu verras qui l’a pour trade ou à vendre' });
+    this.setState({ wants: w, vtEver: true, toast: i >= 0 ? 'Retirée de « Je cherche »' : 'Ajoutée à « Je cherche » : retrouve-la dans Le coin des dresseurs › Ma vitrine' });
     this.flash();
     this.vtSync();
   };
@@ -294,7 +294,9 @@
       const on = (s.wants || []).indexOf(p.id) >= 0, n = stat && stat.offered ? stat.offered : 0;
       return { show: false, groups: [], wantShow: true, wantOn: on ? 'true' : 'false', wantCls: 'pkm-vt-want' + (on ? ' pkm-vt-want-on' : ''),
         wantLabel: on ? '♥ Dans « Je cherche »' : '♡ Je la cherche', wantToggle: () => this.vtWant(p.id),
-        wantSub: n ? n + ' joueur' + (n > 1 ? 's l’ont' : ' l’a') + ' pour trade ou à vendre' : 'Ajoute-la à ta liste : tu verras qui l’a pour trade ou à vendre.' };
+        // 2026-12-04 (porteur) : une fois cochée, on dit où la retrouver (Le coin des dresseurs › Ma vitrine › Je cherche).
+        wantSub: on ? 'Retrouve-la dans Le coin des dresseurs › Ma vitrine, rubrique « Je cherche »' + (n ? ' : ' + n + ' joueur' + (n > 1 ? 's l’ont' : ' l’a') + ' pour trade ou à vendre.' : '. Tu seras prévenu dès qu’un dresseur la propose.')
+          : n ? n + ' joueur' + (n > 1 ? 's l’ont' : ' l’a') + ' pour trade ou à vendre' : 'Ajoute-la à ta liste : tu verras qui l’a pour trade ou à vendre.' };
     }
     const many = groups.length > 1;
     const list = groups.map(g => {
