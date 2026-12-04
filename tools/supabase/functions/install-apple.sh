@@ -27,7 +27,7 @@ echo "OK : fonction « apple » installée ($(wc -l < "$DIR/apple/index.ts") lig
 C="$(docker ps --format '{{.Names}}' | grep -m1 'supabase-edge-functions' || true)"
 if [ -n "$C" ]; then
   for V in APPLE_ISSUER_ID APPLE_KEY_ID APPLE_PRIVATE_KEY; do
-    if docker exec "$C" sh -c "test -n \"\$$V\"" 2>/dev/null; then echo "OK : $V est réglée."; else echo "À FAIRE : $V n'est pas encore réglée (guide docs/50, étape 1)."; fi
+    if docker exec "$C" sh -c "test -n \"\$$V\"" 2>/dev/null; then echo "OK : $V est réglée."; else echo "À FAIRE : $V n'est pas encore réglée (guide docs/50, étape 4)."; fi
   done
 else
   echo "Service des fonctions introuvable : vérifie dans Coolify que Supabase tourne."
