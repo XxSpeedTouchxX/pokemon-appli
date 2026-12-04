@@ -20,7 +20,10 @@ ok('page 1 : ni « Passer » ni retour avant le compte', (await page.locator('bu
 const lines = await page.locator('ul[aria-label="Ce que fait Dropicards"] li').allInnerTexts();
 const pgAt = lines.findIndex(t => /^Une pré-gradation de ta carte pour connaître la rentabilité liée à une future gradation/.test(t));
 ok('ligne pré-gradation après le Radar, avant l’estimation du prix', pgAt > 0 && /^Radar/.test(lines[pgAt - 1]) && /^Estimation du prix/.test(lines[pgAt + 1])
-  && (await page.locator('ul[aria-label="Ce que fait Dropicards"] li img[src="img/brand/pregrade.svg"]').count()) === 1);
+  && (await page.locator('ul[aria-label="Ce que fait Dropicards"] li img').count()) === 0);
+// Toutes les icônes du premier écran au même format, traits jaunes (2026-12-04, porteur : pré-gradation et vitrine comprises).
+const icons = await page.$$eval('ul[aria-label="Ce que fait Dropicards"] li > svg:first-child', els => els.map(e => [e.getAttribute('width'), getComputedStyle(e).stroke]));
+ok('7 icônes en traits jaunes de 22 px (' + [...new Set(icons.map(i => i[1]))].join(', ') + ')', icons.length === 7 && icons.every(i => i[0] === '22') && new Set(icons.map(i => i[1])).size === 1);
 ok('trois points de progression', (await page.locator('.pkm-onb-dot').count()) === 3);
 await page.screenshot({ path: shot('onb-1.png') });
 // Page 2 : compte, avec transition glissée.
