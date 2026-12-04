@@ -8,7 +8,7 @@ const browser = await launch();
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const errors = [];
 const KEY = 'pkm-collection-v1';
 // Faux serveur : comptes en mémoire.
-const users = {}; const calls = []; let down = false, unverifiedOk = false; const CODE = '482915';
+const users = {}; const calls = []; let down = false, unverifiedOk = false; const CODE = '482915'; const sent = { recover: [], verify: [] };
 // Cartes des tirages imitées (018, 030) : une carte au ticket Or ; prochain tirage = 1er du mois suivant à 20 h (Paris).
 const NEXT_DRAW = (() => { const now = Date.now(), d = new Date(); for (let add = 0; add < 3; add++) for (const off of [1, 2]) {
   const t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + add, 1, 20 - off);
@@ -31,11 +31,13 @@ async function fake(route) {
     return send(200, { id: users[body.email].id, email: body.email, identities: [{}] });
   }
   if (p === '/auth/v1/verify') {
+    sent.verify.push(body.type);
     const u = users[body.email];
     if (!u || body.token !== CODE) return send(403, { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' });
     u.confirmed = true;
     return send(200, sess(u));
   }
+  if (p === '/auth/v1/recover') sent.recover.push(body.email);
   if (p === '/auth/v1/resend' || p === '/auth/v1/recover') return send(200, {});
   if (p === '/auth/v1/token') {
     const u = users[body.email];
@@ -240,6 +242,19 @@ await fr.locator('input[name=code]').fill(CODE); await fr.locator('input[name=pa
 await page.screenshot({ path: shot('cloud-oubli.png') });
 await fr.locator('button[type=submit]').click(); await page.waitForTimeout(900);
 ok('mot de passe changé, connecté, directement dans l’app', users['ondine@exemple.fr'].pwd === 'nouveau-mot-de-passe-99' && (await page.locator('form[aria-label="Ton profil de dresseur"]').count()) === 0 && !!(await page.evaluate(() => localStorage.getItem('pkm-cloud-session'))));
+// Mot de passe oublié vérifié de bout en bout (2026-12-04, porteur) : e-mail demandé pour la bonne adresse, code de
+// type « recovery », puis le nouveau mot de passe est bien pris en compte : déconnexion, l'ancien est refusé, le nouveau ouvre le compte.
+ok('e-mail de réinitialisation demandé au serveur pour ondine@exemple.fr', sent.recover.length === 1 && sent.recover[0] === 'ondine@exemple.fr');
+ok('code vérifié comme « recovery » (réinitialisation), puis nouveau mot de passe enregistré', sent.verify[sent.verify.length - 1] === 'recovery' && calls.some(c => c.startsWith('PUT /auth/v1/user')));
+await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.tuto = 'done'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
+await page.goto(E2E + '/?start=profile&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.locator('section[aria-label="Informations du dresseur"] button:has-text("Me déconnecter")').click(); await page.waitForTimeout(700);
+let fo = page.locator('form[aria-label="Connecte-toi"]');
+await fo.locator('input[name=email]').fill('ondine@exemple.fr'); await fo.locator('input[name=password]').fill('ancien-mot-de-passe-faux'); await fo.locator('button[type=submit]').click(); await page.waitForTimeout(900);
+ok('après le changement : l’ancien mot de passe est refusé', !(await page.evaluate(() => localStorage.getItem('pkm-cloud-session'))) && (await page.locator('form[aria-label="Connecte-toi"]').count()) === 1);
+fo = page.locator('form[aria-label="Connecte-toi"]');
+await fo.locator('input[name=password]').fill('nouveau-mot-de-passe-99'); await fo.locator('button[type=submit]').click(); await page.waitForTimeout(1200);
+ok('après le changement : le nouveau mot de passe ouvre le compte', !!(await page.evaluate(() => localStorage.getItem('pkm-cloud-session'))) && (await page.locator('form[aria-label="Connecte-toi"]').count()) === 0);
 await ctx.close();
 
 // 4. Adresse déjà inscrite, puis réseau coupé.

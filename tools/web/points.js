@@ -133,7 +133,7 @@
             : self.premOn && self.premOn() ? 'Actif avec ton DropiPass : tes PA du jour sont doublés.' : 'Tes PA du jour doublés : avec le DropiPass, ou à gagner dans la boîte mystère.', '× 2')
         ].concat(canRe ? [step('img/brand/pa.svg', 'Recharger mes PA', 'Des packs de PA, si tu veux aller plus vite.', '', () => self.ptsGo(() => self.paStoreOpen()), 'Voir')] : []),
         use: [
-          step('img/brand/pokedex.svg', 'Pokédex', 'Débloque des Pokémon et fais évoluer ton compagnon. Débloquer des Pokémon te fait aussi monter en grade (dès Collectionneur).', '', () => self.ptsDex(), 'Pokédex'),
+          step('img/brand/pokedex.svg', 'Pokédex', 'Débloque les Pokémon de ton Pokédex et fais évoluer ton compagnon. Les débloquer te fait aussi monter en grade (dès Collectionneur).', '', () => self.ptsDex(), 'Pokédex'),
           Object.assign(step(ptsAvatar(self), 'Mon avatar', 'Pokémon, shiny, coiffures, décors et cadres de ton avatar.', '', () => self.ptsGo(() => self.avOpen()), 'Avatar'), { icoCls: 'pkm-pts-ico-av' }),
           step('img/mybox/' + myVis().id + '-base.svg', 'Boîte mystère', '2XP PK ou PA, scans bonus, ou un légendaire, au PK shop.', ptsNum(MY_PRICE) + ' PA', () => self.ptsShop('Boîte mystère'), 'PK shop')
         ],

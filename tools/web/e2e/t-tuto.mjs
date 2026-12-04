@@ -112,8 +112,9 @@ ok('cadre du solde de PK sans mordre sur le solde de PA (' + steps[11].paGap + '
 ok('solde de PA, puis solde de PK : « ' + steps[11].t + ' »', /récupérer tes PA/.test(steps[10].t) && /tes PK : ils te serviront à acheter des items/.test(steps[11].t));
 ok('PK shop (cadre ' + steps[12].fw + ' × ' + steps[12].fh + ', écart au centre de l’icône ' + steps[12].off + ' px)', /Dans l’onglet PK shop, tu pourras acheter plein d’items grâce à tes PK et PA gagnés/.test(steps[12].t) && steps[12].nav === 'Accueil' && steps[12].fw <= 60 && steps[12].fh <= 60 && steps[12].off <= 2);
 ok('plus d’étape « Comment gagner des points ? » (porteur, 2026-11-26)', !steps.some(x => /comment gagner tes PK/.test(x.t)));
-// Grade (2026-11-26, porteur) : l'emblème du haut encadré, juste avant la fin.
-ok('emblème du grade avant la fin (cadre ' + steps[13].fw + ' × ' + steps[13].fh + ', écart au centre ' + steps[13].grOff + ' px) : « ' + steps[13].t.slice(0, 40) + '… »', /Ici, tu retrouves ton grade/.test(steps[13].t) && /nouveaux avantages/.test(steps[13].t) && steps[13].fw <= 72 && steps[13].fh <= 72 && steps[13].grOff <= 3 && steps[13].overlap <= 2);
+// Grade (2026-11-26, porteur) : l'emblème du haut encadré, juste avant la fin ; cadre serré de 46 px depuis le 2026-12-04
+// (les coins du haut passaient sous la barre d'état de l'iPhone).
+ok('emblème du grade avant la fin (cadre ' + steps[13].fw + ' × ' + steps[13].fh + ', écart au centre ' + steps[13].grOff + ' px) : « ' + steps[13].t.slice(0, 40) + '… »', /Ici, tu retrouves ton grade/.test(steps[13].t) && /nouveaux avantages/.test(steps[13].t) && steps[13].fw <= 50 && steps[13].fh <= 50 && steps[13].grOff <= 3 && /débloque les Pokémon de ton Pokédex/.test(steps[13].t) && steps[13].overlap <= 2);
 ok('fin : « tu pourras me trouver ici »', /tu pourras me trouver ici/.test(steps[14].t));
 ok('voix coupée : aucun son joué, bouton du son caché (' + await page.evaluate(() => window.__snd) + ' son)', steps.every(x => x.sndHidden) && (await page.evaluate(() => window.__snd)) === 0);
 ok('valeur entière dans le cadre (' + steps[0].clip + ' px coupés) ; radar sans ses petites lignes (' + steps[3].radar + ')', steps[0].clip <= 2 && steps[3].radar === 'ok');

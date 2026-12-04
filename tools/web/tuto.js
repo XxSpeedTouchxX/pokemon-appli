@@ -54,9 +54,11 @@
     { tab: 'home', sel: TUTO_NAV + 'button[aria-label="PK shop"]', ico: 42, text: 'Dans l’onglet PK shop, tu pourras acheter plein d’items grâce à tes PK et PA gagnés !' },
     // Étape du bandeau « Comment gagner des points ? » retirée le 2026-11-26 (porteur : « elle ne sert à rien ») ;
     // le bandeau reste sur l'accueil.
+    // Cadre serré (« snug ») depuis le 2026-12-04 (porteur, capture d'iPhone : les 2 coins du haut passaient sous la barre
+    // d'état) : cadre de 46 px autour de l'emblème, coins du haut collés au cadre, toujours visibles.
     // Grade (2026-11-26, porteur : « juste avant le dernier conseil, encadre le petit logo du grade en haut de Dropicards
     // et explique rapidement : ici tu trouveras ton grade, chaque nouveau grade débloque de nouveaux avantages »).
-    { tab: 'home', sel: 'header button.pkm-hh-grade', ico: 54, text: 'Ici, tu retrouves ton grade. Gagne des PK et débloque des Pokémon pour monter en grade : chaque nouveau grade te donne de nouveaux avantages dans l’appli (plus de scans, des jeux plus souvent, un classeur plus grand…). Touche-le pour les découvrir !' },
+    { tab: 'home', sel: 'header button.pkm-hh-grade', ico: 42, pad: 2, snug: true, text: 'Ici, tu retrouves ton grade. Gagne des PK et débloque les Pokémon de ton Pokédex pour monter en grade : chaque nouveau grade te donne de nouveaux avantages dans l’appli (plus de scans, des jeux plus souvent, un classeur plus grand…). Touche-le pour les découvrir !' },
     { tab: 'home', sel: 'button[aria-label^="Compagnon : "]', final: true, text: 'Maintenant que tu connais toute l’appli, tu pourras me trouver ici !' }
   ];
   // ——— Mini-tuto de « Ma ligue » (2026-11-14, porteur : « lorsque l'utilisateur va cliquer la première fois sur Ma
@@ -398,7 +400,7 @@
         }
         // Arrondi du cadre : celui de l'élément encadré (de la pastille elle-même pour le solde de PK : cadre ovale comme
         // celui des PA, 2026-11-22, porteur).
-        if (el.rad !== TUTO.i) { el.rad = TUTO.i; const rt = st.inner && t.firstElementChild ? t.firstElementChild : t; el.frame.style.borderRadius = st.ico ? '18px' : Math.min(26, parseFloat(getComputedStyle(rt).borderTopLeftRadius) + pad || 18) + 'px'; }
+        if (el.rad !== TUTO.i) { el.rad = TUTO.i; el.frame.classList.toggle('pkm-tt-snug', !!st.snug); const rt = st.inner && t.firstElementChild ? t.firstElementChild : t; el.frame.style.borderRadius = st.ico ? '18px' : Math.min(26, parseFloat(getComputedStyle(rt).borderTopLeftRadius) + pad || 18) + 'px'; }
         const m = el.mon.getBoundingClientRect();
         const mx = m.left - H.left + m.width / 2, my = top ? m.bottom - H.top - 6 : m.top - H.top + 10;
         const F = TUTO.fr, fx = Math.max(F[0] + 14, Math.min(F[0] + F[2] - 14, mx)), fy = top ? F[1] : F[1] + F[3];
