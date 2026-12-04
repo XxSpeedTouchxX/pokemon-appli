@@ -34,7 +34,7 @@
   // (WebView) pas encore (Firebase à venir, store.js).
   const ntIos = () => { try { return /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (e) { return false; } };
   const ntStandalone = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; } catch (e) { return false; } };
-  const ntStore = () => typeof storeApp !== 'undefined' && !!storeApp;
+  const ntStore = () => typeof storeNative !== 'undefined' && !!storeNative; // app Android ou iPhone : pas de Web Push dans la vue de l'app
   const ntPushCan = () => { try { return !ntStore() && !!navigator.serviceWorker && 'PushManager' in window && ntCan(); } catch (e) { return false; } };
   const ntCloud = () => typeof Cloud !== 'undefined' && Cloud.on() && Cloud.signedIn();
   const ntKey = k => { const t = String(k).replace(/-/g, '+').replace(/_/g, '/'); const b = atob(t + '='.repeat((4 - (t.length % 4)) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
@@ -162,7 +162,7 @@
         return { label: x.label, sub: x.sub, on: on ? 'true' : 'false', cls: 'pkm-nt-sw' + (on ? ' pkm-nt-on' : ''), toggle: () => this.notifSet(x.k, !on) };
       }),
       ask: perm === 'default' && !ntStore() && !(ntIos() && !ntStandalone()), askGo: () => this.notifAsk(),
-      state: ntStore() ? 'Les notifications arrivent bientôt dans l’app Android. En attendant, elles marchent sur dropicards.fr avec Chrome.'
+      state: ntStore() ? 'Les notifications arrivent bientôt dans l’app. En attendant, elles marchent sur dropicards.fr avec Chrome.'
         : ntIos() && !ntStandalone() ? 'Sur iPhone, ajoute d’abord Dropicards à ton écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvre l’app depuis cette icône et autorise les notifications.'
         : perm === 'granted' ? (s.pushOn ? 'Notifications actives sur ce téléphone, même quand l’app est fermée.'
           : !ntPushCan() ? 'Notifications autorisées, quand l’app est ouverte : ce navigateur ne reçoit pas celles envoyées app fermée.'

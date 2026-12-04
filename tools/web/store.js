@@ -8,14 +8,29 @@
   // Liens sortants (Cardmarket, eBay, Vinted ; target="_blank") : vérifié dans Capacitor 8.6.0 (2026-11-14) : la vue
   // n'ouvre pas de seconde fenêtre, le lien passe par Bridge.launchIntent, qui confie toute adresse hors dropicards.fr
   // à Android (navigateur du téléphone, ou l'app Vinted si elle est installée). Rien à faire ici.
-  const storeApp = (() => {
+  // App iPhone (2026-12-04, porteur : « passer tous les paiements sur Apple », option A) : l'abonnement DropiPass et les
+  // recharges de PA s'achètent avec l'achat intégré d'Apple (iap.js), jamais avec Stripe ni un lien vers le site.
+  // storeNative : toute app des stores (Android, iPhone ; essai : ?store=1 ou ?store=ios) ; storeIap : l'app iPhone, qui
+  // a ses achats intégrés ; storeApp : une app des stores SANS achat intégré (Android pour l'instant), qui n'affiche
+  // aucune offre payante.
+  const storeNative = (() => {
     try {
-      if (/[?&]store=1\b/.test(location.search)) sessionStorage.setItem('pkm-store', '1');
+      const m = /[?&]store=(1|ios)\b/.exec(location.search);
+      if (m) sessionStorage.setItem('pkm-store', m[1]);
       return /DropicardsApp\//.test(navigator.userAgent || '')
         || !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
-        || sessionStorage.getItem('pkm-store') === '1';
+        || !!sessionStorage.getItem('pkm-store');
     } catch (e) { return false; }
   })();
+  const storeIap = storeNative && (() => {
+    try {
+      return /DropicardsApp\/iOS/.test(navigator.userAgent || '')
+        || !!(window.Capacitor && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() === 'ios')
+        || sessionStorage.getItem('pkm-store') === 'ios';
+    } catch (e) { return false; }
+  })();
+  const storeApp = storeNative && !storeIap;
+  try { if (storeIap) document.documentElement.classList.add('pkm-store-ios'); } catch (e) { /* page sans racine */ }
   if (storeApp) {
     try { document.documentElement.classList.add('pkm-store'); } catch (e) { /* page sans racine */ }
     const stProto = Component.prototype;
@@ -41,7 +56,7 @@
   const NOBUY_ON = true;
   const nobuyProto = Component.prototype;
   const nobuyAdmin = () => typeof Cloud !== 'undefined' && (Cloud.on() ? Cloud.isAdmin() : true);
-  nobuyProto.buyLocked = function () { return NOBUY_ON && !storeApp && !nobuyAdmin(); };
+  nobuyProto.buyLocked = function () { return NOBUY_ON && !storeApp && !nobuyAdmin(); }; // app iPhone comprise
   const nobuyBaseOpen = nobuyProto.premOpen;
   nobuyProto.premOpen = function () {
     if (this.buyLocked() && !(this.premOn && this.premOn())) { if (this.st().premOpen) this.setState({ premOpen: false }); this.setState({ toast: 'Le DropiPass arrive très bientôt !' }); return; }

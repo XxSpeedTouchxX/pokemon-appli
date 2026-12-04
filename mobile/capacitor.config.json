@@ -12,6 +12,17 @@
     "appendUserAgent": "DropicardsApp/Android",
     "allowMixedContent": false,
     "captureInput": true,
-    "webContentsDebuggingEnabled": false
+    "webContentsDebuggingEnabled": false,
+    "includePlugins": []
+  },
+  "ios": {
+    "appendUserAgent": "DropicardsApp/iOS",
+    "contentInset": "never",
+    "backgroundColor": "#FFD60A",
+    "preferredContentMode": "mobile",
+    "webContentsDebuggingEnabled": false,
+    "includePlugins": [
+      "@capgo/native-purchases"
+    ]
   }
 }

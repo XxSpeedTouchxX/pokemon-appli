@@ -43,13 +43,15 @@
     { kind: 'heart', ico: '', title: 'Soutenir Dropicards', text: 'Pour vous faire gagner de plus en plus de lots.' },
   ];
   const PREM_PLANS = [
-    // Prix du 2026-11-10 (porteur) : 9,90 € par mois, 24,90 € pour 3 mois, 39,90 € pour 6 mois, 69,90 € par an.
-    // Économies par rapport au mensuel : 3 × 9,90 = 29,70 € (−4,80 €, −16 %), 6 × 9,90 = 59,40 € (−19,50 €, −33 %),
-    // 12 × 9,90 = 118,80 € (−48,90 €, −41 %). renew : texte du renouvellement ; next : ce que l'arrêt évite.
-    { id: 'year', name: 'Annuel', price: '69,90 €', per: 'par an', sub: 'soit 5,83 € par mois', tag: 'Meilleure offre · −41 %', save: '48,90 € d’économie', renew: 'chaque année', next: 'prochaine année', formule: 'Formule annuelle' },
-    { id: 'semester', name: 'Semestriel', price: '39,90 €', per: 'pour 6 mois', sub: 'soit 6,65 € par mois', tag: '−33 %', save: '19,50 € d’économie', renew: 'tous les 6 mois', next: 'prochaine période de 6 mois', formule: 'Formule semestrielle' },
-    { id: 'quarter', name: 'Trimestriel', price: '24,90 €', per: 'pour 3 mois', sub: 'soit 8,30 € par mois', tag: '−16 %', save: '4,80 € d’économie', renew: 'tous les 3 mois', next: 'prochaine période de 3 mois', formule: 'Formule trimestrielle' },
-    { id: 'month', name: 'Mensuel', price: '9,90 €', per: 'par mois', sub: 'sans engagement', tag: '', save: '', renew: 'chaque mois', next: 'prochaine mensualité', formule: 'Formule mensuelle' }
+    // Prix du 2026-12-04 (porteur, paliers d'Apple, mêmes prix sur le site) : 9,99 € par mois, 24,99 € pour 3 mois,
+    // 39,99 € pour 6 mois, 69,99 € par an (9,90, 24,90, 39,90 et 69,90 € avant). Économies par rapport au mensuel :
+    // 3 × 9,99 = 29,97 € (−4,98 €, −17 %), 6 × 9,99 = 59,94 € (−19,95 €, −33 %), 12 × 9,99 = 119,88 € (−49,89 €, −42 %).
+    // renew : texte du renouvellement ; next : ce que l'arrêt évite. Dans l'app iPhone, le prix affiché est celui renvoyé
+    // par Apple (iap.js) ; ces prix servent sur le site et en attendant la réponse d'Apple.
+    { id: 'year', name: 'Annuel', price: '69,99 €', per: 'par an', sub: 'soit 5,83 € par mois', tag: 'Meilleure offre · −42 %', save: '49,89 € d’économie', renew: 'chaque année', next: 'prochaine année', formule: 'Formule annuelle' },
+    { id: 'semester', name: 'Semestriel', price: '39,99 €', per: 'pour 6 mois', sub: 'soit 6,67 € par mois', tag: '−33 %', save: '19,95 € d’économie', renew: 'tous les 6 mois', next: 'prochaine période de 6 mois', formule: 'Formule semestrielle' },
+    { id: 'quarter', name: 'Trimestriel', price: '24,99 €', per: 'pour 3 mois', sub: 'soit 8,33 € par mois', tag: '−17 %', save: '4,98 € d’économie', renew: 'tous les 3 mois', next: 'prochaine période de 3 mois', formule: 'Formule trimestrielle' },
+    { id: 'month', name: 'Mensuel', price: '9,99 €', per: 'par mois', sub: 'sans engagement', tag: '', save: '', renew: 'chaque mois', next: 'prochaine mensualité', formule: 'Formule mensuelle' }
   ];
   const premPlanOf = s => (PREM_PLANS.some(p => p.id === s.premPlan) ? s.premPlan : 'year');
   // Ouverture et retour animés comme les pages de l'app (2026-11-07, porteur : « le retour est trop brusque ») : l'offre
@@ -185,6 +187,8 @@
       hasErr: !!s.premErr, err: s.premErr || '',
       soon: 'Paiement sécurisé par Stripe (carte, Apple Pay, Google Pay). Dropicards ne voit jamais ta carte.',
       later: on ? 'Fermer' : 'Plus tard',
+      // « Restaurer mes achats » : seulement dans l'app iPhone (iap.js).
+      hasRestore: false, restore: () => {}, restoreLabel: 'Restaurer mes achats',
       terms: [
         'Renouvellement automatique ' + P.renew + ', tant que tu n’arrêtes pas ton abonnement.',
         'Tu peux l’arrêter à tout moment, en quelques secondes, depuis Mon profil.',

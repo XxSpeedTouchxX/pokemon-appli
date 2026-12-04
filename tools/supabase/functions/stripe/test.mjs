@@ -22,8 +22,8 @@ const tokens = { 'tok-ok': { id: UID, email: email } };
 // ——— Faux Stripe ———
 const KEY = 'sk_test_faux', WH = 'whsec_faux_secret';
 const S = { n: 0, customers: {}, idem: {}, sessions: [], portal: 0, subs: {}, calls: [], cs: {} };
-const prices = [{ id: 'price_M', lookup_key: 'dropicards_premium_month', recurring: { interval: 'month' }, unit_amount: 990 }, { id: 'price_Y', lookup_key: 'dropicards_premium_year', recurring: { interval: 'year' }, unit_amount: 6990 },
-  { id: 'price_Q', lookup_key: 'dropicards_premium_quarter', recurring: { interval: 'month', interval_count: 3 }, unit_amount: 2490 }, { id: 'price_S', lookup_key: 'dropicards_premium_semester', recurring: { interval: 'month', interval_count: 6 }, unit_amount: 3990 },
+const prices = [{ id: 'price_M', lookup_key: 'dropicards_premium_month', recurring: { interval: 'month' }, unit_amount: 999 }, { id: 'price_Y', lookup_key: 'dropicards_premium_year', recurring: { interval: 'year' }, unit_amount: 6999 },
+  { id: 'price_Q', lookup_key: 'dropicards_premium_quarter', recurring: { interval: 'month', interval_count: 3 }, unit_amount: 2499 }, { id: 'price_S', lookup_key: 'dropicards_premium_semester', recurring: { interval: 'month', interval_count: 6 }, unit_amount: 3999 },
   { id: 'price_P500', lookup_key: 'dropicards_pa_500', recurring: null, unit_amount: 499 }].map(p => Object.assign(p, { currency: 'eur', active: true }));
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 async function fakeFetch(url, init = {}) {
@@ -68,7 +68,7 @@ async function fakeFetch(url, init = {}) {
   }
   if (u.pathname === '/rest/v1/premium') {
     const id = u.searchParams.get('user_id').replace(/^eq\./, '');
-    return new Response(sql("select coalesce(json_agg(json_build_object('status', status, 'period_end', period_end, 'stripe_subscription', stripe_subscription)), '[]') from public.premium where user_id = " + lit(id), 'service_role'));
+    return new Response(sql("select coalesce(json_agg(json_build_object('status', status, 'period_end', period_end, 'stripe_subscription', stripe_subscription, 'store', to_jsonb(premium)->>'store')), '[]') from public.premium where user_id = " + lit(id), 'service_role'));
   }
   return reply(404, {});
 }
@@ -161,18 +161,24 @@ const del = S.calls.filter(c => c.method === 'DELETE');
 ok('arrêt immédiat : abonnement supprimé chez Stripe (' + JSON.stringify(k1.j) + ')', k1.status === 200 && k1.j.canceled === true && del.length === 1 && del[0].path === '/v1/subscriptions/' + SUB);
 ok('arrêt immédiat : plus Premium dans la base (status ' + row().status + ')', row().status === 'canceled'
   && out(sql("select (public.game_state()->'premium'->>'on') from (select set_config('request.jwt.claim.sub', " + lit(UID) + ", false)) x", 'authenticated')) === 'false');
+// Abonnement pris dans l'app iPhone (048, store « apple ») : jamais arrêté chez Stripe (le joueur l'arrête chez Apple).
+sql("update public.premium set status = 'active', period_end = now() + interval '20 days', store = 'apple' where user_id = " + lit(UID));
+const nDel = S.calls.filter(c => c.method === 'DELETE').length;
+const k2 = await call('cancel', {}, 'tok-ok');
+ok('arrêt immédiat d’un abonnement Apple : rien chez Stripe (' + JSON.stringify(k2.j) + ')', k2.status === 200 && k2.j.apple === true && k2.j.canceled === false && S.calls.filter(c => c.method === 'DELETE').length === nDel);
+sql("update public.premium set store = 'stripe' where user_id = " + lit(UID));
 // 6. Prix affiché = prix payé (2026-11-19) : un prix de Stripe différent ou absent est remplacé par le bon prix.
 S.sessions.length = 0;
 sql("update public.premium set status = 'canceled', period_end = now() - interval '1 day' where user_id = " + lit(UID));
 prices[0].unit_amount = 690; // ancien prix mensuel resté sur la clé de recherche
 await call('checkout', { plan: 'month' }, 'tok-ok');
 const sm = S.sessions[0];
-ok('prix mensuel de Stripe à 6,90 € ≠ 9,90 € de l’app : page créée à 9,90 € (prix écrit dans la demande)', sm && !sm.get('line_items[0][price]') && sm.get('line_items[0][price_data][unit_amount]') === '990'
+ok('prix mensuel de Stripe à 6,90 € ≠ 9,99 € de l’app : page créée à 9,99 € (prix écrit dans la demande)', sm && !sm.get('line_items[0][price]') && sm.get('line_items[0][price_data][unit_amount]') === '999'
   && sm.get('line_items[0][price_data][currency]') === 'eur' && sm.get('line_items[0][price_data][recurring][interval]') === 'month' && sm.get('line_items[0][price_data][recurring][interval_count]') === '1');
-prices[0].unit_amount = 990;
+prices[0].unit_amount = 999;
 const qi = prices.findIndex(x => x.id === 'price_Q'), qp = prices.splice(qi, 1)[0];
 await call('checkout', { plan: 'quarter' }, 'tok-ok');
-ok('formule trimestrielle absente de Stripe : page créée quand même à 24,90 € tous les 3 mois', S.sessions[1].get('line_items[0][price_data][unit_amount]') === '2490' && S.sessions[1].get('line_items[0][price_data][recurring][interval_count]') === '3'
+ok('formule trimestrielle absente de Stripe : page créée quand même à 24,99 € tous les 3 mois', S.sessions[1].get('line_items[0][price_data][unit_amount]') === '2499' && S.sessions[1].get('line_items[0][price_data][recurring][interval_count]') === '3'
   && /trimestrielle/.test(S.sessions[1].get('line_items[0][price_data][product_data][name]')));
 prices.splice(qi, 0, qp);
 

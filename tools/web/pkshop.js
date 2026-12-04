@@ -469,7 +469,7 @@
           : 'Le paiement n’est pas disponible sur cette version de l’app. Rien n’est débité.',
         payLabel: live ? (s.paBusy ? 'Ouverture du paiement sécurisé…' : 'Payer ' + ask.eur) : 'Payer ' + ask.eur + ' · bientôt',
         payCls: 'pkm-pas-pay' + (live && s.paAdult && s.paWaive ? ' pkm-pas-pay-on' : ''), busyAttr: String(!!s.paBusy),
-        adult: !!s.paAdult, waive: !!s.paWaive,
+        adult: !!s.paAdult, waive: !!s.paWaive, hasWaive: true, // app iPhone (iap.js) : pas de 2ᵉ case, la rétractation relève d'Apple
         onAdult: e => self.setState({ paAdult: !!(e && e.target && e.target.checked), paErr: '' }),
         onWaive: e => self.setState({ paWaive: !!(e && e.target && e.target.checked), paErr: '' }),
         pay: () => self.paPay(ask),

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Refait install_024_a_034.sql à partir des scripts 024 à 028, 030 à 034, 037 à 045 (sauf 036), et install_043_a_047.sql (043 à 047 seuls) (à relancer après toute modification de l'un d'eux).
+# Refait install_024_a_034.sql à partir des scripts 024 à 028, 030 à 034, 037 à 045 (sauf 036), et install_035_043_a_048.sql (035 et 043 à 048) (à relancer après toute modification de l'un d'eux).
 # 029 (annonces Vinted) n'y est pas : il demande pg_cron et la fonction « annonces » (docs/42).
 cd "$(dirname "$0")" && {
   cat <<'H'
@@ -42,20 +42,23 @@ H
   printf "\n-- Fin : l'API de Supabase relit la liste des fonctions (sinon l'app ne les voit qu'au redémarrage).\nnotify pgrst, 'reload schema';\n"
 } > install_024_a_034.sql.new && mv install_024_a_034.sql.new install_024_a_034.sql && echo "install_024_a_034.sql refait"
 
-# Les derniers seuls (le porteur a déjà installé 024 à 042 le 2026-11-25 ; 036 à part, docs/46).
+# Les derniers seuls (le porteur a déjà installé 024 à 042 le 2026-11-25 ; 036 à part, docs/46). 035 (recharges de PA
+# du site, Stripe) est repris ici : rejouable, sans risque s'il est déjà installé.
 cd "$(dirname "$0")" && {
   cat <<'H'
--- INSTALLATION EN UNE FOIS des scripts 043 à 047 (024 à 042 déjà installés le 2026-11-25, 036 le 2026-11-22).
+-- INSTALLATION EN UNE FOIS des scripts 035 et 043 à 048 (024 à 042 déjà installés le 2026-11-25, 036 le 2026-11-22).
+-- 035 (2026-11-19) : recharges de PA payées avec Stripe sur le site (rejouable : sans risque s'il est déjà installé).
 -- 043 (2026-11-25) : e-mail de félicitations au joueur après un achat direct (il faut aussi relancer
 -- install-notify.sh dans Coolify, docs/30 § 9).
 -- 044 (2026-11-26) : Safari éclair au délai du grade pour tous (admins compris).
 -- 045 (2026-11-28) : mode Admin : le grade choisi dans le panneau Admin vaut aussi sur le serveur (pièce et Safari).
 -- 046 (2026-12-03) : Ma ligue : nouvelle grille des lots de la saison (liste des gagnants dans Studio).
 -- 047 (2026-12-04) : alerte « Je la cherche » : notification quand une carte cherchée arrive dans une vitrine.
+-- 048 (2026-12-04) : paiements Apple de l'app iPhone (DropiPass et recharges de PA ; guide docs/50).
 -- Supabase Studio › SQL Editor › New query › colle TOUT ce fichier › Run. Puis colle 000_verifier.sql › Run : les lignes
--- 043 à 047 doivent être « oui ». Rejouable. Fichier fabriqué par tools/supabase/make_install_024.sh : ne pas le
+-- 035 et 043 à 048 doivent être « oui ». Rejouable. Fichier fabriqué par tools/supabase/make_install_024.sh : ne pas le
 -- modifier à la main.
 H
-  for f in 043 044 045 046 047; do printf '\n-- ================= %s =================\n' "$(ls ${f}_*.sql)"; cat ${f}_*.sql; done
+  for f in 035 043 044 045 046 047 048; do printf '\n-- ================= %s =================\n' "$(ls ${f}_*.sql)"; cat ${f}_*.sql; done
   printf "\n-- Fin : l'API de Supabase relit la liste des fonctions.\nnotify pgrst, 'reload schema';\n"
-} > install_043_a_047.sql.new && mv install_043_a_047.sql.new install_043_a_047.sql && echo "install_043_a_047.sql refait"
+} > install_035_043_a_048.sql.new && mv install_035_043_a_048.sql.new install_035_043_a_048.sql && echo "install_035_043_a_048.sql refait"

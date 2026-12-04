@@ -1,4 +1,6 @@
-# App Android de Dropicards (Google Play)
+# Apps Android et iPhone de Dropicards (Google Play, App Store)
+
+> **App iPhone (2026-12-04)** : projet `ios/` (Capacitor 8.6.0, identifiant `fr.dropicards.app`, nom de navigateur « DropicardsApp/iOS », toujours à la verticale, iPhone seulement), achats intégrés d'Apple avec le module `@capgo/native-purchases` 8.11.2 (seulement sur iPhone : `android.includePlugins` vide), icône et écran de démarrage par `tools/brand/make_ios_icons.mjs`, produits d'essai `ios/Dropicards.storekit`, fabrication sans Mac par Codemagic (`codemagic.yaml` à la racine). Tout le pas à pas : `docs/50-guide-paiements-apple.md`. Le reste de ce fichier décrit l'app Android.
 
 *Créé le 2026-11-09 à la demande du porteur (« prépare la version Android qui passera la validation ») ; suite de `docs/23-guide-publication-app-store-play-store.md`.*
 

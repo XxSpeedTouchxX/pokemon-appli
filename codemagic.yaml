@@ -1,0 +1,41 @@
+# Fabrication de l'app iPhone de Dropicards (2026-12-04, guide docs/50-guide-paiements-apple.md).
+# Codemagic (codemagic.io) fabrique l'app sur un Mac dans le cloud et l'envoie sur TestFlight : pas besoin d'un Mac.
+# Aucune clé dans ce fichier : la clé de l'API App Store Connect est gardée dans Codemagic (intégration
+# « App Store Connect », nom « Dropicards ASC »), et Codemagic crée lui-même le certificat et le profil de signature.
+workflows:
+  ios-testflight:
+    name: App iPhone (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: mobile
+    integrations:
+      app_store_connect: Dropicards ASC
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: fr.dropicards.app
+      vars:
+        XCODE_PROJECT: ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+        APP_STORE_APPLE_ID: "0000000000" # identifiant numérique de l'app (App Store Connect › Informations sur l'app), à remplacer
+    scripts:
+      - name: Dépendances
+        script: npm ci --no-audit --no-fund
+      - name: Projet iPhone à jour
+        script: npx cap sync ios
+      - name: Signature
+        script: xcode-project use-profiles
+      - name: Numéro de version
+        script: |
+          N=$(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID") + 1))
+          agvtool new-version -all "$N" || (cd ios/App && agvtool new-version -all "$N")
+      - name: Fabrication
+        script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

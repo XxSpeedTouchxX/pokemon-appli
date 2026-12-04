@@ -1,0 +1,191 @@
+{
+  "appPolicies": {
+    "eula": "",
+    "policies": [
+      {
+        "locale": "fr_FR",
+        "policyText": "",
+        "policyURL": "https://dropicards.fr/confidentialite.html"
+      }
+    ]
+  },
+  "identifier": "D1C0A001",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
+      "internalID": "159589293",
+      "localizations": [
+        {
+          "description": "500 points d’Aura pour Dropicards.",
+          "displayName": "500 PA",
+          "locale": "fr_FR"
+        }
+      ],
+      "productID": "fr.dropicards.app.pa.500",
+      "referenceName": "500 PA",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "455885362",
+      "localizations": [
+        {
+          "description": "1 000 PA + 500 offerts.",
+          "displayName": "1 500 PA",
+          "locale": "fr_FR"
+        }
+      ],
+      "productID": "fr.dropicards.app.pa.1500",
+      "referenceName": "1 500 PA",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "14.99",
+      "familyShareable": false,
+      "internalID": "335818891",
+      "localizations": [
+        {
+          "description": "1 500 PA + 1 500 offerts.",
+          "displayName": "3 000 PA",
+          "locale": "fr_FR"
+        }
+      ],
+      "productID": "fr.dropicards.app.pa.3000",
+      "referenceName": "3 000 PA",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "929637935",
+      "localizations": [
+        {
+          "description": "2 000 PA + 3 000 offerts.",
+          "displayName": "5 000 PA",
+          "locale": "fr_FR"
+        }
+      ],
+      "productID": "fr.dropicards.app.pa.5000",
+      "referenceName": "5 000 PA",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "234777714",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_locale": "fr_FR",
+    "_storefront": "FRA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [
+    {
+      "id": "107269393",
+      "localizations": [
+        {
+          "description": "",
+          "displayName": "DropiPass",
+          "locale": "fr_FR"
+        }
+      ],
+      "name": "DropiPass",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "69.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "825682123",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Scans illimités, double XP de PA, Radar, pré-gradation et plus.",
+              "displayName": "DropiPass annuel",
+              "locale": "fr_FR"
+            }
+          ],
+          "productID": "fr.dropicards.app.dropipass.annuel",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "DropiPass annuel",
+          "subscriptionGroupID": "107269393",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "39.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "897302979",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Scans illimités, double XP de PA, Radar, pré-gradation et plus.",
+              "displayName": "DropiPass semestriel",
+              "locale": "fr_FR"
+            }
+          ],
+          "productID": "fr.dropicards.app.dropipass.semestriel",
+          "recurringSubscriptionPeriod": "P6M",
+          "referenceName": "DropiPass semestriel",
+          "subscriptionGroupID": "107269393",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "24.99",
+          "familyShareable": false,
+          "groupNumber": 3,
+          "internalID": "281126026",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Scans illimités, double XP de PA, Radar, pré-gradation et plus.",
+              "displayName": "DropiPass trimestriel",
+              "locale": "fr_FR"
+            }
+          ],
+          "productID": "fr.dropicards.app.dropipass.trimestriel",
+          "recurringSubscriptionPeriod": "P3M",
+          "referenceName": "DropiPass trimestriel",
+          "subscriptionGroupID": "107269393",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "9.99",
+          "familyShareable": false,
+          "groupNumber": 4,
+          "internalID": "985663014",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Scans illimités, double XP de PA, Radar, pré-gradation et plus.",
+              "displayName": "DropiPass mensuel",
+              "locale": "fr_FR"
+            }
+          ],
+          "productID": "fr.dropicards.app.dropipass.mensuel",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "DropiPass mensuel",
+          "subscriptionGroupID": "107269393",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

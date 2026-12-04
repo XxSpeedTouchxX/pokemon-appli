@@ -3260,6 +3260,11 @@ nav[aria-label="Navigation principale"] > button[aria-current] > span[style*="wi
 .pkm-prem-hero h2 em.pkm-dp-pass { --dp-base: #FFD60A; --dp-glint: #FFFFFF; background-image: linear-gradient(105deg, #FFD60A 0%, #FFD60A 42%, #FFFFFF 50%, #FFD60A 58%, #FFD60A 100%); background-size: 300% 100%; background-repeat: no-repeat; background-position: 100% 0; animation: pkmDpPass 2.5s ease-in-out infinite; }
 @keyframes pkmDpPass { 0%, 55% { background-position: 100% 0; } 85%, 100% { background-position: 0% 0; } }
 @media (prefers-reduced-motion: reduce) { .pkm-dp-pass, .pkm-prem-hero h2 em.pkm-dp-pass { animation: none; background-position: 100% 0; } }
+/* Liens légaux sous l'offre (2026-12-04, exigés par Apple pour un abonnement) et « Restaurer mes achats » (app iPhone). */
+.pkm-prem-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; margin: 0; }
+.pkm-prem-legal .pkm-prem-cgv { min-height: 40px; padding: 0 8px; font-size: 12.5px; }
+.pkm-prem-restore { align-self: center; min-height: 44px; padding: 0 18px; border: 1px solid rgba(207, 196, 245, 0.55); border-radius: 999px; background: transparent; color: #F3F6FC; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.pkm-prem-restore[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
 
 /* Fenêtres d'infos qui montent du bas (2026-11-08, porteur) : même mouvement que « Mon Pokédex » (dex.css). La fermeture
    glissée est dans sheet.js. */
@@ -5813,6 +5818,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=5bfe6a54"></script>
+<script src="app.js?v=48c7f4b2"></script>
 </body>
 </html>

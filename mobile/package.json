@@ -1,13 +1,16 @@
 {
   "name": "dropicards-mobile",
   "private": true,
-  "description": "App Dropicards pour Google Play (et plus tard l'App Store) : coquille Capacitor qui ouvre dropicards.fr. Voir README.md.",
+  "description": "App Dropicards pour Google Play et l'App Store : coquille Capacitor qui ouvre dropicards.fr. Voir README.md.",
   "scripts": {
-    "sync": "cap sync android"
+    "sync": "cap sync android",
+    "sync:ios": "cap sync ios"
   },
   "dependencies": {
     "@capacitor/android": "8.6.0",
-    "@capacitor/core": "8.6.0"
+    "@capacitor/core": "8.6.0",
+    "@capacitor/ios": "8.6.0",
+    "@capgo/native-purchases": "8.11.2"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.0"

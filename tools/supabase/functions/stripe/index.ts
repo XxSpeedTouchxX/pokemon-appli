@@ -28,12 +28,13 @@
 const STRIPE_API = 'https://api.stripe.com/v1';
 const LOOKUP: Record<string, string> = { month: 'dropicards_premium_month', quarter: 'dropicards_premium_quarter', semester: 'dropicards_premium_semester', year: 'dropicards_premium_year' };
 const PRICE_ENV: Record<string, string> = { month: 'STRIPE_PRICE_MONTH', quarter: 'STRIPE_PRICE_QUARTER', semester: 'STRIPE_PRICE_SEMESTER', year: 'STRIPE_PRICE_YEAR' };
-// Prix du DropiPass affichés dans l'app (tools/web/premium.js, porteur 2026-11-10), en centimes, et leur rythme.
+// Prix du DropiPass affichés dans l'app (tools/web/premium.js ; 9,99, 24,99, 39,99 et 69,99 € depuis le 2026-12-04, porteur :
+// mêmes prix que l'App Store), en centimes, et leur rythme.
 export const PLANS: Record<string, { cents: number, interval: string, count: number, name: string }> = {
-  month: { cents: 990, interval: 'month', count: 1, name: 'DropiPass · formule mensuelle' },
-  quarter: { cents: 2490, interval: 'month', count: 3, name: 'DropiPass · formule trimestrielle' },
-  semester: { cents: 3990, interval: 'month', count: 6, name: 'DropiPass · formule semestrielle' },
-  year: { cents: 6990, interval: 'year', count: 1, name: 'DropiPass · formule annuelle' }
+  month: { cents: 999, interval: 'month', count: 1, name: 'DropiPass · formule mensuelle' },
+  quarter: { cents: 2499, interval: 'month', count: 3, name: 'DropiPass · formule trimestrielle' },
+  semester: { cents: 3999, interval: 'month', count: 6, name: 'DropiPass · formule semestrielle' },
+  year: { cents: 6999, interval: 'year', count: 1, name: 'DropiPass · formule annuelle' }
 };
 const PA_PACK = /^pa_[0-9]{1,6}$/;
 const TOLERANCE_S = 300;
@@ -127,7 +128,7 @@ export function makeHandler(env, fetchImpl = fetch) {
   }
   async function premiumSub(uid) {
     const k = E('SUPABASE_SERVICE_ROLE_KEY');
-    const res = await fetchImpl(SB + '/rest/v1/premium?select=status,stripe_subscription&user_id=eq.' + encodeURIComponent(uid), { headers: { apikey: k, Authorization: 'Bearer ' + k } });
+    const res = await fetchImpl(SB + '/rest/v1/premium?select=*&user_id=eq.' + encodeURIComponent(uid), { headers: { apikey: k, Authorization: 'Bearer ' + k } });
     const rows = res.ok ? await res.json() : [];
     return rows && rows[0] || null;
   }
@@ -274,6 +275,8 @@ export function makeHandler(env, fetchImpl = fetch) {
     const u = await userOf(req);
     if (!u) return fail(401, 'Connecte-toi à ton compte Dropicards.');
     const row = await premiumSub(u.id);
+    // Abonnement pris dans l'app iPhone (store « apple », 048) : seul le joueur peut l'arrêter chez Apple ; rien à faire ici.
+    if (row && row.store === 'apple') return json(200, { ok: true, canceled: false, apple: true });
     const live = row && row.stripe_subscription && ['active', 'trialing', 'past_due', 'unpaid', 'paused', 'incomplete'].includes(row.status);
     if (!live) return json(200, { ok: true, canceled: false });
     await stripe('DELETE', '/subscriptions/' + encodeURIComponent(row.stripe_subscription), null, 'dropicards-cancel-' + row.stripe_subscription);
