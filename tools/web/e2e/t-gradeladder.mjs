@@ -20,6 +20,9 @@ ok('grades au-dessus : « À venir »', lad.filter(l => l[1] === 'À venir').len
 await page.evaluate(() => window.__pkm.push('tiers')); await page.waitForTimeout(800);
 const txt = await page.locator('main').innerText().catch(() => '');
 ok('écran « Information sur les grades » : 3 « Atteint » et 1 « En cours »', (txt.match(/Atteint/g) || []).length === 3 && (txt.match(/En cours/g) || []).length === 1);
+// Couleurs (2026-12-04, porteur) : « En cours · N % » en jaune orangé, « Atteint » en vert.
+const cols = await page.evaluate(() => { const f = re => { const e = [...document.querySelectorAll('main *')].find(x => x.childElementCount === 0 && re.test(x.textContent.trim())); return e ? getComputedStyle(e).color : ''; }; return { cur: f(/^En cours · \d+ %$/), done: f(/^Atteint$/) }; });
+ok('« En cours » en jaune orangé (' + cols.cur + '), « Atteint » en vert (' + cols.done + ')', cols.cur === 'rgb(245, 177, 76)' && cols.done === 'rgb(61, 220, 132)');
 
 // Pré-gradation verrouillée (sans DropiPass) : texte en phrases, pas de « : » en début de ligne.
 await page.evaluate(() => window.__pkm.pgOpen()); await page.waitForTimeout(900);

@@ -314,7 +314,7 @@
       // 14 %" ») : le grade actuel et ceux d'avant sont « Atteint » ; le grade suivant est « En cours » avec le pourcentage
       // déjà fait pour l'obtenir ; les autres « À venir ».
       const st = i <= tr.i ? { state: 'Atteint', stateColor: '#3DDC84', op: '1', bg: i === tr.i ? 'rgba(61, 220, 132, 0.08)' : 'transparent' }
-        : i === tr.i + 1 ? { state: 'En cours · ' + Math.floor(tr.pct) + ' %', stateColor: t ? t.color : '#A8B6FF', op: '1', bg: 'rgba(168, 182, 255, 0.08)' }
+        : i === tr.i + 1 ? { state: 'En cours · ' + Math.floor(tr.pct) + ' %', stateColor: '#F5B14C', op: '1', bg: 'rgba(245, 177, 76, 0.08)' }
         : { state: 'À venir', stateColor: '#7D8BA8', op: '0.6', bg: 'transparent' };
       return Object.assign(ld, st, { min: t ? t.cond : ld.min, open: () => this.push('grade', { gradeIx: i }), aria: 'Voir le grade ' + ld.name + ' et ses avantages' + ' (' + st.state + ')' });
     });
