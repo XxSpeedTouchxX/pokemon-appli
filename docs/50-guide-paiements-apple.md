@@ -57,12 +57,21 @@
 
 1. App Store Connect › **Utilisateurs et accès** › **Intégrations** › **Achat intégré** › **Générer une clé d'achat intégré** (nom : « Serveur Dropicards »). Télécharge le fichier `.p8` (**une seule fois possible** : garde-le dans ton gestionnaire de mots de passe).
 2. Note l'**ID de la clé** (10 caractères) et l'**ID de l'émetteur** (affiché en haut de la page, forme `xxxxxxxx-xxxx-…`).
-3. Coolify › ton service Supabase › **Environment Variables**, ajoute :
+3. Coolify › projet de **Supabase** › **Edit Compose File**. Dans le bloc `supabase-edge-functions:`, sous la ligne `- STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}` (ajoutée pour Stripe, `docs/28` § 5), ajoute ces trois lignes, alignées exactement comme celle du dessus (mêmes espaces avant le tiret) :
+
+```yaml
+      - APPLE_ISSUER_ID=${APPLE_ISSUER_ID}
+      - APPLE_KEY_ID=${APPLE_KEY_ID}
+      - APPLE_PRIVATE_KEY=${APPLE_PRIVATE_KEY}
+```
+
+   Enregistre.
+4. Onglet **Environment Variables** : trois nouvelles lignes apparaissent. Remplis-les :
    - `APPLE_ISSUER_ID` = l'ID de l'émetteur ;
    - `APPLE_KEY_ID` = l'ID de la clé ;
-   - `APPLE_PRIVATE_KEY` = tout le contenu du fichier `.p8` (avec les lignes `-----BEGIN PRIVATE KEY-----` et `-----END PRIVATE KEY-----`).
-   Ne colle **jamais** ces valeurs dans une conversation ni dans le dépôt.
-4. **Redeploy** le service, puis relance la ligne `install-apple.sh` de l'étape 1.
+   - `APPLE_PRIVATE_KEY` = le contenu du fichier `.p8`. Le plus sûr : seulement la longue suite de lettres **entre** `-----BEGIN PRIVATE KEY-----` et `-----END PRIVATE KEY-----`, sur une seule ligne (la fonction accepte aussi le fichier entier).
+   Enregistre. Ne colle **jamais** ces valeurs dans une conversation ni dans le dépôt.
+5. **Restart** du service Supabase (les comptes Dropicards sont coupés environ une minute), puis relance la ligne `install-apple.sh` de l'étape 1 : les 3 lignes doivent dire « OK ».
 
 ### Étape 5 — Messages d'Apple vers le serveur (5 min)
 
