@@ -22,13 +22,16 @@ const add = async graded => {
   await page.locator(SH + ' button:has-text("Ajouter à ma collection"), ' + SH + ' button:has-text("Ajouter un exemplaire")').last().click(); await page.waitForTimeout(500);
   if (graded) {
     gain = await page.evaluate(() => window.__pkm.fiBinderVal(window.__pkm.st(), false)) - vBefore; // 2026-12-04 (porteur) : après l'ajout d'une carte gradée, la fiche montre la valeur gradée, plus la cote Near Mint.
-    await page.evaluate(() => { const e = document.querySelector('.pkm-afx'); if (e) e.remove(); });
+    // 2026-12-04 (porteur) : l'ajout d'une carte gradée joue l'étui de gradation, pas l'envol dans le classeur.
+    slab = await page.evaluate(() => { const e = document.querySelector('.pkm-slfx'); return e ? { t: e.querySelector('.pkm-slfx-title').textContent, v: e.querySelector('.pkm-slfx-val') ? e.querySelector('.pkm-slfx-val').textContent : '', n: (e.querySelector('.pkm-slfx-note') || {}).textContent || '', afx: !!document.querySelector('.pkm-afx') } : null; });
+    await page.waitForTimeout(400); await page.screenshot({ path: shot('graded-add-slab.png') });
+    await page.evaluate(() => { const e = document.querySelector('.pkm-slfx'); if (e) e.remove(); });
     afterAdd = N(await page.locator('section.pkm-fi .pkm-fi-price').first().innerText().catch(() => ''));
   }
   await page.locator('section.pkm-fi button[aria-label="Fermer"]').click(); await page.waitForTimeout(700); // la fiche redescend d'abord (sheet.js)
 };
 const SH = 'section[aria-label="Saisie"]';
-let afterAdd = '', gain = 0;
+let afterAdd = '', gain = 0, slab = null;
 await add(null);
 let nm = 0, psa = 0, coteNM = 0;
 await add(async SH => {
@@ -52,6 +55,7 @@ await add(async SH => {
   ok('note d’estimation : « ' + N(await page.locator(SH + ' .pkm-gr-note').innerText()).slice(0, 70) + '… »', /PSA 10 : environ/.test(await page.locator(SH + ' .pkm-gr-note').innerText()));
   await page.screenshot({ path: shot('graded-add.png') });
 });
+ok('ajout gradé : étui de gradation « ' + (slab && slab.t) + ' » · ' + (slab && slab.v) + ' · ' + (slab && slab.n) + ', sans envol dans le classeur', !!slab && /Carte gradée · PSA 10/.test(slab.t) && /→/.test(slab.v) && /Ajoutée à Mes cartes/.test(slab.n) && !slab.afx);
 ok('classeur : +' + gain.toFixed(2) + ' € pour le PSA 10 (valeur gradée, pas la cote Near Mint)', Math.abs(gain - coteNM * 2.5) < 0.05);
 ok('fiche après l’ajout gradé : « ' + afterAdd + ' » (valeur PSA 10, plus la cote Near Mint)', /Selon la note/.test(afterAdd) && Math.abs(num(afterAdd.split('Selon')[0]) - Math.round(coteNM * 2.5 * 100) / 100) < 0.02);
 const line = await page.evaluate(() => window.__pkm.st().purchases.slice(-1)[0].lines[0]);

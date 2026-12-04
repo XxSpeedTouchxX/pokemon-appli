@@ -120,8 +120,21 @@
   const gradeBaseSaveBuy = gradeProto.saveBuy;
   gradeProto.saveBuy = function () {
     const s = this.st(), f = s.f || {}, gr = f.grOn && gradeOf(f.gr) ? f.gr : '', prev = s.purchases;
-    const r = gradeBaseSaveBuy.call(this), s2 = this.st();
-    if (gr && s2.purchases !== prev && s2.fiId === f.pid) this.setState({ fiFrom: 'binder', fiGrSel: gr });
+    // Carte gradée ajoutée (2026-12-04, porteur : « dès que l'utilisateur dit qu'elle a été gradée et rentre la note, cette
+    // animation prend effet ») : l'étui de gradation remplace l'envol dans le classeur.
+    if (gr) this.__noAfx = true;
+    let r;
+    try { r = gradeBaseSaveBuy.call(this); } finally { this.__noAfx = false; }
+    const s2 = this.st();
+    if (gr && s2.purchases !== prev) {
+      if (s2.fiId === f.pid) this.setState({ fiFrom: 'binder', fiGrSel: gr });
+      const p = this.catalog().find(q => q.id === f.pid), G = gradeOf(gr);
+      if (p && G) {
+        const raw = this.rawVal(p, s.valuation) || 0, on = this.valOn(), rec = (s2.purchases || []).slice(-1)[0], ln = (rec && rec.lines || []).find(x => x.pid === f.pid) || {};
+        const lang = ln.lang || f.lang || 'FR', cond = ln.cond || copyDef(p);
+        this.gradeSlabFx(p, G, raw ? raw * (on ? valCoefG(lang, cond, '') : 1) : 0, raw ? raw * (on ? valCoefG(lang, cond, G.key) : 1) : 0, false, 'Ajoutée à Mes cartes');
+      }
+    }
     return r;
   };
 
@@ -129,7 +142,7 @@
   // de l'entreprise et la note s'impriment, un reflet passe sur le plastique, puis l'ancienne et la nouvelle valeur. 3,6 s ;
   // un appui la ferme ; animations réduites : simple apparition.
   const GRADE_SLAB_MS = 3600;
-  gradeProto.gradeSlabFx = function (p, G, before, after, change) {
+  gradeProto.gradeSlabFx = function (p, G, before, after, change, note) {
     if (typeof document === 'undefined' || !p || !G) return;
     const old = document.querySelector('.pkm-slfx');
     if (old) old.remove();
@@ -148,7 +161,8 @@
       + '<span class="pkm-slfx-grade pkm-fg-' + G.tone + '"><b>' + esc(G.g) + '</b>' + (G.lab ? '<small>' + esc(G.lab) + '</small>' : '') + '</span></div><i class="pkm-slfx-shine"></i></div>'
       + '<div class="pkm-slfx-flash"></div></div>'
       + '<p class="pkm-slfx-title">' + (change ? 'Nouvelle note · ' : 'Carte gradée · ') + esc(gradeName(G)) + '</p>'
-      + (before && after ? '<p class="pkm-slfx-val"><s>' + money(before) + '</s><span>→</span><b>' + money(after) + '</b></p>' : '');
+      + (before && after ? '<p class="pkm-slfx-val"><s>' + money(before) + '</s><span>→</span><b>' + money(after) + '</b></p>' : '')
+      + (note ? '<p class="pkm-slfx-note">' + esc(note) + '</p>' : '');
     const ci = el.querySelector('.pkm-slfx-card img');
     if (ci) { ci.onerror = () => { if (l.fallback && ci.src !== l.fallback) ci.src = l.fallback; else ci.style.visibility = 'hidden'; }; ci.src = img; }
     el.querySelector('.pkm-slfx-logo').src = G.mark;

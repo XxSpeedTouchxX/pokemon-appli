@@ -149,7 +149,7 @@
   // arrivent très rapidement dans le classeur, pareil pour 12 ») : { items: [cartes], cols } ; toutes les cartes de la page
   // apparaissent en grille (3 × 3 ou 4 × 3), puis plongent l'une après l'autre (55 ms d'écart) dans le classeur.
   fiProto.addFx = function (p, before, after, out, undo, many) {
-    if (typeof document === 'undefined' || !p) return;
+    if (typeof document === 'undefined' || !p || (this.__noAfx && !out)) return; // carte gradée : l'étui la remplace (graded.js)
     const list = many && many.items && many.items.length > 1 ? many.items.slice(0, 12) : null;
     const host = document.getElementById('app') || document.body, old = document.querySelector('.pkm-afx');
     if (old) old.remove();

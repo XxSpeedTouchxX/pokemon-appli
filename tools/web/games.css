@@ -2242,3 +2242,5 @@ html, body { touch-action: pan-x pan-y; }
   .pkm-slfx-stage, .pkm-slfx-card, .pkm-slfx-front, .pkm-slfx-label, .pkm-slfx-title, .pkm-slfx-val { animation: none; }
   .pkm-slfx-shine, .pkm-slfx-flash { display: none; }
 }
+.pkm-slfx-note { position: relative; margin: 6px 0 0; font-size: 13px; font-weight: 700; color: #9FE3B0; animation: pkmSlTxt 0.4s ease-out 1.65s both; }
+@media (prefers-reduced-motion: reduce) { .pkm-slfx-note { animation: none; } }

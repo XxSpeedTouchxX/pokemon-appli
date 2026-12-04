@@ -2522,6 +2522,8 @@ html, body { touch-action: pan-x pan-y; }
   .pkm-slfx-stage, .pkm-slfx-card, .pkm-slfx-front, .pkm-slfx-label, .pkm-slfx-title, .pkm-slfx-val { animation: none; }
   .pkm-slfx-shine, .pkm-slfx-flash { display: none; }
 }
+.pkm-slfx-note { position: relative; margin: 6px 0 0; font-size: 13px; font-weight: 700; color: #9FE3B0; animation: pkmSlTxt 0.4s ease-out 1.65s both; }
+@media (prefers-reduced-motion: reduce) { .pkm-slfx-note { animation: none; } }
 
 /* Pokédex (2026-10-28, demande du porteur) : l'ancien jeu « Évolution » de l'onglet Jeux. En tête, le Pokédex rouge
    dessiné (web/img/brand/pokedex.svg, gemme des PK sur l'objectif) : le Pokémon du moment sur l'écran de gauche, le solde
@@ -5764,6 +5766,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=0b54e066"></script>
+<script src="app.js?v=1ad30f7f"></script>
 </body>
 </html>
