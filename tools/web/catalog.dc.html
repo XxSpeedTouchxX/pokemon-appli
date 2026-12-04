@@ -1370,7 +1370,7 @@
 <section aria-label="PK shop" class="pkm-rules-card">
 <h3><span class="pkm-rules-ico" aria-hidden="true">🛍️</span>PK shop</h3>
 <div class="pkm-rules-shop"><sc-for list="{{ legal.pk.shop }}" as="lrp" hint-placeholder-count="3"><div><sc-if value="{{ lrp.isTicket }}" hint-placeholder-val="{{ false }}"><span class="pkm-rules-tkbox" aria-hidden="true"><span class="{{ lrp.ticketCls }}"><span class="pkm-shop-ticket-in">{{ lrp.tag }}</span></span></span></sc-if><sc-if value="{{ lrp.notTicket }}" hint-placeholder-val="{{ true }}"><img src="{{ lrp.img }}" alt="" width="44" height="44"></sc-if><sc-if value="{{ lrp.isBox }}" hint-placeholder-val="{{ false }}"><span class="pkm-rules-box" aria-hidden="true"><img src="{{ lrp.boxBase }}" alt=""><img src="{{ lrp.boxLid }}" alt=""></span></sc-if><span><b>{{ lrp.name }}</b><em>{{ lrp.grade }}</em></span><strong class="pkm-rules-price" aria-label="{{ lrp.price }}"><span aria-hidden="true">{{ lrp.priceNum }}</span><sc-if value="{{ lrp.hasIco }}" hint-placeholder-val="{{ true }}"><img src="{{ lrp.priceIco }}" alt="" width="20" height="20" class="pkm-rules-cur"></sc-if></strong></div></sc-for></div>
-<p class="pkm-rules-note">Le tirage au sort suivra un règlement publié avant le tirage. L’envoi des lots demandera un compte et une adresse.</p>
+<p class="pkm-rules-note pkm-rules-draw">Le tirage au sort suivra un règlement publié avant le tirage. L’envoi des lots demandera un compte et une adresse.</p>
 </section>
 </div>
 </sc-if>

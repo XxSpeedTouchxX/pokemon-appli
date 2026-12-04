@@ -21,6 +21,7 @@
 
 - **Comment ça marche** (sans jargon) : tu achètes dans l'app → Apple encaisse → l'app envoie le **numéro de l'achat** au serveur Dropicards → le serveur **redemande cet achat à Apple** (jamais confiance dans l'app) → il ouvre le DropiPass ou ajoute les PA → l'app dit à Apple « c'est livré ». Si le téléphone coupe au mauvais moment, l'achat revient tout seul à l'ouverture suivante, et le serveur ne crédite **jamais deux fois**. Apple prévient aussi le serveur tout seul (renouvellement, arrêt, remboursement : les PA d'un achat remboursé sont retirés, dans la limite du solde).
 - **Dans l'app** : prix lus chez Apple, « Restaurer mes achats », « Gérer mon abonnement » (page des abonnements d'Apple), liens CGV, conditions d'utilisation et confidentialité, texte du renouvellement automatique, case « J'ai 18 ans ou plus » avant une recharge de PA.
+- **Pas de tirage au sort dans l'app iPhone** (porteur, 2026-12-04) : tickets Bronze, Argent et Or, leur fiche et leurs règles retirés de l'app iPhone ; achats directs du PK shop gardés ; site inchangé.
 - **Achats toujours réservés aux admins** tant que `NOBUY_ON` (`tools/web/store.js`) est vrai, comme sur le site.
 - **Fichiers** : serveur `tools/supabase/048_paiements_apple.sql` (33 tests), fonction `tools/supabase/functions/apple/` (27 tests), app `tools/web/iap.js` (test `t-iap.mjs`, 28 vérifications), projet iPhone `mobile/ios/` (module `@capgo/native-purchases` 8.11.2), essai local `mobile/ios/Dropicards.storekit`, fabrication `codemagic.yaml`.
 - **L'historique Stripe n'est pas effacé** : tout reste dans la base (comptabilité, 10 ans).
@@ -73,23 +74,30 @@
    Enregistre. Ne colle **jamais** ces valeurs dans une conversation ni dans le dépôt.
 5. **Restart** du service Supabase (les comptes Dropicards sont coupés environ une minute), puis relance la ligne `install-apple.sh` de l'étape 1 : les 3 lignes doivent dire « OK ».
 
-### Étape 5 — Messages d'Apple vers le serveur (5 min)
+### Étape 5 — Messages d'Apple vers le serveur (5 min) — faite le 2026-12-04
 
-App Store Connect › ton app › **Informations sur l'app** › **Notifications de serveur App Store** :
-- **URL de production** : `https://api.dropicards.fr/functions/v1/apple/notifications`
-- **URL de la sandbox** : la même ;
-- version : **Version 2**.
+App Store Connect › ton app › **Informations sur l'app** › **Notifications de serveur App Store** : URL de production et URL de la sandbox = `https://api.dropicards.fr/functions/v1/apple/notifications`, version 2.
 
-Bouton « Demander une notification de test » : le serveur répond « reçu » (visible dans Studio, table `apple_notifications`).
+App Store Connect n'a pas de bouton de test. Pour vérifier que le serveur reçoit bien les messages d'Apple :
+1. Coolify › **Terminal** › « localhost » › **Connect**. Mets d'abord la fonction à jour (elle sait maintenant demander un test) :
+   `curl -fsSL https://raw.githubusercontent.com/XxSpeedTouchxX/pokemon-appli/claude/pokemon-app-mockup-1mxt7p/tools/supabase/functions/install-apple.sh | bash`
+2. Puis demande le test :
+   `curl -fsSL https://raw.githubusercontent.com/XxSpeedTouchxX/pokemon-appli/claude/pokemon-app-mockup-1mxt7p/tools/supabase/functions/test-apple.sh | bash`
+3. Attendu, après une dizaine de secondes : `OK : Production : notification de test reçue…` et `OK : Sandbox : notification de test reçue…`. Dans Studio, la table `apple_notifications` a une ligne `TEST` par environnement.
 
 ### Étape 6 — Fabriquer l'app avec Codemagic (30 min la première fois)
 
-Pas besoin de Mac : Codemagic fabrique l'app dans le cloud et l'envoie sur TestFlight.
+Pas besoin de Mac : Codemagic fabrique l'app dans le cloud et l'envoie sur TestFlight. Codemagic crée lui-même le certificat de distribution et le profil App Store chez Apple.
 
-1. **codemagic.io** › connexion avec GitHub › ajoute le dépôt `pokemon-appli`.
-2. Codemagic › **Teams** › **Integrations** › **Developer Portal** › **Connect** : crée dans App Store Connect › Utilisateurs et accès › Intégrations › **App Store Connect API** une clé de rôle **App Manager**, et donne-la à Codemagic sous le nom **`Dropicards ASC`** (nom exact attendu par `codemagic.yaml`).
-3. Dans `codemagic.yaml` (à la racine du dépôt), remplace `0000000000` par l'identifiant Apple de l'étape 3 (ou demande-le à Claude).
-4. Codemagic › **Start new build** › branche `claude/pokemon-app-mockup-1mxt7p` › workflow **App iPhone (TestFlight)**. Environ 15 min. L'app arrive dans **TestFlight**.
+1. **Clé pour Codemagic** : App Store Connect › **Utilisateurs et accès** › **Intégrations** › **App Store Connect API** › onglet **Équipe** › **+** : nom « Codemagic », accès **Admin**. Télécharge le fichier `AuthKey_….p8` (une seule fois possible ; garde-le). Note l'**ID de la clé** et l'**ID de l'émetteur**. (Ce n'est pas la clé d'achat intégré de l'étape 4.)
+2. **codemagic.io** › connexion avec GitHub › **Add application** › dépôt `pokemon-appli` › type **Other** (fichier `codemagic.yaml`).
+3. Codemagic › **Team settings** › **Team integrations** › **Developer Portal** › **Manage keys** › **Add key** : nom exact **`Dropicards ASC`**, ID de l'émetteur, ID de la clé, fichier `.p8` › **Save**.
+4. **Clé du certificat** : Coolify › Terminal › colle
+   `ssh-keygen -t rsa -b 2048 -m PEM -f /root/dropicards_ios_cert_key -q -N "" && cat /root/dropicards_ios_cert_key`
+   Le terminal affiche un bloc de `-----BEGIN RSA PRIVATE KEY-----` à `-----END RSA PRIVATE KEY-----`. Copie tout ce bloc. (Le fichier reste sur le serveur : c'est ta copie de sauvegarde.)
+5. Codemagic › ton application › **Environment variables** : nom **`CERTIFICATE_PRIVATE_KEY`**, valeur = le bloc copié, groupe **`code-signing`** (à créer), case **Secret** cochée › **Add**. Ne colle jamais ce bloc ailleurs.
+6. **Start new build** › branche `claude/pokemon-app-mockup-1mxt7p` › workflow **App iPhone (TestFlight)**. Environ 15 à 20 min. Si la fabrication échoue, envoie à Claude la capture de l'étape en rouge (elle ne montre aucune clé).
+7. L'app arrive dans App Store Connect › **TestFlight** (Apple la traite encore 10 à 30 min). Ajoute-toi en **testeur interne** et installe l'app **TestFlight** sur ton iPhone.
 
 ### Étape 7 — Essayer sans payer (Sandbox, 20 min)
 

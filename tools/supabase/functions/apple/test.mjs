@@ -53,6 +53,9 @@ async function fakeFetch(url, init = {}) {
       if (!s) return reply(404, {});
       return reply(200, { data: [{ subscriptionGroupIdentifier: 'g', lastTransactions: [{ originalTransactionId: m[1], status: s.status, signedTransactionInfo: fakeJws(S.tx[env][s.last]), signedRenewalInfo: fakeJws(s.renewal) }] }] });
     }
+    if (u.pathname === '/inApps/v1/notifications/test' && init.method === 'POST') return reply(200, { testNotificationToken: env + '-tok' });
+    m = u.pathname.match(/^\/inApps\/v1\/notifications\/test\/(.+)$/);
+    if (m) return reply(200, { signedPayload: 'x', sendAttempts: [{ attemptDate: now, sendAttemptResult: 'SUCCESS' }] });
     return reply(404, {});
   }
   if (u.pathname === '/auth/v1/user') { const t = String(h.Authorization || '').replace(/^Bearer /, ''); return tokens[t] ? reply(200, tokens[t]) : reply(401, {}); }
@@ -65,7 +68,7 @@ async function fakeFetch(url, init = {}) {
   }
   return reply(404, {});
 }
-const ENV = { APPLE_ISSUER_ID: 'iss-test', APPLE_KEY_ID: 'KEY123', APPLE_PRIVATE_KEY: PEM.replace(/\n/g, '\\n'), SUPABASE_URL: 'http://kong:8000', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service-key' };
+const ENV = { APPLE_ISSUER_ID: 'iss-test', APPLE_KEY_ID: 'KEY123', APPLE_PRIVATE_KEY: PEM.replace(/\n/g, '\\n'), SUPABASE_URL: 'http://kong:8000', SUPABASE_ANON_KEY: 'anon', SUPABASE_SERVICE_ROLE_KEY: 'service-key', APPLE_TEST_WAIT_MS: '10' };
 const handle = makeHandler(k => ENV[k], fakeFetch);
 const call = async (route, body, tok) => {
   const r = await handle(new Request('https://api.dropicards.fr/functions/v1/apple/' + route, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}), body: JSON.stringify(body) }));
@@ -152,6 +155,13 @@ ok('REFUND reçu deux fois : repris une seule fois', pa(B) === before + 3000);
 await call('notifications', { signedPayload: fakeJws({ notificationType: 'REFUND', notificationUUID: randomUUID(), data: { environment: 'Production', signedTransactionInfo: fakeJws(Object.assign({}, S.tx.Production[T(10)], { revocationDate: now })) } }) });
 ok('REFUND forgé sur un achat non remboursé : rien repris', pa(B) === before + 3000);
 ok('jeton de l’API toujours valide (aucun refus 401)', S.badToken === 0);
+// Notification de test (2026-12-04) : réservée à la clé service_role ; production et Sandbox ; état « SUCCESS » relu.
+ok('notification de test sans la clé du serveur : refusée (401)', (await call('test', {}, 'tok-a')).status === 401);
+r = await call('test', {}, 'service-key');
+ok('notification de test : demandée en production et Sandbox, envoi « SUCCESS » (' + JSON.stringify(r.j) + ')', r.status === 200 && r.j.Production && r.j.Production.envoi === 'SUCCESS' && r.j.Sandbox && r.j.Sandbox.envoi === 'SUCCESS'
+  && S.calls.includes('Production /inApps/v1/notifications/test') && S.calls.includes('Sandbox /inApps/v1/notifications/test/Sandbox-tok'));
+r = await call('notifications', { signedPayload: fakeJws({ notificationType: 'TEST', notificationUUID: randomUUID(), data: { bundleId: 'fr.dropicards.app', environment: 'Sandbox' } }) });
+ok('notification TEST d’Apple : reçue et notée au journal', r.status === 200 && out(sql("select count(*)::text from public.apple_notifications where type = 'TEST'")) !== '0');
 ok('lecture d’un JWS', jwsPayload(fakeJws({ a: 1 })).a === 1 && jwsPayload('x') === null);
 
 console.log(res.join('\n'));

@@ -1,7 +1,9 @@
-# Fabrication de l'app iPhone de Dropicards (2026-12-04, guide docs/50-guide-paiements-apple.md).
+# Fabrication de l'app iPhone de Dropicards (2026-12-04, guide docs/50-guide-paiements-apple.md, étape 6).
 # Codemagic (codemagic.io) fabrique l'app sur un Mac dans le cloud et l'envoie sur TestFlight : pas besoin d'un Mac.
-# Aucune clé dans ce fichier : la clé de l'API App Store Connect est gardée dans Codemagic (intégration
-# « App Store Connect », nom « Dropicards ASC »), et Codemagic crée lui-même le certificat et le profil de signature.
+# Aucune clé dans ce fichier :
+# - la clé de l'API App Store Connect est gardée dans Codemagic (intégration « Developer Portal », nom « Dropicards ASC ») ;
+# - la clé du certificat de distribution est la variable secrète CERTIFICATE_PRIVATE_KEY du groupe « code-signing ».
+# Avec elles, Codemagic crée lui-même le certificat de distribution et le profil App Store chez Apple (--create).
 workflows:
   ios-testflight:
     name: App iPhone (TestFlight)
@@ -11,30 +13,40 @@ workflows:
     integrations:
       app_store_connect: Dropicards ASC
     environment:
+      groups:
+        - code-signing
       node: 22
       xcode: latest
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: fr.dropicards.app
       vars:
+        BUNDLE_ID: fr.dropicards.app
+        APP_APPLE_ID: "6843051391" # App Store Connect › Informations sur l'app › Identifiant Apple
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
-        APP_STORE_APPLE_ID: "0000000000" # identifiant numérique de l'app (App Store Connect › Informations sur l'app), à remplacer
     scripts:
       - name: Dépendances
         script: npm ci --no-audit --no-fund
       - name: Projet iPhone à jour
         script: npx cap sync ios
-      - name: Signature
+      - name: Trousseau de signature
+        script: keychain initialize
+      - name: Certificat et profil App Store (créés chez Apple s'ils manquent)
+        script: app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+      - name: Certificat dans le trousseau
+        script: keychain add-certificates
+      - name: Signature du projet
         script: xcode-project use-profiles
-      - name: Numéro de version
+      - name: Numéro de fabrication (dernier sur TestFlight + 1 ; 1 pour la toute première)
         script: |
-          N=$(($(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID") + 1))
-          agvtool new-version -all "$N" || (cd ios/App && agvtool new-version -all "$N")
+          LAST=$(app-store-connect get-latest-testflight-build-number "$APP_APPLE_ID" 2>/dev/null || echo 0)
+          case "$LAST" in ''|*[!0-9]*) LAST=0 ;; esac
+          N=$((LAST + 1))
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $N;/" "$XCODE_PROJECT/project.pbxproj"
+          echo "Numéro de fabrication : $N"
       - name: Fabrication
         script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
     artifacts:
       - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
         auth: integration

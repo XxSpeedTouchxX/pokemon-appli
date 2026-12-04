@@ -22,3 +22,8 @@
 .pkm-nobuy .pkm-av-premgo,
 .pkm-nobuy-pa .pkm-shop-tabs,
 .pkm-nobuy-pa .pkm-pas { display: none !important; }
+
+/* App iPhone (iap.js, 2026-12-04) : pas de tirage au sort de lots physiques. */
+.pkm-store-ios .pkm-shop-tks,
+.pkm-store-ios .pkm-tks-wrap,
+.pkm-store-ios .pkm-rules-draw { display: none !important; }

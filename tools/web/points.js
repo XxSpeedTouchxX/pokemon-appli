@@ -110,7 +110,8 @@
             : 'Tous tes gains des jeux doublés pendant quelques jours : à gagner dans la boîte mystère (30 jours offerts au premier abonnement DropiPass).', '× 2')
         ],
         use: [
-          step('img/brand/pk.svg', 'Tickets du tirage', 'Un ticket Bronze, Argent ou Or pour le tirage au sort du mois, au PK shop.', range(shopT), () => self.ptsShop(), 'PK shop'),
+          // Pas de tirage dans l'app iPhone (iap.js, 2026-12-04).
+          ...(typeof storeIap !== 'undefined' && storeIap ? [] : [step('img/brand/pk.svg', 'Tickets du tirage', 'Un ticket Bronze, Argent ou Or pour le tirage au sort du mois, au PK shop.', range(shopT), () => self.ptsShop(), 'PK shop')]),
           step('img/brand/pk.svg', 'Achats directs', 'Booster, item rare ou ETB, en quantité limitée chaque mois.', range(shopB), () => self.ptsShop(), 'PK shop'),
           step('img/grades/grade-' + (t.i + 1) + '.svg', 'Monter en grade', 'Tes PK gagnés te font monter en grade : jeux plus fréquents, plus de scans, classeur plus grand. ' + nextTxt, '', () => self.ptsGo(() => self.push('grade', { gradeIx: t.i })), 'Mon grade')
         ],

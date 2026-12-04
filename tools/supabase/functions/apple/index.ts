@@ -198,6 +198,30 @@ export function makeHandler(env, fetchImpl = fetch) {
     return json(200, { received: true });
   }
 
+  // Notification de test (2026-12-04, porteur : App Store Connect n'a pas de bouton de test). Réservée au serveur :
+  // la clé « service_role » de Supabase est demandée (script tools/supabase/functions/test-apple.sh, terminal de Coolify).
+  // Apple envoie alors une notification « TEST » à l'adresse réglée pour chaque environnement ; l'état de l'envoi est relu
+  // quelques secondes plus tard (« SUCCESS » = le serveur l'a reçue).
+  async function testNotif(req) {
+    const k = E('SUPABASE_SERVICE_ROLE_KEY');
+    if (!k || (req.headers.get('authorization') || '') !== 'Bearer ' + k) return fail(401, 'Réservé au serveur.');
+    const out: Record<string, any> = {};
+    for (const ev of ENVS) {
+      const r = await fetchImpl(HOSTS[ev] + '/inApps/v1/notifications/test', { method: 'POST', headers: { Authorization: 'Bearer ' + await token() } });
+      if (r.status === 401) { tok = { v: '', at: 0 }; throw Object.assign(new Error('Clé Apple refusée : vérifie APPLE_ISSUER_ID, APPLE_KEY_ID et APPLE_PRIVATE_KEY.'), { status: 503 }); }
+      const j = await r.json().catch(() => ({}));
+      out[ev] = r.ok && j.testNotificationToken ? { token: String(j.testNotificationToken) } : { error: 'Apple a répondu ' + r.status };
+    }
+    await new Promise(res => setTimeout(res, Number(E('APPLE_TEST_WAIT_MS') || 6000)));
+    for (const ev of Object.keys(out)) {
+      if (!out[ev].token) continue;
+      const g = await apple('/inApps/v1/notifications/test/' + encodeURIComponent(out[ev].token), ev).catch(() => null);
+      const at = g && g.j && Array.isArray(g.j.sendAttempts) ? g.j.sendAttempts : [];
+      out[ev].envoi = at.length ? String(at[at.length - 1].sendAttemptResult || '') : 'pas encore envoyée';
+    }
+    return json(200, { ok: true, ...out });
+  }
+
   return async function handle(req) {
     const path = new URL(req.url).pathname.replace(/\/+$/, '');
     const route = path.slice(path.lastIndexOf('/') + 1);
@@ -206,6 +230,7 @@ export function makeHandler(env, fetchImpl = fetch) {
     try {
       if (route === 'verify') return await verify(req);
       if (route === 'notifications') return await notifications(req);
+      if (route === 'test') return await testNotif(req);
       return fail(404, 'Chemin inconnu');
     } catch (e) {
       console.error(route, e && e.message);

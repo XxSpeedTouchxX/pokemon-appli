@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-04 (suite 2) — Pas de tirage au sort sur iPhone, test des messages d'Apple, Codemagic
+
+- **Demande** (porteur) : étape 5 faite (URL des messages d'Apple ; pas de bouton de test chez Apple) ; app 6843051391 et 8 produits créés, contrat actif ; passer à Codemagic ; « dans la version iOS, désactive aussi les tirages au sort de lots physiques du PK shop ».
+- **Fait** : route `apple/test` (notification de test demandée à Apple en production et Sandbox, état de l'envoi relu ; réservée à la clé du serveur) et script `test-apple.sh` (terminal de Coolify) ; app iPhone sans tickets du tirage (rubrique, fiche, compteur, règles, « Mes points ») ; `codemagic.yaml` complet (signature automatique, numéro de fabrication) ; `docs/50` étapes 5 et 6. Tests : fonction `apple` 30, `t-iap` 32. Cache v349.
+- **Point d'attention** : les lots de « Ma ligue » (4ᵉ à 10ᵉ : tickets offerts « pour le tirage du PK shop ») restent affichés sur iPhone ; à revoir si Apple le demande.
+
 ## 2026-12-04 (suite) — Paiements Apple dans l'app iPhone (option A)
 
 - **Demande** (porteur, prompt « passer tous les paiements sur Apple (StoreKit), retirer Stripe ») ; plan présenté, réponse « A, oui et go » : Apple dans l'app iPhone, Stripe gardé sur le site ; prix du site alignés sur les paliers d'Apple.
