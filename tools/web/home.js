@@ -354,6 +354,46 @@
   const hvMoney = v => (v >= 10000 ? (Math.round(v / 100) / 10).toLocaleString('fr-FR') + '\u202fk€' : Math.round(v).toLocaleString('fr-FR') + '\u00a0€');
   const hvDate = (today, ago) => { const d = new Date(Date.parse(today) - ago * 86400000); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCFullYear()).slice(2); };
   let hvSaving = '';
+  // Lecture de la courbe au doigt (2026-12-04, porteur : « toucher le graphique n'importe où et avoir une valeur sur la
+  // courbe où l'utilisateur appuie ») : comme l'historique du prix d'une carte, un trait vertical, un point et une bulle
+  // « valeur · date » suivent le doigt et se calent sur le jour affiché le plus proche ; le défilement vertical reste
+  // possible (touch-action: pan-y) et la bulle s'efface 1,6 s après qu'on lève le doigt.
+  const hvScrub = { pts: [], el: null, timer: 0 };
+  const hvScrubAt = (box, clientX) => {
+    const pts = hvScrub.pts;
+    if (!pts.length) return;
+    const R = box.getBoundingClientRect(), fx = (clientX - R.left) / (R.width || 1);
+    let best = pts[0];
+    pts.forEach(q => { if (Math.abs(q.x - fx) < Math.abs(best.x - fx)) best = q; });
+    let el = box.querySelector('.pkm-fh-scrub');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'pkm-fh-scrub pkm-hv-scrub'; el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<i class="pkm-fh-cur"></i><i class="pkm-fh-cdot"></i><span class="pkm-fh-tip"><b></b><small></small></span>';
+      box.appendChild(el);
+    }
+    hvScrub.el = el;
+    const cur = el.querySelector('.pkm-fh-cur'), dot = el.querySelector('.pkm-fh-cdot'), tip = el.querySelector('.pkm-fh-tip');
+    const line = box.querySelector('.pkm-hv-line'), col = line ? line.style.stroke : '';
+    cur.style.left = (best.x * 100) + '%';
+    dot.style.left = (best.x * 100) + '%'; dot.style.top = (best.y * 100) + '%'; dot.style.background = col || '#FFD60A';
+    tip.querySelector('b').textContent = best.v; tip.querySelector('small').textContent = best.d;
+    el.classList.add('pkm-fh-on');
+    const w = tip.offsetWidth || 90, px = best.x * R.width;
+    tip.style.left = Math.max(0, Math.min(R.width - w, px - w / 2)) + 'px';
+    tip.style.top = Math.max(-40, best.y * R.height - 50) + 'px';
+  };
+  const hvScrubBind = box => {
+    if (!box || box.__hvScrub) return;
+    box.__hvScrub = true;
+    let down = false;
+    const hide = () => { if (hvScrub.el) hvScrub.el.classList.remove('pkm-fh-on'); };
+    box.addEventListener('pointerdown', e => { down = true; clearTimeout(hvScrub.timer); try { box.setPointerCapture(e.pointerId); } catch (er) { /* rien */ } hvScrubAt(box, e.clientX); });
+    box.addEventListener('pointermove', e => { if (down || e.pointerType === 'mouse') hvScrubAt(box, e.clientX); });
+    const up = e => { down = false; clearTimeout(hvScrub.timer); hvScrub.timer = setTimeout(hide, e && e.pointerType === 'mouse' ? 0 : 1600); };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    box.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') up(e); });
+  };
   proto.homeTrend = function (x, valueBig) {
     const s = x.s, range = HV_RANGES.some(r => r[0] === s.hvr) ? s.hvr : '30d', days = SEALED.doc && SEALED.doc.days;
     const n = HomeCore.span(range, s.purchases, TODAY), ago = HomeCore.samples(n);
@@ -383,6 +423,10 @@
       }, 0);
     }
     const T = HomeCore.ticks(Math.min(...V), Math.max(...V)), pl = HomeCore.plot(ago.map((a, i) => ({ ago: a, v: V[i] })), n, T, HV_W, HV_H);
+    // Points lus au doigt : x et y en fraction du cadre de la courbe, valeur et date du jour touché.
+    const lo = T[0], hi = T[T.length - 1];
+    hvScrub.pts = ago.map((a, i) => ({ x: 1 - a / n, y: 1 - (V[i] - lo) / (hi - lo || 1), v: x.mask(this.eur(V[i])),
+      d: a === 0 ? 'Aujourd’hui' : a === 1 ? 'Hier' : hvDate(TODAY, a) }));
     const d = V[V.length - 1] - V[0], pct = V[0] > 0 ? d / V[0] * 100 : 0, R = HV_RANGES.find(r => r[0] === range);
     const xl = range === '1d' ? [['hier', 0], ['aujourd’hui', 100]]
       : range === '7d' ? [['il y a 7 j', 0], ['il y a 3 j', 57.1], ['aujourd’hui', 100]]
@@ -437,6 +481,7 @@
   };
   // Appelé à chaque rendu : la courbe affichée change → glissement (après la mise à jour de la page, avant l'affichage).
   proto.homeTrendFx = function (hv) {
+    if (hv) queueMicrotask(() => hvScrubBind(document.querySelector('.pkm-hv-box')));
     if (!hv || !hv.line || hv.line === hvAnim.last) return;
     const to = hv.line;
     queueMicrotask(() => hvMorph(to));

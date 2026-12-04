@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-04 (suite 3) — Courbe de la valeur lue au doigt, vitrine au premier écran
+
+- **Demande** (porteur) : « dans la valeur de toute ma collection on puisse toucher le graphique n'importe où et avoir une valeur sur la courbe où l'utilisateur appuie » ; premier écran : « Participe à des concours… » → « Ajoute tes cartes dans ta vitrine pour les échanger ou les vendre à d'autres dresseurs » avec le logo.
+- **Fait** : bulle « valeur · date » au jour le plus proche du doigt, point posé sur la courbe, trait vertical, effacée 1,6 s après ; défilement vertical gardé ; ligne vitrine avec le petit magasin ; test `t-homescrub.mjs` ; cache v354.
+
 ## 2026-12-04 (suite 2) — Pas de tirage au sort sur iPhone, test des messages d'Apple, Codemagic
 
 - **Demande** (porteur) : étape 5 faite (URL des messages d'Apple ; pas de bouton de test chez Apple) ; app 6843051391 et 8 produits créés, contrat actif ; passer à Codemagic ; « dans la version iOS, désactive aussi les tirages au sort de lots physiques du PK shop ».
