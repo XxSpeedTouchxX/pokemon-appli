@@ -1,6 +1,6 @@
 {"v":1,"note":"Contrôle des données publiées (tools/check_data.py) : une source par ligne.",
 
-"cards":{"checked":"2026-12-03T04:35:16Z","ok":true,"upstream":"2026-12-02","count":21545,"previous":21538,"delta":7,"warnings":[],"errors":[],"details":{"cardsCm":21156,"cardsPriced":21396,"cardsEn":1211,"imgNone":55,"cardsDoubt":1974,"sets":209}},
+"cards":{"checked":"2026-12-04T05:45:05Z","ok":true,"upstream":"2026-12-03","count":21545,"previous":21545,"delta":0,"warnings":[],"errors":[],"details":{"cardsCm":21156,"cardsPriced":21396,"cardsEn":1211,"imgNone":55,"cardsDoubt":1974,"sets":209}},
 
 "sealed":{"checked":"2026-12-04T05:11:50Z","ok":true,"upstream":"2026-12-02T02:40:58+0100","count":96,"previous":96,"delta":0,"warnings":["prix du 2026-12-02 : guide Cardmarket non renouvelé depuis 52 h"],"errors":[],"details":{"priced":85,"pricedBefore":85,"days":31}},
 
