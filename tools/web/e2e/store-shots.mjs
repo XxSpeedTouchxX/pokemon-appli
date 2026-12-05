@@ -44,8 +44,8 @@ const CAM = ROOT + 'tools/web/e2e/out/store-cam.mjpeg';
   await b.close();
 }
 process.env.E2E_GRADE = '3';
-const browser = await launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + CAM] });
-const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, locale: 'fr-FR', permissions: ['camera'], isMobile: true, hasTouch: true });
+const browser = await launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + CAM] });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, locale: 'fr-FR', permissions: ['camera', 'geolocation'], geolocation: { latitude: 49.2583, longitude: 4.0317 }, isMobile: true, hasTouch: true });
 await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|pokemontcg/, r => r.abort());
 await withDemoCards(ctx);
 await ctx.route(FAKE + '/**', fake);
@@ -80,9 +80,16 @@ await snap('1-accueil.png');
 // 2. Collection : Mon classeur.
 await page.evaluate(() => { const t = [...document.querySelectorAll('section[aria-label="Mon classeur"] *')].find(e => e.children.length === 0 && /^Valeur de mes cartes$/.test(e.textContent.trim())); if (t) { t.scrollIntoView({ block: 'start' }); window.scrollBy(0, -250); } });
 await snap('2-collection.png');
-// 4. Fiche d'une carte avec sa cote.
-await page.evaluate(() => window.__pkm.fiOpen('base1-4')); await page.waitForTimeout(1800);
-await snap('4-fiche-carte.png');
+// 4. Radar des boutiques (ouvert au grade Maître Pokémon ou avec le DropiPass) : balayage autour de Reims (5 km).
+await page.evaluate(() => localStorage.setItem('pkm-grade-force', '4'));
+await page.goto(E2E + '/?debug&store=ios' + Q + '#radar', { waitUntil: 'load' });
+await page.waitForSelector('button:has-text("Scanner ma zone")', { timeout: 20000 }); await page.waitForTimeout(2500);
+await page.click('button:has-text("Scanner ma zone")');
+await page.waitForTimeout(1500);
+for (let i = 0; i < 150 && /Scan en cours/.test(await page.locator('#pkm-radar-sheet').innerText()); i++) await page.waitForTimeout(200);
+await page.waitForTimeout(1200);
+await snap('4-radar-boutiques.png');
+await page.evaluate(() => localStorage.setItem('pkm-grade-force', '3'));
 // 5. PK shop avec la boîte mystère.
 await go('home');
 await page.evaluate(() => { window.__pkm.setState({ fiId: null }); window.__pkm.tab('pkshop'); }); await page.waitForTimeout(1500);
