@@ -26,9 +26,12 @@ const out = await pg.evaluate(async ([his, mine, nav]) => {
   g.fillStyle = 'rgb(' + px[0] + ',' + px[1] + ',' + px[2] + ')'; g.fillRect(0, navTop - 4, W, HT - navTop + 4);
   g.drawImage(N, 0, navTop - 2150, W, N.naturalHeight * W / N.naturalWidth);
   // En-tête des autres photos (taille normale) à la place du sien.
-  const valTop = (283 - top) * ky, mh = 272;
-  g.fillStyle = bg; g.fillRect(0, 0, W, valTop - 6);
-  g.drawImage(M, 0, 0, M.naturalWidth, mh, 0, Math.round((valTop - 6 - mh) * 0.35), W, mh);
+  const valTop = (283 - top) * ky, mh = 246;
+  // En-tête collé sans raccord : ses premières et dernières lignes sont étirées jusqu'au haut et jusqu'à la valeur.
+  const y0 = Math.round((valTop - 6 - mh) * 0.35), y1 = y0 + mh, yEnd = Math.round(valTop - 3);
+  g.drawImage(M, 0, 0, M.naturalWidth, 2, 0, 0, W, y0 + 1);
+  g.drawImage(M, 0, 0, M.naturalWidth, mh, 0, y0, W, mh);
+  g.drawImage(M, 0, mh - 2, M.naturalWidth, 2, 0, y1 - 1, W, yEnd - y1 + 1);
   return c.toDataURL('image/png');
 }, [u('1-accueil-porteur-brut.png'), u('1-accueil.png'), u('1-nav.png')]);
 writeFileSync(SC + '1-accueil-porteur.png', Buffer.from(out.split(',')[1], 'base64'));
