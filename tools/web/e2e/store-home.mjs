@@ -15,23 +15,21 @@ const out = await pg.evaluate(async ([his, mine, nav]) => {
   const W = 1179, HT = 2394, c = document.createElement('canvas'); c.width = W; c.height = HT; const g = c.getContext('2d');
   // Corps du porteur : sous sa barre d'état (81 px) jusqu'au bas de sa barre (1135 px), agrandi à la hauteur de l'écran.
   // Agrandi un peu plus en hauteur (×2,25) qu'en largeur (×2,1) : la capture remplit l'écran sans couper les bords.
-  const top = 81, bot = 1135, kx = 2.1, ky = 2.25, sw = H.naturalWidth * kx;
+  // Valeur remontée juste sous l'en-tête (2026-12-05, porteur) : en-tête des autres photos en haut, puis la capture du
+  // porteur depuis son encadré de la valeur (y = 283), un peu plus agrandie en hauteur (×2,3) qu'en largeur (×2,1).
+  const vSrc = 283, navSrc = 1018, kx = 2.2, ky = 2.42, sw = H.naturalWidth * kx, mh = 246, y0 = 26, cardTop = y0 + mh + 14;
   const m0 = document.createElement('canvas'); m0.width = 4; m0.height = 4; const mg = m0.getContext('2d'); mg.drawImage(M, 0, 0, 4, 4, 0, 0, 4, 4); const mc = mg.getImageData(1, 1, 1, 1).data;
-  const bg = 'rgb(' + mc[0] + ',' + mc[1] + ',' + mc[2] + ')';
-  g.fillStyle = bg; g.fillRect(0, 0, W, HT);
-  g.drawImage(H, 0, top, H.naturalWidth, bot - top, (W - sw) / 2, 0, sw, (bot - top) * ky);
-  // Sa barre du bas recouverte, puis la nôtre (même dessin, fond transparent), calée sur la sienne.
-  const navTop = (1018 - top) * ky;
-  const px = g.getImageData(8, Math.round(navTop) - 30, 1, 1).data;
-  g.fillStyle = 'rgb(' + px[0] + ',' + px[1] + ',' + px[2] + ')'; g.fillRect(0, navTop - 4, W, HT - navTop + 4);
-  g.drawImage(N, 0, navTop - 2150, W, N.naturalHeight * W / N.naturalWidth);
-  // En-tête des autres photos (taille normale) à la place du sien.
-  const valTop = (283 - top) * ky, mh = 246;
-  // En-tête collé sans raccord : ses premières et dernières lignes sont étirées jusqu'au haut et jusqu'à la valeur.
-  const y0 = Math.round((valTop - 6 - mh) * 0.35), y1 = y0 + mh, yEnd = Math.round(valTop - 3);
+  g.fillStyle = 'rgb(' + mc[0] + ',' + mc[1] + ',' + mc[2] + ')'; g.fillRect(0, 0, W, HT);
+  // Fond de l'en-tête : premières et dernières lignes étirées jusqu'au haut et jusqu'à l'encadré.
   g.drawImage(M, 0, 0, M.naturalWidth, 2, 0, 0, W, y0 + 1);
+  g.drawImage(M, 0, mh - 2, M.naturalWidth, 2, 0, y0 + mh - 1, W, cardTop - (y0 + mh) + 8);
+  // Capture jusqu'à sa barre du bas ; notre barre posée exactement sur la sienne (bouton de scan compris).
+  const navY = cardTop + (navSrc - vSrc) * ky;
+  g.drawImage(H, 0, vSrc - 4, H.naturalWidth, navSrc - vSrc + 4, (W - sw) / 2, cardTop - 4 * ky, sw, (navSrc - vSrc + 4) * ky);
   g.drawImage(M, 0, 0, M.naturalWidth, mh, 0, y0, W, mh);
-  g.drawImage(M, 0, mh - 2, M.naturalWidth, 2, 0, y1 - 1, W, yEnd - y1 + 1);
+  const px = g.getImageData(8, Math.round(navY) - 20, 1, 1).data;
+  g.fillStyle = 'rgb(' + px[0] + ',' + px[1] + ',' + px[2] + ')'; g.fillRect(0, navY - 2, W, HT - navY + 2);
+  g.drawImage(N, 0, navY - 2150, W, N.naturalHeight * W / N.naturalWidth);
   return c.toDataURL('image/png');
 }, [u('1-accueil-porteur-brut.png'), u('1-accueil.png'), u('1-nav.png')]);
 writeFileSync(SC + '1-accueil-porteur.png', Buffer.from(out.split(',')[1], 'base64'));
