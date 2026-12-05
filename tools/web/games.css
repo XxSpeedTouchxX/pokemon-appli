@@ -2267,3 +2267,6 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-afx-slab-ccc .pkm-afx-slab-lab { background: #1B1F27; }
 .pkm-slfx-ccc.pkm-slfx-gl .pkm-slfx-stage, .pkm-afx-slab-ccc.pkm-afx-slab-gl .pkm-afx-item { --sl-acc: #C9A227; }
 .pkm-slfx-ccc.pkm-slfx-bl .pkm-slfx-stage, .pkm-afx-slab-ccc.pkm-afx-slab-bl .pkm-afx-item { --sl-acc: #5A6378; }
+/* Liste des 3 boutiques de l'accueil (2026-12-05, porteur) : sort sous l'encadré du radar par la petite flèche. */
+.pkm-fold-hr[aria-hidden="true"] { margin-top: -10px; }
+.pkm-fold-hr > .pkm-fold-in { margin: 0; padding: 0; }

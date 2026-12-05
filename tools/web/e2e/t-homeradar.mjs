@@ -41,17 +41,40 @@ await page.waitForSelector(SEC + ' button[aria-label="Ouvrir le Radar des boutiq
 await page.waitForTimeout(1500);
 const txt = await page.locator(SEC).innerText();
 ok('avec position : « N boutiques à moins de 20 km »', /\d+ boutiques? à moins de 20 km/.test(txt));
-const rows = page.locator(SEC + ' button[aria-label$="Ouvrir la fiche"]');
+// Liste des 3 boutiques (2026-12-05, porteur) : fermée par défaut, sortie par la petite flèche dans l'encadré du radar,
+// lignes d'information seulement (aucun lien), réservée au grade qui ouvre le Radar ou au DropiPass.
+const fold = page.locator(SEC + ' button.pkm-hr-fold');
+const rows = page.locator(SEC + ' [role="listitem"]');
+const shown = () => page.locator(SEC + ' .pkm-fold-hr').getAttribute('aria-hidden');
+ok('flèche dans l’encadré du radar, liste fermée au départ', (await fold.count()) === 1 && (await fold.getAttribute('aria-expanded')) === 'false' && (await shown()) === 'true');
+{
+  const fb = await fold.boundingBox(), mb = await page.locator(SEC + ' button[aria-label="Ouvrir le Radar des boutiques"]').boundingBox();
+  ok('flèche posée dans l’encadré (en bas à droite)', fb.x + fb.width <= mb.x + mb.width && fb.y + fb.height <= mb.y + mb.height && fb.x > mb.x + mb.width / 2);
+}
+await fold.click(); await page.waitForTimeout(500);
+ok('un appui sur la flèche sort les boutiques', (await fold.getAttribute('aria-expanded')) === 'true' && (await shown()) === 'false');
 ok('3 boutiques les plus proches : ' + await rows.count(), (await rows.count()) === 3);
 ok('logo ou pictogramme en face de chaque boutique', (await rows.evaluateAll(l => l.filter(b => b.querySelector('span[aria-hidden="true"] img, span[aria-hidden="true"] svg')).length)) === 3);
 ok('ligne : nom, ville, distance, indice en %', /chance estimée \d+ %/.test(await rows.first().getAttribute('aria-label')) && /\d+\s?%/.test(await rows.first().innerText()));
-ok('aucun badge partenaire', !/[Pp]artenaire/.test(txt));
+ok('aucun badge partenaire', !/[Pp]artenaire/.test(await page.locator(SEC).innerText()));
+ok('les 3 boutiques ne sont pas cliquables (aucun bouton ni lien)', (await page.locator(SEC + ' .pkm-hr-near button, ' + SEC + ' .pkm-hr-near a').count()) === 0);
 await page.locator(SEC).scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('homeradar-2-proches.png') });
-await rows.first().click(); await page.waitForTimeout(600);
-ok('une ligne ouvre la fiche de la boutique', (await page.locator('a:has-text("Itinéraire"), button:has-text("Itinéraire")').count()) > 0);
-await page.click('button[aria-label="Retour"]'); await page.waitForTimeout(600);
-await page.click(SEC + ' button[aria-label="Ouvrir le Radar des boutiques"]'); await page.waitForTimeout(800);
+await rows.first().click(); await page.waitForTimeout(500);
+ok('un appui sur une boutique n’ouvre rien', (await page.locator(SEC).count()) === 1 && (await page.locator('a:has-text("Itinéraire"), button:has-text("Itinéraire")').count()) === 0);
+await fold.click(); await page.waitForTimeout(500);
+ok('nouvel appui sur la flèche : la liste rentre', (await shown()) === 'true');
+await page.click(SEC + ' button[aria-label="Ouvrir le Radar des boutiques"]'); await page.waitForTimeout(1600);
 ok('le bandeau ouvre le Radar plein écran', (await page.locator('[aria-label*="Radar"]').count()) > 0 && (await page.locator(SEC).count()) === 0);
+// Sans le grade du Radar ni DropiPass : ni flèche ni liste.
+page = await mk({ geolocation: { latitude: 48.8566, longitude: 2.3522 }, permissions: ['geolocation'] });
+await page.addInitScript(() => { try { localStorage.setItem('pkm-grade-force', '1'); } catch (e) { /* rien */ } });
+await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(2000);
+await page.locator(SEC + ' button[aria-label^="Radar des boutiques"]').click().catch(() => {});
+await page.waitForSelector(SEC + ' button[aria-label="Ouvrir le Radar des boutiques"]', { timeout: 15000 }).catch(() => {});
+await page.waitForTimeout(1200);
+ok('grade insuffisant : badge « Déverrouillé au grade … », ni flèche ni liste (' + await page.locator(SEC + ' [role="listitem"]').count() + ')',
+  /Déverrouillé au grade/.test(await page.locator(SEC).innerText()) && (await page.locator(SEC + ' button.pkm-hr-fold').count()) === 0 && (await page.locator(SEC + ' [role="listitem"]').count()) === 0);
+await page.locator(SEC).scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('homeradar-3-verrou.png') });
 ok('aucune erreur JS', errors.length === 0);
 console.log(res.join('\n')); if (errors.length) console.log('Erreurs :', errors);
 await browser.close();

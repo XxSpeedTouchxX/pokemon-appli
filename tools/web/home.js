@@ -498,7 +498,7 @@
   proto.homeRadar = function (s) {
     const pos = s.tpos || s.raround || null;
     const r = Object.assign({
-      main: null, mainLabel: '', title: '', sub: '', blips: [], hasMsg: false, msg: '', hasNear: false, near: [], status: '',
+      main: null, mainLabel: '', title: '', sub: '', blips: [], hasMsg: false, msg: '', hasNear: false, near: [], status: '', padB: '14px', fold: { open: false, closed: true, label: '', toggle: null },
       france: () => this.openRadar()
     }, this.radarLockView());
     if (!pos) return Object.assign(r, {
@@ -516,17 +516,21 @@
       const city = x.st.city || ((RADAR.dept[x.st.dept] || {}).nom || ''), d = this.km(Math.round(x.d * 10) / 10);
       return {
         name: x.st.name, lg: RADAR.logoOf(x.st), sub: [city, d].filter(Boolean).join(' · '), pct: x.c.pct + '\u00a0%', color: this.probLevel(x.c.pct).color,
-        border: i ? '1px solid #1E2B45' : '0', label: x.st.name + ', ' + city + ', à ' + d + ', chance estimée ' + x.c.pct + ' %. Ouvrir la fiche',
-        open: () => this.push('shop', { shopId: x.st.id, swhy: false })
+        border: i ? '1px solid #1E2B45' : '0', label: x.st.name + ', ' + city + ', à ' + d + ', chance estimée ' + x.c.pct + ' %'
       };
     });
+    // Liste des 3 boutiques (2026-12-05, porteur) : réservée au grade qui ouvre le Radar ou au DropiPass ; elle sort
+    // seulement quand on touche la petite flèche dans l'encadré du radar (fermée par défaut) ; les 3 lignes ne sont
+    // qu'une information, sans lien : seul l'encadré du radar ouvre le Radar des boutiques.
+    const canNear = !r.locked && near.length > 0, open = canNear && !!s.hrOpen;
     return Object.assign(r, {
       // La carte s'ouvre directement sur « autour de moi », 20 km, partout en France.
       main: () => { if (!this.radarLocked()) this.push('radar', { rlevel: 'around', rregion: '', rdept: '', rscan: '', rstore: '', rwhy: false, raround: pos, rkm: '5', rmsg: '' }); }, mainLabel: 'Ouvrir le Radar des boutiques', blips: n ? HOME_BLIPS.slice(0, Math.min(3, n)).map(b => ({ x: b[0], y: b[1], delay: b[2] })) : [],
       title: n ? n + many + ' à moins de ' + HOME_KM + ' km' : 'Aucune boutique à moins de ' + HOME_KM + ' km',
       sub: n ? 'Touche pour les voir sur la carte' : 'Touche le radar pour chercher plus loin (jusqu’à 30 km)',
-      hasNear: near.length > 0, near: near,
-      status: n ? 'Les plus proches · indice de chance estimé, aucun stock garanti · position à 100 m près' : ''
+      hasNear: canNear, near: canNear ? near : [], padB: canNear ? '40px' : '14px',
+      fold: { open: open, closed: !open, label: (open ? 'Masquer' : 'Afficher') + ' les 3 boutiques les plus proches', toggle: () => this.setState({ hrOpen: !open }) },
+      status: canNear && open ? 'Les plus proches · indice de chance estimé, aucun stock garanti · position à 100 m près' : ''
     });
   };
 
