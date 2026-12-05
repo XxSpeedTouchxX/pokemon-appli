@@ -27,8 +27,8 @@ async function fake(route) {
   if (p.startsWith('/rest/v1/rpc/')) return send(200, null);
   return send(404, {});
 }
-const browser = await launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
-const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, locale: 'fr-FR', isMobile: true, hasTouch: true, permissions: ['camera'] });
+const browser = await launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, locale: 'fr-FR', isMobile: true, hasTouch: true, permissions: ['camera', 'geolocation'], geolocation: { latitude: 45.1885, longitude: 5.7245 } });
 await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|pokemontcg/, r => r.abort());
 // Lugia (réimpression cristal du 30ᵉ anniversaire) : visuel local du premier écran à la place de Scrydex (bloqué ici).
 const LUGIA = readFileSync(ROOT + 'web/img/onb/30th-c-029.webp');
@@ -85,5 +85,17 @@ await page.evaluate(() => {
   [...box.querySelectorAll('*')].forEach(e => { const t = (e.textContent || '').trim(); if (!e.querySelector('*') && /Valeur Cardmarket|Near Mint|de la cote/.test(t) && !e.classList.contains('pkm-scan-val')) e.style.display = 'none'; });
 });
 await snap('3-scan.png', 400);
+// 4 bis. Fiche d'une boutique du Radar (Grenoble), pour la poser sous la photo du Radar.
+await page.goto(E2E + '/?debug&store=ios' + Q + '#radar', { waitUntil: 'load' });
+await page.waitForSelector('button:has-text("Scanner ma zone")', { timeout: 20000 }); await page.waitForTimeout(2500);
+await page.click('button:has-text("Scanner ma zone")'); await page.waitForTimeout(1500);
+for (let i = 0; i < 150 && /Scan en cours/.test(await page.locator('#pkm-radar-sheet').innerText()); i++) await page.waitForTimeout(200);
+const shops = page.locator('#pkm-radar-sheet button[aria-label*="indice"]:has(img[src^="img/brands/"])');
+const pref = page.locator('#pkm-radar-sheet button[aria-label*="indice"]:has(img[src*="cultura"]), #pkm-radar-sheet button[aria-label*="indice"]:has(img[src*="fnac"])');
+await ((await pref.count()) ? pref.first() : shops.first()).click(); await page.waitForTimeout(1200);
+const sec = page.locator('#pkm-radar-sheet section').first(), acts = page.locator('[aria-label="Actions de la boutique"]');
+const a = await sec.boundingBox(), c = await acts.boundingBox();
+await page.screenshot({ path: OUT + '4-fiche-boutique.png', clip: { x: a.x, y: a.y, width: a.width, height: c.y + c.height + 14 - a.y } });
+console.log('✓ 4-fiche-boutique.png');
 await browser.close();
 if (errors.length) console.log('Erreurs JavaScript :\n' + errors.join('\n'));

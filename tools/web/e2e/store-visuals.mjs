@@ -28,21 +28,21 @@ const W = 430, H = 932, N = PANELS.length;
 // iPhone dessiné : 336 points de large, écran 393 × 852 réduit à l'échelle.
 const PW = 336, BZ = 11, SW = PW - 2 * BZ, SH = Math.round(SW * 852 / 393), PH = SH + 2 * BZ, SB = Math.round(SW * 54 / 393);
 const status = `<div class="sb"><b>9:41</b><span class="ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 6.9a6.4 6.4 0 0 1 9 0l-1.5 1.5a4.3 4.3 0 0 0-6 0zM1.2 4.6a9.6 9.6 0 0 1 13.6 0l-1.5 1.5a7.5 7.5 0 0 0-10.6 0z"/></svg><svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="19" height="8" rx="2"/><path d="M25 4.5v4c.8-.3 1.5-1 1.5-2s-.7-1.7-1.5-2z" opacity=".5"/></svg></span></div>`;
-const phone = (p, i) => p.none ? '' : `<div class="ph${p.tilt ? ' tilt' : ''}" style="left:${p.tilt ? i * W + (W - PW) / 2 + 70 : i * W + (W - PW) / 2}px">
+const phone = (p, i) => p.none ? '' : `<div class="ph${p.tilt ? ' tilt' : ''}" style="left:${p.tilt ? i * W + (W - PW) / 2 + 18 : i * W + (W - PW) / 2}px">
   <div class="scr" data-i="${i}">${status}<div class="app${p.photo ? ' photo' : ''}" style="background-image:url(${p.src})"></div><i class="di"></i></div></div>`;
 const head = (p, i) => `<div class="hd${p.small ? ' sm' : ''}" style="left:${i * W}px"><h1>${p.t}</h1>${p.s ? '<p>' + p.s + '</p>' : ''}${p.bullets ? '<ul>' + p.bullets.map(x => '<li>' + x + '</li>').join('') + '</ul>' : ''}</div>`;
 const chip = (p, i) => p.chipX ? `<div class="chip" style="left:${i * W + 238}px;top:${H - 268}px"><span class="ok">${p.chip[0]}</span><span><b>${p.chip[1]}</b><small>${p.chip[2]}</small></span></div>` : '';
-const games = (p, i) => p.games ? ['Booster PK', 'Pile ou face', 'Safari éclair'].map((g, k) => `<div class="tag t${k}" style="left:${i * W + [10, 236, 18][k]}px;top:${[470, 640, 790][k]}px">${g}</div>`).join('') : '';
+const games = (p, i) => p.games ? ['Booster PK', 'Pile ou face', 'Safari éclair'].map((g, k) => `<div class="tag t${k}" style="left:${i * W + [10, 236, 18][k]}px;top:${[470, 640, 790][k]}px"><span>${g}</span></div>`).join('') : '';
 // Éléments qui passent d'une photo à l'autre (bords 1|2, 2|3, 4|5, 5|6, 6|7).
 const deco = `
-  <img class="gem g1" src="${img('brand/pk.svg')}" style="left:${4 * W - 40}px;top:300px">
-  <img class="gem g2" src="${img('brand/pk.svg')}" style="left:${4 * W + 6}px;top:395px">
-  <img class="gem g5" src="${img('brand/pk.svg')}" style="left:${5 * W - 62}px;top:250px">
-  <img class="gem g3" src="${img('brand/pa.svg')}" style="left:${5 * W - 40}px;top:540px">
-  <img class="gem g6" src="${img('brand/pa.svg')}" style="left:${6 * W - 64}px;top:250px">
-  <img class="gem g7" src="${img('brand/pa.svg')}" style="left:${5 * W + 14}px;top:720px">
-  ${[1, 2, 3, 4, 5, 6].map((g, k) => `<img class="emb" src="${img('grades/grade-' + g + '.svg')}" style="left:${8 * W + 120 + (k % 2) * 140}px;top:${420 + Math.floor(k / 2) * 150 + (k % 2) * 60}px;transform:rotate(${k % 2 ? 8 : -8}deg)">`).join('')}
-  <img class="gem g4" src="${img('brand/pl.svg')}" style="left:${6 * W - 22}px;top:470px">`;
+  <img class="gem" src="${img('brand/pk.svg')}" style="left:${4 * W + 8}px;top:236px;width:64px;transform:rotate(-14deg)">
+  <img class="gem" src="${img('brand/pk.svg')}" style="left:${4 * W + 362}px;top:520px;width:56px;transform:rotate(16deg)">
+  <img class="gem" src="${img('brand/pa.svg')}" style="left:${5 * W + 6}px;top:250px;width:66px;transform:rotate(-12deg)">
+  <img class="gem" src="${img('brand/pa.svg')}" style="left:${5 * W + 362}px;top:560px;width:58px;transform:rotate(14deg)">
+  <img class="gem" src="${img('brand/pl.svg')}" style="left:${6 * W + 10}px;top:470px;width:62px;transform:rotate(-10deg)">
+  <img class="gem" src="${img('brand/pl.svg')}" style="left:${6 * W + 360}px;top:250px;width:56px;transform:rotate(12deg)">
+  ${[1, 2, 3, 4, 5, 6].map((g, k) => `<img class="emb" src="${img('grades/grade-' + g + '.svg')}" style="left:${8 * W + 120 + (k % 2) * 140}px;top:${300 + Math.floor(k / 2) * 150 + (k % 2) * 60}px;transform:rotate(${k % 2 ? 8 : -8}deg)">`).join('')}
+  <div class="shop" style="left:${3 * W + 34}px;top:${H - 222}px"><img src="${png('4-fiche-boutique.png')}"></div>`;
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:L;src:url(${font('luckiest-guy-latin-400-normal.woff2')})}
 @font-face{font-family:L;src:url(${font('luckiest-guy-latin-ext-400-normal.woff2')});unicode-range:U+0100-024F,U+1E00-1EFF}
@@ -78,10 +78,11 @@ h1 em{font-style:normal;color:#fff;-webkit-text-stroke:2.2px #13182B;paint-order
 .hd ul{list-style:none;margin:22px auto 0;padding:0;display:inline-flex;flex-direction:column;gap:12px;text-align:left}
 .hd li{font-family:L;font-size:25px;letter-spacing:.3px;text-transform:uppercase;color:#13182B;display:flex;align-items:center;gap:12px}
 .hd li:before{content:"";width:14px;height:14px;border-radius:50%;background:#13182B;box-shadow:0 0 0 4px #fff}
-.ph.tilt{top:300px;transform:rotate(-11deg) scale(1.12);transform-origin:50% 0}
+.ph.tilt{top:205px;transform:rotate(-16deg) scale(1.12);transform-origin:50% 0}
 .emb{position:absolute;z-index:4;width:92px;filter:drop-shadow(0 8px 10px rgba(80,50,0,.35))}
 .g5{width:60px;transform:rotate(14deg)}.g6{width:62px;transform:rotate(-12deg)}.g7{width:58px;transform:rotate(16deg)}
-.tag{padding:12px 20px}
+.tag{padding:0 20px;height:46px;line-height:1;box-sizing:border-box}.tag span{display:block;transform:translateY(2.5px)}
+.shop{position:absolute;z-index:5;width:362px;padding:14px 16px;box-sizing:border-box;border-radius:22px;background:#0B1224;border:2px solid #2A3A5C;box-shadow:0 16px 36px rgba(40,25,0,.45)}.shop img{display:block;width:100%}
 </style><div class="bg"></div><div class="band"></div>${PANELS.map(head).join('')}${deco}${PANELS.map(phone).join('')}${PANELS.map(chip).join('')}${PANELS.map(games).join('')}`;
 const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
 const pg = await b.newPage({ viewport: { width: N * W, height: H }, deviceScaleFactor: 3 });
