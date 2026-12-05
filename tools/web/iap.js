@@ -23,7 +23,7 @@
     } catch (e) { return null; }
   };
   // Prix d'Apple (dans la devise et la langue du compte Apple), état des achats Apple du compte (apple_state).
-  const iap = { prices: {}, loading: null, state: null, started: false };
+  const iap = { prices: {}, meta: {}, loading: null, state: null, started: false };
   const IAP_NET = 'Impossible de joindre Dropicards. Vérifie ta connexion : ton achat sera vérifié à la prochaine ouverture de l’app.';
   const IAP_LOGIN = 'Connecte-toi à ton compte Dropicards avant d’acheter (Mon profil › Me reconnecter).';
   const IAP_OFF = 'Les achats ne sont pas disponibles sur cette version de l’app. Mets-la à jour depuis l’App Store.';
@@ -46,12 +46,37 @@
   };
   const iapUid = () => { try { const s = Cloud.session(); return (s && s.uid) || ''; } catch (e) { return ''; } };
   const iapNum = n => Number(n).toLocaleString('fr-FR').replace(/\s/g, ' ');
+  // « soit … par mois », « … d'économie » et « −42 % » calculés sur les prix d'Apple, dans leur devise (2026-12-05,
+  // porteur : TestFlight affichait « 59,99 $US » à côté de « soit 5,83 € par mois »). Sans prix d'Apple chargés, ou sans
+  // devise commune avec la formule mensuelle, ces lignes sont masquées : jamais d'euros à côté d'une autre monnaie.
+  const IAP_MONTHS = { year: 12, semester: 6, quarter: 3, month: 1 };
+  const iapLocale = () => { try { return (navigator.languages && navigator.languages[0]) || navigator.language || 'fr-FR'; } catch (e) { return 'fr-FR'; } };
+  const iapMoney = (v, cur) => {
+    try { return new Intl.NumberFormat(iapLocale(), { style: 'currency', currency: cur }).format(v).replace(/\u202f/g, '\u00a0'); } catch (e) { return ''; }
+  };
+  const iapPlanExtra = P => {
+    const n = IAP_MONTHS[P.id] || 1, best = P.id === 'year' ? 'Meilleure offre' : '';
+    const hide = { sub: n === 1 ? P.sub : '', save: '', hasSave: false, tag: best, hasTag: !!best };
+    if (n === 1) return hide;
+    const a = iap.meta[IAP_SUBS[P.id]], m = iap.meta[IAP_SUBS.month];
+    if (!a || !m || a.cur !== m.cur) return hide;
+    const full = m.v * n, per = iapMoney(a.v / n, a.cur), gain = Math.round((full - a.v) * 100) / 100, pct = Math.round((1 - a.v / full) * 100);
+    if (!per) return hide;
+    const save = gain > 0 ? iapMoney(gain, a.cur) : '', tag = [best, pct > 0 ? '−' + pct + '\u00a0%' : ''].filter(Boolean).join(' · ');
+    return { sub: 'soit ' + per + ' par mois', save: save ? save + ' d’économie' : '', hasSave: !!save, tag: tag, hasTag: !!tag };
+  };
   // Prix d'Apple, lus une fois (et de nouveau si la première lecture a échoué).
   iapProto.iapLoad = function () {
     const P = iapPlug();
     if (!P || iap.loading) return;
     iap.loading = Promise.resolve(P.getProducts({ productIdentifiers: IAP_ALL })).then(r => {
-      (r && Array.isArray(r.products) ? r.products : []).forEach(p => { if (p && p.identifier && p.priceString) iap.prices[p.identifier] = String(p.priceString); });
+      (r && Array.isArray(r.products) ? r.products : []).forEach(p => {
+        if (!p || !p.identifier || !p.priceString) return;
+        iap.prices[p.identifier] = String(p.priceString);
+        // Prix chiffré et devise d'Apple (product.price, priceFormatStyle.currencyCode) pour les « soit … par mois ».
+        const v = Number(p.price), cur = String(p.currencyCode || '').toUpperCase();
+        iap.meta[p.identifier] = isFinite(v) && v > 0 && /^[A-Z]{3}$/.test(cur) ? { v: v, cur: cur } : null;
+      });
       this.setState({ iapTick: Date.now() });
     }, () => { iap.loading = null; });
   };
@@ -194,7 +219,7 @@
       const st = iap.state || {}, web = st.store === 'stripe';
       if (r.prem) {
         const plan = premPlanOf(s), P = PREM_PLANS.find(p => p.id === plan), busy = s.premBusy || '';
-        r.prem.plans = r.prem.plans.map((p, i) => Object.assign({}, p, { price: price(IAP_SUBS[PREM_PLANS[i].id], p.price) }));
+        r.prem.plans = r.prem.plans.map((p, i) => Object.assign({}, p, { price: price(IAP_SUBS[PREM_PLANS[i].id], p.price) }, iapPlanExtra(PREM_PLANS[i])));
         r.prem.cta = busy === 'checkout' ? 'Connexion à l’App Store…' : 'Prendre le DropiPass · ' + price(IAP_SUBS[plan], P.price) + ' ' + P.per;
         r.prem.buyNow = () => this.iapBuy('sub', plan);
         r.prem.soon = 'Paiement avec ton identifiant Apple, par l’App Store. Dropicards ne voit jamais ta carte.';

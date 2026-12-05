@@ -53,7 +53,7 @@ const FAKE_PLUGIN = () => {
     'fr.dropicards.app.pa.500': '5,49 €', 'fr.dropicards.app.pa.1500': '9,99 €', 'fr.dropicards.app.pa.3000': '14,99 €', 'fr.dropicards.app.pa.5000': '19,99 €' };
   window.__pkmIapFake = {
     configure: async o => { L.push(['configure', o]); },
-    getProducts: async o => { L.push(['products', o.productIdentifiers.length]); return { products: o.productIdentifiers.map(id => ({ identifier: id, priceString: PRICES[id], price: 1, currencyCode: 'EUR' })) }; },
+    getProducts: async o => { L.push(['products', o.productIdentifiers.length]); return { products: o.productIdentifiers.map(id => ({ identifier: id, priceString: PRICES[id], price: Number(PRICES[id].replace(/[^\d,]/g, '').replace(',', '.')), currencyCode: 'EUR' })) }; },
     purchaseProduct: async o => {
       L.push(['buy', o]);
       if (window.__iapCancel) throw new Error('User cancelled');
@@ -69,7 +69,7 @@ const FAKE_PLUGIN = () => {
     addListener: (ev) => { L.push(['listen', ev]); return { remove() {} }; }
   };
 };
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'fr-FR' });
 await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg/, r => r.abort());
 await ctx.route(FAKE + '/**', fake);
 await ctx.exposeFunction('__iapKnow', (id, pid) => { TX[id] = pid; });
@@ -99,6 +99,7 @@ ok('Apple : « identifiant Apple », jamais Stripe', /identifiant Apple/.test(tx
 ok('renouvellement automatique et arrêt 24 h avant la fin (règles d’Apple)', /se renouvelle automatiquement chaque année/.test(txt) && /24 heures avant la fin/.test(txt) && /Réglages › ton nom › Abonnements/.test(txt));
 ok('« Restaurer mes achats », CGV, Conditions d’utilisation, Politique de confidentialité', (await sh.locator('.pkm-prem-restore').count()) === 1 && /Conditions d’utilisation/.test(txt) && /Politique de confidentialité/.test(txt) && /Conditions générales de vente/.test(txt));
 const cta = sh.locator('.pkm-prem-plans + .pkm-prem-cta');
+ok('annuel : « soit 5,83 € par mois », « 49,89 € d’économie », « −42 % » (prix d’Apple)', /soit 5,83 € par mois/.test(plans) && /49,89 € d’économie/.test(plans) && /Meilleure offre · −42 %/.test(plans) && /soit 6,67 € par mois/.test(plans) && /19,95 € d’économie/.test(plans));
 ok('bouton « Prendre le DropiPass · 69,99 € par an »', N(await cta.innerText()) === 'Prendre le DropiPass · 69,99 € par an');
 await shot(page, 'iap-offre');
 await cta.click(); await page.waitForTimeout(1500);
