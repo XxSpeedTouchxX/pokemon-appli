@@ -17,7 +17,7 @@ const PANELS = [
   { t: 'La <em>valeur</em> de ta collection', s: 'Cartes et scellés au prix du marché, mis à jour chaque jour', src: uri(SC + '1-accueil-porteur.png', 'image/png') },
   { small: true, t: 'Toutes les <em>séries</em>, toutes les <em>extensions</em>', s: 'Plus de 21 000 cartes, du Set de Base à Méga-Évolution', src: png('2-series.png') },
   { t: 'Estime ta carte en un instant grâce au <em>Scan</em>', s: 'Sa cote s’affiche dès que la carte est reconnue', src: png('3-scan.png'), small: true },
-  { t: 'Le <em>Radar</em> des boutiques', s: 'Les magasins près de chez toi et tes chances d’y trouver des items Pokémon', src: uri(SC + '4-radar-photo.jpg', 'image/jpeg'), photo: true },
+  { t: 'Le <em>Radar</em> des boutiques', s: 'Les magasins près de chez toi et tes chances d’y trouver des items Pokémon', src: png('4-radar.png') },
   { t: 'Des <em>jeux</em> pour gagner des PK', s: 'Chaque jour, de nouvelles parties à jouer', src: png('5-jeux.png'), games: true },
   { t: 'Fais évoluer ton <em>Pokédex</em>', s: 'Débloque tes Pokémon avec tes PA et monte en grade pour profiter de nouveaux avantages', src: png('6-pokedex.png') },
   { t: 'Grimpe dans <em>ta ligue</em>', s: 'Un classement entre dresseurs, saison après saison, pour tenter de gagner de nombreux lots', src: png('7-ligue.png') },
@@ -41,8 +41,7 @@ const deco = `
   <img class="gem" src="${img('brand/pa.svg')}" style="left:${5 * W + 362}px;top:560px;width:58px;transform:rotate(14deg)">
   <img class="gem" src="${img('brand/pl.svg')}" style="left:${6 * W + 10}px;top:470px;width:62px;transform:rotate(-10deg)">
   <img class="gem" src="${img('brand/pl.svg')}" style="left:${6 * W + 360}px;top:250px;width:56px;transform:rotate(12deg)">
-  ${[1, 2, 3, 4, 5, 6].map((g, k) => `<img class="emb" src="${img('grades/grade-' + g + '.svg')}" style="left:${8 * W + 120 + (k % 2) * 140}px;top:${300 + Math.floor(k / 2) * 150 + (k % 2) * 60}px;transform:rotate(${k % 2 ? 8 : -8}deg)">`).join('')}
-  <div class="shop" style="left:${3 * W + 34}px;top:${H - 222}px"><img src="${png('4-fiche-boutique.png')}"></div>`;
+  ${[1, 2, 3, 4, 5, 6].map((g, k) => `<img class="emb" src="${img('grades/grade-' + g + '.svg')}" style="left:${8 * W + 120 + (k % 2) * 140}px;top:${300 + Math.floor(k / 2) * 150 + (k % 2) * 60}px;transform:rotate(${k % 2 ? 8 : -8}deg)">`).join('')}`;
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:L;src:url(${font('luckiest-guy-latin-400-normal.woff2')})}
 @font-face{font-family:L;src:url(${font('luckiest-guy-latin-ext-400-normal.woff2')});unicode-range:U+0100-024F,U+1E00-1EFF}

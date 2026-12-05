@@ -75,7 +75,14 @@ await page.evaluate(() => { const el = document.querySelector('section[aria-labe
 await snap('7-ligue.png', 1500);
 // 8. Information sur les grades (tous les grades, Maître Pokémon atteint).
 await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.push('tiers'); }); await page.waitForTimeout(1500);
-await page.evaluate(() => window.scrollTo(0, 0));
+await page.evaluate(() => {
+  const el = [...document.querySelectorAll('button, li, div')].find(e => /^Grand maître Pokémon/.test((e.textContent || '').trim()) && e.getBoundingClientRect().height < 140 && e.getBoundingClientRect().height > 40);
+  if (el) {
+    el.scrollIntoView({ block: 'start' });
+    let sp = el.parentElement; while (sp && !(sp.scrollHeight > sp.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sp).overflowY))) sp = sp.parentElement;
+    if (sp) sp.scrollTop -= 34; else window.scrollBy(0, -34);
+  }
+});
 await snap('8-grades.png', 1200);
 // 3. Scan : Lugia (réimpression cristal) reconnu, seulement la valeur en or.
 await go('scan');
