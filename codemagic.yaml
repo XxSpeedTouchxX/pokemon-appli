@@ -29,8 +29,27 @@ workflows:
         script: npx cap sync ios
       - name: Trousseau de signature
         script: keychain initialize
+      - name: Clé du certificat remise en forme
+        # 2026-12-05 : la copie depuis le terminal web de Coolify casse les retours à la ligne du bloc (refusé par
+        # Codemagic : « argument --certificate-key: Provided value … »). On reconstruit la clé : en-tête d'origine, corps
+        # sans espaces, lignes de 64 caractères. Rien n'est affiché de la clé elle-même.
+        script: |
+          RAW="${CERTIFICATE_PRIVATE_KEY:-}"
+          if [ -z "$RAW" ]; then echo "ARRÊT : variable CERTIFICATE_PRIVATE_KEY absente (groupe code-signing)."; exit 1; fi
+          KIND="$(printf '%s' "$RAW" | grep -o 'BEGIN [A-Z ]*PRIVATE KEY' | head -1 | sed 's/^BEGIN //')"
+          [ -n "$KIND" ] || KIND="RSA PRIVATE KEY"
+          BODY="$(printf '%s' "$RAW" | sed 's/\\n/ /g' | sed 's/-----[A-Z ]*-----//g' | tr -d ' \r\n\t')"
+          { echo "-----BEGIN $KIND-----"; printf '%s\n' "$BODY" | fold -w 64; echo "-----END $KIND-----"; } > /tmp/cert_key_in.pem
+          if ! openssl pkey -in /tmp/cert_key_in.pem -noout 2>/dev/null; then
+            echo "ARRÊT : CERTIFICATE_PRIVATE_KEY n'est pas une clé lisible (${#BODY} caractères ; une clé RSA 2048 en fait environ 1 600)."
+            echo "Recolle tout le bloc, de -----BEGIN à -----END, dans Codemagic › Environment variables."
+            exit 1
+          fi
+          openssl pkey -in /tmp/cert_key_in.pem -traditional -out /tmp/cert_key.pem 2>/dev/null || cp /tmp/cert_key_in.pem /tmp/cert_key.pem
+          rm -f /tmp/cert_key_in.pem
+          echo "OK : clé du certificat lisible (${#BODY} caractères)."
       - name: Certificat et profil App Store (créés chez Apple s'ils manquent)
-        script: app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+        script: app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key=@file:/tmp/cert_key.pem --create
       - name: Certificat dans le trousseau
         script: keychain add-certificates
       - name: Signature du projet

@@ -94,7 +94,7 @@ Pas besoin de Mac : Codemagic fabrique l'app dans le cloud et l'envoie sur TestF
 3. Codemagic › **Team settings** › **Team integrations** › **Developer Portal** › **Manage keys** › **Add key** : nom exact **`Dropicards ASC`**, ID de l'émetteur, ID de la clé, fichier `.p8` › **Save**.
 4. **Clé du certificat** : Coolify › Terminal › colle
    `ssh-keygen -t rsa -b 2048 -m PEM -f /root/dropicards_ios_cert_key -q -N "" && cat /root/dropicards_ios_cert_key`
-   Le terminal affiche un bloc de `-----BEGIN RSA PRIVATE KEY-----` à `-----END RSA PRIVATE KEY-----`. Copie tout ce bloc. (Le fichier reste sur le serveur : c'est ta copie de sauvegarde.)
+   Le terminal affiche un bloc de `-----BEGIN RSA PRIVATE KEY-----` à `-----END RSA PRIVATE KEY-----`. Copie tout ce bloc. Pas d'inquiétude si la copie casse les retours à la ligne : la fabrication remet la clé en forme toute seule (étape « Clé du certificat remise en forme », 2026-12-05). (Le fichier reste sur le serveur : c'est ta copie de sauvegarde.)
 5. Codemagic › ton application › **Environment variables** : nom **`CERTIFICATE_PRIVATE_KEY`**, valeur = le bloc copié, groupe **`code-signing`** (à créer), case **Secret** cochée › **Add**. Ne colle jamais ce bloc ailleurs.
 6. **Start new build** › branche `claude/pokemon-app-mockup-1mxt7p` › workflow **App iPhone (TestFlight)**. Environ 15 à 20 min. Si la fabrication échoue, envoie à Claude la capture de l'étape en rouge (elle ne montre aucune clé).
 7. L'app arrive dans App Store Connect › **TestFlight** (Apple la traite encore 10 à 30 min). Ajoute-toi en **testeur interne** et installe l'app **TestFlight** sur ton iPhone.
