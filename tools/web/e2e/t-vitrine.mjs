@@ -122,7 +122,18 @@ const newS = o => Object.assign({ calls: {}, left: 10, adult: false, ageOk: true
   const W = page.locator('section.pkm-fi .pkm-vt-wantbox');
   ok('carte que je n’ai pas : « ♡ Je la cherche » et « 1 joueur l’a »', (await W.count()) === 1 && /♡ Je la cherche/.test(await W.innerText()) && /1 joueur l’a pour trade ou à vendre/.test(N(await W.innerText())));
   ok('carte que je n’ai pas : pas d’interrupteur de vitrine', (await page.locator('section.pkm-fi .pkm-vt [role="switch"]').count()) === 0);
-  await W.locator('button').click(); await page.waitForTimeout(1400);
+  await W.locator('button').click(); await page.waitForTimeout(500);
+  // Animation du cœur (2026-12-05, porteur) : carte, grand cœur et petits cœurs, puis envol vers Le coin des dresseurs.
+  {
+    const fx = page.locator('.pkm-hfx');
+    ok('Je la cherche : animation du cœur (« Ajoutée à « Je cherche » », carte, cœur, petits cœurs)', (await fx.count()) === 1 && /Ajoutée à « Je cherche »/.test(N(await fx.innerText()))
+      && (await fx.locator('.pkm-hfx-heart svg').count()) === 1 && (await fx.locator('.pkm-hfx-bits i').count()) === 10 && (await fx.locator('.pkm-hfx-card').count()) === 1);
+    const tx = await fx.locator('.pkm-hfx-fly').evaluate(e => [e.style.getPropertyValue('--tx'), e.style.getPropertyValue('--ty')]);
+    ok('Je la cherche : envol vers Le coin des dresseurs (' + tx.join(', ') + ')', /^-?\d+px$/.test(tx[0]) && parseInt(tx[1], 10) > 100);
+    await page.screenshot({ path: shot('want-heart-fx.png') });
+    await page.waitForTimeout(1900);
+    ok('Je la cherche : animation partie toute seule, pas de message du bas', (await fx.count()) === 0);
+  }
   ok('Je la cherche : wants_set [carte]', JSON.stringify(S.wants) === JSON.stringify([c5]) && (await W.locator('button').getAttribute('aria-pressed')) === 'true');
   ok('Je la cherche : « Retrouve-la dans Le coin des dresseurs › Ma vitrine »', /Retrouve-la dans Le coin des dresseurs › Ma vitrine, rubrique « Je cherche »/.test(N(await W.innerText())) && !/Ajoute-la à ta liste/.test(await W.innerText()));
   await page.screenshot({ path: shot('want-sub.png') });
@@ -275,12 +286,12 @@ const newS = o => Object.assign({ calls: {}, left: 10, adult: false, ageOk: true
   const S = newS();
   const { ctx, page } = await setup(S);
   const want = S.ids[6];
-  S.alerts = [{ card_id: want, at: ago(2), seller: { id: 'u-ond', pseudo: 'Ondine' } }];
+  S.alerts = [{ card_id: want, at: ago(2), seller: { id: 'u-ond', pseudo: 'Ondine' }, sellers: [{ id: 'u-ond', pseudo: 'Ondine' }, { id: 'u-pie', pseudo: 'Pierre' }, { id: 'u-reg', pseudo: 'Régis' }, { id: 'u-max', pseudo: 'Max' }] }];
   S.offers = [{ sid: 502, card_id: want, lang: 'FR', cond: 'EX', grade: null, trade: true, sale: false, price_cents: null, owner: { id: 'u-ond', pseudo: 'Ondine', grade: 3, avatar: null } }];
   await page.evaluate(id => window.__pkm.setState({ wants: [id, 'base1-4'] }), want); await page.waitForTimeout(900);
   await page.goto(E2E + '/?debug&start=set&setId=base1' + Q, { waitUntil: 'load' }); await page.waitForTimeout(3600);
   const wal = page.locator('.pkm-wal');
-  ok('bandeau : « Une carte que tu cherches est dispo ! » avec la carte et le dresseur', (await wal.count()) === 1 && /Une carte que tu cherches est dispo/.test(N(await wal.innerText())) && /vitrine de Ondine/.test(N(await wal.innerText())) && /Entre en contact/.test(N(await wal.innerText())));
+  ok('bandeau : « Une carte que tu cherches est dispo ! » avec la carte et tous les dresseurs (049)', (await wal.count()) === 1 && /Une carte que tu cherches est dispo/.test(N(await wal.innerText())) && /dispo chez Ondine, Pierre, Régis et 1 autre\./.test(N(await wal.innerText())) && /Entre en contact/.test(N(await wal.innerText())));
   await page.screenshot({ path: shot('want-alert.png') });
   const hearts = await page.evaluate(() => [...document.querySelectorAll('.pkm-sv-card')].filter(c => c.querySelector('.pkm-want-heart')).map(c => c.querySelector('.pkm-sv-open').getAttribute('aria-label')));
   ok('extension : cœur sur la seule carte suivie (' + hearts.join(' | ').slice(0, 60) + ')', hearts.length === 1 && /^Dracaufeu/.test(hearts[0]));

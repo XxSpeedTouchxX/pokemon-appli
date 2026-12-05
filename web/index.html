@@ -3986,6 +3986,30 @@ button.pkm-pg-row:active, .pkm-pg-podbtn:active { transform: scale(0.98); }
 .pkm-want-heart-s { top: 2px; left: 2px; width: 17px; height: 17px; box-shadow: 0 0 0 1.5px #FFFFFF, 0 2px 5px rgba(0, 0, 0, 0.45); }
 .pkm-want-heart-s svg { width: 10px; height: 10px; }
 
+/* Animation « Je la cherche » (2026-12-05, porteur) : cœur qui bat, petits cœurs, carte qui file vers Le coin des dresseurs. */
+.pkm-hfx { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; pointer-events: auto; }
+.pkm-hfx-veil { position: absolute; inset: 0; background: rgba(5, 8, 15, 0.55); animation: pkmHfxVeil 1.95s ease both; }
+.pkm-hfx-fly { position: relative; width: 120px; height: 166px; animation: pkmHfxFly 1.95s cubic-bezier(0.5, 0, 0.3, 1) both; }
+.pkm-hfx-card { position: absolute; inset: 0; border-radius: 9px; overflow: hidden; background: #111A2C; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5); }
+.pkm-hfx-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pkm-hfx-heart { position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; margin: -39px 0 0 -39px; animation: pkmHfxHeart 1.95s cubic-bezier(0.3, 1.5, 0.4, 1) both; }
+.pkm-hfx-heart svg, .pkm-hfx-bits svg { display: block; width: 100%; height: 100%; fill: #FF5C8A; stroke: #FFFFFF; stroke-width: 1.4; filter: drop-shadow(0 4px 10px rgba(255, 92, 138, 0.6)); }
+.pkm-hfx-bits { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.pkm-hfx-bits i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; opacity: 0; animation: pkmHfxBit 0.9s 0.35s ease-out both; }
+.pkm-hfx-txt { position: relative; margin: 0; padding: 0 24px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; color: #F3F6FC; animation: pkmHfxTxt 1.95s ease both; }
+.pkm-hfx-txt b { font: 800 17px/1.2 'Sora', sans-serif; }
+.pkm-hfx-txt span { max-width: 300px; font-size: 13px; line-height: 1.4; color: #C9D3EA; }
+.pkm-hfx-out { opacity: 0; transition: opacity 0.25s ease; }
+.pkm-hfx-beat { animation: pkmHfxBeat 0.7s ease; }
+@keyframes pkmHfxVeil { 0% { opacity: 0; } 12%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes pkmHfxFly { 0% { transform: scale(0.6); opacity: 0; } 14% { transform: scale(1.04); opacity: 1; } 22%, 62% { transform: scale(1); opacity: 1; } 100% { transform: translate(var(--tx, 0), var(--ty, 240px)) scale(0.12); opacity: 0.2; } }
+@keyframes pkmHfxHeart { 0%, 12% { transform: scale(0); } 24% { transform: scale(1.25); } 32% { transform: scale(0.92); } 40% { transform: scale(1.12); } 48%, 100% { transform: scale(1); } }
+@keyframes pkmHfxBit { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--d))) scale(var(--s)); } }
+@keyframes pkmHfxTxt { 0%, 14% { opacity: 0; transform: translateY(8px); } 26%, 64% { opacity: 1; transform: none; } 82%, 100% { opacity: 0; } }
+@keyframes pkmHfxBeat { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.22); } 65% { transform: scale(0.95); } }
+.pkm-hfx-still .pkm-hfx-veil, .pkm-hfx-still .pkm-hfx-fly, .pkm-hfx-still .pkm-hfx-heart, .pkm-hfx-still .pkm-hfx-txt { animation: none; }
+.pkm-hfx-still .pkm-hfx-bits { display: none; }
+
 /* Application toujours à la verticale (orient.js, 2026-11-16, porteur). Téléphone à l'horizontale (iPhone,
    navigateur) : écran plein « Remets ton téléphone droit », au-dessus de tout ; l'app reste en place derrière. */
 .pkm-rotlock { display: none; }
@@ -5828,6 +5852,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=ecbd938b"></script>
+<script src="app.js?v=2616853e"></script>
 </body>
 </html>

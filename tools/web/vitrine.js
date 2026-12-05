@@ -278,9 +278,45 @@
     if (i >= 0) w.splice(i, 1);
     else if (w.length >= WANT_MAX) { this.setState({ toast: 'Ta liste « Je cherche » peut contenir 50 cartes au plus.' }); this.flash(); return; }
     else w.unshift(id);
-    this.setState({ wants: w, vtEver: true, toast: i >= 0 ? 'Retirée de « Je cherche »' : 'Ajoutée à « Je cherche » : retrouve-la dans Le coin des dresseurs › Ma vitrine' });
-    this.flash();
+    // Ajout : petite animation du cœur (2026-12-05, porteur) à la place du message du bas ; retrait : message court.
+    this.setState(Object.assign({ wants: w, vtEver: true }, i >= 0 ? { toast: 'Retirée de « Je cherche »' } : {}));
+    if (i >= 0) this.flash(); else this.vtHeartFx(id);
     this.vtSync();
+  };
+  // Animation « Je la cherche » (2026-12-05, porteur : « une petite animation avec le cœur pour montrer qu'elle est dans
+  // sa vitrine ») : la carte apparaît au centre, un grand cœur bat et l'entoure de petits cœurs, puis carte et cœur
+  // filent vers « Le coin des dresseurs » de la barre du bas (Ma vitrine › Je cherche), qui bat à son tour. 1,9 s ; un
+  // appui la ferme ; sans animation si le téléphone limite les mouvements (message seul).
+  vtProto.vtHeartFx = function (id) {
+    if (typeof document === 'undefined') return;
+    let still = false;
+    try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { still = false; }
+    const c = this.vtCard(id), host = document.getElementById('app') || document.body, old = document.querySelector('.pkm-hfx');
+    if (old) old.remove();
+    const el = document.createElement('div');
+    el.className = 'pkm-hfx' + (still ? ' pkm-hfx-still' : '');
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-label', c.name + ' ajoutée à « Je cherche »');
+    const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.4C.4 8.4 2.3 4.5 6 4.5c2.3 0 3.9 1.3 4.9 2.9 1-1.6 2.6-2.9 4.9-2.9 3.7 0 5.6 3.9 4 7.1C19.5 16.4 12 21 12 21z"/></svg>';
+    const bits = Array.from({ length: 10 }, (_, k) => '<i style="--a: ' + Math.round(k * 36) + 'deg; --d: ' + (62 + (k * 23) % 30) + 'px; --s: ' + (0.6 + (k % 3) * 0.22).toFixed(2) + '">' + heart + '</i>').join('');
+    el.innerHTML = '<div class="pkm-hfx-veil"></div><div class="pkm-hfx-fly"><div class="pkm-hfx-card">' + (c.hasImg ? '<img alt="">' : '<span class="pkm-vt-noimg"></span>') + '</div>'
+      + '<span class="pkm-hfx-heart">' + heart + '</span><span class="pkm-hfx-bits" aria-hidden="true">' + bits + '</span></div>'
+      + '<p class="pkm-hfx-txt"><b>Ajoutée à « Je cherche »</b><span>Le coin des dresseurs › Ma vitrine. Tu seras prévenu dès qu’un dresseur la propose.</span></p>';
+    const im = el.querySelector('.pkm-hfx-card img');
+    if (im) { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = c.img; }
+    host.appendChild(el);
+    // Cible : l'onglet « Le coin des dresseurs » de la barre du bas (sinon le bas de l'écran).
+    const nav = document.querySelector('nav[aria-label="Navigation principale"] button.pkm-coin-navbtn'), fly = el.querySelector('.pkm-hfx-fly');
+    const fr = fly.getBoundingClientRect(), nr = nav ? nav.getBoundingClientRect() : { left: innerWidth / 2 - 10, top: innerHeight - 30, width: 20, height: 20 };
+    fly.style.setProperty('--tx', Math.round(nr.left + nr.width / 2 - (fr.left + fr.width / 2)) + 'px');
+    fly.style.setProperty('--ty', Math.round(nr.top + nr.height / 2 - (fr.top + fr.height / 2)) + 'px');
+    try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { /* pas de vibreur */ }
+    let done = false;
+    const end = () => { if (done) return; done = true; el.classList.add('pkm-hfx-out'); setTimeout(() => el.remove(), 260); };
+    if (nav && !still) setTimeout(() => { nav.classList.remove('pkm-hfx-beat'); void nav.offsetWidth; nav.classList.add('pkm-hfx-beat'); setTimeout(() => nav.classList.remove('pkm-hfx-beat'), 700); }, 1550);
+    el.addEventListener('click', end);
+    setTimeout(end, still ? 1600 : 1950);
   };
 
   // ——— Fiche d'une carte ———
@@ -687,14 +723,20 @@
   vtProto.vtWantPop = function (list) {
     const old = document.querySelector('.pkm-wal');
     if (old) old.remove();
-    const a = list[0], id = a.card_id, c = this.vtCard(id), who = (a.seller && a.seller.pseudo) || 'un dresseur';
+    const a = list[0], id = a.card_id, c = this.vtCard(id);
+    // 049 (2026-12-05, porteur) : tous les dresseurs qui proposent la carte (3 pseudos au plus, puis « et N autres »).
+    const names = (Array.isArray(a.sellers) && a.sellers.length ? a.sellers : [a.seller || {}]).map(x => x && x.pseudo).filter(Boolean);
+    const who = !names.length ? 'un dresseur' : names.length === 1 ? names[0]
+      : names.length <= 3 ? names.slice(0, -1).join(', ') + ' et ' + names[names.length - 1]
+      : names.slice(0, 3).join(', ') + ' et ' + (names.length - 3) + ' autre' + (names.length > 4 ? 's' : '');
+    const where = names.length > 1 ? ' est dispo chez ' : ' est dans la vitrine de ';
     const el = document.createElement('div');
     el.className = 'pkm-wal';
     el.setAttribute('role', 'alert');
     const esc = t => String(t).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
     el.innerHTML = '<button type="button" class="pkm-wal-main">' + (c.img ? '<img class="pkm-wal-img" alt="">' : '<span class="pkm-wal-img"></span>')
-      + '<span class="pkm-wal-txt"><b><i aria-hidden="true">♥</i> Une carte que tu cherches est dispo !</b><span>' + esc(c.name) + ' est dans la vitrine de ' + esc(who) + '.'
-      + (list.length > 1 ? ' Et ' + (list.length - 1) + ' autre' + (list.length > 2 ? 's' : '') + '.' : '') + '</span><em>Entre en contact pour l’échanger ou l’acheter ›</em></span></button>'
+      + '<span class="pkm-wal-txt"><b><i aria-hidden="true">♥</i> Une carte que tu cherches est dispo !</b><span>' + esc(c.name) + where + esc(who) + '.'
+      + (list.length > 1 ? ' Et ' + (list.length - 1) + ' autre' + (list.length > 2 ? 's cartes' : ' carte') + ' de ta liste.' : '') + '</span><em>Entre en contact pour l’échanger ou l’acheter ›</em></span></button>'
       + '<button type="button" class="pkm-wal-x" aria-label="Fermer">×</button>';
     const im = el.querySelector('img.pkm-wal-img');
     if (im) { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = c.img; }
