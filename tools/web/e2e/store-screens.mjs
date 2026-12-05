@@ -17,11 +17,11 @@ const AVAS = [{ skin: 's2', hair: 'long', hc: 'roux', bg: 'holo', poke: 25 }, { 
 async function fake(route) {
   const req = route.request(), p = new URL(req.url()).pathname;
   const send = (s, j) => route.fulfill({ status: s, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
-  if (p === '/rest/v1/rpc/game_state') return send(200, { unlimited: false, pk: 9592, pa: 1990, pk_earned: 32000, pa_day: '2026-12-05', pa_streak: 6, today: '2026-12-05', grade: 4,
+  if (p === '/rest/v1/rpc/game_state') return send(200, { unlimited: false, pk: 8500, pa: 1500, pk_earned: 100000, pa_day: '2026-12-05', pa_streak: 6, today: '2026-12-05', grade: 5,
     unlocked: Array.from({ length: 110 }, (_, i) => i + 1).concat([10033, 10034, 10035, 10036, 10090]), shop: {}, buddy: 25, premium: { on: false, plan: null, status: 'none' }, booster_last: null, coin_last: null });
   if (p === '/rest/v1/rpc/season_board') return send(200, { unit: 'pl', season: { n: 1, start: '2026-12-01T23:00:00Z', end: '2027-01-30T23:00:00Z' }, players: 1284, ranked: 1284,
     top: PSEUDOS.map((ps, i) => ({ id: 'u-' + i, rank: i + 1, pseudo: ps, grade: Math.max(0, 5 - Math.floor(i / 2)), pl: [4820, 4510, 4130, 3870, 3560, 3320, 3050, 2890, 2640, 2410, 2280, 2050][i], me: ps === 'Sacha', avatar: AVAS[i % AVAS.length] })),
-    me: { id: UID, rank: 11, pl: 2280 }, pl_season: 2280, pl_total: 3100, pk_total: 32000, grade: 4 });
+    me: { id: UID, rank: 11, pl: 2280 }, pl_season: 2280, pl_total: 3100, pk_total: 100000, grade: 5 });
   if (p === '/rest/v1/rpc/apple_state') return send(200, { store: null, first: true, products: [] });
   if (p === '/rest/v1/profiles') return send(200, [{ pseudo: 'Sacha', age_range: '25-35', starter: 4, buddy: 25, news_optin: false, role: 'user', status: 'active' }]);
   if (p.startsWith('/rest/v1/rpc/')) return send(200, null);
@@ -35,7 +35,7 @@ const LUGIA = readFileSync(ROOT + 'web/img/onb/30th-c-029.webp');
 await ctx.route(/scrydex|images\.pokemontcg/, r => /me55c|149/.test(r.request().url()) ? r.fulfill({ contentType: 'image/webp', body: LUGIA }) : r.abort());
 await withDemoCards(ctx);
 await ctx.route(FAKE + '/**', fake);
-await ctx.addInitScript(() => { try { if (!localStorage.getItem('pkm-grade-force')) localStorage.setItem('pkm-grade-force', '4'); localStorage.setItem('pkm-intro-skip', '1'); } catch (e) { /* rien */ } });
+await ctx.addInitScript(() => { try { if (!localStorage.getItem('pkm-grade-force')) localStorage.setItem('pkm-grade-force', '6'); localStorage.setItem('pkm-intro-skip', '1'); } catch (e) { /* rien */ } });
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
 const go = async start => { await page.goto(E2E + '/?start=' + start + '&debug&store=ios' + Q, { waitUntil: 'load' }); await page.waitForTimeout(2500); };
 const snap = async (name, wait = 900) => { await page.waitForTimeout(wait); await page.screenshot({ path: OUT + name }); console.log('✓ ' + name); };
@@ -59,6 +59,16 @@ await page.waitForTimeout(600);
 // 1. Accueil : valeur (courbe pliée) et Mon classeur.
 await page.evaluate(() => { window.__pkm.tab('home'); window.scrollTo(0, 0); }); await page.waitForTimeout(1500);
 await snap('1-accueil.png', 1200);
+// Barre du bas seule, sur fond transparent (posée sur la capture du porteur, photo 1).
+await page.evaluate(() => {
+  const nav = document.querySelector('nav[aria-label="Navigation principale"]');
+  document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent';
+  document.querySelectorAll('body *').forEach(e => { e.style.visibility = 'hidden'; });
+  if (nav) { nav.style.visibility = 'visible'; nav.querySelectorAll('*').forEach(e => { e.style.visibility = 'visible'; }); }
+});
+await page.waitForTimeout(300);
+await page.screenshot({ path: OUT + '1-nav.png', omitBackground: true }); console.log('✓ 1-nav.png');
+await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(2000);
 // 2. Toutes les séries.
 await page.evaluate(() => { window.__pkm.tab('collection'); window.scrollTo(0, 0); }); await page.waitForTimeout(3000);
 await snap('2-series.png', 1500);
@@ -74,12 +84,12 @@ await page.evaluate(() => { window.scrollTo(0, 0); if (window.__pkm.coinGo) wind
 await page.evaluate(() => { const el = document.querySelector('section[aria-label="Classement général"]'); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -255); } });
 await snap('7-ligue.png', 1500);
 // 8. Information sur les grades : grade Maître Pokémon en haut, les autres grades dessous.
-await page.evaluate(() => localStorage.setItem('pkm-grade-force', '5'));
+await page.evaluate(() => localStorage.setItem('pkm-grade-force', '6'));
 await go('home');
 await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.push('tiers'); }); await page.waitForTimeout(1500);
 await page.evaluate(() => window.scrollTo(0, 0));
 await snap('8-grades.png', 1200);
-await page.evaluate(() => localStorage.setItem('pkm-grade-force', '4'));
+await page.evaluate(() => localStorage.setItem('pkm-grade-force', '6'));
 // 3. Scan : Lugia (réimpression cristal) reconnu, seulement la valeur en or.
 await go('scan');
 await page.evaluate(() => window.__pkm.scanPick('30th-c-029')); await page.waitForTimeout(3600);
