@@ -11,7 +11,10 @@ await page.evaluate(() => { window.__pkm.setState({ pa: 1000, pk: 0, pkOwn: [1, 
 // Boîte mystère (2026-11-09) : les 2XP ne s'achètent plus, ils se gagnent dans la boîte (300 PA).
 const sec = page.locator('section[aria-label="Boîte mystère"]');
 ok('plus d’offres 2XP à acheter ; boîte mystère à 300 PA, coffre en bois et fer, choix du porteur (2026-11-10)', (await page.locator('.pkm-xp-offer').count()) === 0 && (await sec.count()) === 1 && /300 PA/.test(N(await sec.innerText())) && (await sec.locator('img.pkm-my-art-b[src="img/mybox/coffre-bois-base.svg"]').count()) === 1 && (await sec.locator('img.pkm-my-art-l').count()) === 1);
-await sec.locator('button:has-text("Voir les lots")').click(); await page.waitForTimeout(250);
+// Règle 3.1.1 d'Apple (2026-12-05) : liste dépliée d'office, au-dessus du bouton d'achat, repliable.
+const pos = await sec.evaluate(el => { const u = el.querySelector('.pkm-my-odds'), b = el.querySelector('.pkm-my-buy'); return !!(u && b && (u.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+ok('chances affichées sans clic, au-dessus du bouton d’achat, bouton « Masquer les chances »', pos && (await sec.locator('button:has-text("Masquer les chances")').count()) === 1);
+const sum = async () => (await sec.locator('.pkm-my-odds').first().locator('li > b').allInnerTexts()).reduce((t, x) => t + Number(x.replace(/[^\d,]/g, '').replace(',', '.')), 0);
 const odds = N(await sec.locator('.pkm-my-odds').innerText());
 ok('lots et chances affichés : ' + odds.slice(0, 60) + '…', /2XP PK · 3 jours 25 %/.test(odds) && /2XP PK · 7 jours 15 %/.test(odds) && /2XP PK · 10 jours 10 %/.test(odds) && /2XP PA · 7 jours 15 %/.test(odds) && !/300 PK/.test(odds) && /20 scans bonus 20 %/.test(odds) && /Kyogre 5 %/.test(odds) && /Groudon 5 %/.test(odds) && /Rayquaza 5 %/.test(odds));
 ok('un logo devant chaque lot (double gemme des 2XP PK et PA, scanner, Pokémon)', (await sec.locator('.pkm-my-odds li').count()) === 8 && (await sec.locator('.pkm-my-odds .pkm-my-xpi').count()) === 4 && (await sec.locator('.pkm-my-odds .pkm-my-xpi img[src="img/brand/pa.svg"]').count()) === 2 && (await sec.locator('.pkm-my-odds .pkm-my-ico-scan').count()) === 1 && (await sec.locator('.pkm-my-odds img.pkm-my-ico-poke').count()) === 3);
@@ -25,7 +28,20 @@ ok('Groudon et Kyogre : 2XP PK 7 jours 25 %', (await sec.locator('.pkm-my-odds l
 o1 = await oddsWith([382, 383, 384]);
 ok('les 3 légendaires : 2XP PK 10 jours 25 %', (await sec.locator('.pkm-my-odds li.pkm-my-off').count()) === 3 && /2XP PK · 10 jours · au lieu de 10 % 25 %/.test(o1));
 await sec.locator('.pkm-my-odds').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('mystery-odds-legendaires.png') });
+ok('les 3 légendaires : chacun à 0 %, total 100 %', /Kyogre ?· déjà au Pokédex 0 %/.test(o1) && Math.abs(await sum() - 100) < 1e-9);
 await page.evaluate(() => window.__pkm.setState({ pkOwn: [1, 4, 7, 25] })); await page.waitForTimeout(200);
+ok('total des chances : 100 %', Math.abs(await sum() - 100) < 1e-9);
+await sec.locator('button:has-text("Masquer les chances")').click(); await page.waitForTimeout(200);
+ok('liste repliable', (await sec.locator('.pkm-my-odds').count()) === 0 && (await sec.locator('button:has-text("Voir les lots")').count()) === 1);
+await sec.locator('button:has-text("Ouvrir une boîte")').click(); await page.waitForTimeout(250);
+const askT = N(await sec.locator('.pkm-xp-ask').innerText());
+ok('confirmation d’ouverture : même liste des lots et chances (même repliée au-dessus)', (await sec.locator('.pkm-xp-ask .pkm-my-odds li').count()) === 8 && /2XP PK · 3 jours 25 %/.test(askT) && /Rayquaza 5 %/.test(askT));
+await sec.locator('.pkm-xp-ask button:has-text("Annuler")').click(); await page.waitForTimeout(200);
+await sec.locator('button:has-text("Voir les lots")').click(); await page.waitForTimeout(200);
+await page.evaluate(() => { const p = window.__pkm.premOn; window.__premWas = p; window.__pkm.premOn = () => true; window.__pkm.setState({ t: Date.now() }); }); await page.waitForTimeout(250);
+const op = N(await sec.locator('.pkm-my-odds').innerText());
+ok('DropiPass : 2XP PA à 0 %, autres recalculés, total 100 %', /2XP PA · 7 jours ?· déjà doublés avec le DropiPass 0 %/.test(op) && /2XP PK · 3 jours · au lieu de 25 % 29,4 %/.test(op) && Math.abs(await sum() - 100) < 1e-9);
+await page.evaluate(() => { window.__pkm.premOn = window.__premWas; window.__pkm.setState({ t: Date.now() }); }); await page.waitForTimeout(200);
 const open = async lot => { await page.evaluate(l => { window.__myLot = l; }, lot); await sec.locator('button:has-text("Ouvrir une boîte")').click(); await page.waitForTimeout(250); await sec.locator('.pkm-xp-ask button:has-text("Ouvrir")').click(); await page.waitForTimeout(3400); };
 await page.evaluate(() => { window.__chest = []; const f = window.__pkm.sfxChest; window.__pkm.sfxChest = function (ph, n) { window.__chest.push(ph + (n ? ':' + n : '')); return f.call(this, ph, n); }; });
 await open('xp-7');

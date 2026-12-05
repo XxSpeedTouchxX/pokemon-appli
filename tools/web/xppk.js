@@ -58,6 +58,13 @@
       return Object.assign({}, l, { off: off, w: off ? 0 : l.w + (own && MY_BONUS[own - 1] === l.id ? own * 5 : 0) });
     });
   };
+  // Pourcentages du joueur au dixième, total exactement 100 (plus forts restes) ; un lot retiré vaut 0 %.
+  const myPcts = ws => {
+    const tot = ws.reduce((t, x) => t + x.w, 0) || 1, raw = ws.map(l => l.w * 1000 / tot), fl = raw.map(Math.floor);
+    let left = 1000 - fl.reduce((t, x) => t + x, 0);
+    raw.map((v, i) => [v - fl[i], i]).sort((x, y) => y[0] - x[0]).forEach(([, i]) => { if (left > 0 && ws[i].w > 0) { fl[i]++; left--; } });
+    return ws.map((l, i) => Object.assign({}, l, { pct: fl[i] / 10 }));
+  };
   // Texte et visuel d'un lot gagné.
   const myText = lot => lot.days ? 'Tes PK du Booster PK et de pile ou face sont doublés pendant ' + lot.days + ' jours (ils s’ajoutent à un 2XP en cours).'
     : lot.paDays ? 'Tes PA du jour sont doublés pendant ' + lot.paDays + ' jours (ils s’ajoutent à un 2XP PA en cours).' : lot.scans ? '20 scans bonus rangés à côté de tes scans du jour : quand ils sont finis, touche le compteur pour les ajouter.'
@@ -227,12 +234,15 @@
       // Boîtes offertes (7 jours d'affilée de PA du jour) : bouton à part, sans confirmation ni PA.
       hasFree: (Number(s.myFree) || 0) > 0, freeLabel: (Number(s.myFree) || 0) > 1 ? 'Ouvrir ma boîte offerte (' + s.myFree + ')' : 'Ouvrir ma boîte offerte', openFree: () => this.myOpen(true),
       freeNote: 'Une boîte offerte tous les 7 jours d’affilée de PA du jour.',
-      oddsOpen: !!s.myOdds, oddsLabel: s.myOdds ? 'Masquer les chances' : 'Voir les lots et leurs chances', toggleOdds: () => this.setState({ myOdds: !s.myOdds }),
+      // Chances affichées d'office (2026-12-05, porteur, règle 3.1.1 d'Apple sur les coffres à butin) : liste dépliée
+      // au-dessus du bouton d'achat (repliable), et reprise dans la confirmation d'ouverture.
+      oddsOpen: s.myOdds !== false, oddsLabel: s.myOdds !== false ? 'Masquer les chances' : 'Voir les lots et leurs chances', toggleOdds: () => this.setState({ myOdds: s.myOdds === false }),
+      oddsNote: 'Chances de chaque lot pour toi, à chaque ouverture (total 100 %).',
       // Un logo devant chaque lot (2026-11-09, porteur) : double gemme des PK (l'ancien visuel des 2XP), double goutte
       // des PA, scanner, Pokémon animé.
-      lots: myWeights(s, !!(this.premOn && this.premOn())).map((l, i, all) => { const tot = all.reduce((t, x) => t + x.w, 0) || 1, pct = Math.round(l.w / tot * 1000) / 10, base = MY_LOTS[i].w;
-        return { label: l.label, pct: (l.off ? base : String(pct).replace('.', ',')) + ' %', owned: l.off, ownedText: l.poke ? 'déjà au Pokédex' : 'déjà doublés avec le DropiPass',
-        up: !l.off && pct > base, upText: 'au lieu de ' + base + ' %', cls: l.off ? 'pkm-my-off' : pct > base ? 'pkm-my-up' : '',
+      lots: myPcts(myWeights(s, !!(this.premOn && this.premOn()))).map((l, i) => { const pct = l.pct, base = MY_LOTS[i].w;
+        return { label: l.label, pct: String(pct).replace('.', ',') + '\u00a0%', owned: l.off, ownedText: l.poke ? 'déjà au Pokédex' : 'déjà doublés avec le DropiPass',
+        up: !l.off && pct !== base, upText: 'au lieu de ' + base + '\u00a0%', cls: l.off ? 'pkm-my-off' : pct > base ? 'pkm-my-up' : '',
         isXp: !!l.days, isXpPa: !!l.paDays, isScan: !!l.scans, isPoke: !!l.poke, days: (l.days || l.paDays || 0) + ' J', img: l.poke ? 'img/pokemon/' + l.poke + '.gif' : '',
         tone: 'pkm-xp pkm-xp-v3 pkm-my-xpi pkm-my-t-' + (l.paDays ? 'pa' : l.days) }; })
     };

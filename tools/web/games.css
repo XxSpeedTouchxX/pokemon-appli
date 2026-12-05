@@ -1703,7 +1703,7 @@ section.pkm-sheet[aria-label="Résultat du scan"] { max-height: min(770px, calc(
 .pkm-mx-c-coffre-bois .pkm-mx-beam { background: linear-gradient(0deg, rgba(255, 210, 120, 0.95), rgba(255, 210, 120, 0)); }
 /* Chances de la boîte mystère (2026-11-11, porteur) : légendaire déjà au Pokédex barré, chances reportées sur un 2XP PK. */
 .pkm-my-odds li.pkm-my-off { opacity: 0.5; }
-.pkm-my-odds li.pkm-my-off .pkm-my-lbl, .pkm-my-odds li.pkm-my-off > b { text-decoration: line-through; text-decoration-thickness: 2px; }
+.pkm-my-odds li.pkm-my-off .pkm-my-lbl { text-decoration: line-through; text-decoration-thickness: 2px; }
 .pkm-my-odds li.pkm-my-off small { text-decoration: none; display: inline-block; }
 .pkm-my-odds li.pkm-my-up > b { color: #3BC48A; }
 .pkm-my-uptxt { color: #3BC48A; font-weight: 700; }
@@ -2270,3 +2270,7 @@ html, body { touch-action: pan-x pan-y; }
 /* Liste des 3 boutiques de l'accueil (2026-12-05, porteur) : sort sous l'encadré du radar par la petite flèche. */
 .pkm-fold-hr[aria-hidden="true"] { margin-top: -10px; }
 .pkm-fold-hr > .pkm-fold-in { margin: 0; padding: 0; }
+/* Chances de la boîte mystère affichées d'office et dans la confirmation (2026-12-05, règle 3.1.1 d'Apple). */
+.pkm-my-oddsnote { margin: 2px 0 0; font-size: 12px; color: #C9B6FF; text-align: center; }
+.pkm-my-oddshead { margin: 8px 0 4px; font-size: 13px; font-weight: 700; color: #C9B6FF; }
+.pkm-my-odds-ask { margin-bottom: 4px; }
