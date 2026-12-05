@@ -21,16 +21,16 @@ const PANELS = [
   { t: 'Des <em>jeux</em> pour gagner des PK', s: 'Chaque jour, de nouvelles parties à jouer', src: png('5-jeux.png'), games: true },
   { t: 'Fais évoluer ton <em>Pokédex</em>', s: 'Débloque tes Pokémon avec tes PA et monte en grade pour profiter de nouveaux avantages', src: png('6-pokedex.png') },
   { t: 'Grimpe dans <em>ta ligue</em>', s: 'Un classement entre dresseurs, saison après saison, pour tenter de gagner de nombreux lots', src: png('7-ligue.png') },
-  { t: 'Monte en <em>grade</em>', s: '6 grades à atteindre, de Recrue à Grand maître Pokémon', src: png('8-grades.png'), tilt: true },
-  { t: 'De nouveaux <em>avantages</em>', s: '', bullets: ['Plus de scans chaque jour', 'Un classeur plus grand', 'Des jeux plus souvent', 'Le Radar des boutiques'], none: true }
+  { t: 'Monte en <em>grade</em>', s: '6 grades à atteindre, de Recrue à Grand maître Pokémon', bullets: ['Plus de scans chaque jour', 'Un classeur plus grand', 'Des jeux plus souvent', 'Le Radar des boutiques'], src: png('8-grades.png'), tilt: true },
+  { t: '', s: '', none: true }
 ];
 const W = 430, H = 932, N = PANELS.length;
 // iPhone dessiné : 336 points de large, écran 393 × 852 réduit à l'échelle.
 const PW = 336, BZ = 11, SW = PW - 2 * BZ, SH = Math.round(SW * 852 / 393), PH = SH + 2 * BZ, SB = Math.round(SW * 54 / 393);
 const status = `<div class="sb"><b>9:41</b><span class="ic"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 6.9a6.4 6.4 0 0 1 9 0l-1.5 1.5a4.3 4.3 0 0 0-6 0zM1.2 4.6a9.6 9.6 0 0 1 13.6 0l-1.5 1.5a7.5 7.5 0 0 0-10.6 0z"/></svg><svg viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2.5" y="2.5" width="19" height="8" rx="2"/><path d="M25 4.5v4c.8-.3 1.5-1 1.5-2s-.7-1.7-1.5-2z" opacity=".5"/></svg></span></div>`;
-const phone = (p, i) => p.none ? '' : `<div class="ph${p.tilt ? ' tilt' : ''}" style="left:${p.tilt ? i * W + (W - PW) / 2 + 130 : i * W + (W - PW) / 2}px">
+const phone = (p, i) => p.none ? '' : `<div class="ph${p.tilt ? ' tilt' : ''}" style="left:${p.tilt ? i * W + (W - PW) / 2 + 250 : i * W + (W - PW) / 2}px">
   <div class="scr" data-i="${i}">${status}<div class="app${p.photo ? ' photo' : ''}" style="background-image:url(${p.src})"></div><i class="di"></i></div></div>`;
-const head = (p, i) => `<div class="hd${p.small ? ' sm' : ''}" style="left:${i * W}px"><h1>${p.t}</h1>${p.s ? '<p>' + p.s + '</p>' : ''}${p.bullets ? '<ul>' + p.bullets.map(x => '<li>' + x + '</li>').join('') + '</ul>' : ''}</div>`;
+const head = (p, i) => `<div class="hd${p.small ? ' sm' : ''}" style="left:${i * W}px">${p.t ? '<h1>' + p.t + '</h1>' : ''}${p.s ? '<p>' + p.s + '</p>' : ''}${p.bullets ? '<ul>' + p.bullets.map(x => '<li>' + x + '</li>').join('') + '</ul>' : ''}</div>`;
 const chip = (p, i) => p.chipX ? `<div class="chip" style="left:${i * W + 238}px;top:${H - 268}px"><span class="ok">${p.chip[0]}</span><span><b>${p.chip[1]}</b><small>${p.chip[2]}</small></span></div>` : '';
 const games = (p, i) => p.games ? ['Booster PK', 'Pile ou face', 'Safari éclair'].map((g, k) => `<div class="tag t${k}" style="left:${i * W + [10, 236, 18][k]}px;top:${[470, 640, 790][k]}px"><span>${g}</span></div>`).join('') : '';
 // Éléments qui passent d'une photo à l'autre (bords 1|2, 2|3, 4|5, 5|6, 6|7).
@@ -41,7 +41,7 @@ const deco = `
   <img class="gem" src="${img('brand/pa.svg')}" style="left:${5 * W + 362}px;top:560px;width:58px;transform:rotate(14deg)">
   <img class="gem" src="${img('brand/pl.svg')}" style="left:${6 * W + 10}px;top:470px;width:62px;transform:rotate(-10deg)">
   <img class="gem" src="${img('brand/pl.svg')}" style="left:${6 * W + 360}px;top:250px;width:56px;transform:rotate(12deg)">
-  ${[1, 2, 3, 4, 5, 6].map((g, k) => `<img class="emb" src="${img('grades/grade-' + g + '.svg')}" style="left:${8 * W + 205 + (k % 2) * 112}px;top:${455 + Math.floor(k / 2) * 140 + (k % 2) * 58}px;transform:rotate(${k % 2 ? 8 : -8}deg)">`).join('')}`;
+  ${[1, 2, 3, 4, 5, 6].map((g, k) => `<img class="emb" src="${img('grades/grade-' + g + '.svg')}" style="left:${8 * W + 246 + (k % 2) * 88}px;top:${520 + Math.floor(k / 2) * 125 + (k % 2) * 52}px;transform:rotate(${k % 2 ? 8 : -8}deg)">`).join('')}`;
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:L;src:url(${font('luckiest-guy-latin-400-normal.woff2')})}
 @font-face{font-family:L;src:url(${font('luckiest-guy-latin-ext-400-normal.woff2')});unicode-range:U+0100-024F,U+1E00-1EFF}
@@ -74,10 +74,10 @@ h1 em{font-style:normal;color:#fff;-webkit-text-stroke:2.2px #13182B;paint-order
 .tag img{width:30px;height:30px;object-fit:contain;image-rendering:pixelated}.t1{transform:rotate(4deg)}.t0{transform:rotate(-4deg)}
 
 .hd.sm h1{font-size:33px}
-.hd ul{list-style:none;margin:22px auto 0;padding:0;display:inline-flex;flex-direction:column;gap:12px;text-align:left}
+.hd ul{list-style:none;margin:30px 0 0 6px;padding:0;display:inline-flex;flex-direction:column;gap:12px;text-align:left}
 .hd li{font-family:L;font-size:25px;letter-spacing:.3px;text-transform:uppercase;color:#13182B;display:flex;align-items:center;gap:12px}
 .hd li:before{content:"";width:14px;height:14px;border-radius:50%;background:#13182B;box-shadow:0 0 0 4px #fff}
-.ph.tilt{top:300px;transform:perspective(1500px) rotateX(22deg) rotateY(-42deg) rotateZ(27deg) scale(1.08);transform-origin:50% 35%;transform-style:preserve-3d;box-shadow:0 0 0 2.5px #4A4A52 inset}
+.ph.tilt{top:325px;transform:perspective(1600px) rotateX(14deg) rotateY(-28deg) rotateZ(28deg) scale(1.32);transform-origin:50% 30%;transform-style:preserve-3d;box-shadow:0 0 0 2.5px #4A4A52 inset}
 .ph.tilt:before,.ph.tilt:after{content:"";position:absolute;inset:0;border-radius:56px;background:linear-gradient(90deg,#55555d,#232327 40%,#3a3a40);transform:translateZ(-7px)}
 .ph.tilt:after{transform:translateZ(-14px);background:#18181b;box-shadow:-26px 40px 50px rgba(70,45,0,.35)}
 .emb{position:absolute;z-index:4;width:92px;filter:drop-shadow(0 8px 10px rgba(80,50,0,.35))}
