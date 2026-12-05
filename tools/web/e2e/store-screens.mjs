@@ -73,6 +73,10 @@ await snap('6-pokedex.png', 1500);
 await page.evaluate(() => { window.scrollTo(0, 0); if (window.__pkm.coinGo) window.__pkm.coinGo('ligue'); else window.__pkm.tab('coin'); }); await page.waitForTimeout(2500);
 await page.evaluate(() => { const el = document.querySelector('section[aria-label="Classement général"]'); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -255); } });
 await snap('7-ligue.png', 1500);
+// 8. Information sur les grades (tous les grades, Maître Pokémon atteint).
+await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.push('tiers'); }); await page.waitForTimeout(1500);
+await page.evaluate(() => window.scrollTo(0, 0));
+await snap('8-grades.png', 1200);
 // 3. Scan : Lugia (réimpression cristal) reconnu, seulement la valeur en or.
 await go('scan');
 await page.evaluate(() => window.__pkm.scanPick('30th-c-029')); await page.waitForTimeout(3600);
