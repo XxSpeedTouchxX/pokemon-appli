@@ -17,7 +17,7 @@ const out = await pg.evaluate(async ([his, mine, nav]) => {
   // Agrandi un peu plus en hauteur (×2,25) qu'en largeur (×2,1) : la capture remplit l'écran sans couper les bords.
   // Valeur remontée juste sous l'en-tête (2026-12-05, porteur) : en-tête des autres photos en haut, puis la capture du
   // porteur depuis son encadré de la valeur (y = 283), un peu plus agrandie en hauteur (×2,3) qu'en largeur (×2,1).
-  const vSrc = 283, navSrc = 1018, kx = 2.2, ky = 2.42, sw = H.naturalWidth * kx, mh = 246, y0 = 26, cardTop = y0 + mh + 14;
+  const vSrc = 283, navSrc = 1018, kx = 1.97, ky = 2.36, sw = H.naturalWidth * kx, mh = 246, y0 = 26, cardTop = y0 + mh + 14;
   const m0 = document.createElement('canvas'); m0.width = 4; m0.height = 4; const mg = m0.getContext('2d'); mg.drawImage(M, 0, 0, 4, 4, 0, 0, 4, 4); const mc = mg.getImageData(1, 1, 1, 1).data;
   g.fillStyle = 'rgb(' + mc[0] + ',' + mc[1] + ',' + mc[2] + ')'; g.fillRect(0, 0, W, HT);
   // Fond de l'en-tête : premières et dernières lignes étirées jusqu'au haut et jusqu'à l'encadré.
