@@ -30,7 +30,7 @@ const pa = u => Number(sql('select pa from public.wallets where user_id = ' + li
 const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
 const PEM = privateKey.export({ type: 'pkcs8', format: 'pem' });
 const fakeJws = o => Buffer.from(JSON.stringify({ alg: 'ES256' })).toString('base64url') + '.' + Buffer.from(JSON.stringify(o)).toString('base64url') + '.sig';
-const S = { tx: { Production: {}, Sandbox: {} }, subs: { Production: {}, Sandbox: {} }, calls: [], badToken: 0 };
+const S = { tx: { Production: {}, Sandbox: {} }, subs: { Production: {}, Sandbox: {} }, calls: [], badToken: 0, prodLocked: false, allLocked: false };
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 function tokenOk(h) {
   const t = String(h.Authorization || '').replace(/^Bearer /, '').split('.');
@@ -45,6 +45,8 @@ async function fakeFetch(url, init = {}) {
   if (env) {
     S.calls.push(env + ' ' + u.pathname);
     if (!tokenOk(h)) { S.badToken++; return reply(401, {}); }
+    // App pas encore publiée (2026-12-05) : la production d'Apple refuse tout ; ou clé refusée partout.
+    if (S.allLocked || (S.prodLocked && env === 'Production')) return reply(401, {});
     let m = u.pathname.match(/^\/inApps\/v1\/transactions\/(\d+)$/);
     if (m) return S.tx[env][m[1]] ? reply(200, { signedTransactionInfo: fakeJws(S.tx[env][m[1]]) }) : reply(404, { errorCode: 4040010 });
     m = u.pathname.match(/^\/inApps\/v1\/subscriptions\/(\d+)$/);
@@ -160,6 +162,22 @@ ok('notification de test sans la clé du serveur : refusée (401)', (await call(
 r = await call('test', {}, 'service-key');
 ok('notification de test : demandée en production et Sandbox, envoi « SUCCESS » (' + JSON.stringify(r.j) + ')', r.status === 200 && r.j.Production && r.j.Production.envoi === 'SUCCESS' && r.j.Sandbox && r.j.Sandbox.envoi === 'SUCCESS'
   && S.calls.includes('Production /inApps/v1/notifications/test') && S.calls.includes('Sandbox /inApps/v1/notifications/test/Sandbox-tok'));
+// App pas encore publiée (2026-12-05, porteur) : la production répond 401 à tout ; la Sandbox (TestFlight) marche quand même.
+S.prodLocked = true;
+r = await call('test', {}, 'service-key');
+ok('app pas publiée : test en Sandbox « SUCCESS », production notée « normal » (' + JSON.stringify(r.j) + ')', r.status === 200 && r.j.Sandbox && r.j.Sandbox.envoi === 'SUCCESS'
+  && r.j.Production && /401 \(normal/.test(r.j.Production.error));
+S.tx.Sandbox[T(90)] = txn(T(90), { productId: 'fr.dropicards.app.pa.500', type: 'Consumable', price: 4990 });
+const pa90 = pa(A);
+r = await call('verify', { transactionId: T(90) }, 'tok-a');
+ok('app pas publiée : achat TestFlight (Sandbox) vérifié malgré le 401 de la production (' + r.status + ')', r.status === 200 && pa(A) > pa90);
+S.allLocked = true;
+r = await call('test', {}, 'service-key');
+ok('clé refusée partout : la Sandbox le dit (' + JSON.stringify(r.j) + ')', r.status === 200 && /Clé Apple refusée/.test(r.j.Sandbox.error || ''));
+S.tx.Sandbox[T(91)] = txn(T(91), { productId: 'fr.dropicards.app.pa.500', type: 'Consumable', price: 4990 });
+r = await call('verify', { transactionId: T(91) }, 'tok-a');
+ok('clé refusée partout : achat refusé avec « Clé Apple refusée » (' + r.status + ')', r.status === 503 && /Clé Apple refusée/.test(r.j.error || ''));
+S.prodLocked = false; S.allLocked = false;
 r = await call('notifications', { signedPayload: fakeJws({ notificationType: 'TEST', notificationUUID: randomUUID(), data: { bundleId: 'fr.dropicards.app', environment: 'Sandbox' } }) });
 ok('notification TEST d’Apple : reçue et notée au journal', r.status === 200 && out(sql("select count(*)::text from public.apple_notifications where type = 'TEST'")) !== '0');
 ok('lecture d’un JWS', jwsPayload(fakeJws({ a: 1 })).a === 1 && jwsPayload('x') === null);

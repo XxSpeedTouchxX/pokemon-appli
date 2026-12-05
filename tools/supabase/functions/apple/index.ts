@@ -90,14 +90,20 @@ export function makeHandler(env, fetchImpl = fetch) {
     return tok.v;
   }
   // GET sur l'API d'Apple, production puis Sandbox. Renvoie { env, j } ou null si aucun ne connaît la ressource.
+  // 2026-12-05 (porteur) : tant qu'aucune version de l'app n'est en ligne, la production d'Apple répond 401 à tous les
+  // appels ; un 401 sur un environnement passe donc au suivant (Sandbox : achats TestFlight), et la clé n'est déclarée
+  // refusée que si tous les environnements essayés l'ont refusée.
   async function apple(path: string, only?: string) {
-    for (const ev of only ? [only] : ENVS) {
+    let refused = 0;
+    const list = only ? [only] : ENVS;
+    for (const ev of list) {
       const res = await fetchImpl(HOSTS[ev] + path, { headers: { Authorization: 'Bearer ' + await token() } });
       if (res.status === 404) continue;
-      if (res.status === 401) { tok = { v: '', at: 0 }; throw Object.assign(new Error('Clé Apple refusée : vérifie APPLE_ISSUER_ID, APPLE_KEY_ID et APPLE_PRIVATE_KEY.'), { status: 503 }); }
+      if (res.status === 401) { refused++; console.error('Apple', ev, path, 401); continue; }
       if (!res.ok) { console.error('Apple', ev, path, res.status); throw Object.assign(new Error('Apple ne répond pas comme prévu. Réessaie dans un instant.'), { status: 502 }); }
       return { env: ev, j: await res.json() };
     }
+    if (refused && refused === list.length) { tok = { v: '', at: 0 }; throw Object.assign(new Error('Clé Apple refusée : vérifie APPLE_ISSUER_ID, APPLE_KEY_ID et APPLE_PRIVATE_KEY.'), { status: 503 }); }
     return null;
   }
   async function rpc(name, args) {
@@ -208,7 +214,8 @@ export function makeHandler(env, fetchImpl = fetch) {
     const out: Record<string, any> = {};
     for (const ev of ENVS) {
       const r = await fetchImpl(HOSTS[ev] + '/inApps/v1/notifications/test', { method: 'POST', headers: { Authorization: 'Bearer ' + await token() } });
-      if (r.status === 401) { tok = { v: '', at: 0 }; throw Object.assign(new Error('Clé Apple refusée : vérifie APPLE_ISSUER_ID, APPLE_KEY_ID et APPLE_PRIVATE_KEY.'), { status: 503 }); }
+      // Chaque environnement à part : la production refuse (401) tant que l'app n'est pas publiée, la Sandbox est testée quand même.
+      if (r.status === 401) { out[ev] = { error: ev === 'Production' ? 'Apple a répondu 401 (normal tant qu’aucune version de l’app n’est en ligne)' : 'Clé Apple refusée (401) : vérifie APPLE_ISSUER_ID, APPLE_KEY_ID et APPLE_PRIVATE_KEY' }; continue; }
       const j = await r.json().catch(() => ({}));
       out[ev] = r.ok && j.testNotificationToken ? { token: String(j.testNotificationToken) } : { error: 'Apple a répondu ' + r.status };
     }

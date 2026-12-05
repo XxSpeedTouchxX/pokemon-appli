@@ -83,7 +83,7 @@ App Store Connect n'a pas de bouton de test. Pour vérifier que le serveur reço
    `curl -fsSL https://raw.githubusercontent.com/XxSpeedTouchxX/pokemon-appli/claude/pokemon-app-mockup-1mxt7p/tools/supabase/functions/install-apple.sh | bash`
 2. Puis demande le test :
    `curl -fsSL https://raw.githubusercontent.com/XxSpeedTouchxX/pokemon-appli/claude/pokemon-app-mockup-1mxt7p/tools/supabase/functions/test-apple.sh | bash`
-3. Attendu, après une dizaine de secondes : `OK : Production : notification de test reçue…` et `OK : Sandbox : notification de test reçue…`. Dans Studio, la table `apple_notifications` a une ligne `TEST` par environnement.
+3. Attendu, après une dizaine de secondes : `OK : Production : notification de test reçue…` et `OK : Sandbox : notification de test reçue…`. **Tant qu'aucune version de l'app n'est en ligne**, Apple refuse tous les appels de production (401) : le script affiche alors `NORMAL : Production : …` ; seule la ligne Sandbox doit dire `OK` (corrigé le 2026-12-05 : avant, ce refus arrêtait aussi le test de la Sandbox et la vérification des achats TestFlight). Le script compare aussi l'heure du serveur à celle d'Apple. Dans Studio, la table `apple_notifications` a une ligne `TEST` par environnement.
 
 ### Étape 6 — Fabriquer l'app avec Codemagic (30 min la première fois)
 
