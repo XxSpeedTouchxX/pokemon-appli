@@ -77,7 +77,7 @@ h1 em{font-style:normal;color:#fff;-webkit-text-stroke:2.2px #13182B;paint-order
 .hd ul{list-style:none;margin:22px auto 0;padding:0;display:inline-flex;flex-direction:column;gap:12px;text-align:left}
 .hd li{font-family:L;font-size:25px;letter-spacing:.3px;text-transform:uppercase;color:#13182B;display:flex;align-items:center;gap:12px}
 .hd li:before{content:"";width:14px;height:14px;border-radius:50%;background:#13182B;box-shadow:0 0 0 4px #fff}
-.ph.tilt{top:300px;transform:perspective(1500px) rotateX(18deg) rotateY(-38deg) rotateZ(19deg) scale(1.08);transform-origin:50% 35%;transform-style:preserve-3d;box-shadow:0 0 0 2.5px #4A4A52 inset}
+.ph.tilt{top:300px;transform:perspective(1500px) rotateX(22deg) rotateY(-42deg) rotateZ(27deg) scale(1.08);transform-origin:50% 35%;transform-style:preserve-3d;box-shadow:0 0 0 2.5px #4A4A52 inset}
 .ph.tilt:before,.ph.tilt:after{content:"";position:absolute;inset:0;border-radius:56px;background:linear-gradient(90deg,#55555d,#232327 40%,#3a3a40);transform:translateZ(-7px)}
 .ph.tilt:after{transform:translateZ(-14px);background:#18181b;box-shadow:-26px 40px 50px rgba(70,45,0,.35)}
 .emb{position:absolute;z-index:4;width:92px;filter:drop-shadow(0 8px 10px rgba(80,50,0,.35))}
