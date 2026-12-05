@@ -41,7 +41,7 @@ const deco = `
   <img class="gem" src="${img('brand/pa.svg')}" style="left:${5 * W + 362}px;top:560px;width:58px;transform:rotate(14deg)">
   <img class="gem" src="${img('brand/pl.svg')}" style="left:${6 * W + 10}px;top:470px;width:62px;transform:rotate(-10deg)">
   <img class="gem" src="${img('brand/pl.svg')}" style="left:${6 * W + 360}px;top:250px;width:56px;transform:rotate(12deg)">
-  ${[1, 2, 3, 4, 5, 6].map((g, k) => `<img class="emb" src="${img('grades/grade-' + g + '.svg')}" style="left:${8 * W + 272 + (k % 2) * 72}px;width:78px;top:${560 + Math.floor(k / 2) * 118 + (k % 2) * 48}px;transform:rotate(${k % 2 ? 8 : -8}deg)">`).join('')}`;
+  ${[[1, 7 * W + 56, 400, -7], [2, 7 * W + 38, 550, 7], [3, 7 * W + 20, 700, -7], [4, 8 * W + 320, 530, 7], [5, 8 * W + 302, 680, -7], [6, 8 * W + 284, 830, 7]].map(([g, x, y, r]) => `<img class="emb" src="${img('grades/grade-' + g + '.svg')}" style="left:${x}px;top:${y}px;width:96px;transform:rotate(${r}deg)">`).join('')}`;
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:L;src:url(${font('luckiest-guy-latin-400-normal.woff2')})}
 @font-face{font-family:L;src:url(${font('luckiest-guy-latin-ext-400-normal.woff2')});unicode-range:U+0100-024F,U+1E00-1EFF}
