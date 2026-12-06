@@ -5,7 +5,7 @@ Extensions de l'essai : Delta Reign (141 cartes reliées), 30th Celebration (199
 
 **Cartes reliées : 746 · avec au moins une offre FR Near Mint : 0 (0 %)**
 
-Offres en français vues : 810 · états : {"Near Mint": 768, "Slightly Played": 7, "Played": 14, "Moderately Played": 10, "Poor": 11} · devises : {"EUR": 768}.
+Offres en français vues : 804 · états : {"Near Mint": 762, "Slightly Played": 7, "Played": 14, "Moderately Played": 10, "Poor": 11} · devises : {"EUR": 762}.
 
 ## Les 40 cartes les plus chères (cote Dropicards)
 

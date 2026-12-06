@@ -120,7 +120,7 @@ Delta Reign;me06-117;Kecleon;117;;0;16.15;tournament_legal;12.01;6.0
 Delta Reign;me06-118;Méga-Sarmuraï‑ex;118;;0;;;2.69;0.9
 Delta Reign;me06-119;Motisma Chaleur‑ex;119;;0;;;1.36;0.8
 Delta Reign;me06-120;Froussardine‑ex;120;;0;;;1.68;0.5
-Delta Reign;me06-121;Raikou‑ex;121;;0;7.13;tournament_legal;3.55;1.95
+Delta Reign;me06-121;Raikou‑ex;121;;0;;;3.55;1.95
 Delta Reign;me06-122;Méga-Golemastoc‑ex;122;;0;;;2.87;1.75
 Delta Reign;me06-123;Méga-Sepiatroce‑ex;123;;0;4.0;tournament_legal;2.51;1.0
 Delta Reign;me06-124;Flambusard‑ex;124;;0;10.15;tournament_legal;6.48;4.35
@@ -140,7 +140,7 @@ Delta Reign;me06-137;Méga-Golemastoc‑ex;137;;0;;;21.28;17.0
 Delta Reign;me06-139;Millepertuis;139;;0;;;13.22;8.5
 Delta Reign;me06-140;Confiance d'Amaryllis;140;;0;35.49;tournament_legal;18.26;15.0
 Delta Reign;me06-141;Méga-Rayquaza‑ex;141;;0;;;170.88;149.95
-30th Celebration;30th-152;Mew-ex;152;;0;56.17;tournament_legal;27.93;23.99
+30th Celebration;30th-152;Mew-ex;152;;0;56.26;tournament_legal;27.93;23.99
 30th Celebration;30th-151;Mewtwo-ex;151;;0;;;25.11;19.99
 30th Celebration;30th-001;Noeunoeuf;001;;0;0.19;tournament_legal;0.04;0.02
 30th Celebration;30th-002;Noadkoko d'Alola;002;;0;0.15;tournament_legal;0.05;0.02
@@ -207,7 +207,7 @@ Delta Reign;me06-141;Méga-Rayquaza‑ex;141;;0;;;170.88;149.95
 30th Celebration;30th-063;Mewtwo;063;;0;0.19;tournament_legal;0.11;0.02
 30th Celebration;30th-064;Mewtwo-ex;064;;0;;;0.6;0.02
 30th Celebration;30th-065;Mew;065;;0;0.34;tournament_legal;0.15;0.02
-30th Celebration;30th-066;Mew-ex;066;;0;5.68;tournament_legal;0.91;0.2
+30th Celebration;30th-066;Mew-ex;066;;0;5.7;tournament_legal;0.91;0.2
 30th Celebration;30th-067;Marill;067;;0;0.29;tournament_legal;0.05;0.02
 30th Celebration;30th-068;Azumarill;068;;0;0.19;tournament_legal;0.05;0.02
 30th Celebration;30th-069;Mentali;069;;0;0.29;tournament_legal;0.08;0.02
@@ -290,12 +290,12 @@ Delta Reign;me06-141;Méga-Rayquaza‑ex;141;;0;;;170.88;149.95
 30th Celebration;30th-146;Famignol;146;;0;4.1;tournament_legal;3.45;0.95
 30th Celebration;30th-147;Chochodile-ex;147;;0;45.64;tournament_legal;10.11;8.0
 30th Celebration;30th-148;Amphinobi-ex;148;;0;;;12.56;11.0
-30th Celebration;30th-149;Pikachu-ex;149;;0;65.57;tournament_legal;34.24;28.5
+30th Celebration;30th-149;Pikachu-ex;149;;0;65.68;tournament_legal;34.24;28.5
 30th Celebration;30th-150;Pikachu-ex;150;;0;195.64;tournament_legal;39.43;30.0
 30th Celebration;30th-157;Mewtwo-ex;157;;0;;;34.54;28.0
 30th Celebration;30th-158;Mew-ex;158;;0;;;68.79;59.0
 30th Celebration;30th-153;Nymphali-ex;153;;0;40.47;tournament_legal;26.45;16.0
-30th Celebration;30th-154;Ectoplasma-ex;154;;0;69.62;tournament_legal;56.9;46.0
+30th Celebration;30th-154;Ectoplasma-ex;154;;0;69.53;tournament_legal;56.9;46.0
 30th Celebration;30th-155;Jirachi-ex;155;;0;;;25.2;18.0
 30th Celebration;30th-156;Drattak-ex;156;;0;;;11.72;9.9
 30th Celebration;mee-009;Énergie Plante de base;009;;0;0.19;tournament_legal;0.07;0.02
@@ -307,7 +307,7 @@ Delta Reign;me06-141;Méga-Rayquaza‑ex;141;;0;;;170.88;149.95
 30th Celebration;mee-015;Énergie Obscurité de base;015;;0;;;0.07;0.02
 30th Celebration;mee-016;Énergie Métal de base;016;;0;0.19;tournament_legal;0.08;0.02
 30th Celebration;30th-c-029;Lugia;029;;0;;;143.19;114.99
-30th Celebration;30th-c-009;Amphinobi TURBO;009;;0;9.12;tournament_legal;7.63;5.8
+30th Celebration;30th-c-009;Amphinobi TURBO;009;;0;;;7.63;5.8
 30th Celebration;30th-c-027;Arceus-VSTAR;027;;0;;;10.1;7.0
 30th Celebration;30th-c-001;Dracaufeu;001;;0;;;148.67;80.0
 30th Celebration;30th-c-014;Pikachu;014;;0;;;17.7;14.0
@@ -316,9 +316,9 @@ Delta Reign;me06-141;Méga-Rayquaza‑ex;141;;0;;;170.88;149.95
 30th Celebration;30th-c-003;Metalosse;003;;0;25.4;tournament_legal;6.13;4.25
 30th Celebration;30th-c-026;Mew-VMAX;026;;0;75.64;tournament_legal;19.12;17.0
 30th Celebration;30th-c-015;Rondoudou d'Erika;015;;0;20.27;tournament_legal;6.7;3.99
-30th Celebration;30th-c-022;Palkia;022;;0;15.05;tournament_legal;10.33;7.8
+30th Celebration;30th-c-022;Palkia;022;;0;15.09;tournament_legal;10.33;7.8
 30th Celebration;30th-c-005;Ondine;005;;0;;;5.2;3.9
-30th Celebration;30th-c-010;Créhelf;010;;0;6.78;tournament_legal;4.48;3.0
+30th Celebration;30th-c-010;Créhelf;010;;0;7.14;tournament_legal;4.48;3.0
 30th Celebration;30th-c-024;Celebi brillant;024;;0;;;20.84;17.99
 30th Celebration;30th-c-007;Farfuret;007;;0;;;5.27;3.4
 30th Celebration;30th-c-021;N;021;;0;;;8.88;7.0
@@ -367,7 +367,7 @@ Pitch Black;me05-025;Chrysapile;025;;0;0.17;tournament_legal;0.03;0.02
 Pitch Black;me05-026;Lucanon;026;;0;0.24;pokemon_reverse+tournament_legal;0.03;0.02
 Pitch Black;me05-027;Méga-Zeraora-ex;027;;0;1.6;tournament_legal;0.62;0.1
 Pitch Black;me05-028;Miraidon;028;;0;0.28;tournament_legal;0.04;0.02
-Pitch Black;me05-029;Ramoloss;029;;0;0.27;pokemon_reverse+tournament_legal;0.05;0.02
+Pitch Black;me05-029;Ramoloss;029;;0;0.26;pokemon_reverse+tournament_legal;0.05;0.02
 Pitch Black;me05-030;Flagadoss;030;;0;0.17;tournament_legal;0.03;0.02
 Pitch Black;me05-031;Méga-Flagadoss-ex;031;;0;1.6;tournament_legal;0.64;0.1
 Pitch Black;me05-032;Lippoutou;032;;0;0.27;tournament_legal;0.04;0.02
@@ -395,7 +395,7 @@ Pitch Black;me05-053;Goupilou;053;;0;0.11;tournament_legal;0.03;0.02
 Pitch Black;me05-054;Roublenard;054;;0;0.11;tournament_legal;0.03;0.02
 Pitch Black;me05-055;Morpeko-ex;055;;0;1.2;tournament_legal;0.54;0.02
 Pitch Black;me05-056;Zarude;056;;0;0.28;tournament_legal;0.05;0.02
-Pitch Black;me05-057;Grondogue;057;;0;0.27;pokemon_reverse+tournament_legal;0.02;0.02
+Pitch Black;me05-057;Grondogue;057;;0;0.26;pokemon_reverse+tournament_legal;0.02;0.02
 Pitch Black;me05-058;Dogrino;058;;0;0.27;tournament_legal;0.02;0.02
 Pitch Black;me05-059;Yuyu;059;;0;0.28;tournament_legal;0.04;0.02
 Pitch Black;me05-060;Airmure;060;;0;0.24;tournament_legal;0.02;0.02
@@ -424,14 +424,14 @@ Pitch Black;me05-082;Bombe Géniale;082;;0;0.24;pokemon_reverse+tournament_legal
 Pitch Black;me05-083;Énergie Darkness Sombre;083;;0;0.27;pokemon_reverse+tournament_legal;0.07;0.02
 Pitch Black;me05-084;Énergie Lightning Voltaïque;084;;0;0.28;tournament_legal;0.12;0.02
 Pitch Black;me05-085;Mimantis;085;;0;25.4;tournament_legal;2.35;0.8
-Pitch Black;me05-086;Carmadura;086;;0;4.59;tournament_legal;2.31;1.0
+Pitch Black;me05-086;Carmadura;086;;0;;;2.31;1.0
 Pitch Black;me05-087;Poissirène;087;;0;;;6.19;3.0
 Pitch Black;me05-088;Oratoria;088;;0;;;2.63;1.2
 Pitch Black;me05-089;Élecsprint;089;;0;6.14;tournament_legal;2.14;1.35
 Pitch Black;me05-090;Flagadoss;090;;0;;;6.04;3.0
 Pitch Black;me05-091;Sinistrail;091;;0;4.09;tournament_legal;2.14;1.4
 Pitch Black;me05-092;Roublenard;092;;0;3.08;tournament_legal;1.47;0.9
-Pitch Black;me05-093;Bastiodon;093;;0;8.15;tournament_legal;1.98;0.65
+Pitch Black;me05-093;Bastiodon;093;;0;;;1.98;0.65
 Pitch Black;me05-094;Bazoucan;094;;0;3.6;tournament_legal;1.96;0.8
 Pitch Black;me05-095;Silvallié;095;;0;;;2.05;0.99
 Pitch Black;me05-096;Floramantis-ex;096;;0;;;2.35;0.8
