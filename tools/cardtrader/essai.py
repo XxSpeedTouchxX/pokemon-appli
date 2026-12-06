@@ -69,13 +69,19 @@ def special(p):
     return sorted(k for k, v in pr.items() if v is True and k not in ('signed', 'altered'))
 
 
+RATES = {'EUR': 1.0}   # USD ajouté au lancement (taux de web/data/cards.json)
+SEEN = {'currency': {}, 'condition': {}, 'fr_offers': 0}
+
+
 def price_eur(p):
+    """Prix en euros. CardTrader donne le prix « dans la devise du compte » : un compte en dollars est converti."""
     pc = p.get('price') or {}
     cents = pc.get('cents') if isinstance(pc, dict) else p.get('price_cents')
     cur = (pc.get('currency') if isinstance(pc, dict) else p.get('price_currency')) or 'EUR'
-    if cents is None or cur != 'EUR':
+    SEEN['currency'][cur] = SEEN['currency'].get(cur, 0) + 1
+    if cents is None or cur not in RATES:
         return None
-    return round(cents / 100, 2)
+    return round(cents / 100 * RATES[cur], 2)
 
 
 def products_by_blueprint(data):
@@ -95,6 +101,10 @@ def first_nm_fr(offers):
     """(prix normal, nombre d'offres normales, prix d'une version particulière, ses propriétés)."""
     normal, spec = [], []
     for p in offers:
+        pr = p.get('properties_hash') or {}
+        if lang_of(pr) == 'fr':
+            SEEN['fr_offers'] += 1
+            c = pr.get('condition') or '?'; SEEN['condition'][c] = SEEN['condition'].get(c, 0) + 1
         if not offer_ok(p):
             continue
         e = price_eur(p)
@@ -108,11 +118,18 @@ def first_nm_fr(offers):
 
 def load_cards():
     c = json.load(open(CARDS, encoding='utf-8'))
+    if c.get('usdEur'):
+        RATES['USD'] = float(c['usdEur'])
+    sets = c.get('sets') or {}
     f = c['fields']; ix = {k: f.index(k) for k in ('id', 'name', 'set', 'num', 'cm', 'low', 'cmid')}
     by_cmid = {}
     for r in c['cards']:
+        meta = sets.get(r[ix['set']]) or [''] * 6
+        if meta[5] == 'en':   # extension jamais sortie en français : aucune offre française à attendre
+            continue
         if r[ix['cmid']]:
-            by_cmid.setdefault(int(r[ix['cmid']]), []).append({k: r[i] for k, i in ix.items()})
+            d = {k: r[i] for k, i in ix.items()}; d['date'] = meta[2] or ''
+            by_cmid.setdefault(int(r[ix['cmid']]), []).append(d)
     return by_cmid
 
 
@@ -137,11 +154,16 @@ def run(token, n_sets, names, opener=urllib.request.urlopen, pause=0.15):
                 if int(cm) in by_cmid:
                     links[int(b['id'])] = by_cmid[int(cm)]
         value = sum((c[0]['cm'] or 0) for c in links.values())
-        scored.append((value, e, links, len(bps)))
+        date = max((c[0]['date'] for c in links.values()), default='')
+        scored.append((value, e, links, len(bps), date))
         if pause:
             time.sleep(pause)
-    scored.sort(key=lambda s: -s[0])
-    chosen = [s for s in scored if s[2]][:n_sets]
+    # Moitié : extensions les plus récentes (beaucoup d'offres françaises) ; moitié : les plus chères.
+    linked = [s for s in scored if s[2]]
+    scored = [s for s in linked if len(s[2]) >= 20] or linked
+    recent = sorted(scored, key=lambda s: s[4], reverse=True)[:(n_sets + 1) // 2]
+    rich = [s for s in sorted(scored, key=lambda s: -s[0]) if s not in recent][:n_sets - len(recent)]
+    chosen = [s[:4] for s in (recent + rich)] if not names else [s[:4] for s in scored[:n_sets]]
     rows, samples = [], {}
     for value, e, links, nbp in chosen:
         data = get('/marketplace/products', token, opener, {'expansion_id': e['id'], 'language': 'fr'})
@@ -170,6 +192,8 @@ def report(game, n_exps, chosen, rows, samples):
     if with_p:
         hi = sum(1 for r in with_p if r['cote_dropicards'] and r['ct_fr_nm'] > r['cote_dropicards'])
         lines += ['Prix FR CardTrader au-dessus de la cote Dropicards : %d cartes sur %d.' % (hi, len(with_p)), '']
+    lines += ['Offres en français vues : %d · états : %s · devises : %s.' % (SEEN['fr_offers'], json.dumps(SEEN['condition'], ensure_ascii=False),
+              json.dumps(SEEN['currency'])), '']
     lines += ['## Les 40 cartes les plus chères (cote Dropicards)', '',
               '| Carte | Extension | CardTrader FR NM | Offres | Cote Dropicards | Cardmarket plus bas (toutes langues) |',
               '|---|---|---|---|---|---|']
