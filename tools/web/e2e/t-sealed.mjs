@@ -64,7 +64,7 @@ const SH = 'section[aria-label="Saisie"]';
 ok('ajout du scellé : seul l’article choisi, sans « Vente », état ni prix payé', (await page.locator(SH + ' fieldset button[aria-pressed]').count()) === 1
   && (await page.locator('[aria-label="Type de saisie"]').count()) === 0 && (await page.locator('[aria-label="État de l’exemplaire"]').count()) === 0
   && (await page.locator(SH + ' input[inputmode="decimal"]').count()) === 0 && (await page.locator(SH + ' button[aria-label="Augmenter la quantité"]').count()) === 1);
-ok('ajout du scellé : valeur Cardmarket à l’unité', /Valeur Cardmarket à l’unité/.test(await page.locator(SH).innerText()));
+ok('ajout du scellé : valeur Cardmarket à l’unité', /Valeur à l’unité/.test(await page.locator(SH).innerText()));
 { // Article centré et agrandi (2026-10-22).
   const bb = await page.locator(SH + ' fieldset button[aria-pressed]').boundingBox();
   ok('ajout du scellé : article centré et agrandi (' + Math.round(bb.x) + ', ' + Math.round(bb.width) + ' px)', Math.abs(bb.x + bb.width / 2 - 195) < 3 && bb.width > 200);

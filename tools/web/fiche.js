@@ -662,7 +662,7 @@
       // Langue et origine du visuel (carte en anglais, scan d'une autre version, réimpression) : comme la fiche complète.
       imgNote: it.imgNote || '', hasImgNote: !sealed && !!it.hasImgNote,
       cote: mine !== null ? this.coteTxt(mine) : k !== null ? this.coteTxt(k) : p.dup ? 'Cote à confirmer' : (typeof p.low === 'number' ? '~' + this.eur(p.low) : 'Pas encore de cote'),
-      coteSrc: adj ? (groups.some(g => gradeOf(g.gr)) ? (groups.every(g => gradeOf(g.gr)) ? 'Selon la note · ' : 'Selon l’état et la note · ') : 'Selon l’état · ') + this.coteTxt(k) + ' en Near Mint (Cardmarket)' : k !== null ? (sealed ? 'Prix du marché · Cardmarket' : 'Prix du marché en Near Mint · Cardmarket') : p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : non compté' : (typeof p.low === 'number' ? 'Prix demandé' : ''), flag: this.flag(p.lang || 'FR'),
+      coteSrc: adj ? 'Moyenne sur le prix du marché · ' + (groups.some(g => gradeOf(g.gr)) ? (groups.every(g => gradeOf(g.gr)) ? 'selon la note' : 'selon l’état et la note') : 'selon l’état') : k !== null ? (sealed ? 'Moyenne sur le prix du marché' : 'Moyenne sur le prix du marché en Near Mint') : p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : non compté' : (typeof p.low === 'number' ? 'Prix demandé' : ''), flag: this.flag(p.lang || 'FR'),
       // « Déjà possédée ×2 » (2026-10-31, porteur) à la place de « ×2 dans ta collection ».
       owned: owned, ownedText: owned ? (sealed ? 'Déjà possédé ×' : 'Déjà possédée ×') + st.qty : '',
       etats: etats, hasEtats: etats.length > 0, etatPick: etatPick,
@@ -808,7 +808,7 @@
         sh.products.forEach(po => { po.right = (String(po.right).match(/^×\d+ · /) || [''])[0] + this.eur(unit); });
       }
       sh.lines.forEach(l => {
-        if (/^Cote Dropicards unitaire/.test(l.label)) { l.label = 'Valeur Cardmarket à l’unité' + tag; if (raw) l.value = this.eur(unit); }
+        if (/^Cote Dropicards unitaire/.test(l.label)) { l.label = 'Valeur à l’unité' + tag; if (raw) l.value = this.eur(unit); }
         else if (l.label === 'Collection' && raw) l.value = this.eur(x.total) + ' → ' + this.eur(x.total + add);
       });
       if (!sealed && !G) {

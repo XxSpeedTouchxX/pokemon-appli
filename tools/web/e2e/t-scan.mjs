@@ -42,7 +42,7 @@ console.log('écran Scan ouvert → fiche : ' + (tRes - t0) + ' ms (dont chargem
 const txt = (await sheet.innerText()).replace(/\s+/g, ' ');
 ok('fiche directe : ' + txt.slice(0, 90) + '…', /Zekrom/.test(txt) && /TG05/.test(txt) && (await page.locator('section[aria-label="C’est laquelle ?"]').count()) === 0);
 ok('carte affichée en grand', await sheet.locator('.pkm-scan-card img').evaluate(i => i.getBoundingClientRect().width >= 150));
-ok('valeur Cardmarket affichée', /Valeur Cardmarket/.test(txt) && /€|Pas encore de cote/.test(txt));
+ok('valeur et « Moyenne sur le prix du marché en Near Mint », sans « Cardmarket »', /Moyenne sur le prix du marché en Near Mint/.test(txt) && !/Valeur Cardmarket/.test(txt) && /€|Pas encore de cote/.test(txt));
 // Prix qui monte (2026-11-30, porteur) : la valeur part de 0 €, monte en or jusqu'à la valeur Cardmarket, puis éclat et
 // pièces « € » qui jaillissent.
 {
@@ -62,7 +62,7 @@ const conds = sheet.locator('[aria-label="État"] button');
 ok('6 états illustrés : ' + (await conds.allInnerTexts()).map(t => t.split('\n')[0]).join(', '), (await conds.count()) === 6 && (await conds.locator('img').count()) === 6);
 const val = async () => (await sheet.locator('section[aria-label="Valeur de la carte"]').innerText()).replace(/\s+/g, ' ');
 const vNM = await val(); await conds.nth(0).click(); await page.waitForTimeout(150); const vMT = await val();
-ok('la valeur suit l’état (Near Mint → Mint) : ' + vMT, vMT !== vNM && /Mint · 115 %/.test(vMT));
+ok('la valeur suit l’état (Near Mint → Mint) : ' + vMT, vMT !== vNM && /Moyenne sur le prix du marché · Mint/.test(vMT));
 await page.screenshot({ path: shot('scan-fiche.png') });
 const nBefore = await page.evaluate(() => (JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}').purchases || []).length);
 await sheet.locator('button:has-text("Ajouter à ma collection")').click(); await page.waitForTimeout(250);

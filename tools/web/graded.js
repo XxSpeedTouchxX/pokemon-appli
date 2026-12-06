@@ -201,10 +201,10 @@
     // Ouverte depuis la carte gradée du classeur : le grand prix est celui de cet exemplaire (pas la moyenne avec les autres).
     // Ouverte depuis les exemplaires non gradés d'une carte qui en a aussi de gradés : leur valeur seule (comme la pastille).
     const fromBinder = s.fiFrom === 'binder', sel = fromBinder && s.fiGrSel && groups.length > 1 && graded.find(g => g.gr === s.fiGrSel);
-    if (sel && raw && this.valOn()) Object.assign(v, { cote: this.coteTxt(raw * valCoefG(sel.lang, sel.cond, sel.gr)), coteSrc: 'Selon la note · ' + this.coteTxt(raw) + ' en Near Mint (Cardmarket)' });
+    if (sel && raw && this.valOn()) Object.assign(v, { cote: this.coteTxt(raw * valCoefG(sel.lang, sel.cond, sel.gr)), coteSrc: 'Moyenne sur le prix du marché · selon la note' });
     else if (fromBinder && !s.fiGrSel && plain.length && graded.length && raw && this.valOn()) {
       const n = plain.reduce((t, g) => t + g.qty, 0), w = plain.reduce((t, g) => t + g.qty * valCoef(g.lang, g.cond), 0);
-      Object.assign(v, { cote: this.coteTxt(raw * w / n), coteSrc: 'Selon l’état · ' + this.coteTxt(raw) + ' en Near Mint (Cardmarket)' });
+      Object.assign(v, { cote: this.coteTxt(raw * w / n), coteSrc: 'Moyenne sur le prix du marché · selon l’état' });
     }
     // Lignes gradées de « État de ma carte » : un appui ouvre le changement de note.
     v.etats.forEach((e, i) => {

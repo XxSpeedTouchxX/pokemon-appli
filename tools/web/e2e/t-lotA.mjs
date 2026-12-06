@@ -66,7 +66,7 @@ const SH = 'section[aria-label="Saisie"]', shTxt = await page.locator(SH).innerT
 ok('ajout de la carte : seul l’article, sans « Vente », état ni prix payé ; langue, quantité, valeur Cardmarket',
   (await page.locator(SH + ' fieldset button[aria-pressed]').count()) === 1 && (await page.locator('[aria-label="Type de saisie"]').count()) === 0
   && (await page.locator(SH + ' input[inputmode="decimal"]').count()) === 0
-  && (await page.locator('[aria-label="Langue de l’exemplaire"]').count()) === 1 && /Quantité/.test(shTxt) && /Valeur Cardmarket à l’unité/.test(shTxt) && !/Plus-value/.test(shTxt));
+  && (await page.locator('[aria-label="Langue de l’exemplaire"]').count()) === 1 && /Quantité/.test(shTxt) && /Valeur à l’unité/.test(shTxt) && !/Plus-value/.test(shTxt));
 const bb = await page.locator(SH + ' fieldset button[aria-pressed]').boundingBox();
 ok('ajout de la carte : article centré et agrandi', Math.abs(bb.x + bb.width / 2 - 195) < 3 && bb.width > 140);
 // Six états (2026-10-22), Near Mint par défaut ; la valeur suit l'état choisi.
@@ -79,7 +79,7 @@ const icons = await condBtns.evaluateAll(bs => bs.map(b => { const i = b.querySe
 const rows = await condBtns.evaluateAll(bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
 ok('états illustrés : ' + icons.map(x => x.replace('img/conds/', '')).join(', ') + ' · ' + rows + ' lignes', icons.join(',') === ['mt', 'nm', 'ex', 'gd', 'pl', 'po'].map(k => 'img/conds/' + k + '.svg').join(',') && rows === 2
   && /115 %/.test(await condBtns.nth(0).innerText()) && /30 %/.test(await condBtns.nth(5).innerText()));
-const unitOf = async () => Number((await page.locator(SH).innerText()).match(/Valeur Cardmarket à l’unité[^\n]*\n?\s*([\d\s ]+,\d\d)/)[1].replace(/\D/g, '')) / 100;
+const unitOf = async () => Number((await page.locator(SH).innerText()).match(/Valeur à l’unité[^\n]*\n?\s*([\d\s ]+,\d\d)/)[1].replace(/\D/g, '')) / 100;
 const uNM = await unitOf();
 await condBtns.nth(0).click(); await page.waitForTimeout(150);
 const uMT = await unitOf();

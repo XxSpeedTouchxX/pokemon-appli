@@ -635,7 +635,6 @@ patch(FRAG['market-browse'], `<sc-if value="{{ mk.releasesEntry.show }}" hint-pl
 <span style="font-size: 12px; color: #7D8BA8">{{ sr.conf }}</span>
 </div>
 <section aria-label="Valeur de la carte" aria-live="polite" class="pkm-scan-valbox" style="flex: none; position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 16px; border-radius: 20px; border: 1px solid #24345C; background: radial-gradient(120% 100% at 100% 0%, rgba(98, 122, 255, 0.22), rgba(98, 122, 255, 0) 60%), #121C33; text-align: center">
-<span style="font-size: 12.5px; color: #C9D3EA">Valeur Cardmarket</span>
 <span class="pkm-scan-val" data-v="{{ sr.bigNum }}" data-k="{{ sr.bigKey }}" style="font-family: 'Sora', sans-serif; font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">{{ sr.big }}</span>
 <span style="font-size: 12.5px; line-height: 1.35; color: #9AA8C3">{{ sr.bigSub }}</span>
 </section>

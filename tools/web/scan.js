@@ -711,7 +711,7 @@
     // Cote écartée parce que TCGdex donne le même produit Cardmarket à plusieurs cartes (p.dup) : « à confirmer », pas
     // « pas encore de cote » (Cardmarket la cote, mais le prix lu peut être celui d'une autre carte ; 2026-11-11).
     r.big = raw ? this.eur(unit) : p && p.dup ? 'Cote à confirmer' : 'Pas encore de cote';
-    r.bigSub = !raw ? (p && p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : prix non compté' : 'Cardmarket ne la cote pas encore') : (sealed ? lang : copyLabel(p, cond) + (lang === 'JP' ? ', JP' : '')) + ' · ' + Math.round(coef * 100) + ' % de la cote (' + this.eur(raw) + ')'
+    r.bigSub = !raw ? (p && p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : prix non compté' : 'Cardmarket ne la cote pas encore') : (sealed ? 'Moyenne sur le prix du marché' : Math.abs(coef - 1) < 1e-9 ? 'Moyenne sur le prix du marché en Near Mint' : 'Moyenne sur le prix du marché · ' + copyLabel(p, cond) + (lang === 'JP' ? ', JP' : ''))
       + (q > 1 ? ' · ×' + q + ' = ' + this.eur(unit * q) : '');
     // Animation du prix (2026-11-30, porteur) : valeur d'un exemplaire et carte, lues par SCAN.cash après l'affichage.
     r.bigNum = raw ? Math.round(unit * 100) / 100 : 0;
