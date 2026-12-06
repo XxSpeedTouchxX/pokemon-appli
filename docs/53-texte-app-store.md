@@ -66,6 +66,6 @@ Conditions d'utilisation : https://dropicards.fr/cgu.html
 Conditions de vente : https://dropicards.fr/cgv.html
 Confidentialité : https://dropicards.fr/confidentialite.html
 
-Dropicards n'est pas une application officielle Pokémon : elle n'est en aucun cas affiliée à Nintendo, GAME FREAK ou The Pokémon Company, ni approuvée ou soutenue par eux.
-Les images et illustrations utilisées sont la propriété de leurs auteurs respectifs.
-© 2026 Pokémon. © 1995-2026 Nintendo / Creatures Inc. / GAME FREAK inc. Pokémon et les noms des personnages Pokémon sont des marques de Nintendo.
+Dropicards n'est pas une application officielle Pokémon, elle n'est en aucun cas affiliée à Nintendo, GAME FREAK ou The Pokémon Company, ni approuvée ou soutenue par eux.
+Toutes les images, illustrations et marques utilisées sont la propriété de leurs auteurs respectifs.
+Pokémon et les noms des personnages sont des marques de Nintendo.
