@@ -75,9 +75,20 @@ SEEN = {'currency': {}, 'condition': {}, 'fr_offers': 0}
 
 def price_eur(p):
     """Prix en euros. CardTrader donne le prix « dans la devise du compte » : un compte en dollars est converti."""
-    pc = p.get('price') or {}
-    cents = pc.get('cents') if isinstance(pc, dict) else p.get('price_cents')
-    cur = (pc.get('currency') if isinstance(pc, dict) else p.get('price_currency')) or 'EUR'
+    cents, cur = None, None
+    for k in ('price', 'seller_price'):
+        pc = p.get(k)
+        if isinstance(pc, dict) and pc.get('cents') is not None:
+            cents, cur = pc.get('cents'), pc.get('currency'); break
+    if cents is None and p.get('price_cents') is not None:
+        cents, cur = p.get('price_cents'), p.get('price_currency')
+    if cents is None and isinstance(p.get('price'), (int, float)):
+        cents = round(p['price'] * 100)
+    if cents is None:
+        k = 'sans prix : ' + ','.join(sorted(p.keys()))[:120]
+        SEEN['currency'][k] = SEEN['currency'].get(k, 0) + 1
+        return None
+    cur = cur or 'EUR'
     SEEN['currency'][cur] = SEEN['currency'].get(cur, 0) + 1
     if cents is None or cur not in RATES:
         return None

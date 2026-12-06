@@ -25,6 +25,10 @@ class T(unittest.TestCase):
         self.assertEqual(essai.first_nm_fr([off(1, 100, 'Played')]), (None, 0, None, ''))
         usd = off(1, 100); usd['price']['currency'] = 'USD'
         self.assertEqual(essai.first_nm_fr([usd])[0], None)
+        flat = off(1, 0); del flat['price']; flat.update(price_cents=1234, price_currency='EUR')
+        self.assertEqual(essai.first_nm_fr([flat])[0], 12.34)
+        nop = off(1, 0); del nop['price']
+        self.assertEqual(essai.first_nm_fr([nop])[0], None)
 
     def test_run(self):
         cards = {'fields': ['id', 'name', 'set', 'num', 'cm', 'low', 'cmid'],
