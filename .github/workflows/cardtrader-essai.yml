@@ -1,0 +1,36 @@
+# Essai CardTrader : 1er prix Near Mint en français (2026-12-06, porteur).
+# Lancé à la main seulement. Jeton dans le secret GitHub CT_TOKEN (jamais dans le dépôt).
+# Rapport dans le résumé du job et publié dans docs/54-essai-cardtrader/ (sans jeton). Rien n'est affiché dans l'app.
+name: Essai CardTrader (prix FR)
+on:
+  workflow_dispatch:
+    inputs:
+      sets:
+        description: "Nombre d'extensions à essayer (les plus chères chez Dropicards)"
+        default: "5"
+      names:
+        description: "Ou noms d'extensions CardTrader, séparés par des virgules (facultatif)"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: cardtrader-essai
+  cancel-in-progress: false
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - name: Tests (sans réseau)
+        run: python3 tools/cardtrader/test_essai.py
+      - name: Essai des prix FR Near Mint
+        env:
+          CT_TOKEN: ${{ secrets.CT_TOKEN }}
+        run: |
+          python3 tools/cardtrader/essai.py --sets "${{ github.event.inputs.sets || '5' }}" --names "${{ github.event.inputs.names }}" --out docs/54-essai-cardtrader
+          cat docs/54-essai-cardtrader/rapport.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publication du rapport
+        run: tools/publish_data.sh cardtrader-essai "Essai CardTrader prix FR ($(date -u +%Y-%m-%d))" docs/54-essai-cardtrader
