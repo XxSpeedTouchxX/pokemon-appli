@@ -24,13 +24,13 @@ OUTIL DE PRÉ-GRADATION (VERSION PROTO)
 Photographie le recto et le verso de ta carte : centrage, coins, bords et surface sont analysés pour estimer la note probable chez PSA, PCA et CCC, et te dire si la gradation vaut le coup.
 
 RADAR DES BOUTIQUES
-Découvre les magasins qui vendent des cartes Pokémon autour de toi, avec tes chances d'y trouver des boosters, des ETB, des coffrets et d'autres items Pokémon. Tu pourras aussi retrouver directement l'itinéraire, le site et le téléphone de chaque boutique sélectionnée.
+Découvre les magasins qui vendent des cartes Pokémon autour de toi, avec tes chances d'y trouver des boosters, des ETB, des coffrets et d'autres items Pokémon. Retrouve aussi l'itinéraire, le site et le téléphone de chaque boutique.
 
 CALENDRIER JCC
 Toutes les sorties du JCC Pokémon sur une frise, du Set de Base aux prochaines séries, avec des rappels pour ne rien manquer.
 
 LES JEUX
-Booster PK, Pile ou face et Safari éclair : joue chaque jour pour gagner des PK, la monnaie virtuelle de l'application Dropicards.
+Booster PK, Pile ou face et Safari éclair : joue chaque jour pour gagner des PK, la monnaie virtuelle de Dropicards.
 
 LE POKÉDEX
 Débloque les Pokémon de ton Pokédex avec tes PA (points d'Aura gagnés en te connectant chaque jour), fais-les évoluer jusqu'aux méga-évolutions et choisis ton compagnon.
@@ -57,7 +57,7 @@ L'abonnement pour profiter de tout Dropicards :
 - Historique complet des prix
 - Calendrier JCC
 - Double XP sur tes PA
-- Double XP sur tes PK pendant 30 jours à ton premier abonnement
+- Double XP sur tes PK pendant 30 jours au 1er abonnement
 - Tous les accessoires et Pokémon du mode avatar débloqués
 
 Le DropiPass est un abonnement à renouvellement automatique (1, 3, 6 ou 12 mois). Le paiement est débité sur ton compte Apple à la confirmation de l'achat. L'abonnement se renouvelle automatiquement sauf s'il est arrêté au moins 24 heures avant la fin de la période en cours. Tu peux le gérer ou l'arrêter à tout moment dans les réglages de ton compte Apple.
