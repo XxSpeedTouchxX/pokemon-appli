@@ -1,0 +1,594 @@
+extension;carte;nom;num;ct_fr_nm;offres;ct_version_part;version_part;cote_dropicards;cm_low_toutes_langues
+Skyridge;ecard3-2;Alakazam;2;;0;;;309.79;80.0
+Skyridge;ecard3-3;Arcanine;3;;0;;;522.36;48.95
+Skyridge;ecard3-4;Articuno;4;;0;;;753.77;83.0
+Skyridge;ecard3-5;Beedrill;5;;0;;;215.94;29.0
+Skyridge;ecard3-6;Crobat;6;;0;;;283.69;40.0
+Skyridge;ecard3-7;Dewgong;7;;0;;;190.5;53.55
+Skyridge;ecard3-8;Flareon;8;;0;;;568.21;59.97
+Skyridge;ecard3-9;Forretress;9;;0;;;151.11;45.0
+Skyridge;ecard3-10;Gengar;10;;0;;;3661.1;529.99
+Skyridge;ecard3-11;Gyarados;11;;0;;;856.89;220.0
+Skyridge;ecard3-12;Houndoom;12;;0;;;476.14;105.0
+Skyridge;ecard3-13;Jolteon;13;;0;;;405.99;40.0
+Skyridge;ecard3-14;Kabutops;14;;0;;;357.55;40.0
+Skyridge;ecard3-15;Ledian;15;;0;;;206.15;30.0
+Skyridge;ecard3-16;Machamp;16;;0;;;475.3;45.0
+Skyridge;ecard3-18;Magcargo;18;;0;;;141.46;20.0
+Skyridge;ecard3-17;Magcargo;17;;0;;;56.26;34.0
+Skyridge;ecard3-20;Magneton;20;;0;;;83.9;35.0
+Skyridge;ecard3-19;Magneton;19;;0;;;121.36;15.0
+Skyridge;ecard3-21;Moltres;21;;0;;;368.07;29.99
+Skyridge;ecard3-22;Nidoqueen;22;;0;;;238.84;35.0
+Skyridge;ecard3-24;Piloswine;24;;0;;;99.53;39.99
+Skyridge;ecard3-25;Politoed;25;;0;;;255.29;30.0
+Skyridge;ecard3-26;Poliwrath;26;;0;;;427.54;69.99
+Skyridge;ecard3-27;Raichu;27;;0;;;192.58;59.0
+Skyridge;ecard3-28;Raikou;28;;0;;;400.2;69.99
+Skyridge;ecard3-29;Rhydon;29;;0;;;243.95;25.0
+Skyridge;ecard3-30;Starmie;30;;0;;;331.04;38.0
+Skyridge;ecard3-31;Steelix;31;;0;;;173.38;60.0
+Skyridge;ecard3-32;Umbreon;32;;0;;;2530.89;550.0
+Skyridge;ecard3-33;Vaporeon;33;;0;;;942.08;120.0
+Skyridge;ecard3-35;Xatu;35;;0;;;135.79;4.0
+Skyridge;ecard3-1;Aerodactyl;1;;0;;;13.09;6.0
+Skyridge;ecard3-H01;Alakazam;H01;;0;;;437.39;20.0
+Skyridge;ecard3-H02;Arcanine;H02;;0;;;147.75;18.0
+Skyridge;ecard3-H03;Articuno;H03;;0;;;107.52;22.0
+Skyridge;ecard3-H04;Beedrill;H04;;0;;;32.82;9.99
+Skyridge;ecard3-H06;Dewgong;H06;;0;;;25.25;9.0
+Skyridge;ecard3-H07;Flareon;H07;;0;;;40.4;19.0
+Skyridge;ecard3-56;Forretress;56;;0;;;4.74;1.0
+Skyridge;ecard3-H09;Gengar;H09;;0;;;464.26;160.0
+Skyridge;ecard3-H10;Gyarados;H10;;0;;;205.21;65.0
+Skyridge;ecard3-H11;Houndoom;H11;;0;;;98.02;30.0
+Skyridge;ecard3-H12;Jolteon;H12;;0;;;70.72;7.49
+Skyridge;ecard3-150;Kabutops;150;;0;;;36.24;5.0
+Skyridge;ecard3-H14;Ledian;H14;;0;;;24.19;8.9
+Skyridge;ecard3-H15;Machamp;H15;;0;;;352.8;8.0
+Skyridge;ecard3-H17;Magcargo;H17;;0;;;9.47;4.0
+Skyridge;ecard3-H16;Magcargo;H16;;0;;;7.82;2.5
+Skyridge;ecard3-H18;Magneton;H18;;0;;;36.98;9.99
+Skyridge;ecard3-H19;Magneton;H19;;0;;;6.74;3.5
+Skyridge;ecard3-H20;Moltres;H20;;0;;;85.0;17.9
+Skyridge;ecard3-H21;Nidoqueen;H21;;0;;;91.31;7.85
+Skyridge;ecard3-23;Omastar;23;;0;;;6.97;1.5
+Skyridge;ecard3-H22;Piloswine;H22;;0;;;36.45;10.0
+Skyridge;ecard3-H23;Politoed;H23;;0;;;66.39;7.78
+Skyridge;ecard3-H24;Poliwrath;H24;;0;;;73.41;5.0
+Skyridge;ecard3-H25;Raichu;H25;;0;;;98.58;40.0
+Skyridge;ecard3-H26;Raikou;H26;;0;;;53.76;14.99
+Skyridge;ecard3-H27;Rhydon;H27;;0;;;59.28;2.5
+Skyridge;ecard3-44;Starmie;44;;0;;;9.18;4.0
+Skyridge;ecard3-H29;Steelix;H29;;0;;;43.43;4.99
+Skyridge;ecard3-H30;Umbreon;H30;;0;;;541.92;130.0
+Skyridge;ecard3-H31;Vaporeon;H31;;0;;;16.7;6.99
+Skyridge;ecard3-34;Wigglytuff;34;;0;;;19.27;3.0
+Skyridge;ecard3-H32;Xatu;H32;;0;;;29.01;7.0
+Skyridge;ecard3-36;Electrode;36;;0;;;2.51;0.5
+Skyridge;ecard3-37;Kabuto;37;;0;;;7.37;0.75
+Skyridge;ecard3-38;Machoke;38;;0;;;3.41;0.5
+Skyridge;ecard3-39;Misdreavus;39;;0;;;5.69;0.95
+Skyridge;ecard3-40;Noctowl;40;;0;;;3.23;1.0
+Skyridge;ecard3-41;Omanyte;41;;0;;;6.48;0.9
+Skyridge;ecard3-42;Persian;42;;0;;;8.09;0.75
+Skyridge;ecard3-43;Piloswine;43;;0;;;2.3;0.5
+Skyridge;ecard3-H28;Starmie;H28;;0;;;6.37;1.45
+Skyridge;ecard3-45;Wobbuffet;45;;0;;;5.51;0.95
+Skyridge;ecard3-46;Abra;46;;0;;;10.62;0.5
+Skyridge;ecard3-47;Buried Fossil;47;;0;;;5.21;2.0
+Skyridge;ecard3-48;Cleffa;48;;0;;;6.55;1.0
+Skyridge;ecard3-49;Delibird;49;;0;;;3.76;0.6
+Skyridge;ecard3-50;Diglett;50;;0;;;9.11;3.0
+Skyridge;ecard3-51;Ditto;51;;0;;;7.21;6.0
+Skyridge;ecard3-52;Dugtrio;52;;0;;;10.48;4.0
+Skyridge;ecard3-53;Dunsparce;53;;0;;;9.91;1.0
+Skyridge;ecard3-54;Eevee;54;;0;;;17.38;3.4
+Skyridge;ecard3-55;Farfetch'd;55;;0;;;15.24;7.0
+Skyridge;ecard3-H08;Forretress;H08;;0;;;1.95;0.49
+Skyridge;ecard3-57;Gastly;57;;0;;;10.55;1.5
+Skyridge;ecard3-58;Girafarig;58;;0;;;4.41;0.95
+Skyridge;ecard3-59;Gligar;59;;0;;;3.62;0.7
+Skyridge;ecard3-60;Golbat;60;;0;;;25.49;13.33
+Skyridge;ecard3-61;Granbull;61;;0;;;5.22;2.24
+Skyridge;ecard3-62;Growlithe;62;;0;;;6.18;0.78
+Skyridge;ecard3-63;Haunter;63;;0;;;22.29;2.99
+Skyridge;ecard3-64;Heracross;64;;0;;;4.26;0.49
+Skyridge;ecard3-65;Hoothoot;65;;0;;;5.52;1.0
+Skyridge;ecard3-66;Houndour;66;;0;;;7.19;1.0
+Skyridge;ecard3-67;Igglybuff;67;;0;;;12.91;5.0
+Skyridge;ecard3-68;Jigglypuff;68;;0;;;9.92;1.2
+Skyridge;ecard3-69;Kadabra;69;;0;;;8.43;1.49
+Skyridge;ecard3-70;Kakuna;70;;0;;;2.98;0.4
+Skyridge;ecard3-71;Lapras;71;;0;;;10.24;1.3
+Skyridge;ecard3-72;Ledyba;72;;0;;;4.31;2.0
+Skyridge;ecard3-73;Ledyba;73;;0;;;5.6;1.5
+Skyridge;ecard3-74;Machop;74;;0;;;5.2;0.5
+Skyridge;ecard3-75;Magikarp;75;;0;;;17.13;12.5
+Skyridge;ecard3-76;Magnemite;76;;0;;;2.54;0.5
+Skyridge;ecard3-77;Mantine;77;;0;;;2.09;0.4
+Skyridge;ecard3-78;Meowth;78;;0;;;26.99;9.0
+Skyridge;ecard3-79;Murkrow;79;;0;;;6.78;2.5
+Skyridge;ecard3-80;Natu;80;;0;;;2.2;0.2
+Skyridge;ecard3-81;Nidoran ♀;81;;0;;;7.78;4.0
+Skyridge;ecard3-82;Nidoran ♀;82;;0;;;9.56;2.99
+Skyridge;ecard3-83;Nidorina;83;;0;;;3.75;1.0
+Skyridge;ecard3-84;Pikachu;84;;0;;;100.32;17.0
+Skyridge;ecard3-85;Pineco;85;;0;;;4.2;2.0
+Skyridge;ecard3-86;Pineco;86;;0;;;2.79;1.99
+Skyridge;ecard3-87;Poliwag;87;;0;;;7.41;0.65
+Skyridge;ecard3-88;Poliwhirl;88;;0;;;8.17;0.5
+Skyridge;ecard3-89;Raticate;89;;0;;;2.66;0.4
+Skyridge;ecard3-90;Rattata;90;;0;;;6.7;0.35
+Skyridge;ecard3-91;Rhyhorn;91;;0;;;4.57;0.4
+Skyridge;ecard3-92;Sandshrew;92;;0;;;5.22;1.99
+Skyridge;ecard3-93;Sandslash;93;;0;;;2.67;0.3
+Skyridge;ecard3-94;Seel;94;;0;;;7.37;0.9
+Skyridge;ecard3-95;Seel;95;;0;;;10.67;3.49
+Skyridge;ecard3-96;Shuckle;96;;0;;;3.52;0.3
+Skyridge;ecard3-97;Skarmory;97;;0;;;3.65;0.45
+Skyridge;ecard3-99;Slugma;99;;0;;;6.05;1.98
+Skyridge;ecard3-98;Slugma;98;;0;;;4.48;0.99
+Skyridge;ecard3-100;Snorlax;100;;0;;;36.75;8.0
+Skyridge;ecard3-101;Snubbull;101;;0;;;4.07;0.79
+Skyridge;ecard3-102;Stantler;102;;0;;;2.44;1.0
+Skyridge;ecard3-104;Staryu;104;;0;;;7.37;1.7
+Skyridge;ecard3-103;Staryu;103;;0;;;10.73;4.0
+Skyridge;ecard3-105;Sunflora;105;;0;;;3.16;0.4
+Skyridge;ecard3-106;Sunkern;106;;0;;;1.22;0.5
+Skyridge;ecard3-108;Swinub;108;;0;;;19.84;8.2
+Skyridge;ecard3-107;Swinub;107;;0;;;6.18;3.99
+Skyridge;ecard3-109;Teddiursa;109;;0;;;3.86;0.5
+Skyridge;ecard3-110;Ursaring;110;;0;;;6.44;1.0
+Skyridge;ecard3-111;Venomoth;111;;0;;;2.76;0.7
+Skyridge;ecard3-112;Venonat;112;;0;;;7.08;1.97
+Skyridge;ecard3-113;Voltorb;113;;0;;;1.94;0.2
+Skyridge;ecard3-114;Weedle;114;;0;;;8.21;2.0
+Skyridge;ecard3-115;Weedle;115;;0;;;7.63;3.5
+Skyridge;ecard3-116;Yanma;116;;0;;;3.8;0.19
+Skyridge;ecard3-118;Zubat;118;;0;;;7.47;2.49
+Skyridge;ecard3-117;Zubat;117;;0;;;0.02;2.95
+Skyridge;ecard3-119;Ancient Ruins;119;;0;;;3.29;0.5
+Skyridge;ecard3-120;Relic Hunter;120;;0;;;3.41;1.99
+Skyridge;ecard3-121;Apricorn Maker;121;;0;;;2.94;0.5
+Skyridge;ecard3-122;Crystal Shard;122;;0;;;1.88;0.25
+Skyridge;ecard3-123;Desert Shaman;123;;0;;;6.15;2.0
+Skyridge;ecard3-124;Fast Ball;124;;0;;;4.51;0.02
+Skyridge;ecard3-125;Fisherman;125;;0;;;9.63;0.8
+Skyridge;ecard3-126;Friend Ball;126;;0;;;2.88;1.0
+Skyridge;ecard3-127;Hyper Potion;127;;0;;;1.53;0.5
+Skyridge;ecard3-128;Lure Ball;128;;0;;;3.5;0.75
+Skyridge;ecard3-129;Miracle Sphere α;129;;0;;;1.05;0.1
+Skyridge;ecard3-130;Miracle Sphere β;130;;0;;;1.17;0.1
+Skyridge;ecard3-131;Miracle Sphere γ;131;;0;;;1.01;0.15
+Skyridge;ecard3-132;Mirage Stadium;132;;0;;;6.91;0.89
+Skyridge;ecard3-133;Mystery Plate α;133;;0;;;1.79;0.5
+Skyridge;ecard3-134;Mystery Plate β;134;;0;;;2.04;0.25
+Skyridge;ecard3-135;Mystery Plate γ;135;;0;;;1.04;0.49
+Skyridge;ecard3-136;Mystery Plate δ;136;;0;;;2.83;0.55
+Skyridge;ecard3-137;Mystery Zone;137;;0;;;2.38;0.5
+Skyridge;ecard3-138;Oracle;138;;0;;;4.36;1.45
+Skyridge;ecard3-139;Star Piece;139;;0;;;2.38;0.2
+Skyridge;ecard3-140;Underground Expedition;140;;0;;;6.85;1.0
+Skyridge;ecard3-141;Underground Lake;141;;0;;;1.66;0.5
+Skyridge;ecard3-142;Bounce Energy;142;;0;;;1.79;0.19
+Skyridge;ecard3-143;Cyclone Energy;143;;0;;;2.44;0.35
+Skyridge;ecard3-144;Retro Energy;144;;0;;;1.42;0.48
+Skyridge;ecard3-145;Celebi;145;;0;;;1157.28;145.0
+Skyridge;ecard3-146;Charizard;146;;0;;;4700.42;550.0
+Skyridge;ecard3-148;Golem;148;;0;;;617.58;75.0
+Skyridge;ecard3-H13;Kabutops;H13;;0;;;1082.65;70.0
+EX Team Rocket Returns;ex7-1;Azumarill;1;;0;;;11.82;3.99
+EX Team Rocket Returns;ex7-2;Dark Ampharos;2;;0;;;45.17;17.99
+EX Team Rocket Returns;ex7-3;Dark Crobat;3;;0;;;20.96;7.0
+EX Team Rocket Returns;ex7-4;Dark Electrode;4;;0;;;38.07;8.0
+EX Team Rocket Returns;ex7-5;Dark Houndoom;5;;0;;;33.55;10.0
+EX Team Rocket Returns;ex7-6;Dark Hypno;6;;0;;;38.79;8.0
+EX Team Rocket Returns;ex7-7;Dark Marowak;7;;0;;;11.34;3.13
+EX Team Rocket Returns;ex7-8;Dark Octillery;8;;0;;;22.11;4.0
+EX Team Rocket Returns;ex7-9;Dark Slowking;9;;0;;;26.14;14.99
+EX Team Rocket Returns;ex7-10;Dark Steelix;10;;0;;;188.97;6.75
+EX Team Rocket Returns;ex7-11;Jumpluff;11;;0;;;45.76;4.8
+EX Team Rocket Returns;ex7-12;Kingdra;12;;0;;;16.54;4.0
+EX Team Rocket Returns;ex7-13;Piloswine;13;;0;;;30.22;9.95
+EX Team Rocket Returns;ex7-14;Togetic;14;;0;;;39.46;9.0
+EX Team Rocket Returns;ex7-15;Dark Dragonite;15;;0;;;1.11;4.99
+EX Team Rocket Returns;ex7-16;Dark Muk;16;;0;;;6.17;1.74
+EX Team Rocket Returns;ex7-17;Dark Raticate;17;;0;;;4.28;1.0
+EX Team Rocket Returns;ex7-18;Dark Sandslash;18;;0;;;6.75;1.99
+EX Team Rocket Returns;ex7-19;Dark Tyranitar;19;;0;;;15.35;3.89
+EX Team Rocket Returns;ex7-20;Dark Tyranitar;20;;0;;;7.27;1.0
+EX Team Rocket Returns;ex7-21;Delibird;21;;0;;;19.81;3.9
+EX Team Rocket Returns;ex7-22;Furret;22;;0;;;8.25;4.0
+EX Team Rocket Returns;ex7-23;Ledian;23;;0;;;2.16;0.5
+EX Team Rocket Returns;ex7-24;Magby;24;;0;;;2.5;0.4
+EX Team Rocket Returns;ex7-25;Misdreavus;25;;0;;;3.76;0.2
+EX Team Rocket Returns;ex7-26;Quagsire;26;;0;;;3.62;0.25
+EX Team Rocket Returns;ex7-27;Qwilfish;27;;0;;;2.56;0.7
+EX Team Rocket Returns;ex7-28;Yanma;28;;0;;;7.83;1.74
+EX Team Rocket Returns;ex7-29;Dark Arbok;29;;0;;;1.9;0.3
+EX Team Rocket Returns;ex7-30;Dark Ariados;30;;0;;;0.02;0.29
+EX Team Rocket Returns;ex7-31;Dark Dragonair;31;;0;;;2.86;1.0
+EX Team Rocket Returns;ex7-32;Dark Dragonair;32;;0;;;19.43;3.0
+EX Team Rocket Returns;ex7-33;Dark Flaaffy;33;;0;;;4.35;0.99
+EX Team Rocket Returns;ex7-34;Dark Golbat;34;;0;;;3.03;1.0
+EX Team Rocket Returns;ex7-35;Dark Golduck;35;;0;;;6.61;0.98
+EX Team Rocket Returns;ex7-36;Dark Gyarados;36;;0;;;99.53;4.5
+EX Team Rocket Returns;ex7-37;Dark Houndoom;37;;0;;;48.94;3.0
+EX Team Rocket Returns;ex7-38;Dark Magcargo;38;;0;;;2.96;0.99
+EX Team Rocket Returns;ex7-39;Dark Magneton;39;;0;;;1.86;0.65
+EX Team Rocket Returns;ex7-40;Dark Pupitar;40;;0;;;1.15;0.3
+EX Team Rocket Returns;ex7-41;Dark Pupitar;41;;0;;;8.78;1.39
+EX Team Rocket Returns;ex7-42;Dark Weezing;42;;0;;;1.72;0.5
+EX Team Rocket Returns;ex7-43;Heracross;43;;0;;;7.29;4.24
+EX Team Rocket Returns;ex7-44;Magmar;44;;0;;;2.44;1.1
+EX Team Rocket Returns;ex7-45;Mantine;45;;0;;;1.86;0.51
+EX Team Rocket Returns;ex7-46;Rocket's Meowth;46;;0;;;54.38;1.75
+EX Team Rocket Returns;ex7-47;Rocket's Wobbuffet;47;;0;;;2.26;0.7
+EX Team Rocket Returns;ex7-48;Seadra;48;;0;;;2.41;0.5
+EX Team Rocket Returns;ex7-49;Skiploom;49;;0;;;2.42;0.12
+EX Team Rocket Returns;ex7-50;Togepi;50;;0;;;4.14;2.0
+EX Team Rocket Returns;ex7-51;Cubone;51;;0;;;1.81;0.2
+EX Team Rocket Returns;ex7-52;Dratini;52;;0;;;0.85;0.15
+EX Team Rocket Returns;ex7-53;Dratini;53;;0;;;2.76;0.49
+EX Team Rocket Returns;ex7-54;Drowzee;54;;0;;;1.33;0.15
+EX Team Rocket Returns;ex7-55;Ekans;55;;0;;;0.3;0.05
+EX Team Rocket Returns;ex7-56;Grimer;56;;0;;;0.91;0.08
+EX Team Rocket Returns;ex7-57;Hoppip;57;;0;;;0.48;0.03
+EX Team Rocket Returns;ex7-58;Horsea;58;;0;;;0.68;0.09
+EX Team Rocket Returns;ex7-59;Houndour;59;;0;;;1.85;0.4
+EX Team Rocket Returns;ex7-60;Houndour;60;;0;;;10.58;1.5
+EX Team Rocket Returns;ex7-61;Koffing;61;;0;;;1.34;0.05
+EX Team Rocket Returns;ex7-62;Larvitar;62;;0;;;0.47;0.1
+EX Team Rocket Returns;ex7-63;Larvitar;63;;0;;;0.95;0.29
+EX Team Rocket Returns;ex7-64;Ledyba;64;;0;;;0.74;0.08
+EX Team Rocket Returns;ex7-65;Magikarp;65;;0;;;5.64;0.55
+EX Team Rocket Returns;ex7-66;Magnemite;66;;0;;;0.64;0.05
+EX Team Rocket Returns;ex7-67;Mareep;67;;0;;;1.24;0.02
+EX Team Rocket Returns;ex7-68;Marill;68;;0;;;0.78;0.02
+EX Team Rocket Returns;ex7-69;Onix;69;;0;;;0.98;0.2
+EX Team Rocket Returns;ex7-70;Psyduck;70;;0;;;11.88;6.5
+EX Team Rocket Returns;ex7-71;Rattata;71;;0;;;0.64;0.19
+EX Team Rocket Returns;ex7-72;Rattata;72;;0;;;1.2;0.05
+EX Team Rocket Returns;ex7-73;Remoraid;73;;0;;;0.33;0.03
+EX Team Rocket Returns;ex7-74;Sandshrew;74;;0;;;2.99;0.08
+EX Team Rocket Returns;ex7-75;Sentret;75;;0;;;1.96;0.05
+EX Team Rocket Returns;ex7-76;Slowpoke;76;;0;;;3.25;0.05
+EX Team Rocket Returns;ex7-77;Slugma;77;;0;;;0.39;0.03
+EX Team Rocket Returns;ex7-78;Spinarak;78;;0;;;2.14;0.25
+EX Team Rocket Returns;ex7-79;Swinub;79;;0;;;4.47;0.99
+EX Team Rocket Returns;ex7-80;Voltorb;80;;0;;;0.87;0.2
+EX Team Rocket Returns;ex7-81;Wooper;81;;0;;;1.01;0.2
+EX Team Rocket Returns;ex7-82;Zubat;82;;0;;;0.84;0.1
+EX Team Rocket Returns;ex7-83;Copycat;83;;0;;;1.66;0.25
+EX Team Rocket Returns;ex7-84;Pokémon Retriever;84;;0;;;2.76;0.19
+EX Team Rocket Returns;ex7-85;Pow! Hand Extension;85;;0;;;19.03;12.9
+EX Team Rocket Returns;ex7-86;Rocket's Admin.;86;;0;;;9.13;4.0
+EX Team Rocket Returns;ex7-87;Rocket's Hideout;87;;0;;;3.14;0.5
+EX Team Rocket Returns;ex7-88;Rocket's Mission;88;;0;;;0.9;0.08
+EX Team Rocket Returns;ex7-89;Rocket's Poké Ball;89;;0;;;2.52;0.35
+EX Team Rocket Returns;ex7-90;Rocket's Tricky Gym;90;;0;;;1.62;0.7
+EX Team Rocket Returns;ex7-91;Surprise! Time Machine;91;;0;;;4.05;3.0
+EX Team Rocket Returns;ex7-92;Swoop! Teleporter;92;;0;;;8.04;3.5
+EX Team Rocket Returns;ex7-93;Venture Bomb;93;;0;;;5.04;0.99
+EX Team Rocket Returns;ex7-94;Dark Metal Energy;94;;0;;;2.51;1.0
+EX Team Rocket Returns;ex7-95;R Energy;95;;0;;;7.0;1.5
+EX Team Rocket Returns;ex7-96;Rocket's Articuno ex;96;;0;;;1073.77;65.0
+EX Team Rocket Returns;ex7-97;Rocket's Entei ex;97;;0;;;433.6;110.0
+EX Team Rocket Returns;ex7-98;Rocket's Hitmonchan ex;98;;0;;;234.68;45.0
+EX Team Rocket Returns;ex7-99;Rocket's Mewtwo ex;99;;0;;;1642.86;279.0
+EX Team Rocket Returns;ex7-100;Rocket's Moltres ex;100;;0;;;541.59;50.0
+EX Team Rocket Returns;ex7-101;Rocket's Scizor ex;101;;0;;;335.7;125.0
+EX Team Rocket Returns;ex7-102;Rocket's Scyther ex;102;;0;;;246.5;100.0
+EX Team Rocket Returns;ex7-103;Rocket's Sneasel ex;103;;0;;;435.23;48.0
+EX Team Rocket Returns;ex7-104;Rocket's Snorlax ex;104;;0;;;646.58;427.0
+EX Team Rocket Returns;ex7-105;Rocket's Suicune ex;105;;0;;;367.32;150.0
+EX Team Rocket Returns;ex7-106;Rocket's Zapdos ex;106;;0;;;308.33;119.0
+EX Team Rocket Returns;ex7-107;Mudkip ☆;107;;0;;;8084.48;4200.0
+EX Team Rocket Returns;ex7-108;Torchic ☆;108;;0;;;8352.37;4000.0
+EX Team Rocket Returns;ex7-109;Treecko ☆;109;;0;;;3058.57;2500.0
+EX Team Rocket Returns;ex7-110;Charmeleon;110;;0;;;50.38;12.0
+EX Team Rocket Returns;ex7-111;Here Comes Team Rocket!;111;;0;;;93.61;
+Aquapolis;ecard2-1;Pharamp;1;;0;;;122.87;10.0
+Aquapolis;ecard2-2;Arcanin;2;;0;;;389.17;63.89
+Aquapolis;ecard2-3;Migalos;3;;0;;;56.24;6.9
+Aquapolis;ecard2-4;Azumarill;4;;0;;;150.99;22.0
+Aquapolis;ecard2-5;Joliflor;5;;0;;;68.92;18.89
+Aquapolis;ecard2-6;Leuphorie;6;;0;;;116.64;15.0
+Aquapolis;ecard2-8;Électrode;8;;0;;;47.87;13.99
+Aquapolis;ecard2-10;Entei;10;;0;;;453.47;29.99
+Aquapolis;ecard2-11;Mentali;11;;0;;;378.29;70.0
+Aquapolis;ecard2-12;Noadkoko;12;;0;;;144.51;18.48
+Aquapolis;ecard2-14;Démolosse;14;;0;;;392.5;87.99
+Aquapolis;ecard2-16;Hypnomade;16;;0;;;53.77;18.9
+Aquapolis;ecard2-17;Cotovol;17;;0;;;43.26;9.99
+Aquapolis;ecard2-19;Hyporoi;19;;0;;;112.32;12.0
+Aquapolis;ecard2-20;Lanturn;20;;0;;;115.51;10.0
+Aquapolis;ecard2-22;Magnéton;22;;0;;;49.63;6.99
+Aquapolis;ecard2-23;Grotadmorv;23;;0;;;220.43;14.89
+Aquapolis;ecard2-24;Nidoking;24;;0;;;147.92;12.0
+Aquapolis;ecard2-25;Feunard;25;;0;;;216.4;23.0
+Aquapolis;ecard2-26;Octillery;26;;0;;;78.66;13.9
+Aquapolis;ecard2-32;Cizayox;32;;0;;;81.76;18.99
+Aquapolis;ecard2-34;Roigada;34;;0;;;191.87;40.0
+Aquapolis;ecard2-35;Steelix;35;;0;;;533.63;25.0
+Aquapolis;ecard2-36;Simularbre;36;;0;;;291.12;16.0
+Aquapolis;ecard2-37;Suicune;37;;0;;;245.18;38.9
+Aquapolis;ecard2-38;Tentacruel;38;;0;;;98.97;9.89
+Aquapolis;ecard2-39;Togetic;39;;0;;;474.4;17.0
+Aquapolis;ecard2-40;Tyranocif;40;;0;;;1386.28;55.0
+Aquapolis;ecard2-41;Noctali;41;;0;;;768.62;249.0
+Aquapolis;ecard2-42;Empiflor;42;;0;;;55.23;8.94
+Aquapolis;ecard2-43;Rafflesia;43;;0;;;53.23;14.0
+Aquapolis;ecard2-44;Electhor;44;;0;;;351.1;39.98
+Aquapolis;ecard2-H01;Pharamp;H01;;0;;;29.02;3.69
+Aquapolis;ecard2-H02;Arcanin;H02;;0;;;47.18;12.99
+Aquapolis;ecard2-H03;Migalos;H03;;0;;;10.07;2.0
+Aquapolis;ecard2-H04;Azumarill;H04;;0;;;24.7;10.0
+Aquapolis;ecard2-H05;Joliflor;H05;;0;;;18.53;4.9
+Aquapolis;ecard2-H06;Leuphorie;H06;;0;;;29.32;4.0
+Aquapolis;ecard2-7;Donphan;7;;0;;;7.35;0.99
+Aquapolis;ecard2-H07;Électrode;H07;;0;;;48.58;3.99
+Aquapolis;ecard2-9;Élekid;9;;0;;;9.13;0.5
+Aquapolis;ecard2-H08;Entei;H08;;0;;;43.22;5.0
+Aquapolis;ecard2-H09;Mentali;H09;;0;;;103.67;30.0
+Aquapolis;ecard2-13;Noadkoko;13;;0;;;3.89;0.7
+Aquapolis;ecard2-H10;Noadkoko;H10;;0;;;5.31;2.0
+Aquapolis;ecard2-15;Démolosse;15;;0;;;32.52;6.0
+Aquapolis;ecard2-H11;Démolosse;H11;;0;;;24.17;5.0
+Aquapolis;ecard2-H12;Hypnomade;H12;;0;;;53.93;3.0
+Aquapolis;ecard2-H13;Cotovol;H13;;0;;;8.97;4.89
+Aquapolis;ecard2-18;Lippoutou;18;;0;;;12.62;1.5
+Aquapolis;ecard2-148;Hyporoi;148;;0;;;22.05;3.5
+Aquapolis;ecard2-21;Lanturn;21;;0;;;8.18;2.0
+Aquapolis;ecard2-H15;Lanturn;H15;;0;;;12.69;3.0
+Aquapolis;ecard2-H16;Magnéton;H16;;0;;;18.73;1.9
+Aquapolis;ecard2-H17;Grotadmorv;H17;;0;;;20.42;2.0
+Aquapolis;ecard2-150;Nidoking;150;;0;;;31.84;9.99
+Aquapolis;ecard2-H19;Feunard;H19;;0;;;23.83;15.0
+Aquapolis;ecard2-H20;Octillery;H20;;0;;;8.8;4.0
+Aquapolis;ecard2-27;Parasect;27;;0;;;4.67;0.3
+Aquapolis;ecard2-28;Porygon2;28;;0;;;3.42;0.9
+Aquapolis;ecard2-29;Colossinge;29;;0;;;24.01;4.0
+Aquapolis;ecard2-30;Maraiste;30;;0;;;23.13;4.99
+Aquapolis;ecard2-31;Galopa;31;;0;;;7.81;1.0
+Aquapolis;ecard2-H21;Cizayox;H21;;0;;;16.17;4.0
+Aquapolis;ecard2-33;Flagadoss;33;;0;;;20.42;5.0
+Aquapolis;ecard2-H22;Roigada;H22;;0;;;92.21;2.99
+Aquapolis;ecard2-H23;Steelix;H23;;0;;;81.07;14.9
+Aquapolis;ecard2-H24;Simularbre;H24;;0;;;26.65;5.5
+Aquapolis;ecard2-H25;Suicune;H25;;0;;;44.73;8.99
+Aquapolis;ecard2-H26;Tentacruel;H26;;0;;;21.6;5.0
+Aquapolis;ecard2-H27;Togetic;H27;;0;;;22.95;2.0
+Aquapolis;ecard2-H28;Tyranocif;H28;;0;;;121.12;15.95
+Aquapolis;ecard2-H29;Noctali;H29;;0;;;320.7;26.0
+Aquapolis;ecard2-H30;Empiflor;H30;;0;;;19.15;0.4
+Aquapolis;ecard2-H31;Rafflesia;H31;;0;;;17.65;1.49
+Aquapolis;ecard2-H32;Electhor;H32;;0;;;103.85;15.0
+Aquapolis;ecard2-45;Chétiflor;45;;0;;;9.6;2.0
+Aquapolis;ecard2-46;Dodrio;46;;0;;;3.91;0.5
+Aquapolis;ecard2-47;Lainergie;47;;0;;;3.58;0.95
+Aquapolis;ecard2-48;Fouinar;48;;0;;;8.48;4.0
+Aquapolis;ecard2-49;Ortide;49;;0;;;7.82;0.19
+Aquapolis;ecard2-51;Caninos;51;;0;;;11.83;2.0
+Aquapolis;ecard2-52;Magnéti;52;;0;;;4.56;1.1
+Aquapolis;ecard2-53;Marill;53;;0;;;11.57;2.0
+Aquapolis;ecard2-54;Ossatueur;54;;0;;;7.93;0.9
+Aquapolis;ecard2-55;Nidorino;55;;0;;;3.78;0.4
+Aquapolis;ecard2-56;Ymphect;56;;0;;;2.95;0.95
+Aquapolis;ecard2-57;Insécateur;57;;0;;;7.97;1.2
+Aquapolis;ecard2-58;Hypocéan;58;;0;;;1.76;0.65
+Aquapolis;ecard2-59;Poissoroy;59;;0;;;8.13;1.49
+Aquapolis;ecard2-60;Floravol;60;;0;;;13.1;3.0
+Aquapolis;ecard2-61;Lippouti;61;;0;;;4.18;0.2
+Aquapolis;ecard2-62;Mimigal;62;;0;;;4.28;0.9
+Aquapolis;ecard2-63;Débugant;63;;0;;;12.82;4.9
+Aquapolis;ecard2-64;Voltorbe;64;;0;;;3.64;0.5
+Aquapolis;ecard2-65;Boustiflor;65;;0;;;5.23;1.49
+Aquapolis;ecard2-66;Axoloto;66;;0;;;25.83;15.0
+Aquapolis;ecard2-67;Capumain;67;;0;;;3.34;0.35
+Aquapolis;ecard2-68;Chétiflor;68;;0;;;5.28;0.22
+Aquapolis;ecard2-69;Leveinard;69;;0;;;2.67;0.18
+Aquapolis;ecard2-70;Loupio;70;;0;;;4.32;0.8
+Aquapolis;ecard2-71;Loupio;71;;0;;;2.43;0.3
+Aquapolis;ecard2-72;Osselait;72;;0;;;11.14;0.25
+Aquapolis;ecard2-73;Doduo;73;;0;;;1.56;0.1
+Aquapolis;ecard2-75;Évoli;75;;0;;;16.54;2.0
+Aquapolis;ecard2-76;Nœufnœuf;76;;0;;;1.73;0.02
+Aquapolis;ecard2-77;Nœufnœuf;77;;0;;;2.88;0.15
+Aquapolis;ecard2-78;Poissirène;78;;0;;;2.23;0.2
+Aquapolis;ecard2-79;Tadmorv;79;;0;;;5.2;0.25
+Aquapolis;ecard2-80;Caninos;80;;0;;;7.5;0.5
+Aquapolis;ecard2-81;Tygnon;81;;0;;;7.36;1.0
+Aquapolis;ecard2-82;Kapoera;82;;0;;;4.47;0.1
+Aquapolis;ecard2-83;Granivol;83;;0;;;4.89;0.2
+Aquapolis;ecard2-84;Hypotrempe;84;;0;;;3.8;0.11
+Aquapolis;ecard2-85;Hypotrempe;85;;0;;;4.84;0.5
+Aquapolis;ecard2-86;Malosse;86;;0;;;2.09;0.3
+Aquapolis;ecard2-87;Malosse;87;;0;;;4.01;0.08
+Aquapolis;ecard2-88;Kangourex;88;;0;;;5.04;0.49
+Aquapolis;ecard2-89;Embrylex;89;;0;;;2.22;0.5
+Aquapolis;ecard2-90;Excelangue;90;;0;;;6.68;1.2
+Aquapolis;ecard2-91;Magnéti;91;;0;;;2.31;0.39
+Aquapolis;ecard2-92;Férosinge;92;;0;;;9.18;1.9
+Aquapolis;ecard2-93;Wattouat;93;;0;;;2.03;0.2
+Aquapolis;ecard2-94;Écrémeuh;94;;0;;;1.84;0.1
+Aquapolis;ecard2-96;Nidoran ♂;96;;0;;;3.02;0.2
+Aquapolis;ecard2-97;Mystherbe;97;;0;;;4.62;0.49
+Aquapolis;ecard2-98;Onix;98;;0;;;3.79;0.7
+Aquapolis;ecard2-99;Paras;99;;0;;;2.47;0.25
+Aquapolis;ecard2-100;Phanpy;100;;0;;;2.52;0.15
+Aquapolis;ecard2-101;Scarabrute;101;;0;;;2.36;0.05
+Aquapolis;ecard2-102;Ponyta;102;;0;;;3.44;0.15
+Aquapolis;ecard2-104;Psykokwak;104;;0;;;74.31;35.0
+Aquapolis;ecard2-105;Rémoraid;105;;0;;;1.19;0.1
+Aquapolis;ecard2-106;Insécateur;106;;0;;;6.59;0.2
+Aquapolis;ecard2-107;Fouinette;107;;0;;;3.5;0.48
+Aquapolis;ecard2-108;Ramoloss;108;;0;;;11.09;0.5
+Aquapolis;ecard2-109;Queulorior;109;;0;;;2.91;0.45
+Aquapolis;ecard2-110;Farfuret;110;;0;;;2.78;0.1
+Aquapolis;ecard2-111;Mimigal;111;;0;;;1.33;0.2
+Aquapolis;ecard2-112;Saquedeneu;112;;0;;;5.36;0.59
+Aquapolis;ecard2-113;Tentacool;113;;0;;;1.16;0.2
+Aquapolis;ecard2-114;Togepi;114;;0;;;6.29;0.48
+Aquapolis;ecard2-115;Voltorbe;115;;0;;;2.63;0.2
+Aquapolis;ecard2-116;Goupix;116;;0;;;4.45;0.1
+Aquapolis;ecard2-117;Axoloto;117;;0;;;19.59;3.0
+Aquapolis;ecard2-118;Forêt de noigrumes;118;;0;;;3.14;0.5
+Aquapolis;ecard2-119;Cube d'obscurité 01;119;;0;;;0.68;0.2
+Aquapolis;ecard2-120;Échange d'énergie;120;;0;;;8.11;1.2
+Aquapolis;ecard2-121;Cube de combat 01;121;;0;;;0.98;0.1
+Aquapolis;ecard2-122;Cube de feu 01;122;;0;;;0.78;0.2
+Aquapolis;ecard2-123;Gardien de la forêt;123;;0;;;1.35;0.17
+Aquapolis;ecard2-124;Cube de plante 01;124;;0;;;0.55;0.19
+Aquapolis;ecard2-125;Baie de soin;125;;0;;;1.41;0.12
+Aquapolis;ecard2-126;Jongleur;126;;0;;;0.75;0.3
+Aquapolis;ecard2-127;Cube électrik 01;127;;0;;;1.24;0.13
+Aquapolis;ecard2-128;Baie de mémoire;128;;0;;;0.92;0.02
+Aquapolis;ecard2-129;Cube de métal 01;129;;0;;;1.58;0.15
+Aquapolis;ecard2-130;Fan Club Pokémon;130;;0;;;3.79;0.25
+Aquapolis;ecard2-131;Parc Pokémon;131;;0;;;7.26;1.5
+Aquapolis;ecard2-132;Cube psy 01;132;;0;;;1.05;0.3
+Aquapolis;ecard2-133;Superviseur;133;;0;;;1.77;0.2
+Aquapolis;ecard2-134;Super suppression d'énergie 2;134;;0;;;1.07;0.1
+Aquapolis;ecard2-135;Écharde temporelle;135;;0;;;1.72;0.1
+Aquapolis;ecard2-136;Volontaires de la ville;136;;0;;;1.73;0.3
+Aquapolis;ecard2-137;Représentant de commerce;137;;0;;;0.95;0.05
+Aquapolis;ecard2-138;Ruines sous marines;138;;0;;;3.02;0.5
+Aquapolis;ecard2-139;Centrale d'énergie;139;;0;;;2.62;0.5
+Aquapolis;ecard2-140;Cube d'eau 01;140;;0;;;7.28;0.05
+Aquapolis;ecard2-141;Garde faiblesse;141;;0;;;14.56;1.0
+Aquapolis;ecard2-142;Énergie obscurité;142;;0;;;3.54;0.49
+Aquapolis;ecard2-143;Énergie Métal;143;;0;;;3.74;0.5
+Aquapolis;ecard2-144;Énergie multicolore;144;;0;;;3.62;1.25
+Aquapolis;ecard2-145;Énergie super;145;;0;;;2.02;0.19
+Aquapolis;ecard2-146;Énergie cristal;146;;0;;;2.58;0.05
+Aquapolis;ecard2-147;Énergie de distorsion;147;;0;;;1.92;0.4
+Aquapolis;ecard2-H14;Hyporoi;H14;;0;;;586.87;120.0
+Aquapolis;ecard2-149;Lugia;149;;0;;;4634.17;815.0
+Aquapolis;ecard2-H18;Nidoking;H18;;0;;;192.49;199.9
+POP Series 5;pop5-1;Ho-Oh;1;;0;;;33.85;19.95
+POP Series 5;pop5-2;Lugia;2;;0;;;206.13;74.95
+POP Series 5;pop5-3;Mew δ;3;;0;;;1136.39;899.98
+POP Series 5;pop5-4;Double Rainbow Energy;4;;0;;;11.61;28.0
+POP Series 5;pop5-5;Charmeleon δ;5;;0;;;28.07;20.0
+POP Series 5;pop5-6;Bill's Maintenance;6;;0;;;2.61;1.49
+POP Series 5;pop5-7;Rare Candy;7;;0;;;8.53;3.0
+POP Series 5;pop5-8;Boost Energy;8;;0;;;4.21;2.0
+POP Series 5;pop5-9;δ Rainbow Energy;9;;0;;;4.94;4.45
+POP Series 5;pop5-10;Charmander δ;10;;0;;;27.39;10.0
+POP Series 5;pop5-11;Meowth δ;11;;0;;;16.53;5.5
+POP Series 5;pop5-12;Pikachu;12;;0;;;83.5;30.0
+POP Series 5;pop5-13;Pikachu δ;13;;0;;;64.65;14.99
+POP Series 5;pop5-14;Pelipper δ;14;;0;;;3.61;1.0
+POP Series 5;pop5-15;Zangoose δ;15;;0;;;6.95;1.95
+POP Series 5;pop5-16;Espeon ★;16;;0;;;6548.09;10000.0
+POP Series 5;pop5-17;Umbreon ★;17;;0;;;5933.84;19999.99
+EX Deoxys;ex8-1;Altaria;1;;0;;;36.79;4.0
+EX Deoxys;ex8-2;Charmillon;2;;0;;;10.4;1.75
+EX Deoxys;ex8-3;Chapignon;3;;0;;;11.76;1.5
+EX Deoxys;ex8-4;Camérupt;4;;0;;;10.37;0.49
+EX Deoxys;ex8-5;Kaorine;5;;0;;;23.02;1.3
+EX Deoxys;ex8-6;Colhomard;6;;0;;;5.36;2.0
+EX Deoxys;ex8-7;Téraclope;7;;0;;;11.67;1.99
+EX Deoxys;ex8-8;Léviator;8;;0;;;67.32;7.99
+EX Deoxys;ex8-9;Jirachi;9;;0;;;65.52;11.0
+EX Deoxys;ex8-10;Ludicolo;10;;0;;;11.74;2.0
+EX Deoxys;ex8-11;Métalosse;11;;0;;;12.94;2.5
+EX Deoxys;ex8-12;Grahyèna;12;;0;;;10.54;1.0
+EX Deoxys;ex8-13;Ninjask;13;;0;;;6.16;1.99
+EX Deoxys;ex8-14;Munja;14;;0;;;4.31;0.5
+EX Deoxys;ex8-15;Monaflèmit;15;;0;;;6.97;1.99
+EX Deoxys;ex8-16;Deoxys;16;;0;;;5.48;0.35
+EX Deoxys;ex8-17;Deoxys;17;;0;;;10.0;0.26
+EX Deoxys;ex8-18;Deoxys;18;;0;;;5.56;0.2
+EX Deoxys;ex8-19;Ludicolo;19;;0;;;1.28;0.03
+EX Deoxys;ex8-20;Volcaropod;20;;0;;;6.45;0.05
+EX Deoxys;ex8-21;Bekipan;21;;0;;;7.53;0.5
+EX Deoxys;ex8-22;Rayquaza;22;;0;;;0.02;0.8
+EX Deoxys;ex8-23;Ténéfix;23;;0;;;9.29;2.0
+EX Deoxys;ex8-24;Poissoroy;24;;0;;;0.92;0.1
+EX Deoxys;ex8-25;Tengalice;25;;0;;;0.76;0.02
+EX Deoxys;ex8-26;Airmure;26;;0;;;1.11;0.02
+EX Deoxys;ex8-27;Tropius;27;;0;;;1.12;0.02
+EX Deoxys;ex8-28;Barbicha;28;;0;;;1.35;0.15
+EX Deoxys;ex8-29;Xatu;29;;0;;;7.34;0.5
+EX Deoxys;ex8-30;Donphan;30;;0;;;8.16;0.05
+EX Deoxys;ex8-31;Nosferalto;31;;0;10.15;tournament_legal;4.29;0.1
+EX Deoxys;ex8-32;Groret;32;;0;;;0.49;0.02
+EX Deoxys;ex8-33;Lombre;33;;0;;;1.9;0.1
+EX Deoxys;ex8-34;Lombre;34;;0;;;0.57;0.03
+EX Deoxys;ex8-35;Nénupiot;35;;0;;;0.95;0.19
+EX Deoxys;ex8-36;Séléroc;36;;0;;;0.64;0.1
+EX Deoxys;ex8-37;Volcaropod;37;;0;;;0.56;0.1
+EX Deoxys;ex8-38;Élecsprint;38;;0;;;3.96;0.02
+EX Deoxys;ex8-39;Maskadra;39;;0;;;0.48;0.02
+EX Deoxys;ex8-40;Métang;40;;0;;;0.55;0.02
+EX Deoxys;ex8-41;Négapi;41;;0;;;6.74;0.2
+EX Deoxys;ex8-42;Tarinor;42;;0;;;1.56;0.02
+EX Deoxys;ex8-43;Pifeuil;43;;0;2.1;tournament_legal;1.38;0.05
+EX Deoxys;ex8-44;Posipi;44;;0;;;3.59;0.4
+EX Deoxys;ex8-45;Drackhaus;45;;0;;;1.11;0.4
+EX Deoxys;ex8-46;Armulys;46;;0;;;2.46;0.15
+EX Deoxys;ex8-47;Solaroc;47;;0;;;0.93;0.15
+EX Deoxys;ex8-48;Statoss;48;;0;;;2.27;0.05
+EX Deoxys;ex8-49;Hélédelle;49;;0;;;1.14;0.05
+EX Deoxys;ex8-50;Vigoroth;50;;0;;;1.05;0.03
+EX Deoxys;ex8-51;Smogogo;51;;0;;;1.27;0.1
+EX Deoxys;ex8-52;Draby;52;;0;;;0.27;0.02
+EX Deoxys;ex8-53;Balbuto;53;;0;;;0.78;0.02
+EX Deoxys;ex8-54;Barloche;54;;0;;;0.49;0.02
+EX Deoxys;ex8-55;Terhal;55;;0;;;0.41;0.02
+EX Deoxys;ex8-56;Carvanha;56;;0;;;1.16;0.02
+EX Deoxys;ex8-57;Écrapince;57;;0;;;0.57;0.02
+EX Deoxys;ex8-58;Skelénox;58;;0;;;0.39;0.02
+EX Deoxys;ex8-59;Dynavolt;59;;0;;;0.74;0.02
+EX Deoxys;ex8-60;Dynavolt;60;;0;;;3.03;0.02
+EX Deoxys;ex8-61;Poissirène;61;;0;;;0.3;0.02
+EX Deoxys;ex8-62;Smogo;62;;0;;;0.02;0.02
+EX Deoxys;ex8-63;Nénupiot;63;;0;;;0.49;0.02
+EX Deoxys;ex8-64;Magicarpe;64;;0;;;2.6;0.18
+EX Deoxys;ex8-65;Makuhita;65;;0;;;0.28;0.02
+EX Deoxys;ex8-66;Natu;66;;0;;;1.33;0.02
+EX Deoxys;ex8-67;Ningale;67;;0;;;0.84;0.02
+EX Deoxys;ex8-68;Chamallot;68;;0;;;0.49;0.02
+EX Deoxys;ex8-69;Phanpy;69;;0;;;3.02;0.09
+EX Deoxys;ex8-70;Medhyena;70;;0;;;0.76;0.05
+EX Deoxys;ex8-71;Grainipiot;71;;0;;;0.28;0.02
+EX Deoxys;ex8-72;Balignon;72;;0;;;2.48;0.02
+EX Deoxys;ex8-73;Parecool;73;;0;;;0.6;0.05
+EX Deoxys;ex8-74;Limagma;74;;0;;;1.12;0.1
+EX Deoxys;ex8-75;Limagma;75;;0;;;0.46;0.02
+EX Deoxys;ex8-76;Spoink;76;;0;;;0.37;0.02
+EX Deoxys;ex8-77;Stari;77;;0;;;0.12;0.02
+EX Deoxys;ex8-78;Arakdo;78;;0;;;0.36;0.02
+EX Deoxys;ex8-79;Tylton;79;;0;;;0.69;0.02
+EX Deoxys;ex8-80;Nirondelle;80;;0;;;0.29;0.02
+EX Deoxys;ex8-81;Goélise;81;;0;;;1.67;0.02
+EX Deoxys;ex8-82;Chenipotte;82;;0;;;0.92;0.05
+EX Deoxys;ex8-83;Nosferapti;83;;0;;;0.37;0.02
+EX Deoxys;ex8-84;Baie Ballon;84;;0;;;1.06;0.1
+EX Deoxys;ex8-85;Écharde de cristal;85;;0;;;1.18;0.1
+EX Deoxys;ex8-86;Recharge de puissance;86;;0;;;0.88;0.1
+EX Deoxys;ex8-87;Mademoiselle Sortie;87;;0;;;0.43;0.02
+EX Deoxys;ex8-88;Master Ball;88;;0;;;0.5;0.02
+EX Deoxys;ex8-89;Site météore;89;;0;;;1.03;0.05
+EX Deoxys;ex8-90;La découverte du Professeur Kosmo;90;;0;;;0.41;0.02
+EX Deoxys;ex8-91;Centre spatial;91;;0;;;0.02;0.25
+EX Deoxys;ex8-92;Fétiche de force;92;;0;;;0.79;0.02
+EX Deoxys;ex8-93;Énergie super;93;;0;;;1.46;0.09
+EX Deoxys;ex8-94;Énergie guérisseuse;94;;0;;;2.04;0.25
+EX Deoxys;ex8-95;Énergie codée;95;;0;;;2.11;0.5
+EX Deoxys;ex8-96;Nostenfer ex;96;;0;;;67.33;9.95
+EX Deoxys;ex8-97;Deoxys ex;97;;0;;;199.91;25.0
+EX Deoxys;ex8-98;Deoxys ex;98;;0;;;198.16;17.9
+EX Deoxys;ex8-99;Deoxys ex;99;;0;;;191.39;15.0
+EX Deoxys;ex8-100;Hariyama ex;100;;0;;;77.27;8.98
+EX Deoxys;ex8-101;Elecsprint ex;101;;0;;;127.14;10.0
+EX Deoxys;ex8-102;Rayquaza ex;102;;0;;;385.83;69.99
+EX Deoxys;ex8-103;Drattak ex;103;;0;;;249.97;15.0
+EX Deoxys;ex8-104;Sharpedo ex;104;;0;;;93.53;20.0
+EX Deoxys;ex8-105;Latias ☆;105;;0;;;3139.21;650.0
+EX Deoxys;ex8-106;Latios ☆;106;;0;;;1595.62;1250.0
+EX Deoxys;ex8-107;Rayquaza ☆;107;;0;;;7019.09;4950.0
+EX Deoxys;ex8-108;Raikou ex de Rocket;108;;0;;;165.49;20.0
