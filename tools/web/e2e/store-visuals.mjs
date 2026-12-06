@@ -84,27 +84,36 @@ h1 em{font-style:normal;color:#fff;-webkit-text-stroke:2.2px #13182B;paint-order
 .g5{width:60px;transform:rotate(14deg)}.g6{width:62px;transform:rotate(-12deg)}.g7{width:58px;transform:rotate(16deg)}
 .tag{padding:0 20px;height:46px;line-height:1;box-sizing:border-box}.tag span{display:block;transform:translateY(2.5px)}
 .shop{position:absolute;z-index:5;width:362px;padding:14px 16px;box-sizing:border-box;border-radius:22px;background:#0B1224;border:2px solid #2A3A5C;box-shadow:0 16px 36px rgba(40,25,0,.45)}.shop img{display:block;width:100%}
-</style><div class="bg"></div><div class="band"></div>${PANELS.map(head).join('')}${deco}${PANELS.map(phone).join('')}${PANELS.map(chip).join('')}${PANELS.map(games).join('')}`;
+</style><div id="all" style="position:absolute;left:0;top:0;width:${N * W}px;height:${H}px"><div class="bg"></div><div class="band"></div>${PANELS.map(head).join('')}${deco}${PANELS.map(phone).join('')}${PANELS.map(chip).join('')}${PANELS.map(games).join('')}</div>`;
+// Qualité (2026-12-06, porteur : « des écritures légèrement floues ») : chaque photo est dessinée 2 fois plus grande
+// (× 6 au lieu de × 3, 2580 × 5592), puis réduite au format d'Apple avec un filtre net (lanczos).
+const SS = 6;
 const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
-const pg = await b.newPage({ viewport: { width: N * W, height: H }, deviceScaleFactor: 3 });
-await pg.setContent(html, { waitUntil: 'load' }); await pg.waitForTimeout(600);
-// Barre d'état de la couleur du haut de chaque écran.
-await pg.evaluate(async () => {
-  for (const s of document.querySelectorAll('.scr')) {
-    const a = s.querySelector('.app'), u = getComputedStyle(a).backgroundImage.slice(5, -2), im = new Image(); im.src = u; await im.decode();
-    const c = document.createElement('canvas'); c.width = 40; c.height = 4; const g = c.getContext('2d'); g.drawImage(im, 0, 0, im.naturalWidth, 8, 0, 0, 40, 4);
-    const d = g.getImageData(0, 0, 40, 4).data; let r = 0, gg = 0, bb = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; gg += d[k + 1]; bb += d[k + 2]; }
-    const n = d.length / 4; s.style.background = `rgb(${r / n | 0},${gg / n | 0},${bb / n | 0})`;
-  }
-});
+const prep = async pg => {
+  await pg.setContent(html, { waitUntil: 'load' }); await pg.waitForTimeout(800);
+  await pg.evaluate(async () => {
+    for (const s of document.querySelectorAll('.scr')) {
+      const a = s.querySelector('.app'), u = getComputedStyle(a).backgroundImage.slice(5, -2), im = new Image(); im.src = u; await im.decode();
+      const c = document.createElement('canvas'); c.width = 40; c.height = 4; const g = c.getContext('2d'); g.drawImage(im, 0, 0, im.naturalWidth, 8, 0, 0, 40, 4);
+      const d = g.getImageData(0, 0, 40, 4).data; let r = 0, gg = 0, bb = 0; for (let k = 0; k < d.length; k += 4) { r += d[k]; gg += d[k + 1]; bb += d[k + 2]; }
+      const n = d.length / 4; s.style.background = `rgb(${r / n | 0},${gg / n | 0},${bb / n | 0})`;
+    }
+  });
+};
 const names = ['1-valeur-collection', '2-toutes-les-series', '3-scan', '4-radar', '5-jeux', '6-pokedex', '7-ma-ligue', '8-grades', '9-avantages'];
+const pg = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: SS });
+await prep(pg);
 for (let i = 0; i < N; i++) {
-  const f = OUT + names[i] + '.png';
-  await pg.screenshot({ path: f, clip: { x: i * W, y: 0, width: W, height: H } });
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', f, '-pix_fmt', 'rgb24', f + '.tmp.png']);
-  execFileSync('mv', [f + '.tmp.png', f]);
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', f, '-vf', 'scale=-2:2622:flags=lanczos,crop=1206:2622', '-pix_fmt', 'rgb24', OUT + '1206x2622/' + names[i] + '.png']);
+  const f = OUT + names[i] + '.png', big = OUT + names[i] + '.big.png';
+  await pg.evaluate(x => { document.getElementById('all').style.transform = 'translateX(' + (-x) + 'px)'; }, i * W);
+  await pg.waitForTimeout(300);
+  await pg.screenshot({ path: big });
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', big, '-vf', 'scale=1290:2796:flags=lanczos,unsharp=5:5:0.55:5:5:0', '-pix_fmt', 'rgb24', f]);
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', big, '-vf', 'scale=-2:2622:flags=lanczos,crop=1206:2622,unsharp=5:5:0.55:5:5:0', '-pix_fmt', 'rgb24', OUT + '1206x2622/' + names[i] + '.png']);
+  execFileSync('rm', ['-f', big]);
   console.log('✓ ' + names[i]);
 }
-await pg.screenshot({ path: OUT + 'apercu-bande.png', scale: 'css' });
+const band = await b.newPage({ viewport: { width: N * W, height: H }, deviceScaleFactor: 1 });
+await prep(band);
+await band.screenshot({ path: OUT + 'apercu-bande.png' });
 await b.close();
