@@ -541,6 +541,19 @@
     const cq = !sealed && lang === 'fr' ? cardSearch(p) : '';
     return { cm: cm, ebay: 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(cq || q) + '&LH_Sold=1&LH_Complete=1', vinted: vintedLink(cq || vq) };
   };
+  // Premier prix Near Mint en français (2026-12-06, porteur) : API officielle de Cardmarket, fichier quotidien
+  // data/cards-nmfr.json (tools/cardmarket/nm_fr.py) ; [prix, nombre d'offres, jour]. Lu une fois, à la 1re fiche.
+  let FI_NMFR = null, fiNmfrAsk = false;
+  const fiNmfr = (app, id) => {
+    if (!fiNmfrAsk) {
+      fiNmfrAsk = true;
+      fetch('data/cards-nmfr.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(j => {
+        FI_NMFR = (j && j.prices) || {}; if (app && app.setState) app.setState({ fiTick: Date.now() });
+      }).catch(() => { FI_NMFR = {}; });
+    }
+    const v = FI_NMFR && FI_NMFR[id];
+    return v && typeof v[0] === 'number' && v[0] > 0 ? v : null;
+  };
   function fiMarket(p, k, rows, sealed, day, s) {
     const num = v => typeof v === 'number' && v > 0, n = [p.cm, p.avg7, p.avg30].filter(num).length;
     const spread = n > 1 ? coteSpread(p.cm, p.avg30, p.avg7) : 1;
@@ -559,6 +572,7 @@
     // Ligne Cardmarket = le vrai prix Cardmarket de départ (le plus haut des 3, sans les 25 %, choix du porteur du
     // 2026-12-02) ; ligne Dropicards = la cote de l'app (ce prix × 1,25).
     const ref = k !== null ? (this.coteRef(p) || k / TCG.COTE_MULT) : null;
+    const nf = sealed ? null : fiNmfr(this, p.id);
     const cmV = ref, ebV = ref !== null ? ref * FM_EST.ebay : null, vtV = ref !== null ? ref * FM_EST.vinted : null, dp = k;
     return {
       lang: lang, langLabel: L[1], flag: this.flag(L[2]), langOpen: !!s.fiLangOpen, langAria: 'Langue de la carte : ' + L[1].toLowerCase() + ' (changer)',
@@ -569,7 +583,8 @@
       dpVal: dp !== null ? this.eur(dp) : '—',
       dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards', // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
       hasConf: !!lvl, conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
-      cmVal: cmV !== null ? this.eur(cmV) : '—', cmSub: cmV === null ? 'Pas encore de prix' : (p.ed1 ? 'Édition 1 · toutes langues' : 'Toutes langues') + (day ? ' · au ' + this.d2(day) : ''),
+      cmVal: nf ? this.eur(nf[0]) : cmV !== null ? this.eur(cmV) : '—',
+      cmSub: nf ? '1er prix Near Mint · français · au ' + this.d2(nf[2]) : cmV === null ? 'Pas encore de prix' : (p.ed1 ? 'Édition 1 · toutes langues' : 'Toutes langues') + (day ? ' · au ' + this.d2(day) : ''),
       // Set de Base (2026-11-20) : prix du tirage illimité sous la cote du premier tirage, affiché, jamais compté.
       hasCmAlt: !!p.ed1 && typeof p.cmh === 'number' && cmV !== null, cmAlt: p.ed1 && typeof p.cmh === 'number' ? 'Tirage illimité : ' + this.eur(p.cmh) : '',
       hasEst: k !== null,

@@ -1,0 +1,43 @@
+# Premier prix Near Mint en français, par l'API officielle de Cardmarket (2026-12-06, porteur).
+# tools/cardmarket/nm_fr.py lit chaque jour les offres en français, Near Mint ou mieux, des cartes reliées à Cardmarket
+# (les plus chères chaque jour, les autres à tour de rôle) et publie web/data/cards-nmfr.json.
+# Clés : secrets GitHub CM_APP_TOKEN, CM_APP_SECRET, CM_ACCESS_TOKEN, CM_ACCESS_SECRET (jamais dans le dépôt).
+# Limite de requêtes par jour : variable du dépôt CM_DAILY_MAX (4 500 par défaut).
+name: Prix Near Mint FR (Cardmarket)
+
+on:
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "Nombre de cartes à relire (vide = CM_DAILY_MAX ou 4 500)"
+        required: false
+  schedule:
+    - cron: "23 6 * * *" # chaque jour vers 07:23 (Paris, hiver), après le catalogue TCGdex
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cardmarket-nm
+  cancel-in-progress: false
+
+jobs:
+  nm-fr:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - name: Tests (sans réseau)
+        run: python3 tools/cardmarket/test_nm_fr.py
+      - name: Offres en français, Near Mint
+        env:
+          CM_APP_TOKEN: ${{ secrets.CM_APP_TOKEN }}
+          CM_APP_SECRET: ${{ secrets.CM_APP_SECRET }}
+          CM_ACCESS_TOKEN: ${{ secrets.CM_ACCESS_TOKEN }}
+          CM_ACCESS_SECRET: ${{ secrets.CM_ACCESS_SECRET }}
+          CM_DAILY_MAX: ${{ github.event.inputs.max || vars.CM_DAILY_MAX || '4500' }}
+        run: python3 tools/cardmarket/nm_fr.py
+      - name: Publication
+        run: tools/publish_data.sh cardmarket-nm "Prix Near Mint FR Cardmarket ($(date -u +%Y-%m-%d))" web/data/cards-nmfr.json
