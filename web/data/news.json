@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T22:48:43Z",
+ "updated": "2026-12-06T14:40:32Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,20 @@
   }
  ],
  "items": [
+  {
+   "title": "Gazette stratégique de novembre-décembre !",
+   "url": "https://www.pokebip.com/news/7681/gazette-strategique-de-novembre-decembre",
+   "date": "2026-12-06T09:30:02Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Pocket : Semaine communauté !",
+   "url": "https://www.pokebip.com/news/7680/pokemon-pocket-semaine-communaute",
+   "date": "2026-12-06T06:21:54Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Pokémon GO : Fêtes d'hiver 2026 !",
    "url": "https://www.pokebip.com/news/7679/pokemon-go-fetes-dhiver-2026",
@@ -103,13 +117,6 @@
    "tcg": false
   },
   {
-   "title": "Pokémon GO : Journée de Raids des clones !",
-   "url": "https://www.pokebip.com/news/7649/pokemon-go-journee-de-raids-des-clones",
-   "date": "2026-11-30T20:00:02Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
    "title": "Pokémon JCC : L’extension Poings Fluides se dévoile",
    "url": "https://www.margxt.fr/pokemon-jcc-lextension-poings-fluides-se-devoile/",
    "date": "2026-11-28T10:27:32Z",
@@ -129,13 +136,6 @@
    "date": "2026-11-28T07:05:15Z",
    "source": "Margxt",
    "tcg": true
-  },
-  {
-   "title": "Pokémon GO : Paradis tropical !",
-   "url": "https://www.pokebip.com/news/7661/pokemon-go-paradis-tropical",
-   "date": "2026-11-27T20:50:02Z",
-   "source": "Pokébip",
-   "tcg": false
   },
   {
    "title": "Écarlate et Violet : Retour de Serpente-Eau et Vert-de-Fer !",
