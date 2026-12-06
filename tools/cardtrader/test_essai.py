@@ -23,6 +23,8 @@ class T(unittest.TestCase):
                   off(1, 9000, bundle_size=4), off(1, 40000, props={'first_edition': True})]
         self.assertEqual(essai.first_nm_fr(offers), (450.0, 3, 400.0, 'first_edition'))
         self.assertEqual(essai.first_nm_fr([off(1, 100, 'Played')]), (None, 0, None, ''))
+        self.assertEqual(essai.first_nm_fr([off(1, 700, props={'tournament_legal': True, 'pokemon_reverse': False})])[0], 7.0)
+        self.assertEqual(essai.first_nm_fr([off(1, 700, props={'pokemon_reverse': True})])[2:], (7.0, 'pokemon_reverse'))
         usd = off(1, 100); usd['price']['currency'] = 'USD'
         self.assertEqual(essai.first_nm_fr([usd])[0], None)
         flat = off(1, 0); del flat['price']; flat.update(price_cents=1234, price_currency='EUR')

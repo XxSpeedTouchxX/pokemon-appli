@@ -66,7 +66,8 @@ def offer_ok(p):
 def special(p):
     """Version particulière (reverse, 1re édition…) : propriétés booléennes vraies autres que signée/modifiée."""
     pr = p.get('properties_hash') or p.get('properties') or {}
-    return sorted(k for k, v in pr.items() if v is True and k not in ('signed', 'altered'))
+    # Seules ces propriétés changent la carte (tournament_legal, etc. ne comptent pas).
+    return sorted(k for k, v in pr.items() if v is True and ('reverse' in k or 'first_edition' in k or 'foil' in k))
 
 
 RATES = {'EUR': 1.0}   # USD ajouté au lancement (taux de web/data/cards.json)
