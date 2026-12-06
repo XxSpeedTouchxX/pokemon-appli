@@ -3,7 +3,9 @@
 Jeu CardTrader : Pokémon (id 5) · 864 extensions Pokémon chez CardTrader.
 Extensions de l'essai : Delta Reign (141 cartes reliées), 30th Celebration (199 cartes reliées), Pitch Black (120 cartes reliées), Aquapolis (178 cartes reliées), EX Deoxys (108 cartes reliées).
 
-**Cartes reliées : 746 · avec au moins une offre FR Near Mint : 0 (0 %)**
+**Cartes reliées : 746 · avec au moins une offre FR Near Mint : 360 (48 %)**
+
+Prix FR CardTrader au-dessus de la cote Dropicards : 357 cartes sur 360.
 
 Offres en français vues : 804 · états : {"Near Mint": 762, "Slightly Played": 7, "Played": 14, "Moderately Played": 10, "Poor": 11} · devises : {"EUR": 762}.
 
