@@ -2,6 +2,6 @@
 
 "cards":{"checked":"2026-12-06T14:24:10Z","ok":true,"upstream":"2026-12-05","count":21545,"previous":21545,"delta":0,"warnings":[],"errors":[],"details":{"cardsCm":21156,"cardsPriced":21396,"cardsEn":1211,"imgNone":55,"cardsDoubt":1894,"sets":209}},
 
-"sealed":{"checked":"2026-12-06T13:27:55Z","ok":true,"upstream":"2026-12-05T21:14:39+0100","count":96,"previous":96,"delta":0,"warnings":[],"errors":[],"details":{"priced":85,"pricedBefore":85,"days":31}},
+"sealed":{"checked":"2026-12-07T15:18:20Z","ok":true,"upstream":"2026-12-07T01:29:50+0100","count":96,"previous":96,"delta":0,"warnings":[],"errors":[],"details":{"priced":85,"pricedBefore":85,"days":31}},
 
 "stores":{"checked":"2026-12-07T14:32:16Z","ok":true,"upstream":"2026-12-07","count":4269,"previous":4231,"delta":38,"warnings":[],"errors":[],"details":{"regions":{"11":611,"24":176,"27":216,"28":249,"32":350,"44":368,"52":271,"53":275,"75":458,"76":412,"84":522,"93":325,"94":36}}}}
