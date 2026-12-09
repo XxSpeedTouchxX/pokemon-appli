@@ -11,7 +11,7 @@
 - **Demande** (porteur) : Dresseur Pokémon 25 000 PK, Maître Pokémon 50 000 PK, Grand maître Pokémon 150 000 PK ; simulation recalculée ; « Cartes éclair » entre guillemets dans les grades.
 - **Fait** : `051_paliers_grades.sql` (10 tests ; 050 repassé sur base neuve, 42 tests), app (`profile.js`, textes des grades), tests `t-grades`, `t-locks` ; cache v368.
 - **Simulation** (joueur sans pause, de 8 h à minuit, tout réussi) : Dresseur 58 jours sans 2XP (31 avec 2XP permanent), Maître 93 (48), Grand maître 191 avec les PA du jour seuls, 97 avec DropiPass et 2XP permanent.
-- **À faire par le porteur** : `051_paliers_grades.sql` dans Studio, puis `000_verifier.sql`.
+- **Installé par le porteur** le même jour (051 vérifié).
 
 ## 2026-12-09 (suite) — Série de boosters, Cartes éclair à la place de pile ou face
 
