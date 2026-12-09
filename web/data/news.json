@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T17:07:57Z",
+ "updated": "2026-12-09T02:06:21Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -12,9 +12,16 @@
  ],
  "items": [
   {
-   "title": "Pokémon GO : Nouvel an !",
-   "url": "https://www.pokebip.com/news/7682/pokemon-go-nouvel-an",
-   "date": "2026-12-07T19:10:13Z",
+   "title": "Nouveau trailer pour Pokémon: Wild Card !",
+   "url": "https://www.pokebip.com/news/7683/nouveau-trailer-pour-pokemon-wild-card",
+   "date": "2026-12-08T19:42:36Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon GO : Nouvel An 2027 !",
+   "url": "https://www.pokebip.com/news/7682/pokemon-go-nouvel-an-2027",
+   "date": "2026-12-08T19:35:02Z",
    "source": "Pokébip",
    "tcg": false
   },
@@ -155,13 +162,6 @@
    "title": "Distributions d'Yveltal shiny sur Légendes Pokémon : Z-A et de meubles sur Pokémon Pokopia !",
    "url": "https://www.pokebip.com/news/7637/distributions-dyveltal-shiny-sur-legendes-pokemon-z-a-et-de-meubles-sur-pokemon-pokopia",
    "date": "2026-11-12T20:29:47Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Distributions de Xerneas shiny sur Légendes Pokémon : Z-A et de meubles sur Pokémon Pokopia !",
-   "url": "https://www.pokebip.com/news/7635/distributions-de-xerneas-shiny-sur-legendes-pokemon-z-a-et-de-meubles-sur-pokemon-pokopia",
-   "date": "2026-11-12T19:50:20Z",
    "source": "Pokébip",
    "tcg": false
   },
