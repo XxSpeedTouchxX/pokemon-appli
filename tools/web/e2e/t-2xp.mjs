@@ -26,8 +26,10 @@ await ctx.route(FAKE + '/**', route => {
   if (fn === 'pk_boost_state') return send(200, { on: S.boost, until: S.boost ? until : null, offers: [] });
   if (fn === 'mystery_state') return send(200, { scan_bonus: 0, pa_xp_until: null, free_boxes: 0 });
   if (fn === 'claim_daily_pa') { const g = S.prem ? 40 : 20; S.day = today; S.streak = 1; S.pa += g; return send(200, { gain: g, streak: 1, run: 1, pa: S.pa, pk: S.pk, pk_earned: S.earned, premium: S.prem }); }
-  if (fn === 'open_booster') { const m = S.boost ? 2 : 1; S.pk += 50 * m; S.earned += 50 * m; return send(200, { won: 50 * m, base: 50, boost: S.boost, pk: S.pk, pa: S.pa, pk_earned: S.earned }); }
-  if (fn === 'flip_coin') { const m = S.boost ? 2 : 1; S.pk += 50 * m; S.earned += 50 * m; return send(200, { won: 50 * m, base: 50, boost: S.boost, win: true, pk: S.pk, pa: S.pa, pk_earned: S.earned }); }
+  // Booster à 100 PK fixes et super booster à 300 PK (050, 2026-12-09) ; pile ou face retiré.
+  if (fn === 'open_booster') { const m = S.boost ? 2 : 1; S.pk += 100 * m; S.earned += 100 * m; return send(200, { won: 100 * m, base: 100, boost: S.boost, pk: S.pk, pa: S.pa, pk_earned: S.earned }); }
+  if (fn === 'open_super_booster') { const m = S.boost ? 2 : 1; S.pk += 300 * m; S.earned += 300 * m; return send(200, { won: 300 * m, base: 300, boost: S.boost, left: 0, pk: S.pk, pa: S.pa, pk_earned: S.earned }); }
+  if (fn === 'skill_state') return send(200, { super_boosters: S.sup || 0, memo_last: null, memo_h: 24, quiz_last: null, quiz_h: 24, run: S.streak, today: today });
   if (p === '/rest/v1/profiles') return send(200, [{ pseudo: 'Sacha', age_range: '15-25', starter: 25, role: 'user', status: 'active' }]);
   if (p === '/auth/v1/token') return send(200, { access_token: TOKEN, refresh_token: 'r', expires_in: 3600, user: { id: UID, email: EMAIL } });
   return send(404, {});
@@ -55,9 +57,9 @@ await page.evaluate(() => window.__pkm.ptsOpen('pk')); await page.waitForTimeout
 const sheet = page.locator('section[aria-label="Mes points"]');
 const today = N(await sheet.locator('.pkm-pts-row').allInnerTexts().then(a => a.join(' | ')));
 ok('Mes points › Aujourd’hui : « +40 PA à récupérer » (DropiPass)', /\+40 PA à récupérer/.test(today));
-ok('Mes points › Aujourd’hui : Booster PK « 60 à 1 000 PK à gagner · 2XP »', /60 à 1\s?000 PK à gagner · 2XP/.test(today));
+ok('Mes points › Aujourd’hui : Booster PK « 200 PK à récupérer · 2XP »', /200 PK à récupérer · 2XP/.test(today));
 const pkPanel = N(await sheet.locator('section[role="tabpanel"]').innerText());
-ok('Mes points › PK : « 2XP PK · Actif encore … » et Booster « 60 à 1 000 PK (2XP) »', /2XP PK Actif encore/.test(pkPanel) && /60 à 1\s?000 PK \(2XP\)/.test(pkPanel));
+ok('Mes points › PK : « 2XP PK · Actif encore … » et Booster « 200 PK (2XP) »', /2XP PK Actif encore/.test(pkPanel) && /200 PK \(2XP\)/.test(pkPanel));
 await sheet.locator('[role="tab"]').nth(1).click(); await page.waitForTimeout(300);
 ok('Mes points › PA : « 2XP PA · Actif avec ton DropiPass »', /Actif avec ton DropiPass/.test(N(await sheet.locator('section[role="tabpanel"]').innerText())));
 await page.screenshot({ path: shot('2xp-points.png') });
@@ -82,22 +84,22 @@ await page.evaluate(() => window.__pkm.setState({ paClaim: false, toast: null, g
 const boost = page.locator('section[aria-label="Booster PK"]');
 await boost.locator('button:has-text("Ouvrir mon booster")').click(); await page.waitForTimeout(5200);
 const bt = N(await boost.innerText());
-ok('Booster PK : « +100 PK » doublé, solde 600', /\+100 PK/.test(bt) && (await page.evaluate(() => window.__pkm.st().pk)) === 600);
+ok('Booster PK : « +200 PK » (100 PK doublés), solde 700', /\+200 PK/.test(bt) && (await page.evaluate(() => window.__pkm.st().pk)) === 700);
 await boost.screenshot({ path: shot('2xp-booster.png') });
 
-// 5. 2XP fini ailleurs (serveur) : la pièce n'est pas doublée → l'app relit la fin du 2XP et retire le badge.
-S.boost = false;
+// 5. 2XP fini ailleurs (serveur) : le super booster n'est pas doublé → l'app relit la fin du 2XP et retire le badge.
+S.boost = false; S.sup = 1;
 const before = S.calls.pk_boost_state || 0;
-const coin = page.locator('section[aria-label="Pile ou face"]');
-await coin.scrollIntoViewIfNeeded();
-await coin.locator('button:has-text("Lancer la pièce")').click(); await page.waitForTimeout(4200);
-ok('pièce sans 2XP côté serveur : « +50 PK », fin du 2XP relue, badge PK retiré', /\+50 PK/.test(N(await coin.innerText())) && (S.calls.pk_boost_state || 0) > before
+await page.evaluate(() => window.__pkm.setState({ superN: 1 })); await page.waitForTimeout(300);
+await boost.locator('button:has-text("Ouvrir mon super booster")').click(); await page.waitForTimeout(4200);
+ok('super booster sans 2XP côté serveur : +300 PK, fin du 2XP relue, badge PK retiré', (await page.evaluate(() => window.__pkm.st().pk)) === 1000 && (S.calls.pk_boost_state || 0) > before
   && (await page.locator('header').first().locator('.pkm-xpb-pk').count()) === 0);
 // Et l'inverse : 2XP gagné sur un autre appareil → badge remis au gain suivant.
-S.boost = true;
-await page.evaluate(() => { const s = window.__pkm.st(); window.__pkm.setState({ games: Object.assign({}, s.games, { coinAt: '', cPhase: 'done' }) }); }); await page.waitForTimeout(300);
-await coin.locator('button:has-text("Lancer la pièce")').click(); await page.waitForTimeout(4200);
-ok('pièce doublée côté serveur alors que l’app ne le savait pas : « +100 PK », badge PK remis', /\+100 PK/.test(N(await coin.innerText())) && (await page.locator('header').first().locator('.pkm-xpb-pk').count()) >= 1);
+S.boost = true; S.sup = 1;
+await page.evaluate(() => window.__pkm.setState({ superN: 1 })); await page.waitForTimeout(300);
+await boost.locator('button:has-text("Ouvrir mon super booster")').click(); await page.waitForTimeout(4200);
+ok('super booster doublé côté serveur alors que l’app ne le savait pas : +600 PK, badge PK remis', (await page.evaluate(() => window.__pkm.st().pk)) === 1600 && (await page.locator('header').first().locator('.pkm-xpb-pk').count()) >= 1);
+S.sup = 0;
 
 // 6. Sans DropiPass : PA du jour normaux, pas de badge sur les PA.
 S.prem = false; S.day = null; S.pa = 0;

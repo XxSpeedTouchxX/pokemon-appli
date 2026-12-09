@@ -41,10 +41,9 @@ const open = async (q, muted) => {
   const pv = [];
   for (const x of L.pa) { const r = await page.evaluate(id => window.__pkm.sfxRender([['pa', id, 10]], 3.6).then(v => v.peak), x.id); pv.push(x.id + ' ' + db(r)); }
   ok('PA : crêtes ' + pv.join(' · ') + ' dBFS', pv.every(t => { const v = Number(t.split(' ')[1]); return v <= -5 && v >= -8; }));
-  // Pièce : un son au lancer.
-  const coin = page.locator('section[aria-label="Pile ou face"]');
-  await coin.locator('button:has-text("Lancer la pièce")').click(); await page.waitForTimeout(400);
-  ok('pièce lancée : son joué (' + await page.evaluate(() => window.__osc) + ' notes)', (await page.evaluate(() => window.__osc)) > 20);
+  // Booster PK : un son à l'ouverture (pile ou face retiré le 2026-12-09).
+  await page.locator('section[aria-label="Booster PK"] button:has-text("Ouvrir mon booster")').click(); await page.waitForTimeout(400);
+  ok('booster ouvert : son joué (' + await page.evaluate(() => window.__osc) + ' notes)', (await page.evaluate(() => window.__osc)) >= 3);
   // Évolution : son et musique par défaut.
   await page.evaluate(() => { window.__osc = 0; window.__pkm.paFxRun(1, 2, () => {}); }); await page.waitForTimeout(300);
   const nEvo = await page.evaluate(() => window.__osc);
@@ -77,9 +76,9 @@ const open = async (q, muted) => {
   await ctx.close();
 }
 {
-  // Son coupé (Réglages du didacticiel) : ni pièce ni évolution.
+  // Son coupé (Réglages du didacticiel) : ni booster ni évolution.
   const [ctx, page] = await open('', true);
-  await page.locator('section[aria-label="Pile ou face"] button:has-text("Lancer la pièce")').click(); await page.waitForTimeout(300);
+  await page.locator('section[aria-label="Booster PK"] button:has-text("Ouvrir mon booster")').click(); await page.waitForTimeout(300);
   await page.evaluate(() => window.__pkm.paFxRun(1, 2, () => {})); await page.waitForTimeout(300);
   ok('son coupé : aucun son', (await page.evaluate(() => window.__osc)) === 0);
   await ctx.close();

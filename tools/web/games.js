@@ -77,7 +77,7 @@
       this.pkFlyGain('section[aria-label="Booster PK"] .pkm-gm-reveal', win, Number(t.pk) || 0, (Number(t.pk) || 0) + win);
     };
     // Enregistré tout de suite (une fermeture pendant l'animation ne rejoue pas le booster), crédité à la révélation.
-    this.setState({ games: Object.assign({}, g, { boosterAt: at, bWin: i, bMul: mul, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
+    this.setState({ games: Object.assign({}, g, { boosterAt: at, bWin: i, bMul: mul, bWon: win, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
     if (gmStill()) { credit(); return; }
     this.sfxBooster(3); // bruit d'ouverture (sfx.js, 2026-11-01), toujours le même air (gain fixe)
     gmLater(() => this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'tear' }) }), 700);
@@ -101,7 +101,7 @@
       b: {
         idle: bPhase === 'idle' || bPhase === 'done', shake: bPhase === 'shake', tear: bPhase === 'tear', reveal: bPhase === 'reveal',
         showPack: bPhase !== 'reveal', packClass: bPhase === 'shake' ? 'pkm-gm-shake' : bPhase === 'tear' ? 'pkm-gm-tear' : 'pkm-gm-float',
-        prizePk: '+' + (GM_BOOSTER * (g.bMul || 1)).toLocaleString('fr-FR') + ' PK', prizeXp: (g.bMul || 1) > 1, prizeName: 'Booster PK', prizeColor: GM_BOOSTER_COLOR,
+        prizePk: '+' + (g.bWon || GM_BOOSTER * (g.bMul || 1)).toLocaleString('fr-FR') + ' PK', prizeXp: (g.bMul || 1) > 1, prizeName: 'Booster PK', prizeColor: GM_BOOSTER_COLOR,
         prizeGlow: '0 0 0 2px ' + GM_BOOSTER_COLOR + ', 0 0 34px ' + GM_BOOSTER_COLOR, jackpot: false,
         ready: bw === 0 && !busyB, wait: bw > 0, dis: busyB, every: '1 offert toutes les ' + P.boosterH + ' h',
         button: busyB ? 'Ouverture…' : bw > 0 ? 'Tu dois attendre ' + gmLeft(bw) + ' pour rejouer' : bPhase === 'reveal' ? 'Ouvrir un autre booster' : 'Ouvrir mon booster',

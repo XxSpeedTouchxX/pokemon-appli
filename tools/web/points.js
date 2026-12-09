@@ -108,7 +108,7 @@
         earn: [
           step('img/brand/pk.svg', 'Booster PK', 'Un booster offert toutes les ' + P.boosterH + ' h à ton grade : toujours le même gain.', x2(GM_BOOSTER) + ' PK' + xpT, () => self.ptsGames('Booster PK'), 'Jouer'),
           step('img/brand/pk.svg', 'Super booster', 'Récupère tes PA 5 jours d’affilée : un super booster t’attend dans l’onglet Jeux.', x2(300) + ' PK' + xpT, () => self.ptsGames('Booster PK'), 'Voir'),
-          P.coinH ? step('img/brand/pk.svg', 'Plus ou moins cher ?', 'Une partie toutes les ' + P.coinH + ' h : 5 duels de cartes, +10 PK par bonne réponse.', 'Jusqu’à ' + x2(50) + ' PK' + xpT, () => self.ptsGames('Plus ou moins cher ?'), 'Jouer')
+          P.coinH ? step('img/brand/pk.svg', 'Plus ou moins cher ?', 'Une partie toutes les ' + P.coinH + ' h : 5 duels de cartes, 10 PK par bonne réponse.', 'Jusqu’à ' + x2(50) + ' PK' + xpT, () => self.ptsGames('Plus ou moins cher ?'), 'Jouer')
             : step('img/brand/pk.svg', 'Plus ou moins cher ?', 'Se débloque au grade ' + self.perkGrade('coinH') + '.', 'Jusqu’à 50 PK', () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.coinH) })), 'Voir'),
           step('img/brand/pk.svg', 'Mémo des cartes', 'Une partie toutes les ' + P.boosterH + ' h : retrouve les 6 paires en un minimum de coups.', 'Jusqu’à ' + x2(60) + ' PK' + xpT, () => self.ptsGames('Mémo des cartes'), 'Jouer'),
           P.safariH ? step('img/brand/pk.svg', 'Safari éclair', 'Une partie toutes les ' + P.safariH + ' h : touche les Pokémon du type demandé, sans jamais perdre de PK.', 'Jusqu’à ' + x2(72) + ' PK' + xpT, () => self.ptsGames('Safari éclair'), 'Jouer')

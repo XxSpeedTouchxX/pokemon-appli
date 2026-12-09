@@ -20,8 +20,9 @@ const ov = page.locator('.pkm-sf');
 // 3 niveaux après « GO » (2026-11-13, porteur) : règles de chaque mode et avertissement de perte.
 const lvs = await page.evaluate(() => [...document.querySelectorAll('.pkm-sf .pkm-sf-lv')].map(b => b.innerText.replace(/\s+/g, ' ').trim()));
 ok('« GO » → choix du niveau : ' + lvs.map(t => t.split(' ')[0]).join(', '), lvs.length === 3 && /^Facile/.test(lvs[0]) && /\+2 PK par bon Pokémon · −1 PK par erreur/.test(lvs[0]) && /Sans risque/.test(lvs[0])
-  && /^Normal/.test(lvs[1]) && /×2/.test(lvs[1]) && /\+4 PK par bon Pokémon · −4 PK par erreur/.test(lvs[1]) && /−72 PK/.test(lvs[1]) && /négatif/.test(lvs[1])
-  && /^Difficile/.test(lvs[2]) && /×3/.test(lvs[2]) && /\+8 PK par bon Pokémon · −8 PK par erreur/.test(lvs[2]) && /\+144 PK/.test(lvs[2]) && /retirés de ton solde/.test(lvs[2]));
+  // Plus aucune perte (2026-12-09, porteur, refus d'Apple) : Normal +3 / −1, Difficile +4 / −1, sans risque partout.
+  && /^Normal/.test(lvs[1]) && /×2/.test(lvs[1]) && /\+3 PK par bon Pokémon · −1 PK par erreur/.test(lvs[1]) && /\+54 PK/.test(lvs[1]) && /Sans risque/.test(lvs[1])
+  && /^Difficile/.test(lvs[2]) && /×3/.test(lvs[2]) && /\+4 PK par bon Pokémon · −1 PK par erreur/.test(lvs[2]) && /\+72 PK/.test(lvs[2]) && /Sans risque/.test(lvs[2]) && !/retirés de ton solde/.test(lvs.join(' ')));
 await page.screenshot({ path: shot('safari-levels.png') });
 await page.locator('.pkm-sf-lv1').click(); await page.waitForTimeout(500);
 const brief = N(await ov.innerText());
@@ -77,7 +78,7 @@ await sec.locator('button').click(); await page.waitForTimeout(500);
 await page.locator('.pkm-sf-lv2').click(); await page.waitForTimeout(500);
 // Normal : consigne avec l'avertissement de perte ; « Changer de niveau » revient au choix.
 const b2 = N(await ov.innerText());
-ok('Normal : consigne +4 / −4, vitesse ×2, avertissement « retirés de ton solde »', /Niveau Normal · vitesse ×2/.test(b2) && /\+4/.test(b2) && /−4/.test(b2) && /Attention/.test(b2) && /retirés de ton solde/.test(b2));
+ok('Normal : consigne +3 / −1, vitesse ×2, sans risque', /Niveau Normal · vitesse ×2/.test(b2) && /\+3/.test(b2) && /−1/.test(b2) && !/Attention/.test(b2) && /sans risque/.test(b2));
 await page.screenshot({ path: shot('safari-brief-normal.png') });
 await page.locator('.pkm-sf-relv').click(); await page.waitForTimeout(400);
 ok('« Changer de niveau » : retour au choix', (await page.locator('.pkm-sf-lv').count()) === 3);
@@ -104,8 +105,8 @@ await page.screenshot({ path: shot('safari-header.png'), clip: { x: 0, y: 0, wid
     const req = route.request(), p = new URL(req.url()).pathname, send = (st, j) => route.fulfill({ status: st, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
     if (p === '/rest/v1/rpc/game_state') return send(200, { pk: S.pk, pa: 0, pk_earned: S.pk, unlocked: [], today: new Date().toISOString().slice(0, 10) });
     if (p === '/rest/v1/rpc/safari_state') return send(200, { last: S.free ? new Date().toISOString() : null, hours: 6, free: !!S.free, next: new Date().toISOString() });
-    if (p === '/rest/v1/rpc/safari_start') { const a = JSON.parse(req.postData() || '{}'), lv = a.lvl || 1, sp = [1, 2, 3][lv - 1]; S.starts.push(a); S.lvl = lv; return send(200, { round: 'r-' + S.starts.length, kind: 'Eau', lvl: lv, plus: [2, 4, 8][lv - 1], minus: [1, 4, 8][lv - 1], spawns: spawns.map(x => Object.assign({}, x, { dur: Math.floor(x.dur / sp) })) }); }
-    if (p === '/rest/v1/rpc/safari_finish') { S.finish = JSON.parse(req.postData() || '{}'); const hits = S.finish.hits || [], g = hits.filter(h => h % 2 === 1).length, b = hits.length - g, lv = S.lvl || 1, raw = [2, 4, 8][lv - 1] * g - [1, 4, 8][lv - 1] * b, w = lv === 1 ? Math.max(0, raw) : Math.max(raw, -S.pk); S.pk += w; return send(200, { won: w, base: w, raw: raw, lvl: lv, boost: false, good: g, bad: b, pk: S.pk, pa: 0, pk_earned: S.pk }); }
+    if (p === '/rest/v1/rpc/safari_start') { const a = JSON.parse(req.postData() || '{}'), lv = a.lvl || 1, sp = [1, 2, 3][lv - 1]; S.starts.push(a); S.lvl = lv; return send(200, { round: 'r-' + S.starts.length, kind: 'Eau', lvl: lv, plus: [2, 4, 8][lv - 1], minus: [1, 4, 8][lv - 1], spawns: spawns.map(x => Object.assign({}, x, { dur: Math.floor(x.dur / sp) })), plus: [2, 3, 4][lv - 1], minus: 1 }); }
+    if (p === '/rest/v1/rpc/safari_finish') { S.finish = JSON.parse(req.postData() || '{}'); const hits = S.finish.hits || [], g = hits.filter(h => h % 2 === 1).length, b = hits.length - g, lv = S.lvl || 1, raw = [2, 3, 4][lv - 1] * g - b, w = Math.max(0, raw); S.pk += w; return send(200, { won: w, base: w, raw: raw, lvl: lv, boost: false, good: g, bad: b, pk: S.pk, pa: 0, pk_earned: S.pk }); }
     if (p === '/rest/v1/profiles') return send(200, [{ pseudo: 'Sacha', age_range: '15-25', starter: 25, role: 'user', status: 'active' }]);
     if (p === '/auth/v1/token') return send(200, { access_token: TOKEN, refresh_token: 'r', expires_in: 3600, user: { id: UID, email: EMAIL } });
     return send(404, {});
@@ -133,12 +134,12 @@ await page.screenshot({ path: shot('safari-header.png'), clip: { x: 0, y: 0, wid
   await p2.screenshot({ path: shot('safari-cloud-end.png') });
   await p2.locator('.pkm-sf-go').click(); await p2.waitForTimeout(2600);
   ok('serveur : gain du serveur affiché (+' + w2 + ' PK), puis « Récupérer mes PK » : solde repris du serveur (' + S.pk + ')', shown && (await p2.evaluate(() => window.__pkm.st().pk)) === S.pk);
-  // Difficile (vitesse ×3, −8 par erreur) : que des erreurs → total négatif, PK retirés du solde avec l'animation de perte.
+  // Difficile (vitesse ×3, −1 par erreur) : que des erreurs → total à 0, jamais de perte (2026-12-09).
   await p2.evaluate(() => window.__pkm.setState({ games: Object.assign({}, window.__pkm.st().games, { safariAt: '' }), toast: null })); await p2.waitForTimeout(300);
   await sc.scrollIntoViewIfNeeded(); await sc.locator('button.pkm-gm-go').click(); await p2.waitForTimeout(600);
   await p2.locator('.pkm-sf-lv3').click(); await p2.waitForTimeout(800);
   const b3 = N(await p2.locator('.pkm-sf').innerText());
-  ok('Difficile : niveau 3 demandé au serveur, consigne +8 / −8, vitesse ×3 et avertissement', S.starts.length === 2 && S.starts[1].lvl === 3 && /Niveau Difficile · vitesse ×3/.test(b3) && /\+8/.test(b3) && /−8/.test(b3) && /retirés de ton solde/.test(b3));
+  ok('Difficile : niveau 3 demandé au serveur, consigne +4 / −1, vitesse ×3, sans risque', S.starts.length === 2 && S.starts[1].lvl === 3 && /Niveau Difficile · vitesse ×3/.test(b3) && /\+4/.test(b3) && /−1/.test(b3) && !/retirés de ton solde/.test(b3));
   await p2.locator('.pkm-sf-go').click(); await p2.waitForTimeout(2300);
   const durs = await p2.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.classList && a.effect.target.classList.contains('pkm-sf-mon')).map(a => a.effect.getTiming().duration));
   let wrong = 0;
@@ -146,21 +147,14 @@ await page.screenshot({ path: shot('safari-header.png'), clip: { x: 0, y: 0, wid
     await p2.waitForTimeout(400);
     const pt = await p2.evaluate(() => { const m = [...document.querySelectorAll('.pkm-sf-mon:not(.pkm-sf-hit):not(.pkm-sf-miss)')].find(m => { const r = m.getBoundingClientRect(); return r.left > 8 && r.right < 382 && /\/25\.gif/.test(m.querySelector('img').src); }); if (!m) return null; const r = m.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     if (pt) { await p2.mouse.click(pt[0], pt[1]); wrong++; }
-    if (k === 8) { const neg = await p2.evaluate(() => ({ t: document.querySelector('.pkm-sf-pk b').textContent, neg: document.querySelector('.pkm-sf-pk').classList.contains('pkm-sf-pk-neg') })); res.push('  (total en direct : ' + neg.t + (neg.neg ? ', en rouge' : '') + ')'); await p2.screenshot({ path: shot('safari-hard-play.png') }); }
   }
   ok('Difficile : Pokémon 3 fois plus rapides (traversée ' + Math.max(...durs) + ' ms au lieu de 3 000)', durs.length > 0 && Math.max(...durs) <= 1000);
   await p2.waitForTimeout(3200);
-  const pk3 = await p2.evaluate(() => window.__pkm.st().pk), e3 = N(await p2.locator('.pkm-sf').innerText()), lost = -((S.finish && S.lvl === 3) ? Math.max(-8 * wrong, -999) : 0);
-  ok('Difficile : ' + wrong + ' erreurs → « −' + (8 * wrong) + ' PK », message de perte, bouton « Quitter le safari »', wrong > 2 && new RegExp('−' + (8 * wrong) + ' PK').test(e3) && /Plus d’erreurs que de bons Pokémon/.test(e3) && /retirés de ton solde/.test(e3) && N(await p2.locator('.pkm-sf-go').innerText()) === 'Quitter le safari');
+  const pk3 = await p2.evaluate(() => window.__pkm.st().pk), e3 = N(await p2.locator('.pkm-sf').innerText());
+  ok('Difficile : ' + wrong + ' erreurs → « +0 PK », aucun PK retiré, bouton « Quitter le safari »', wrong > 2 && /\+0 PK/.test(e3) && !/retirés de ton solde/.test(e3) && N(await p2.locator('.pkm-sf-go').innerText()) === 'Quitter le safari');
   await p2.screenshot({ path: shot('safari-hard-end.png') });
-  await p2.locator('.pkm-sf-go').click(); await p2.waitForTimeout(500);
-  const fly = await p2.evaluate(() => ({ n: document.querySelectorAll('.pkm-pafly-lost').length, hurt: !!document.querySelector('header .pkm-bal-pk.pkm-pk-hurt') }));
-  ok('animation de perte : ' + fly.n + ' gemmes ternies quittent le solde, qui tremble', fly.n >= 6 && fly.hurt);
-  await p2.screenshot({ path: shot('safari-loss-anim.png') });
-  await p2.waitForTimeout(2200);
-  const after3 = await p2.evaluate(() => ({ pk: window.__pkm.st().pk, pill: (document.querySelector('header .pkm-gain-loss') || {}).textContent || '' }));
-  ok('après la perte : solde ' + pk3 + ' → ' + after3.pk + ' (serveur ' + S.pk + '), « ' + N(after3.pill) + ' » en rouge sous le solde', after3.pk === S.pk && pk3 - after3.pk === 8 * wrong && N(after3.pill) === '−' + (8 * wrong) + ' PK');
-  await p2.screenshot({ path: shot('safari-loss-after.png'), clip: { x: 0, y: 0, width: 390, height: 140 } });
+  await p2.locator('.pkm-sf-go').click(); await p2.waitForTimeout(1500);
+  ok('après la partie : solde inchangé (' + pk3 + ' → ' + (await p2.evaluate(() => window.__pkm.st().pk)) + '), aucune gemme perdue', (await p2.evaluate(() => window.__pkm.st().pk)) === pk3 && (await p2.locator('.pkm-pafly-lost').count()) === 0);
   // Plus de compte « sans délai » (2026-11-26, porteur ; 044_safari_delai.sql) : même un serveur pas encore à jour qui
   // répond « free » ne laisse pas rejouer avant le délai du grade.
   S.free = true; await p2.evaluate(() => window.__pkm.sfSync(true)); await p2.waitForTimeout(800);
@@ -176,7 +170,7 @@ await page.screenshot({ path: shot('safari-header.png'), clip: { x: 0, y: 0, wid
   // des bons Pokémon → gain du serveur, « Récupérer mes PK », solde repris du serveur.
   await p2.locator('.pkm-sf-lv2').click(); await p2.waitForTimeout(800);
   const b2 = N(await p2.locator('.pkm-sf').innerText());
-  ok('Normal : niveau 2 demandé au serveur, consigne « Niveau Normal · vitesse ×2 », +4 / −4', S.starts[S.starts.length - 1].lvl === 2 && /Niveau Normal · vitesse ×2/.test(b2) && /\+4/.test(b2) && /−4/.test(b2));
+  ok('Normal : niveau 2 demandé au serveur, consigne « Niveau Normal · vitesse ×2 », +3 / −1', S.starts[S.starts.length - 1].lvl === 2 && /Niveau Normal · vitesse ×2/.test(b2) && /\+3/.test(b2) && /−1/.test(b2));
   await p2.locator('.pkm-sf-go').click(); await p2.waitForTimeout(2300);
   let goodN = 0;
   for (let k = 0; k < 44; k++) {
@@ -186,7 +180,7 @@ await page.screenshot({ path: shot('safari-header.png'), clip: { x: 0, y: 0, wid
   }
   await p2.waitForTimeout(3200);
   const eN = N(await p2.locator('.pkm-sf').innerText()), pkN = S.pk;
-  ok('Normal : ' + goodN + ' bons Pokémon → « +' + (4 * goodN) + ' PK », bouton « Récupérer mes PK »', goodN > 2 && new RegExp('\\+' + (4 * goodN) + ' PK').test(eN) && N(await p2.locator('.pkm-sf-go').innerText()) === 'Récupérer mes PK');
+  ok('Normal : ' + goodN + ' bons Pokémon → « +' + (3 * goodN) + ' PK », bouton « Récupérer mes PK »', goodN > 2 && new RegExp('\\+' + (3 * goodN) + ' PK').test(eN) && N(await p2.locator('.pkm-sf-go').innerText()) === 'Récupérer mes PK');
   await p2.locator('.pkm-sf-go').click(); await p2.waitForTimeout(450);
   ok('Normal : les gemmes volent vers le solde (' + (await p2.locator('.pkm-pafly-drop').count()) + ')', (await p2.locator('.pkm-pafly-drop').count()) >= 8);
   await p2.waitForTimeout(2600);
@@ -313,8 +307,8 @@ for (const role of ['user', 'admin']) {
       // La pièce, fermée au grade Recrue, ouvre la même fenêtre.
       await p4.evaluate(() => localStorage.setItem('pkm-grade-force', '1')); await p4.reload({ waitUntil: 'load' }); await p4.waitForTimeout(1200);
       await p4.evaluate(() => window.__pkm.setState({ gradeUp: null }));
-      await p4.locator('section[aria-label="Pile ou face"] button.pkm-gm-go').click(); await p4.waitForTimeout(400);
-      res4.push('pièce:' + ((await lw.count()) === 1 && /lancer la pièce/.test(await lw.innerText()) && /Chasseur/.test(await lw.innerText())));
+      await p4.locator('section[aria-label="Plus ou moins cher ?"] button.pkm-gm-go').click(); await p4.waitForTimeout(400);
+      res4.push('pièce:' + ((await lw.count()) === 1 && /Plus ou moins cher/.test(await lw.innerText()) && /Chasseur/.test(await lw.innerText())));
       await lw.locator('button:has-text("Compris")').click(); await p4.waitForTimeout(400);
     }
   }

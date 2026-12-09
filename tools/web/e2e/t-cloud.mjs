@@ -64,7 +64,8 @@ async function fake(route) {
     if (fn === 'game_state') return send(200, { unlimited: !!(u.until && Date.parse(u.until) > Date.now()), admin_until: u.until && Date.parse(u.until) > Date.now() ? u.until : null, next_draw: '2026-11-22T19:00:00Z', shop_draw: G.shop, pk: G.pk, pa: G.pa, pk_earned: G.earned, pa_day: G.day, pa_streak: G.streak, today: '2026-11-06', grade: 0, booster_last: G.boosterAt, coin_last: null, shared: G.shared, unlocked: G.unlocked, shop: G.shop, buddy: 7 });
     if (fn === 'claim_daily_pa') { if (G.day === '2026-11-06') return err('PA du jour déjà récupérés'); G.day = '2026-11-06'; G.streak = 1; G.pa += 20; return send(200, { gain: 20, streak: 1, pa: G.pa, pk: G.pk, pk_earned: G.earned }); }
     if (fn === 'open_booster') { if (G.boosterAt) return err('Booster pas encore prêt'); G.boosterAt = new Date().toISOString(); G.pk += 200; G.earned += 200; return send(200, { won: 200, pk: G.pk, pa: G.pa, pk_earned: G.earned }); }
-    if (fn === 'flip_coin') return err('Pièce réservée au grade Chasseur et plus');
+    if (fn === 'quiz_start') return err('« Plus ou moins cher ? » s’ouvre au grade Chasseur');
+    if (fn === 'skill_state') return send(200, { super_boosters: 0, memo_last: null, memo_h: 24, quiz_last: null, quiz_h: 24, run: 0, today: '2026-11-06' });
     if (fn === 'unlock_pokemon') { if (G.pa < 50) return err('Pas assez de PA'); G.pa -= 50; G.unlocked.push(body.num); return send(200, { n: body.num, price: 50, pa: G.pa, pk: G.pk, pk_earned: G.earned }); }
     // Mot de passe des admins imité (007) : « mot-de-passe-des-admins », comptes « admin » seulement.
     if (fn === 'admin_unlock') {
@@ -415,9 +416,10 @@ await page.locator('section[aria-label="Ticket Bronze"] button:has-text("Fermer"
 await page.screenshot({ path: shot('cloud-shop.png'), fullPage: false });
 await page.goto(E2E + '/?start=market' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('plus de « Gratuit, sans achat… » sous le Pokédex', !/Gratuit, sans achat/.test(await page.locator('main').innerText()));
-const coin = page.locator('section[aria-label="Pile ou face"]');
-await coin.locator('button:has-text("Lancer la pièce")').click(); await page.waitForTimeout(700);
-ok('pièce : refus du serveur affiché (« ' + (await page.locator('body').innerText()).match(/Pièce réservée[^\n]*/) + ' »)', /Pièce réservée au grade Chasseur/.test(await page.locator('body').innerText()));
+const coin = page.locator('section[aria-label="Plus ou moins cher ?"]');
+await page.waitForTimeout(2500); // cartes du jeu chargées
+await coin.locator('button.pkm-gm-go').click(); await page.waitForTimeout(900);
+ok('« Plus ou moins cher ? » : refus du serveur affiché (« ' + (await page.locator('body').innerText()).match(/« Plus ou moins cher \? » s’ouvre[^\n]*/) + ' »)', /s’ouvre au grade Chasseur/.test(await page.locator('body').innerText()));
 // PA du jour.
 const pill = page.locator('header button[aria-label^="Mes points d’Aura"]').first();
 await pill.click(); await page.waitForTimeout(500);

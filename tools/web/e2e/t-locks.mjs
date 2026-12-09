@@ -61,8 +61,9 @@ ok('fermeture : liste fermée', (await page.locator('section[aria-label="Mon Pok
 await page.evaluate(() => { window.__hiRand = true; });
 await page.click('[role=tablist][aria-label="Jeux"] button:has-text("Jeux à PK")'); await page.waitForTimeout(300);
 await page.locator('section[aria-label="Booster PK"] button:has-text("Ouvrir mon booster")').click(); await page.waitForTimeout(2600);
-ok('booster à 500 PK : confettis et feu d’artifice', (await page.locator('.pkm-party .pkm-party-c').count()) > 50 && (await page.locator('.pkm-party .pkm-fw').count()) >= 5);
-await page.screenshot({ path: shot('locks-booster-500.png') });
+// Gain fixe depuis le 2026-12-09 (refus d'Apple) : 100 PK, sans fête ; le super booster (300 PK) a ses confettis.
+ok('booster : 100 PK fixes, sans confettis', (await page.locator('.pkm-party').count()) === 0);
+await page.screenshot({ path: shot('locks-booster-100.png') });
 await page.evaluate(() => { window.__hiRand = false; });
 // 6. Ticket : compte à rebours.
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(900);

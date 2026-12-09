@@ -32,13 +32,13 @@ const dlg = page.locator('section[aria-label="Mes points"][role="dialog"]');
 const cards = await dlg.locator('[role="tab"]').evaluateAll(bs => bs.map(b => b.getAttribute('aria-label')));
 ok('« Mes points » ouvert, 3 cartes PK, PA, PL (' + cards.map(c => c.split(' :')[0]).join(' · ') + ')', (await dlg.count()) === 1 && cards.length === 3 && /^Monnaie des jeux \(PK\)/.test(cards[0]) && /^Points d’Aura \(PA\)/.test(cards[1]) && /^Points de loyauté \(PL\)/.test(cards[2]));
 const rows = await dlg.locator('.pkm-pts-today .pkm-pts-row').evaluateAll(rs => rs.map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-ok('« Aujourd’hui, tu peux encore gagner » : PA, Booster, pièce, Safari, PL (' + rows.length + ')', rows.length === 5 && /^PA du jour/.test(rows[0]) && /^Booster PK Prêt dans \d+ h/.test(rows[1]) && /^Pile ou face .*Lancer$/.test(rows[2]) && /^Safari éclair .*Jouer$/.test(rows[3]) && /PL/.test(rows[4]));
+ok('« Aujourd’hui, tu peux encore gagner » : PA, Booster, Plus ou moins cher, Mémo, Safari, PL (' + rows.length + ')', rows.length === 6 && /^PA du jour/.test(rows[0]) && /^Booster PK Prêt dans \d+ h/.test(rows[1]) && /^Plus ou moins cher \? .*Jouer$/.test(rows[2]) && /^Mémo des cartes .*Jouer$/.test(rows[3]) && /^Safari éclair .*Jouer$/.test(rows[4]) && /PL/.test(rows[5]));
 ok('ouverture sur l’onglet PA quand les PA du jour attendent', (await dlg.locator('[role="tab"][aria-selected="true"]').getAttribute('aria-label')).startsWith('Points d’Aura') && (await dlg.locator('section[aria-label="Mes PA"][role="tabpanel"]').count()) === 1);
 ok('page vue : gardée sur l’appareil', await page.evaluate(() => window.__pkm.st().ptsSeen === true));
 await page.screenshot({ path: shot('points-open.png') });
 
 // 3. Les 3 onglets.
-for (const [i, title, re] of [[0, 'Mes PK', /Booster PK.*Pile ou face.*Safari éclair.*Bienvenue/], [1, 'Mes PA', /Chaque jour dès minuit.*Série de connexion.*Pokédex.*Mon avatar.*Boîte mystère/], [2, 'Mes PL', /Parrainer un ami.*\+200 PL.*TikTok.*jours d’affilée.*Classement de la saison/]]) {
+for (const [i, title, re] of [[0, 'Mes PK', /Booster PK.*Super booster.*Plus ou moins cher.*Mémo des cartes.*Safari éclair.*Bienvenue/], [1, 'Mes PA', /Chaque jour dès minuit.*Série de connexion.*Pokédex.*Mon avatar.*Boîte mystère/], [2, 'Mes PL', /Parrainer un ami.*\+200 PL.*TikTok.*jours d’affilée.*Classement de la saison/]]) {
   await dlg.locator('[role="tab"]').nth(i).click(); await page.waitForTimeout(250);
   const p = dlg.locator('section[role="tabpanel"]'), t = N(await p.innerText());
   ok('onglet ' + title + ' : C’est quoi, Comment les gagner, À quoi servent-ils, Bon à savoir', (await p.getAttribute('aria-label')) === title && /C’est quoi \?/.test(t) && /Comment les gagner \?/.test(t) && /À quoi servent-ils \?/.test(t) && /Bon à savoir/.test(t) && re.test(t));
@@ -77,16 +77,16 @@ ok('retour du téléphone : la page se ferme', (await page.locator('section[aria
 
 // 6. Un bouton de la liste emmène au bon jeu.
 await page.evaluate(() => window.__pkm.ptsOpen('pk')); await page.waitForTimeout(600);
-await page.locator('.pkm-pts-today .pkm-pts-row:has-text("Pile ou face") button').click(); await page.waitForTimeout(1300);
-const inView = await page.evaluate(() => { const s = document.querySelector('main section[aria-label="Pile ou face"]'); if (!s) return false; const r = s.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
-ok('« Lancer » (pièce) : onglet Jeux, carte « Pile ou face » à l’écran', await page.evaluate(() => window.__pkm.st().screen === 'market') && inView);
+await page.locator('.pkm-pts-today .pkm-pts-row:has-text("Plus ou moins cher") button').click(); await page.waitForTimeout(1300);
+const inView = await page.evaluate(() => { const s = document.querySelector('main section[aria-label="Plus ou moins cher ?"]'); if (!s) return false; const r = s.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+ok('« Jouer » (Plus ou moins cher) : onglet Jeux, sa carte à l’écran', await page.evaluate(() => window.__pkm.st().screen === 'market') && inView);
 
 // 7. Grade Recrue : pièce et Safari fermés, « Voir » ouvre la fiche du grade.
 await page.evaluate(() => localStorage.setItem('pkm-grade-force', '1'));
 await page.goto(E2E + '/?debug&today=2026-11-23', { waitUntil: 'load' }); await page.waitForTimeout(1300);
 await page.evaluate(() => { window.__pkm.setState({ gradeUp: null }); window.__pkm.ptsOpen('pk'); }); await page.waitForTimeout(600);
 const lockRows = await page.locator('.pkm-pts-today .pkm-pts-lock').evaluateAll(rs => rs.map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-ok('Recrue : pièce « Dès le grade Chasseur », Safari « Dès le grade Collectionneur » (' + lockRows.join(' | ') + ')', lockRows.length === 2 && /Pile ou face Dès le grade Chasseur/.test(lockRows[0]) && /Safari éclair Dès le grade Collectionneur/.test(lockRows[1]));
+ok('Recrue : pièce « Dès le grade Chasseur », Safari « Dès le grade Collectionneur » (' + lockRows.join(' | ') + ')', lockRows.length === 2 && /Plus ou moins cher \? Dès le grade Chasseur/.test(lockRows[0]) && /Safari éclair Dès le grade Collectionneur/.test(lockRows[1]));
 const pkTxt = N(await page.locator('section[aria-label="Mes PK"]').innerText());
 ok('Recrue : panneau PK, pièce et Safari « Se débloque au grade … »', /Se débloque au grade Chasseur/.test(pkTxt) && /Se débloque au grade Collectionneur/.test(pkTxt) && /(Encore .* pour le grade|Prochain grade :) Chasseur/.test(pkTxt));
 await page.locator('.pkm-pts-today .pkm-pts-lock').last().locator('button').click(); await page.waitForTimeout(900);

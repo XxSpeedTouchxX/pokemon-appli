@@ -209,7 +209,7 @@
       + sfDemo(okS.n, koS.n, kind, lv)
       + '<div class="pkm-sf-rules"><div><b>20 s</b>de partie</div><div><b class="pkm-sf-plus">+' + lv.plus + '</b>PK par bon Pokémon</div><div><b class="pkm-sf-minus">−' + lv.minus + '</b>PK par erreur</div></div>'
       + (lv.loss ? '<p class="pkm-sf-warn"><b>⚠️ Attention :</b> si tu fais plus d’erreurs que de bons Pokémon, ton total finit en négatif et ces PK sont <b>retirés de ton solde</b> (jusqu’à ' + lv.loss + ' PK, jamais sous 0).</p>'
-        : '<p class="pkm-sf-safe">✓ Sans risque : au pire, tu gagnes 0 PK.</p>')
+        : '<p class="pkm-sf-safe">✓ Niveau sans risque : au pire, tu gagnes 0 PK.</p>')
       + (SF.preview ? '<p class="pkm-sf-next">Aperçu admin : aucun PK. ' + (SF.noLvl ? 'Installe install_024_a_028.sql dans Studio pour ouvrir Normal et Difficile à tous.' : 'Installe install_024_a_028.sql dans Studio pour ouvrir le safari à tous.') + '</p>' : '')
       + '<button type="button" class="pkm-sf-go">C’est parti !</button>'
       + '<button type="button" class="pkm-sf-relv">Changer de niveau</button></div>');

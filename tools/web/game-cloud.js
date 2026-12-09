@@ -112,7 +112,7 @@
           // Gemmes qui volent jusqu'au solde, comme les PA du jour (pa.js, pkFlyGain, 2026-11-13) ; solde final du serveur.
           this.pkFlyGain('section[aria-label="Booster PK"] .pkm-gm-reveal', win, from, gcPk(now, r.pk), null, true);
         };
-        this.setState({ games: Object.assign({}, gg, { boosterAt: at, bWin: i, bMul: mul, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
+        this.setState({ games: Object.assign({}, gg, { boosterAt: at, bWin: i, bMul: mul, bWon: win, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
         if (gmStill()) { credit(); return; }
         this.sfxBooster(3);
         gmLater(() => this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'tear' }) }), 700);
