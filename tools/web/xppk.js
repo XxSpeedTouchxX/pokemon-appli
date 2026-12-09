@@ -66,7 +66,7 @@
     return ws.map((l, i) => Object.assign({}, l, { pct: fl[i] / 10 }));
   };
   // Texte et visuel d'un lot gagné.
-  const myText = lot => lot.days ? 'Tes PK du Booster PK et de pile ou face sont doublés pendant ' + lot.days + ' jours (ils s’ajoutent à un 2XP en cours).'
+  const myText = lot => lot.days ? 'Tes PK des jeux à PK sont doublés pendant ' + lot.days + ' jours (ils s’ajoutent à un 2XP en cours).'
     : lot.paDays ? 'Tes PA du jour sont doublés pendant ' + lot.paDays + ' jours (ils s’ajoutent à un 2XP PA en cours).' : lot.scans ? '20 scans bonus rangés à côté de tes scans du jour : quand ils sont finis, touche le compteur pour les ajouter.'
       : lot.label + ' rejoint ton Pokédex, avec son thème !';
   const myPrizeHtml = lot => lot.days ? '<span class="pkm-my-pz pkm-my-pz-xp"><img src="img/brand/pk.svg" alt=""><img src="img/brand/pk.svg" alt="" class="pkm-my-pz-b"><b>2XP</b><i>' + lot.days + ' J</i></span>'
@@ -272,7 +272,7 @@
       open: true, cls: 'pkm-xptip pkm-xptip-' + xt.what.toLowerCase() + (xt.out ? ' pkm-xptip-out' : ''),
       icon: xt.what === 'PA' ? 'img/brand/pa.svg' : 'img/brand/pk.svg', title: '2XP ' + xt.what + ' actif', pre: 'Encore ', left: xpLeft(xtU - Date.now()),
       end: 'jusqu’au ' + xpEnd(xtU),
-      what: xt.what === 'PA' ? 'Tes PA du jour sont doublés.' : 'Tes gains de PK sont doublés au Booster PK, à pile ou face et au Safari éclair.',
+      what: xt.what === 'PA' ? 'Tes PA du jour sont doublés.' : 'Tes gains de PK sont doublés dans tous les jeux à PK.',
       aria: '2XP ' + xt.what + ' actif, encore ' + xpLeft(xtU - Date.now()) + ', jusqu’au ' + xpEnd(xtU) + '. Toucher ou balayer vers le haut pour fermer.',
       close: () => this.xpTipClose()
     } : xtP ? {

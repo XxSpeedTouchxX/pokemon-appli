@@ -19,11 +19,14 @@
   // Niveaux : points d'un bon Pokémon et d'une erreur, vitesse, gain et perte au plus (18 bons et 18 mauvais Pokémon).
   const SF_LV = {
     1: { id: 1, name: 'Facile', plus: 2, minus: 1, speed: 1, color: '#3BC48A', max: 36, loss: 0 },
-    2: { id: 2, name: 'Normal', plus: 4, minus: 4, speed: 2, color: '#FFB020', max: 72, loss: 72 },
-    3: { id: 3, name: 'Difficile', plus: 8, minus: 8, speed: 3, color: '#FF5A4E', max: 144, loss: 144 }
+    // Plus aucune perte (2026-12-09, porteur, refus d'Apple : « on ne perde jamais de PK », « en difficile on gagne moins
+    // de PK, juste le jeu devient plus compliqué ») : Normal +3 / −1, Difficile +4 / −1 ; total jamais sous 0
+    // (050_jeux_sans_hasard.sql). Avant : +4 / −4 et +8 / −8, avec perte possible.
+    2: { id: 2, name: 'Normal', plus: 3, minus: 1, speed: 2, color: '#FFB020', max: 54, loss: 0 },
+    3: { id: 3, name: 'Difficile', plus: 4, minus: 1, speed: 3, color: '#FF5A4E', max: 72, loss: 0 }
   };
-  // Total d'une partie selon le niveau (Facile : jamais négatif).
-  const sfScore = (lv, good, bad) => { const w = lv.plus * good - lv.minus * bad; return lv.id === 1 ? Math.max(0, w) : w; };
+  // Total d'une partie selon le niveau : jamais négatif, à tous les niveaux.
+  const sfScore = (lv, good, bad) => Math.max(0, lv.plus * good - lv.minus * bad);
   const sfSigned = n => (n < 0 ? '−' + (-n) : '+' + n);
   const SF_TYPES = ['Eau', 'Feu', 'Plante', 'Électrik', 'Psy', 'Insecte', 'Roche', 'Normal', 'Vol', 'Sol', 'Poison'];
   const SF_POOL = DEX_DATA.filter(e => !e.mega).map(e => e.n);
@@ -155,7 +158,7 @@
         : '<span class="pkm-sf-lv-safe">✓ Sans risque : tu ne peux pas perdre de PK.</span>')
       + '</button>';
     this.sfPanel('<div class="pkm-sf-card pkm-sf-levels"><h2 class="pkm-sf-h">Choisis ton niveau</h2>'
-      + '<p class="pkm-sf-p">20 s, les mêmes Pokémon à attraper : seule la vitesse change, et les points avec.</p>'
+      + '<p class="pkm-sf-p">20 s, les mêmes Pokémon à attraper : seule la vitesse change, et les points avec. Tu ne perds jamais de PK.</p>'
       + card(SF_LV[1]) + card(SF_LV[2]) + card(SF_LV[3]) + '</div>');
     SF.el.querySelectorAll('.pkm-sf-lv').forEach(b => b.addEventListener('click', () => this.sfStart(Number(b.getAttribute('data-lv')))));
   };
@@ -182,7 +185,7 @@
         if (Cloud.isAdmin()) { SF.noLvl = true; preview(); return; }
         SF.phase = 'soon';
         this.sfPanel('<div class="pkm-sf-card pkm-sf-soon"><h2 class="pkm-sf-h">Bientôt disponible</h2>'
-          + '<p class="pkm-sf-p">Les niveaux <b>Normal</b> et <b>Difficile</b> ouvrent très bientôt. En attendant, joue en <b>Facile</b> : sans risque, jusqu’à +36 PK.</p>'
+          + '<p class="pkm-sf-p">Les niveaux <b>Normal</b> et <b>Difficile</b> ouvrent très bientôt. En attendant, joue en <b>Facile</b> : jusqu’à +36 PK.</p>'
           + '<button type="button" class="pkm-sf-go">Jouer en Facile</button><button type="button" class="pkm-sf-relv">Retour aux niveaux</button></div>');
         SF.el.querySelector('.pkm-sf-go').addEventListener('click', () => { if (SF && SF.phase === 'soon') { SF.phase = 'levels'; this.sfStart(1); } });
         SF.el.querySelector('.pkm-sf-relv').addEventListener('click', () => { if (SF && SF.phase === 'soon') this.sfLevels(); });
@@ -206,7 +209,7 @@
       + sfDemo(okS.n, koS.n, kind, lv)
       + '<div class="pkm-sf-rules"><div><b>20 s</b>de partie</div><div><b class="pkm-sf-plus">+' + lv.plus + '</b>PK par bon Pokémon</div><div><b class="pkm-sf-minus">−' + lv.minus + '</b>PK par erreur</div></div>'
       + (lv.loss ? '<p class="pkm-sf-warn"><b>⚠️ Attention :</b> si tu fais plus d’erreurs que de bons Pokémon, ton total finit en négatif et ces PK sont <b>retirés de ton solde</b> (jusqu’à ' + lv.loss + ' PK, jamais sous 0).</p>'
-        : '<p class="pkm-sf-safe">✓ Niveau sans risque : au pire, tu gagnes 0 PK.</p>')
+        : '<p class="pkm-sf-safe">✓ Sans risque : au pire, tu gagnes 0 PK.</p>')
       + (SF.preview ? '<p class="pkm-sf-next">Aperçu admin : aucun PK. ' + (SF.noLvl ? 'Installe install_024_a_028.sql dans Studio pour ouvrir Normal et Difficile à tous.' : 'Installe install_024_a_028.sql dans Studio pour ouvrir le safari à tous.') + '</p>' : '')
       + '<button type="button" class="pkm-sf-go">C’est parti !</button>'
       + '<button type="button" class="pkm-sf-relv">Changer de niveau</button></div>');

@@ -51,6 +51,7 @@
       this.setState(patch);
       if (this.admGradeSync) this.admGradeSync(false, g.grade | 0); // grade du mode Admin suivi par le serveur (045)
       if (this.shopSync) this.shopSync(); // état du PK shop (018 ; sans 018 installé, rien ne change)
+      if (this.skSync) this.skSync(true); // super boosters et Mémo (050, skill.js)
       return g;
     }, e => { gcSyncing = null; if (e && e.code !== 'network') console.warn('Dropicards : état du jeu indisponible', e.message); return null; });
     return gcSyncing;
@@ -100,55 +101,27 @@
       this.setState({ games: Object.assign({}, g, { bPhase: 'shake' }) });
       Cloud.rpc('open_booster', { req: Cloud.reqId() }).then(r => {
         // 2XP PK (016) : r.base est le gain du tirage, r.won le gain crédité (doublé pendant un 2XP).
-        const i = Math.max(0, GM_TABLE.findIndex(row => row[0] === (r.base || r.won))), mul = r.boost ? 2 : 1, win = r.won || GM_TABLE[i][0], at = new Date().toISOString();
+        // Gain fixe (050) : 100 PK, 200 pendant un 2XP PK ; le chiffre du serveur fait foi.
+        const i = 0, mul = r.boost ? 2 : 1, win = r.won || GM_BOOSTER * mul, at = new Date().toISOString();
         if (this.xpCheck) this.xpCheck(r.boost); // badge « 2XP » toujours d'accord avec le serveur (xppk.js)
         const t = this.st(), gg = t.games || {};
         const hist = [{ at: at, game: 'booster', pk: win }].concat(gg.hist || []).slice(0, 20);
         const credit = () => {
           const now = this.st(), from = Number(now.pk) || 0;
-          this.setState({ pkEarned: r.pk_earned, toast: (i >= 3 ? GM_TABLE[i][2] + ' ' : '') + '+' + win.toLocaleString('fr-FR') + ' PK gagnés' + (mul > 1 ? ' (2XP PK)' : '') });
+          this.setState({ pkEarned: r.pk_earned, toast: '+' + win.toLocaleString('fr-FR') + ' PK gagnés' + (mul > 1 ? ' (2XP PK)' : '') });
           // Gemmes qui volent jusqu'au solde, comme les PA du jour (pa.js, pkFlyGain, 2026-11-13) ; solde final du serveur.
           this.pkFlyGain('section[aria-label="Booster PK"] .pkm-gm-reveal', win, from, gcPk(now, r.pk), null, true);
-          gmParty(win);
         };
         this.setState({ games: Object.assign({}, gg, { boosterAt: at, bWin: i, bMul: mul, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
         if (gmStill()) { credit(); return; }
-        this.sfxBooster(i + 1);
+        this.sfxBooster(3);
         gmLater(() => this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'tear' }) }), 700);
         gmLater(() => { this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'reveal' }) }); credit(); }, 2150);
       }, e => this.gcFail(e, { games: Object.assign({}, this.st().games, { bPhase: 'idle' }) }));
     };
   })(gcProto.gmOpenBooster);
 
-  // Pile ou face.
-  let gcCoinBusy = false;
-  gcProto.gmFlip = (function (base) {
-    return function () {
-      if (!gcOn()) return base.call(this);
-      const s = this.st(), g = s.games || {};
-      if (g.cPhase === 'flip' || gcCoinBusy || this.gcNeed()) return;
-      gcCoinBusy = true;
-      Cloud.rpc('flip_coin', { req: Cloud.reqId() }).then(r => {
-        gcCoinBusy = false;
-        const win = !!r.win, at = new Date().toISOString(), gg = this.st().games || {}, mul = r.boost ? 2 : 1, gain = r.won || GM_COIN_WIN;
-        if (this.xpCheck) this.xpCheck(r.boost);
-        const hist = [{ at: at, game: 'coin', pk: win ? gain : 0 }].concat(gg.hist || []).slice(0, 20);
-        const done = () => {
-          const now = this.st(), from = Number(now.pk) || 0, final = gcPk(now, r.pk);
-          const patch = { pkEarned: r.pk_earned, games: Object.assign({}, now.games, { cPhase: 'done' }), toast: win ? 'Gemme PK ! +' + gain + ' PK' + (mul > 1 ? ' (2XP PK)' : '') : 'Cristal éteint : pas de PK cette fois' };
-          if (!win) patch.pk = final;
-          this.setState(patch);
-          if (win) this.pkFlyGain('section[aria-label="Pile ou face"] .pkm-gm-coin', gain, from, final, null, true);
-          else this.flash();
-        };
-        // Nouveau lancer avec le bon résultat (le nombre de demi-tours dépend de cWin).
-        this.setState({ games: Object.assign({}, gg, { coinAt: at, cWin: win, cMul: mul, cPhase: gmStill() ? 'done' : 'flip', cN: (gg.cN || 0) + 1, hist: hist }) });
-        if (gmStill()) { done(); return; }
-        this.sfxCoin();
-        gmLater(done, 2900);
-      }, e => { gcCoinBusy = false; this.gcFail(e); });
-    };
-  })(gcProto.gmFlip);
+  // Pile ou face : retiré le 2026-12-09 (refus d'Apple) ; « Plus ou moins cher ? » prend sa place (skill.js).
 
   // Partage de l'app : +300 PK une fois.
   gcProto.pkShare = (function (base) {

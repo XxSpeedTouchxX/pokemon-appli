@@ -48,6 +48,7 @@ from (values
   ('046_lots_saison', position('3 boosters Règne Delta' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.season_winners(integer)')), '')) > 0, 'Ma ligue : nouvelle grille des lots de la saison'),
   ('047_alerte_cherche', to_regclass('public.want_alerts') is not null, 'alerte « Je la cherche » : notification quand la carte arrive dans une vitrine'),
   ('048_paiements_apple', to_regclass('public.apple_pa') is not null, 'paiements Apple de l''app iPhone (DropiPass, recharges de PA ; fonction apple, docs/50)'),
+  ('050_jeux_sans_hasard', to_regprocedure('public.skill_state()') is not null, 'jeux à PK sans hasard : booster fixe, super booster, Plus ou moins cher, Mémo, Safari sans perte'),
   ('049_alerte_cherche_tous', to_regprocedure('public._want_text(uuid, text, text)') is not null, 'alerte « Je la cherche » : tous les dresseurs à contacter dans la notification'),
   ('036_notifications_push', to_regprocedure('public.push_due(timestamp with time zone,integer)') is not null, 'notifications envoyées par le serveur (installation à part, docs/46)'),
   ('020_premium_formules', exists (select 1 from pg_constraint where conname = 'premium_plan_check' and pg_get_constraintdef(oid) like '%quarter%'), 'Premium trimestriel et semestriel')

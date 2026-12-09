@@ -1,6 +1,6 @@
 # Texte de présentation App Store (PKM-App, vivant)
 
-Version du porteur (2026-12-06), orthographe corrigée. À coller dans App Store Connect › version › « Description » (4 000 caractères au plus).
+Version du porteur (2026-12-06), orthographe corrigée ; rubrique « Les jeux » mise à jour le 2026-12-09 (jeux sans hasard, refus d'Apple). À coller dans App Store Connect › version › « Description » (4 000 caractères au plus).
 
 ---
 
@@ -30,7 +30,7 @@ CALENDRIER JCC
 Toutes les sorties du JCC Pokémon sur une frise, du Set de Base aux prochaines séries, avec des rappels pour ne rien manquer.
 
 LES JEUX
-Booster PK, Pile ou face et Safari éclair : joue chaque jour pour gagner des PK, la monnaie virtuelle de Dropicards.
+Booster PK, « Plus ou moins cher ? », Mémo des cartes et Safari éclair : joue chaque jour pour gagner des PK, la monnaie virtuelle de Dropicards. Aucun hasard : chaque gain est fixe ou dépend de ton jeu.
 
 LE POKÉDEX
 Débloque les Pokémon de ton Pokédex avec tes PA (points d'Aura gagnés en te connectant chaque jour), fais-les évoluer jusqu'aux méga-évolutions et choisis ton compagnon.

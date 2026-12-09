@@ -1342,28 +1342,25 @@
 <p class="pkm-rules-note">Ajouter des cartes ou ouvrir l’app ne rapporte pas de PK.</p>
 </section>
 <section aria-label="Booster PK" class="pkm-rules-card">
-<h3><span class="pkm-rules-pack" aria-hidden="true"><img src="img/brand/pk.svg" alt="" width="14" height="14"></span>Booster PK</h3>
-<p class="pkm-rules-note">Un booster gratuit, plus souvent selon ton grade. Ce qu’il peut contenir :</p>
-<div class="pkm-rules-odds" aria-hidden="true"><sc-for list="{{ legal.pk.odds }}" as="lro" hint-placeholder-count="5"><i style="{{ lro.w }}; background: {{ lro.color }}"></i></sc-for></div>
-<ul class="pkm-rules-legend"><sc-for list="{{ legal.pk.odds }}" as="lrl" hint-placeholder-count="5"><li><i aria-hidden="true" style="background: {{ lrl.color }}"></i><b>{{ lrl.pk }}</b><span>{{ lrl.pct }}</span></li></sc-for></ul>
+<h3><span class="pkm-rules-pack" aria-hidden="true"><img src="img/brand/pk.svg" alt="" width="14" height="14"></span>Booster PK et super booster</h3>
+<p class="pkm-rules-note">Un booster gratuit, plus souvent selon ton grade : toujours <b>100 PK</b>, sans hasard. Récupère tes PA 5 jours d’affilée : un <b>super booster de 300 PK</b> t’attend dans l’onglet Jeux (puis au 10ᵉ, 15ᵉ jour…).</p>
 </section>
-<section aria-label="Pile ou face" class="pkm-rules-card">
-<h3><span class="pkm-rules-ico" aria-hidden="true">🪙</span>Pile ou face</h3>
-<div class="pkm-rules-coin">
-<div><img src="img/brand/pk.svg" alt="" width="54" height="54" class="pkm-rules-spin"><b>{{ legal.pk.coinWin }}</b><span>Face « gemme PK »</span></div>
-<span class="pkm-rules-vs" aria-hidden="true">ou</span>
-<div><span class="pkm-gm-dead" style="width: 54px; height: 54px"></span><b>0 PK</b><span>Face « cristal éteint »</span></div>
-</div>
-<p class="pkm-rules-note">Une chance sur deux. Ouvert à partir du grade Chasseur.</p>
+<section aria-label="Plus ou moins cher ?" class="pkm-rules-card">
+<h3><span class="pkm-rules-ico" aria-hidden="true">💶</span>Plus ou moins cher ?</h3>
+<p class="pkm-rules-note">5 duels de deux vraies cartes : touche celle qui vaut le plus cher. +10 PK par bonne réponse (0 à 50 PK). Ouvert à partir du grade Chasseur.</p>
+</section>
+<section aria-label="Mémo des cartes" class="pkm-rules-card">
+<h3><span class="pkm-rules-ico" aria-hidden="true">🃏</span>Mémo des cartes</h3>
+<p class="pkm-rules-note">Retrouve les 6 paires : 60 PK en 6 à 8 coups, 40 PK en 9 à 11 coups, 20 PK au-delà. Ouvert à tous, au même rythme que le Booster PK.</p>
 </section>
 <section aria-label="Safari éclair" class="pkm-rules-card">
 <h3><span class="pkm-rules-ico" aria-hidden="true">🌿</span>Safari éclair</h3>
-<p class="pkm-rules-note">20 secondes : touche les Pokémon du type demandé. 3 niveaux au choix après « GO » : Facile (vitesse normale, +2 PK par bon Pokémon, −1 PK par erreur, jamais moins de 0, 36 PK au plus), Normal (2 fois plus rapide, +4 / −4, de −72 à +72 PK) et Difficile (3 fois plus rapide, +8 / −8, de −144 à +144 PK). En Normal et Difficile, un total négatif retire ces PK de ton solde (jamais sous 0). Ouvert à partir du grade Collectionneur : une partie toutes les 24 h, 12 h au grade Dresseur Pokémon, 6 h au grade Maître Pokémon, 4 h au grade Grand maître Pokémon.</p>
+<p class="pkm-rules-note">20 secondes : touche les Pokémon du type demandé. 3 niveaux au choix après « GO » : Facile (vitesse normale, +2 PK par bon Pokémon, −1 par erreur, 36 PK au plus), Normal (2 fois plus rapide, +3 / −1, 54 PK au plus) et Difficile (3 fois plus rapide, +4 / −1, 72 PK au plus). Ton total ne descend jamais sous 0 : tu ne perds jamais de PK. Ouvert à partir du grade Collectionneur : une partie toutes les 24 h, 12 h au grade Dresseur Pokémon, 6 h au grade Maître Pokémon, 4 h au grade Grand maître Pokémon.</p>
 </section>
 <section aria-label="Délais selon le grade" class="pkm-rules-card">
 <h3><span class="pkm-rules-ico" aria-hidden="true">⏱️</span>Plus ton grade monte, plus tu joues</h3>
 <div role="table" aria-label="Délais et scans par grade" class="pkm-rules-table">
-<div role="row" class="pkm-rules-row pkm-rules-th"><span role="columnheader">Grade</span><span role="columnheader">Booster</span><span role="columnheader">Pièce</span><span role="columnheader">Safari</span><span role="columnheader">Scans/j</span></div>
+<div role="row" class="pkm-rules-row pkm-rules-th"><span role="columnheader">Grade</span><span role="columnheader">Booster</span><span role="columnheader">Duel</span><span role="columnheader">Safari</span><span role="columnheader">Scans/j</span></div>
 <sc-for list="{{ legal.pk.grades }}" as="lrg" hint-placeholder-count="6"><div role="row" class="{{ lrg.cls }}" aria-label="{{ lrg.aria }}"><span role="cell" class="pkm-rules-gname"><img src="{{ lrg.img }}" alt="" width="36" height="36"><span><span>{{ lrg.name }}</span><sc-if value="{{ lrg.me }}" hint-placeholder-val="{{ false }}"><b class="pkm-rules-nowtag">Grade actuel</b></sc-if></span></span><span role="cell">{{ lrg.booster }}</span><span role="cell">{{ lrg.coin }}</span><span role="cell">{{ lrg.safari }}</span><span role="cell">{{ lrg.scans }}</span></div></sc-for>
 </div>
 </section>
@@ -2074,43 +2071,33 @@
 </sc-if>
 </div>
 <button type="button" onClick="{{ gm.b.open }}" aria-disabled="{{ gm.b.dis }}" class="{{ gm.b.btnCls }}"><sc-if value="{{ gm.b.noIco }}" hint-placeholder-val="{{ false }}"><span class="pkm-gm-hg" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><g class="pkm-gm-hg-flip"><path d="M8 6.5c0 6 6.4 7.2 6.4 9.5S8 19.5 8 25.5h16c0-6-6.4-7.2-6.4-9.5S24 12.5 24 6.5z" class="pkm-gm-hg-glass"></path><path d="M10.4 9h11.2c-.6 3-4.2 4.6-5.6 6.2-1.4-1.6-5-3.2-5.6-6.2z" class="pkm-gm-hg-top"></path><path d="M9.8 24h12.4c-.4-2.6-3.4-4.4-6.2-5.4-2.8 1-5.8 2.8-6.2 5.4z" class="pkm-gm-hg-bot"></path><path d="M16 15.6v7.4" class="pkm-gm-hg-stream"></path><rect x="5.5" y="3.5" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect><rect x="5.5" y="24.9" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect></g></svg></span></sc-if>{{ gm.b.button }}</button>
-<details style="border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 8px">
-<summary class="pkm-gm-sum" style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 700; color: #C9D3EA; cursor: pointer">Contenu possible et chances<span class="pkm-gm-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" style="display: block; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
-<div role="list" style="display: flex; flex-direction: column; gap: 6px; padding: 6px 0 2px">
-<sc-for list="{{ gm.b.odds }}" as="gmo" hint-placeholder-count="5">
-<span role="listitem" style="display: flex; align-items: center; gap: 10px; font-size: 13.5px"><span aria-hidden="true" style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: {{ gmo.color }}"></span><span style="flex: 1">{{ gmo.pk }} · {{ gmo.name }}</span><span style="font-weight: 800; font-variant-numeric: tabular-nums">{{ gmo.pct }}</span></span>
-</sc-for>
+<p style="margin: 0; text-align: center; font-size: 13px; line-height: 1.4; color: #C9D3EA">Gain fixe : <b class="pkm-sk-acc">100 PK</b> à chaque ouverture, sans hasard (200 PK pendant un 2XP PK).</p>
+<div class="pkm-sk-sup">
+<div class="pkm-sk-sup-row"><span class="pkm-sk-sup-ico" aria-hidden="true"><img src="img/brand/pk.svg" alt=""></span><span class="pkm-sk-sup-t"><b>Super booster · 300 PK</b>{{ gm.sup.text }}</span></div>
+<div class="pkm-sk-dots" aria-hidden="true"><sc-for list="{{ gm.sup.dots }}" as="sd" hint-placeholder-count="5"><i class="{{ sd.cls }}"></i></sc-for></div>
+<sc-if value="{{ gm.sup.has }}" hint-placeholder-val="{{ false }}"><button type="button" class="pkm-sk-sup-btn" onClick="{{ gm.sup.open }}">Ouvrir mon super booster</button></sc-if>
 </div>
-</details>
 </section>
 
-<section aria-label="Pile ou face" style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; border: 1px solid #24345C; background: radial-gradient(120% 90% at 50% 0%, rgba(168, 182, 255, 0.18), rgba(168, 182, 255, 0) 60%), #111A2C">
+<section aria-label="Plus ou moins cher ?" class="pkm-dark" style="color: #F3F6FC; flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; border: 1px solid #24345C; background: radial-gradient(120% 90% at 50% 0%, rgba(168, 182, 255, 0.18), rgba(168, 182, 255, 0) 60%), #111A2C">
 <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
-<h2 class="pkm-gm-title">Pile ou face</h2>
-<span style="font-size: 12.5px; color: #9AA8C3">{{ gm.c.every }}</span>
+<h2 class="pkm-gm-title">Plus ou moins cher ?</h2>
+<span style="font-size: 12.5px; color: #9AA8C3">{{ gm.qz.every }}</span>
 </div>
-<p style="margin: 0; font-size: 13.5px; line-height: 1.45; color: #C9D3EA">Lance la pièce : si tu obtiens la face PK, tu gagnes 50 PK ; si tu obtiens l’autre face, tu n’obtiens rien.</p>
-<div style="height: 190px; display: flex; align-items: center; justify-content: center; perspective: 900px">
-<sc-if value="{{ gm.c.flipping }}" hint-placeholder-val="{{ false }}">
-<div class="pkm-gm-coin pkm-gm-flip" aria-hidden="true" style="--end: {{ gm.c.angle }}">
-<span class="pkm-gm-face pkm-gm-win"><img src="img/brand/pk.svg" alt="" width="84" height="84"></span>
-<span class="pkm-gm-face pkm-gm-lose"><span class="pkm-gm-dead"></span></span>
+<p style="margin: 0; font-size: 13.5px; line-height: 1.45; color: #C9D3EA">5 duels de deux vraies cartes : touche celle qui vaut le plus cher. +10 PK par bonne réponse, jusqu’à 50 PK. Aucun hasard : tes connaissances font tout.</p>
+<div aria-hidden="true" class="pkm-qz-duel" style="max-width: 230px; align-self: center"><span class="pkm-qz-card" style="cursor: default"><img src="img/brand/pk.svg" alt="" style="object-fit: contain; padding: 18%; box-sizing: border-box"><span class="pkm-qz-val">?</span></span><span class="pkm-qz-vs">VS</span><span class="pkm-qz-card" style="cursor: default"><img src="img/brand/pk.svg" alt="" style="object-fit: contain; padding: 18%; box-sizing: border-box"><span class="pkm-qz-val">?</span></span></div>
+<button type="button" onClick="{{ gm.qz.play }}" class="{{ gm.qz.btnCls }}"><sc-if value="{{ gm.qz.noIco }}" hint-placeholder-val="{{ false }}"><span class="pkm-gm-hg" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><g class="pkm-gm-hg-flip"><path d="M8 6.5c0 6 6.4 7.2 6.4 9.5S8 19.5 8 25.5h16c0-6-6.4-7.2-6.4-9.5S24 12.5 24 6.5z" class="pkm-gm-hg-glass"></path><path d="M10.4 9h11.2c-.6 3-4.2 4.6-5.6 6.2-1.4-1.6-5-3.2-5.6-6.2z" class="pkm-gm-hg-top"></path><path d="M9.8 24h12.4c-.4-2.6-3.4-4.4-6.2-5.4-2.8 1-5.8 2.8-6.2 5.4z" class="pkm-gm-hg-bot"></path><path d="M16 15.6v7.4" class="pkm-gm-hg-stream"></path><rect x="5.5" y="3.5" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect><rect x="5.5" y="24.9" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect></g></svg></span></sc-if>{{ gm.qz.button }}</button>
+<sc-if value="{{ gm.qz.locked }}" hint-placeholder-val="{{ false }}"><p style="margin: -4px 0 0; text-align: center; font-size: 13px; line-height: 1.4; color: #C9D3EA">{{ gm.qz.lockText }}</p></sc-if>
+</section>
+
+<section aria-label="Mémo des cartes" class="pkm-dark" style="color: #F3F6FC; flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; border: 1px solid #24345C; background: radial-gradient(120% 90% at 50% 0%, rgba(94, 224, 207, 0.16), rgba(94, 224, 207, 0) 60%), #111A2C">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+<h2 class="pkm-gm-title">Mémo des cartes</h2>
+<span style="font-size: 12.5px; color: #9AA8C3">{{ gm.mm.every }}</span>
 </div>
-</sc-if>
-<sc-if value="{{ gm.c.still }}" hint-placeholder-val="{{ true }}">
-<div class="pkm-gm-coin" aria-hidden="true" style="transform: rotateY({{ gm.c.angle }})">
-<span class="pkm-gm-face pkm-gm-win"><img src="img/brand/pk.svg" alt="" width="84" height="84"></span>
-<span class="pkm-gm-face pkm-gm-lose"><span class="pkm-gm-dead"></span></span>
-</div>
-</sc-if>
-</div>
-<sc-if value="{{ gm.c.resultDone }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: -4px 0 0; text-align: center; font-size: 15px; font-weight: 800; color: {{ gm.c.resultColor }}">{{ gm.c.resultText }}</p></sc-if>
-<div aria-hidden="true" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; font-size: 12.5px; color: #C9D3EA">
-<span style="display: flex; align-items: center; gap: 8px"><img src="img/brand/pk.svg" alt="" width="22" height="22">Gagnant : +50 PK</span>
-<span style="display: flex; align-items: center; gap: 8px"><span class="pkm-gm-dead" style="width: 18px; height: 18px"></span>Perdant</span>
-</div>
-<button type="button" onClick="{{ gm.c.flip }}" aria-disabled="{{ gm.c.flipping }}" class="{{ gm.c.btnCls }}"><sc-if value="{{ gm.c.noIco }}" hint-placeholder-val="{{ false }}"><span class="pkm-gm-hg" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><g class="pkm-gm-hg-flip"><path d="M8 6.5c0 6 6.4 7.2 6.4 9.5S8 19.5 8 25.5h16c0-6-6.4-7.2-6.4-9.5S24 12.5 24 6.5z" class="pkm-gm-hg-glass"></path><path d="M10.4 9h11.2c-.6 3-4.2 4.6-5.6 6.2-1.4-1.6-5-3.2-5.6-6.2z" class="pkm-gm-hg-top"></path><path d="M9.8 24h12.4c-.4-2.6-3.4-4.4-6.2-5.4-2.8 1-5.8 2.8-6.2 5.4z" class="pkm-gm-hg-bot"></path><path d="M16 15.6v7.4" class="pkm-gm-hg-stream"></path><rect x="5.5" y="3.5" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect><rect x="5.5" y="24.9" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect></g></svg></span></sc-if>{{ gm.c.button }}</button>
-<sc-if value="{{ gm.c.locked }}" hint-placeholder-val="{{ false }}"><p style="margin: -4px 0 0; text-align: center; font-size: 13px; line-height: 1.4; color: #C9D3EA">{{ gm.c.lockText }}</p></sc-if>
+<p style="margin: 0; font-size: 13.5px; line-height: 1.45; color: #C9D3EA">12 cartes, 6 paires à retrouver. Moins tu fais de coups, plus tu gagnes : 60 PK en 6 à 8 coups, 40 PK en 9 à 11, 20 PK au-delà.</p>
+<div aria-hidden="true" class="pkm-mm-grid" style="max-width: 220px; align-self: center"><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span></div>
+<button type="button" onClick="{{ gm.mm.play }}" class="{{ gm.mm.btnCls }}"><sc-if value="{{ gm.mm.noIco }}" hint-placeholder-val="{{ false }}"><span class="pkm-gm-hg" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><g class="pkm-gm-hg-flip"><path d="M8 6.5c0 6 6.4 7.2 6.4 9.5S8 19.5 8 25.5h16c0-6-6.4-7.2-6.4-9.5S24 12.5 24 6.5z" class="pkm-gm-hg-glass"></path><path d="M10.4 9h11.2c-.6 3-4.2 4.6-5.6 6.2-1.4-1.6-5-3.2-5.6-6.2z" class="pkm-gm-hg-top"></path><path d="M9.8 24h12.4c-.4-2.6-3.4-4.4-6.2-5.4-2.8 1-5.8 2.8-6.2 5.4z" class="pkm-gm-hg-bot"></path><path d="M16 15.6v7.4" class="pkm-gm-hg-stream"></path><rect x="5.5" y="3.5" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect><rect x="5.5" y="24.9" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect></g></svg></span></sc-if>{{ gm.mm.button }}</button>
 </section>
 
 <section aria-label="Safari éclair" class="pkm-sf-card-gm pkm-dark" style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; border: 1px solid #24345C; overflow: hidden">
@@ -2118,10 +2105,10 @@
 <h2 class="pkm-gm-title">Safari éclair</h2>
 <span class="pkm-sf-every" style="font-size: 12.5px">{{ gm.sf.every }}</span>
 </div>
-<p style="margin: 0; font-size: 13.5px; line-height: 1.45; color: #C9D3EA">20 secondes : des Pokémon traversent la prairie. Touche ceux du type demandé et évite les autres. Choisis ton niveau après « GO » : plus c’est rapide, plus tu gagnes… ou plus tu perds.</p>
+<p style="margin: 0; font-size: 13.5px; line-height: 1.45; color: #C9D3EA">20 secondes : des Pokémon traversent la prairie. Touche ceux du type demandé et évite les autres. Choisis ton niveau après « GO » : plus c’est rapide, plus tu gagnes. Tu ne perds jamais de PK.</p>
 <div class="pkm-sf-demo pkm-sf-demo-card" aria-hidden="true"><span class="pkm-sf-demo-chip">Attrape les Pokémon <b class="pkm-sf-demo-eau">Eau</b> !</span><div class="pkm-sf-demo-mon pkm-sf-demo-ok"><img src="img/pokemon/7.gif" alt=""><i class="pkm-sf-demo-ring"></i><b class="pkm-sf-demo-pop">+2</b><span class="pkm-sf-demo-tag">Bon Pokémon !</span></div><div class="pkm-sf-demo-mon pkm-sf-demo-ko"><img src="img/pokemon/25.gif" alt=""><i class="pkm-sf-demo-ring"></i><b class="pkm-sf-demo-pop">−1</b><span class="pkm-sf-demo-tag">Erreur !</span></div><svg class="pkm-sf-demo-hand" viewBox="0 0 34 42" width="34" height="42"><path d="M12 4.5a3 3 0 0 1 6 0V18l2.3-.4a3 3 0 0 1 3.3 1.8l1.9-.3a3 3 0 0 1 3.4 2.4l.1.6c1.8.1 3 1.5 3 3.2V30c0 6-4.5 10.5-10 10.5h-3.6a9 9 0 0 1-7.4-3.9L4.7 28a3 3 0 0 1 4.6-3.8L12 27z"></path></svg></div>
 <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; font-size: 12px; color: #C9D3EA">
-<span class="pkm-sf-rule pkm-sf-lvl1"><b>Facile</b>+2 / −1</span><span class="pkm-sf-rule pkm-sf-lvl2"><b>Normal</b>+4 / −4</span><span class="pkm-sf-rule pkm-sf-lvl3"><b>Difficile</b>+8 / −8</span>
+<span class="pkm-sf-rule pkm-sf-lvl1"><b>Facile</b>+2 / −1</span><span class="pkm-sf-rule pkm-sf-lvl2"><b>Normal</b>+3 / −1</span><span class="pkm-sf-rule pkm-sf-lvl3"><b>Difficile</b>+4 / −1</span>
 </div>
 <button type="button" onClick="{{ gm.sf.play }}" class="{{ gm.sf.btnCls }}"><sc-if value="{{ gm.sf.noIco }}" hint-placeholder-val="{{ false }}"><span class="pkm-gm-hg" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><g class="pkm-gm-hg-flip"><path d="M8 6.5c0 6 6.4 7.2 6.4 9.5S8 19.5 8 25.5h16c0-6-6.4-7.2-6.4-9.5S24 12.5 24 6.5z" class="pkm-gm-hg-glass"></path><path d="M10.4 9h11.2c-.6 3-4.2 4.6-5.6 6.2-1.4-1.6-5-3.2-5.6-6.2z" class="pkm-gm-hg-top"></path><path d="M9.8 24h12.4c-.4-2.6-3.4-4.4-6.2-5.4-2.8 1-5.8 2.8-6.2 5.4z" class="pkm-gm-hg-bot"></path><path d="M16 15.6v7.4" class="pkm-gm-hg-stream"></path><rect x="5.5" y="3.5" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect><rect x="5.5" y="24.9" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect></g></svg></span></sc-if>{{ gm.sf.button }}</button>
 <sc-if value="{{ gm.sf.locked }}" hint-placeholder-val="{{ false }}"><p class="pkm-sf-lock">{{ gm.sf.lockText }}</p></sc-if>

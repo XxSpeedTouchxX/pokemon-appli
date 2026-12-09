@@ -18,7 +18,7 @@
   const NT_KINDS = [
     { k: 'pa', label: 'PA à récupérer', sub: 'Chaque jour dès minuit, quand tes points d’Aura t’attendent' },
     { k: 'booster', label: 'Booster PK prêt', sub: 'Quand ton Booster PK gratuit peut être ouvert' },
-    { k: 'coin', label: 'Pièce prête', sub: 'Quand tu peux relancer la pièce pour gagner des PK' },
+    { k: 'coin', label: '« Plus ou moins cher ? » prêt', sub: 'Quand tu peux rejouer pour gagner des PK' },
     // Safari éclair (2026-11-14, porteur) : quand une nouvelle partie est possible (délai du grade, safari.js).
     { k: 'safari', label: 'Safari éclair prêt', sub: 'Quand tu peux rejouer au Safari éclair' },
     { k: 'alerts', label: 'Sorties et boutiques suivies', sub: 'Le jour d’une sortie que tu suis, la veille pour tes boutiques' },
@@ -50,7 +50,7 @@
     if (ntOn(s, 'booster') && g.boosterAt && gmWait(g.boosterAt, gmBoosterMs(this)) === 0)
       out.push({ key: 'booster', cycle: g.boosterAt, title: 'Booster PK prêt', text: 'Ton Booster PK gratuit peut être ouvert' });
     if (ntOn(s, 'coin') && P.coinH && g.coinAt && gmWait(g.coinAt, gmCoinMs(this)) === 0)
-      out.push({ key: 'coin', cycle: g.coinAt, title: 'Pièce prête', text: 'Tu peux relancer la pièce pour gagner des PK' });
+      out.push({ key: 'coin', cycle: g.coinAt, title: '« Plus ou moins cher ? » prêt', text: 'Tu peux rejouer à « Plus ou moins cher ? » pour gagner des PK' });
     if (ntOn(s, 'safari') && g.safariAt && this.sfHours && this.sfHours() && !this.sfLocked() && this.sfWaitMs() === 0)
       out.push({ key: 'safari', cycle: g.safariAt, title: 'Safari éclair prêt', text: 'Tu peux rejouer au Safari éclair pour gagner des PK' });
     return out;

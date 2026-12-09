@@ -62,3 +62,19 @@ H
   for f in 035 043 044 045 046 047 048; do printf '\n-- ================= %s =================\n' "$(ls ${f}_*.sql)"; cat ${f}_*.sql; done
   printf "\n-- Fin : l'API de Supabase relit la liste des fonctions.\nnotify pgrst, 'reload schema';\n"
 } > install_035_043_a_048.sql.new && mv install_035_043_a_048.sql.new install_035_043_a_048.sql && echo "install_035_043_a_048.sql refait"
+
+# 049 et 050 (2026-12-09) : alerte « Je la cherche » à plusieurs dresseurs, puis jeux sans hasard (refus d'Apple).
+cd "$(dirname "$0")" && {
+  cat <<'H'
+-- INSTALLATION EN UNE FOIS des scripts 049 et 050 (001 à 048 déjà installés le 2026-12-04).
+-- 049 (2026-12-05) : alerte « Je la cherche » : tous les dresseurs à contacter dans la notification.
+-- 050 (2026-12-09) : jeux à PK sans hasard (refus d'Apple) : Booster PK à 100 PK fixes, super booster de 300 PK tous
+-- les 5 jours d'affilée, pile ou face remplacé par « Plus ou moins cher ? », nouveau jeu « Mémo des cartes »,
+-- Safari éclair sans perte de PK.
+-- Supabase Studio › SQL Editor › New query › colle TOUT ce fichier › Run. Puis colle 000_verifier.sql › Run : les lignes
+-- 049 et 050 doivent être « oui ». Rejouable. Fichier fabriqué par tools/supabase/make_install_024.sh : ne pas le
+-- modifier à la main.
+H
+  for f in 049 050; do printf '\n-- ================= %s =================\n' "$(ls ${f}_*.sql)"; cat ${f}_*.sql; done
+  printf "\n-- Fin : l'API de Supabase relit la liste des fonctions.\nnotify pgrst, 'reload schema';\n"
+} > install_049_050.sql.new && mv install_049_050.sql.new install_049_050.sql && echo "install_049_050.sql refait"

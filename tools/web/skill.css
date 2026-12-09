@@ -1,0 +1,80 @@
+/* Jeux sans hasard (skill.js, 2026-12-09) : calque de « Plus ou moins cher ? » et du « Mémo des cartes », dans le style
+   du Safari éclair ; super booster dans la carte du Booster PK. */
+.pkm-sk { position: fixed; z-index: 3000; overflow: hidden; border-radius: inherit; background: radial-gradient(120% 70% at 50% 0%, rgba(255, 214, 10, 0.14), rgba(255, 214, 10, 0) 60%), #0B1120; color: #F3F6FC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; animation: pkmSfIn 0.3s ease-out both; }
+@media (min-width: 521px) { .pkm-sk { border-radius: 42px; } }
+.pkm-sk-top { position: absolute; z-index: 6; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; align-items: center; gap: 10px; }
+.pkm-sk-x { flex: none; width: 42px; height: 42px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 21px; border: 1px solid #2A3A5C; background: rgba(11, 17, 32, 0.9); color: #F3F6FC; cursor: pointer; }
+.pkm-sk-x svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.pkm-sk-title { flex: 1; min-width: 0; font: 400 18px/1.1 'Luckiest Guy', 'Sora', sans-serif; letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pkm-sk-hud { flex: none; display: flex; gap: 6px; }
+.pkm-sk-hud span { padding: 6px 10px; border-radius: 999px; background: rgba(22, 34, 58, 0.95); border: 1px solid #2A3A5C; font: 800 13px/1 'Sora', sans-serif; white-space: nowrap; }
+.pkm-sk-hud:empty { display: none; }
+.pkm-sk-panel { position: absolute; z-index: 5; inset: 0; display: flex; align-items: center; justify-content: center; padding: calc(env(safe-area-inset-top, 0px) + 70px) 14px 24px; box-sizing: border-box; overflow-y: auto; }
+.pkm-sk-card { width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 16px; border-radius: 26px; border: 1px solid #24345C; background: rgba(11, 17, 32, 0.96); text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); animation: pkmSfIn 0.3s ease-out both; box-sizing: border-box; }
+.pkm-sk-h { margin: 0; font-family: 'Luckiest Guy', 'Sora', sans-serif; font-weight: 400; font-size: 27px; line-height: 1.1; color: #FFFFFF; letter-spacing: 0.02em; }
+.pkm-sk-h3 { margin: 6px 0 0; align-self: flex-start; font: 700 14px/1.2 'Sora', sans-serif; color: #C9D3EA; }
+.pkm-sk-p { margin: 0; font-size: 14px; line-height: 1.45; color: #C9D3EA; }
+.pkm-sk-p b { color: #FFFFFF; }
+.pkm-sk-safe { margin: 0; font-size: 13px; font-weight: 700; color: #3BC48A; }
+.pkm-sk-note { margin: 0; font-size: 12.5px; color: #9AA8C3; }
+.pkm-sk-rules { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pkm-sk-rules div { padding: 8px 4px; border-radius: 14px; background: #16223A; font-size: 11.5px; color: #9AA8C3; }
+.pkm-sk-rules b { display: block; font: 800 18px/1.2 'Sora', sans-serif; color: #FFFFFF; }
+.pkm-sk-plus { color: #3BC48A !important; }
+.pkm-sk-go { width: 100%; height: 54px; margin-top: 4px; border: 0; border-radius: 18px; background: #FFD60A; color: #0B1120; font: 800 17px/1 'Sora', sans-serif; box-shadow: 0 5px 0 #B38F00; cursor: pointer; }
+.pkm-sk-go:active { transform: translateY(3px); box-shadow: 0 2px 0 #B38F00; }
+.pkm-sk-gain { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px 8px 10px; border-radius: 999px; background: #FFD60A; color: #0B1120; font: 800 26px/1 'Sora', sans-serif; box-shadow: 0 8px 22px rgba(255, 214, 10, 0.4); animation: pkmSfCount 0.6s 0.15s ease-out both; }
+.pkm-sk-boost { font-size: 12.5px; font-weight: 700; color: #FFD60A; }
+
+/* « Plus ou moins cher ? » : deux cartes face à face. */
+.pkm-qz-duel { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px; }
+.pkm-qz-vs { font: 400 20px/1 'Luckiest Guy', 'Sora', sans-serif; color: #FFD60A; }
+.pkm-qz-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border-radius: 16px; border: 2px solid #2A3A5C; background: #16223A; color: #F3F6FC; cursor: pointer; transition: transform 0.15s, border-color 0.2s, opacity 0.3s; }
+.pkm-qz-card:active { transform: scale(0.97); }
+.pkm-qz-card img { display: block; width: 100%; aspect-ratio: 600 / 825; object-fit: cover; border-radius: 9px; background: #0B1120; }
+.pkm-qz-name { width: 100%; font: 800 12.5px/1.2 'Sora', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pkm-qz-set { width: 100%; font-size: 11px; color: #9AA8C3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pkm-qz-val { min-height: 20px; font: 800 16px/1.2 'Sora', sans-serif; color: #FFD60A; }
+.pkm-qz-win { border-color: #3BC48A; box-shadow: 0 0 0 2px rgba(59, 196, 138, 0.35), 0 0 22px rgba(59, 196, 138, 0.35); }
+.pkm-qz-lose { opacity: 0.6; }
+.pkm-qz-ko { border-color: #FF6B6B; animation: pkmQzNo 0.4s ease-in-out; }
+.pkm-qz-ok::after, .pkm-qz-ko::after { position: absolute; top: -10px; right: -8px; width: 30px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font: 800 17px/1 'Sora', sans-serif; color: #0B1120; }
+.pkm-qz-ok::after { content: '✓'; background: #3BC48A; }
+.pkm-qz-ko::after { content: '✗'; background: #FF6B6B; }
+@keyframes pkmQzNo { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+/* « Mémo des cartes » : 12 cartes en 4 × 3 qui se retournent. */
+.pkm-mm { gap: 8px; padding: 12px; }
+.pkm-mm-bar { width: 100%; height: 5px; border-radius: 3px; background: #16223A; overflow: hidden; }
+.pkm-mm-bar i { display: block; height: 100%; background: #FFD60A; transform-origin: left; animation: pkmMmBar 2s linear forwards; }
+@keyframes pkmMmBar { to { transform: scaleX(0); } }
+.pkm-mm-grid { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.pkm-mm-c { position: relative; padding: 0; border: 0; background: none; aspect-ratio: 600 / 825; perspective: 700px; cursor: pointer; }
+.pkm-mm-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.35s ease; }
+.pkm-mm-up .pkm-mm-in { transform: rotateY(180deg); }
+.pkm-mm-back, .pkm-mm-face { position: absolute; inset: 0; border-radius: 8px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.pkm-mm-back { display: flex; align-items: center; justify-content: center; background: linear-gradient(150deg, #24345C, #111A2C); border: 2px solid #FFD60A; box-sizing: border-box; }
+.pkm-mm-back img { width: 52%; height: auto; }
+.pkm-mm-face { transform: rotateY(180deg); background: #0B1120; }
+.pkm-mm-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pkm-mm-ok .pkm-mm-face { box-shadow: inset 0 0 0 3px #3BC48A; }
+.pkm-mm-ok .pkm-mm-face::after { content: '✓'; position: absolute; right: 4px; bottom: 4px; width: 22px; height: 22px; border-radius: 11px; background: #3BC48A; color: #0B1120; font: 800 13px/22px 'Sora', sans-serif; text-align: center; }
+.pkm-mm-ko { animation: pkmQzNo 0.4s ease-in-out; }
+.pkm-mm-ko .pkm-mm-face { box-shadow: inset 0 0 0 3px #FF6B6B; }
+.pkm-mm-end { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pkm-mm-end-c { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 800 12.5px/1.2 'Sora', sans-serif; color: #FFD60A; }
+.pkm-mm-end-c img { width: 100%; border-radius: 7px; }
+
+/* Super booster dans la carte du Booster PK : série de 5 jours et bouton d'ouverture. */
+.pkm-sk-sup { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; border: 1px solid rgba(255, 214, 10, 0.35); background: linear-gradient(135deg, rgba(255, 214, 10, 0.14), rgba(255, 122, 217, 0.1)); }
+.pkm-sk-sup-row { display: flex; align-items: center; gap: 10px; }
+.pkm-sk-sup-ico { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFD60A; }
+.pkm-sk-sup-ico img { width: 28px; height: 28px; }
+.pkm-sk-sup-t { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; color: #F3F6FC; }
+.pkm-sk-sup-t b { display: block; font: 800 14.5px/1.2 'Sora', sans-serif; color: #FFD60A; }
+.pkm-sk-dots { display: flex; gap: 6px; }
+.pkm-sk-dot { flex: 1; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); }
+.pkm-sk-dot-on { background: #FFD60A; }
+.pkm-sk-sup-btn { height: 46px; border: 0; border-radius: 14px; background: #FFD60A; color: #0B1120; font: 800 15px/1 'Sora', sans-serif; box-shadow: 0 4px 0 #B38F00; cursor: pointer; }
+.pkm-sk-sup-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #B38F00; }
+.pkm-sk-acc { color: #FFD60A; }

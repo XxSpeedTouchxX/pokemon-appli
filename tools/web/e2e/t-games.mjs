@@ -8,13 +8,14 @@ const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.messag
 
 await page.goto(E2E + '/?start=market&debug', { waitUntil: 'load' }); await page.waitForTimeout(1200);
 ok('onglet « Jeux » dans la barre du bas', (await page.locator('nav button[aria-label="Jeux"]').count()) === 1);
-const boost = page.locator('section[aria-label="Booster PK"]'), coin = page.locator('section[aria-label="Pile ou face"]');
-ok('booster et pile ou face affichés', (await boost.count()) === 1 && (await coin.count()) === 1);
+const boost = page.locator('section[aria-label="Booster PK"]'), coin = page.locator('section[aria-label="Plus ou moins cher ?"]');
+// Plus aucun jeu de hasard (2026-12-09, porteur, refus d'Apple) : pile ou face remplacé par « Plus ou moins cher ? ».
+ok('booster, « Plus ou moins cher ? » et Mémo affichés ; pile ou face retiré', (await boost.count()) === 1 && (await coin.count()) === 1
+  && (await page.locator('section[aria-label="Mémo des cartes"]').count()) === 1 && (await page.locator('section[aria-label="Pile ou face"]').count()) === 0);
 ok('« Ton solde » retiré de l’onglet Jeux (2026-11-14, porteur)', (await page.locator('main section[aria-label="Mes PK"]').count()) === 0 && !/Ton solde/.test(await page.locator('#app main').innerText()));
 const odds = (await boost.textContent()).replace(/[\u202f\u00a0]/g, ' ');
-ok('flèche sur « Contenu possible et chances »', (await boost.locator('summary .pkm-gm-chev svg').count()) === 1);
-ok('taux affichés (30 PK 40 %, 50 PK 30 % … 500 PK 5 %)', /500 PK/.test(odds) && /5 %/.test(odds) && /40 %/.test(odds) && /30 %/.test(odds) && !/50 %/.test(odds) && !/1 000 PK/.test(odds));
-ok('pile ou face : nouvelle description', /Lance la pièce : si tu obtiens la face PK, tu gagnes 50 PK ; si tu obtiens l’autre face, tu n’obtiens rien\./.test(await coin.innerText()));
+ok('booster : gain fixe de 100 PK, plus de chances ni de pourcentages', /Gain fixe : 100 PK/.test(odds) && !/%/.test(odds) && (await boost.locator('summary').count()) === 0);
+ok('booster : super booster de 300 PK tous les 5 jours d’affilée', /Super booster · 300 PK/.test(odds) && (await boost.locator('.pkm-sk-dot').count()) === 5);
 ok('plus de « Gratuit, sans achat… » sous le Pokédex', !/Gratuit, sans achat/.test(await page.locator('body').innerText()));
 const pk0 = await page.evaluate(() => JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}').pk);
 await boost.locator('button:has-text("Ouvrir mon booster")').click(); await page.waitForTimeout(1300);
@@ -28,21 +29,18 @@ await page.screenshot({ path: shot('games-pkfly.png') });
 await page.evaluate(() => window.__pkm.setState({ pk: window.__pkm.st().pk + 1000 }));
 await page.waitForTimeout(2600);
 const pk1 = await page.evaluate(() => JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}').pk);
-ok('booster ouvert : PK crédités, sans effacer les +1 000 PK reçus pendant le vol (' + pk0 + ' → ' + pk1 + ')', [30, 50, 100, 200, 500].indexOf(pk1 - pk0 - 1000) >= 0);
+ok('booster ouvert : 100 PK crédités, sans effacer les +1 000 PK reçus pendant le vol (' + pk0 + ' → ' + pk1 + ')', pk1 - pk0 - 1000 === 100);
 // Grade forcé à Grand maître (helpers.mjs) : booster et pièce toutes les 4 h (2026-10-28).
 ok('booster suivant dans 4 h', /Tu dois attendre [34] h \d* ?(min )?pour rejouer|Tu dois attendre [34] h pour rejouer/.test(await boost.innerText()));
 await page.screenshot({ path: shot('games-booster.png') });
-await coin.locator('button:has-text("Lancer la pièce")').click(); await page.waitForTimeout(6200); // pièce, puis gemmes qui volent si gagné
-const pk2 = await page.evaluate(() => JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}').pk);
-ok('pièce lancée : 0 ou 50 PK (' + (pk2 - pk1) + ')', pk2 - pk1 === 0 || pk2 - pk1 === 50);
-ok('lancer suivant dans 4 h', /Tu dois attendre [34] h \d* ?(min )?pour rejouer|Tu dois attendre [34] h pour rejouer/.test(await coin.innerText()));
+ok('« Plus ou moins cher ? » : 5 duels, +10 PK par bonne réponse, aucun hasard', /5 duels/.test(await coin.innerText()) && /\+10 PK par bonne réponse/.test(await coin.innerText()) && /Aucun hasard/.test(await coin.innerText()));
 await page.screenshot({ path: shot('games-coin.png') });
 // Roulette retirée (2026-10-25) : Pokédex avec les PA (points d'Aura) ; déblocage des Pokémon en PA (2026-10-28).
 ok('roulette retirée', (await page.locator('section[aria-label="Roulette"]').count()) === 0);
 // Deux rubriques (2026-11-10, porteur) : « Jeux à PK » (Booster PK, pile ou face) et « Pokédex ».
 ok('rubriques « Jeux à PK » (ouverte) et « Pokédex » ; le Pokédex n’est pas sous les jeux', (await page.locator('[role=tablist][aria-label="Jeux"] button[aria-selected="true"]').innerText()).trim() === 'Jeux à PK' && (await page.locator('section[aria-label="Pokédex"]').count()) === 0 && (await page.locator('section[aria-label="Booster PK"]').count()) === 1);
 await page.click('[role=tablist][aria-label="Jeux"] button:has-text("Pokédex")'); await page.waitForTimeout(400);
-ok('rubrique « Pokédex » : le Pokédex, sans les jeux à PK', (await page.locator('section[aria-label="Pokédex"]').count()) === 1 && (await page.locator('section[aria-label="Booster PK"], section[aria-label="Pile ou face"]').count()) === 0);
+ok('rubrique « Pokédex » : le Pokédex, sans les jeux à PK', (await page.locator('section[aria-label="Pokédex"]').count()) === 1 && (await page.locator('section[aria-label="Booster PK"], section[aria-label="Plus ou moins cher ?"]').count()) === 0);
 const evo = page.locator('section[aria-label="Pokédex"]');
 ok('Pokédex : 4 starters (' + (await evo.locator('[aria-label="Starters"] button').allInnerTexts()).join(', ') + ')', (await evo.locator('[aria-label="Starters"] button').allInnerTexts()).join(',') === 'Bulbizarre,Salamèche,Carapuce,Pikachu');
 // Toucher direct (le message du gain de la pièce peut couvrir le bas de l'écran), puis attente de la sauvegarde.
@@ -124,7 +122,7 @@ await page.evaluate(() => localStorage.setItem('pkm-grade-force', '6'));
 ok("PK shop : ticket Bronze « Acheté », sans barre « N tickets » ni solde de PK (2026-11-09)", /Acheté/.test(await page.locator('.pkm-shop-tkrow .pkm-shop-tk').first().innerText()) && (await page.locator('p[aria-label="Mes tickets du tirage au sort"]').count()) === 0 && (await page.locator('section[aria-label="Mon solde de PK"]').count()) === 0);
 await page.screenshot({ path: shot('pkshop.png') });
 await page.goto(E2E + '/?start=market', { waitUntil: 'load' }); await page.waitForTimeout(1200);
-ok('délais gardés après rechargement', /Tu dois attendre/.test(await boost.innerText()) && /Tu dois attendre/.test(await coin.innerText()));
+ok('délai du booster gardé après rechargement', /Tu dois attendre/.test(await boost.innerText()));
 
 await page.goto(E2E + '/?start=settings', { waitUntil: 'load' }); await page.waitForTimeout(1200);
 await page.click('button:has-text("Mode Admin · paramétrage")'); await page.waitForTimeout(300);

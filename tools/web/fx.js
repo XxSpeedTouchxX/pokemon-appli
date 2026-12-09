@@ -93,7 +93,7 @@
       const sndSet = off => { try { localStorage.setItem('pkm-tuto-sound', off ? 'off' : 'on'); } catch (e) { /* stockage indisponible */ } this.setState({ sndAt: Date.now() }); if (!off && this.sfxPop) this.sfxPop(); };
       r.set.snd = {
         modes: [[false, 'Activés'], [true, 'Coupés']].map(([k, label]) => Object.assign({ label: label, on: sndOff === k, pick: () => sndSet(k) }, this.chip(sndOff === k))),
-        help: sndOff ? 'Aucun son : évolution, Booster PK, pièce, PA du jour, grades et voix du didacticiel restent muets.' : 'Sons de l’évolution, du Booster PK, de la pièce, des PA du jour, des grades et voix du didacticiel. Sur iPhone, le bouton silencieux sur le côté coupe aussi les sons.'
+        help: sndOff ? 'Aucun son : évolution, Booster PK, jeux, PA du jour, grades et voix du didacticiel restent muets.' : 'Sons de l’évolution, du Booster PK, des jeux, des PA du jour, des grades et voix du didacticiel. Sur iPhone, le bouton silencieux sur le côté coupe aussi les sons.'
       };
       r.set.fx = {
         modes: FX_MODES.map(([k, label]) => Object.assign({ label: label, on: mode === k, pick: () => this.setState({ bgFx: k }) }, this.chip(mode === k))),
