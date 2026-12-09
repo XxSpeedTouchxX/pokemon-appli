@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-09 (suite 4) — Cartes éclair : 3 vraies secondes de mémorisation
+
+- **Demande** (porteur) : 3 secondes de mémorisation, pas une.
+- **Cause** : le compte des 3 s partait avant le chargement des visuels des cartes ; sur téléphone, on ne les voyait qu'environ 1 s. La barre de temps se vidait en 2 s.
+- **Fait** : compte lancé une fois les 12 visuels chargés et affichés (5 s d'attente au plus), barre de 3 s (`skill.js`, `skill.css`) ; vérifié avec des images retardées de 2 s (cartes visibles 3 s après leur arrivée) ; `t-skill` 26/26 ; cache v370.
+
 ## 2026-12-09 (suite 3) — Superbooster par jours d'affilée, Cartes éclair en 3 secondes
 
 - **Demande** (porteur) : Booster PK : seulement « Gain : 100 PK à chaque ouverture », puis « Ouvre au moins 1 booster chaque jour pendant 5 j pour avoir un Superbooster (300 PK) », Superbooster arc-en-ciel comme le fond de la carte du DropiPass ; Cartes éclair : « 6 paires de cartes à trouver, tu as 3 secondes pour mémoriser les cartes », 150 PK vert foncé, 50 PK vert clair, 0 PK rouge, arrêt à 3 erreurs, visuel des 12 cartes face cachée en 3 lignes de 4.

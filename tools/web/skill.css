@@ -46,7 +46,8 @@
 /* « Mémo des cartes » : 12 cartes en 4 × 3 qui se retournent. */
 .pkm-mm { gap: 8px; padding: 12px; }
 .pkm-mm-bar { width: 100%; height: 5px; border-radius: 3px; background: #16223A; overflow: hidden; }
-.pkm-mm-bar i { display: block; height: 100%; background: #FFD60A; transform-origin: left; animation: pkmMmBar 2s linear forwards; }
+.pkm-mm-bar i { display: block; height: 100%; background: #FFD60A; transform-origin: left; }
+.pkm-mm-bar i.pkm-mm-run { animation: pkmMmBar 3s linear forwards; }
 @keyframes pkmMmBar { to { transform: scaleX(0); } }
 .pkm-mm-grid { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 /* En jeu : cartes agrandies (2026-12-09, porteur), 3 colonnes × 4 lignes, à la hauteur de l'écran. */

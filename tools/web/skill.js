@@ -4,7 +4,7 @@
   //   (2026-12-09, porteur) : au moins 1 booster chaque jour pendant 5 jours, l'ouverture suivante rapporte 300 PK, puis la
   //   série repart ; un jour sans booster la remet à zéro (games.js, gmRun ; serveur : 052_superbooster_jours.sql).
   // - Pile ou face retiré. « Cartes éclair » prend toute sa place (2026-12-09, porteur) : mêmes réglages (dès le grade
-  //   Chasseur, délai de la pièce coinH, games.coinAt, notifications « coin »). 12 cartes, 6 paires, montrées 3 s face
+  //   Chasseur, délai de la pièce coinH, games.coinAt, notifications « coin »). 12 cartes, 6 paires, montrées 3 s (dès que les visuels sont chargés) face
   //   visible puis retournées ; 3 chances : à la 3ᵉ erreur la partie s'arrête (0 PK) ; 6 paires sans erreur 150 PK, avec
   //   1 ou 2 erreurs 50 PK. Le serveur place les paires et recompte les coups. « Plus ou moins cher ? » est retiré
   //   (idée gardée pour plus tard).
@@ -208,7 +208,18 @@
     hud();
     const btns = Array.from(SK.el.querySelectorAll('.pkm-mm-c'));
     SK.locked = true;
-    skLater(() => { if (!SK) return; btns.forEach(b => b.classList.remove('pkm-mm-up')); SK.locked = false; SK.el.querySelector('.pkm-mm-bar').hidden = true; }, SK_SHOW_MS);
+    // Les 3 secondes de mémorisation (2026-12-09, porteur) ne partent qu'une fois les 12 visuels chargés (5 s d'attente au
+    // plus) : sur un téléphone, les images arrivaient après le début du compte et on ne voyait les cartes qu'une seconde.
+    const bar = SK.el.querySelector('.pkm-mm-bar i'), imgs = Array.from(SK.el.querySelectorAll('.pkm-mm-face img'));
+    let started = false;
+    const start = () => {
+      if (started || !SK) return; started = true;
+      if (bar) { bar.style.animationDuration = SK_SHOW_MS + 'ms'; bar.classList.add('pkm-mm-run'); }
+      skLater(() => { if (!SK) return; btns.forEach(b => b.classList.remove('pkm-mm-up')); SK.locked = false; SK.el.querySelector('.pkm-mm-bar').hidden = true; }, SK_SHOW_MS);
+    };
+    Promise.all(imgs.map(im => im.complete ? 0 : new Promise(res => { im.addEventListener('load', res, { once: true }); im.addEventListener('error', res, { once: true }); })))
+      .then(() => (imgs.length && imgs[0].decode ? Promise.all(imgs.map(im => im.decode().catch(() => 0))) : 0)).then(start, start);
+    skLater(start, 5000);
     btns.forEach(b => b.addEventListener('click', () => {
       const i = Number(b.getAttribute('data-i'));
       if (!SK || SK.locked || SK.done.has(i) || SK.open.indexOf(i) >= 0) return;
