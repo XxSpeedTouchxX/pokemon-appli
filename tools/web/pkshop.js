@@ -156,7 +156,7 @@
       : 'L’historique du prix est réservé au DropiPass. Tu y vois l’évolution de la cote sur 1 semaine, 1 mois et depuis le début.';
     if (lk.kind === 'radar') return 'Tu ne peux pas accéder au Radar tant que tu n’as pas atteint le grade « ' + g + ' ».';
     if (lk.kind === 'safari') return 'Tu ne peux pas jouer au Safari éclair tant que tu n’as pas atteint le grade « ' + g + ' ». Il reste ensuite ouvert à tous les grades au-dessus.';
-    if (lk.kind === 'coin') return 'Tu ne peux pas jouer à Cartes éclair tant que tu n’as pas atteint le grade « ' + g + ' ». Le jeu reste ensuite ouvert à tous les grades au-dessus.';
+    if (lk.kind === 'coin') return 'Tu ne peux pas jouer à « Cartes éclair » tant que tu n’as pas atteint le grade « ' + g + ' ». Le jeu reste ensuite ouvert à tous les grades au-dessus.';
     if (lk.kind === 'binder') return 'Ton classeur est plein. Au grade ' + shopGradeName(lk.cur) + ', il contient ' + lk.lim + ' ' + lk.what + ' au maximum. Tu dois d’abord déverrouiller le grade ' + g + ' pour en ajouter plus.';
     return 'Tu dois d’abord déverrouiller le grade ' + g + ' pour avoir accès à ' + (lk.kind === 'ticket' ? 'cette loterie.' : 'cet item.');
   };

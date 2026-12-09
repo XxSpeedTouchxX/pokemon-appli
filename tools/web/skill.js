@@ -284,7 +284,7 @@
     const mh = this.mmHours(), mw = this.mmWaitMs(), mLock = !mh;
     r.mm = {
       every: mLock ? 'Dès le grade ' + this.perkGrade('coinH') : '1 partie toutes les ' + mh + ' h', locked: mLock,
-      lockText: 'Cartes éclair se débloque au grade ' + this.perkGrade('coinH') + ' (1 500 PK gagnés).',
+      lockText: '« Cartes éclair » se débloque au grade ' + this.perkGrade('coinH') + ' (1 500 PK gagnés).',
       button: mLock ? '🔒 Dès le grade ' + this.perkGrade('coinH') : off ? 'Bientôt disponible' : busy ? 'Partie en cours…' : mw > 0 ? 'Tu dois attendre ' + gmLeft(mw) + ' pour rejouer' : 'Jouer',
       btnCls: 'pkm-gm-go' + (mw > 0 && !busy && !mLock ? ' pkm-gm-go-no' + (s.gmNoWhich === 'c' ? ' pkm-gm-go-shake' : '') : '') + (mLock || off ? ' pkm-gm-go-lock' : ''), noIco: mw > 0 && !busy && !mLock,
       play: () => { if (off) { this.setState({ toast: 'Ce jeu arrive très bientôt !' }); this.flash(); return; } this.mmOpen(); }

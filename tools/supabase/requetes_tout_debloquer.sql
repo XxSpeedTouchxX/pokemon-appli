@@ -5,7 +5,7 @@
 -- Rejouable : relancer prolonge le DropiPass depuis aujourd'hui et redonne les PA choisis (mets 0 pour ne rien redonner).
 -- Ce que ça fait :
 --   1. grade le plus haut, « Grand maître Pokémon » : les 171 Pokémon du Pokédex débloqués (méga-évolutions comprises)
---      et « PK gagnés au total » mis à 100 000 s'il en a moins (son solde de PK à dépenser ne change pas) ;
+--      et « PK gagnés au total » mis au palier du grade le plus haut (150 000 depuis le 2026-12-09) s'il en a moins (son solde de PK à dépenser ne change pas) ;
 --   2. DropiPass offert pour le nombre de mois choisi, sans paiement ni Stripe : scans illimités, classeur illimité,
 --      pré-gradation, historique des prix complet, calendrier JCC, Radar, double XP des PA, et tout le mode avatar
 --      (Pokémon, shiny, accessoires, styles). Il s'arrête tout seul à la date de fin (l'app affiche « s'arrête le … ») ;

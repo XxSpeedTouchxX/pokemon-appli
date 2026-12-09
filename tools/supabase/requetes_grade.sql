@@ -5,7 +5,7 @@
 -- Rejouable sans risque pour le grade ; chaque lancement redonne les PA choisis (mets 0 pour ne rien redonner).
 -- Ce que ça fait :
 --   1. débloque tous les Pokémon du Pokédex du compte (les 171, méga-évolutions comprises) ;
---   2. met ses « PK gagnés au total » (le compteur des grades) à 100 000 s'il en a moins. Son solde de PK à dépenser
+--   2. met ses « PK gagnés au total » (le compteur des grades) au palier du grade le plus haut (150 000 depuis le 2026-12-09) s'il en a moins. Son solde de PK à dépenser
 --      ne change pas : il ne reçoit aucun PK utilisable au PK shop ;
 --   3. ajoute les PA choisis à son solde de PA (pour les cosmétiques de « Mon avatar »), avec une ligne dans son
 --      historique des PK et PA ;
