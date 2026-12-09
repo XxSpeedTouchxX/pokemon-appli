@@ -20,11 +20,25 @@
   // Plus aucun tirage (2026-12-09, porteur, refus d'Apple pour « jeux de hasard ») : le Booster PK donne toujours 100 PK
   // (doublés pendant un 2XP PK), comme le serveur (050_jeux_sans_hasard.sql). GM_TABLE n'est plus utilisé pour les gains.
   const GM_BOOSTER = 100, GM_BOOSTER_BIG = 300, GM_BOOSTER_COLOR = '#FFD60A';
-  // Série de boosters (2026-12-09, porteur) : 5 boosters ouverts d'affilée, le 6ᵉ rapporte 300 PK, puis la série repart.
-  // Seule une absence de plus de 24 h (app pas ouverte) la remet à zéro ; délai et grade ne comptent pas.
-  // bRun : boosters de la série en cours (0 à 5) ; bSeen : dernière connexion (ms). Avec le serveur, skill_state fait foi.
-  const GM_RUN_GAP = 24 * 3600000;
-  const gmRun = s => (s.bSeen && Date.now() - Number(s.bSeen) > GM_RUN_GAP) ? 0 : Math.max(0, Math.min(5, Number(s.bRun) || 0));
+  // Superbooster (2026-12-09, porteur : « ouvre au moins 1 booster chaque jour pendant 5 j pour avoir un Superbooster
+  // (300 PK) ») : série = jours d'affilée (heure de Paris) avec au moins une ouverture. Au bout de 5 jours, l'ouverture
+  // suivante est un Superbooster (300 PK), puis la série repart à 0 (le jour du Superbooster ne compte pas). Un jour sans
+  // booster remet la série à 0 ; un Superbooster gagné reste acquis. bRun : jours de la série (0 à 5) ; bDay : jour du
+  // dernier booster (AAAA-MM-JJ). Avec le serveur (052_superbooster_jours.sql), skill_state fait foi.
+  const gmDay = (ms) => { try { return new Date(ms == null ? Date.now() : ms).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); } catch (e) { return new Date(ms == null ? Date.now() : ms).toISOString().slice(0, 10); } };
+  const gmDayBefore = d => { const t = new Date(d + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - 1); return t.toISOString().slice(0, 10); };
+  const gmRun = s => {
+    const r = Math.max(0, Math.min(5, Number(s.bRun) || 0));
+    if (r >= 5) return 5;
+    const today = gmDay();
+    return s.bDay && (s.bDay === today || s.bDay === gmDayBefore(today)) ? r : 0;
+  };
+  // Série après une ouverture aujourd'hui (jack : Superbooster ouvert).
+  const gmRunAfter = (s, jack) => {
+    if (jack) return 0;
+    const today = gmDay(), r = gmRun(s);
+    return s.bDay === today ? r : s.bDay === gmDayBefore(today) ? r + 1 : 1;
+  };
   const gmRand = () => {
     try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); }
   };
@@ -78,13 +92,13 @@
     const hist = [{ at: at, game: 'booster', pk: win }].concat(g.hist || []).slice(0, 20);
     const credit = () => {
       const t = this.st();
-      this.setState({ toast: (jack ? '6ᵉ booster d’affilée ! ' : '') + '+' + win.toLocaleString('fr-FR') + ' PK gagnés' + (mul > 1 ? ' (2XP PK)' : '') });
+      this.setState({ toast: (jack ? 'Superbooster ! ' : '') + '+' + win.toLocaleString('fr-FR') + ' PK gagnés' + (mul > 1 ? ' (2XP PK)' : '') });
       if (jack && typeof gmParty === 'function') gmParty(win);
       // Gemmes qui volent jusqu'au solde, comme les PA du jour (pa.js, pkFlyGain, 2026-11-13).
       this.pkFlyGain('section[aria-label="Booster PK"] .pkm-gm-reveal', win, Number(t.pk) || 0, (Number(t.pk) || 0) + win);
     };
     // Enregistré tout de suite (une fermeture pendant l'animation ne rejoue pas le booster), crédité à la révélation.
-    this.setState({ bRun: jack ? 0 : run + 1, bSeen: Date.now(), games: Object.assign({}, g, { boosterAt: at, bWin: i, bMul: mul, bWon: win, bJack: jack, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
+    this.setState({ bRun: gmRunAfter(s, jack), bDay: gmDay(), games: Object.assign({}, g, { boosterAt: at, bWin: i, bMul: mul, bWon: win, bJack: jack, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
     if (gmStill()) { credit(); return; }
     this.sfxBooster(3); // bruit d'ouverture (sfx.js, 2026-11-01), toujours le même air (gain fixe)
     gmLater(() => this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'tear' }) }), 700);
@@ -101,17 +115,18 @@
   gmProto.vGames = function (s) {
     const g = s.games || {}, P = this.perks(), bw = gmWait(g.boosterAt, gmBoosterMs(this));
     const coinOpen = !!P.coinH;
-    const bPhase = g.bPhase || 'idle';
+    const bPhase = g.bPhase || 'idle', sup = gmRun(s) >= 5;
     const busyB = bPhase === 'shake' || bPhase === 'tear';
     return {
       pk: Number(s.pk || 0).toLocaleString('fr-FR'),
       b: {
         idle: bPhase === 'idle' || bPhase === 'done', shake: bPhase === 'shake', tear: bPhase === 'tear', reveal: bPhase === 'reveal',
-        showPack: bPhase !== 'reveal', packClass: bPhase === 'shake' ? 'pkm-gm-shake' : bPhase === 'tear' ? 'pkm-gm-tear' : 'pkm-gm-float',
-        prizePk: '+' + (g.bWon || GM_BOOSTER * (g.bMul || 1)).toLocaleString('fr-FR') + ' PK', prizeXp: (g.bMul || 1) > 1, prizeName: g.bJack ? '6ᵉ booster d’affilée' : 'Booster PK', prizeColor: GM_BOOSTER_COLOR,
+        showPack: bPhase !== 'reveal', packClass: (bPhase === 'shake' ? 'pkm-gm-shake' : bPhase === 'tear' ? 'pkm-gm-tear' : 'pkm-gm-float') + (sup && bPhase !== 'reveal' ? ' pkm-gm-super' : ''),
+        label: sup ? 'SUPERBOOSTER' : 'BOOSTER', sup: sup,
+        prizePk: '+' + (g.bWon || GM_BOOSTER * (g.bMul || 1)).toLocaleString('fr-FR') + ' PK', prizeXp: (g.bMul || 1) > 1, prizeName: g.bJack ? 'Superbooster' : 'Booster PK', prizeColor: GM_BOOSTER_COLOR,
         prizeGlow: '0 0 0 2px ' + GM_BOOSTER_COLOR + ', 0 0 34px ' + GM_BOOSTER_COLOR, jackpot: !!g.bJack,
         ready: bw === 0 && !busyB, wait: bw > 0, dis: busyB, every: '1 offert toutes les ' + P.boosterH + ' h',
-        button: busyB ? 'Ouverture…' : bw > 0 ? 'Tu dois attendre ' + gmLeft(bw) + ' pour rejouer' : bPhase === 'reveal' ? 'Ouvrir un autre booster' : 'Ouvrir mon booster',
+        button: busyB ? 'Ouverture…' : bw > 0 ? 'Tu dois attendre ' + gmLeft(bw) + ' pour rejouer' : sup ? 'Ouvrir mon Superbooster' : bPhase === 'reveal' ? 'Ouvrir un autre booster' : 'Ouvrir mon booster',
         btnCls: 'pkm-gm-go' + (bw > 0 && !busyB ? ' pkm-gm-go-no' + (s.gmNoWhich === 'b' ? ' pkm-gm-go-shake' : '') : ''), noIco: bw > 0 && !busyB,
         open: () => {
           if (bw > 0 && !busyB) { this.gmNo('b'); return; }

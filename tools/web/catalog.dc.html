@@ -1343,11 +1343,11 @@
 </section>
 <section aria-label="Booster PK" class="pkm-rules-card">
 <h3><span class="pkm-rules-pack" aria-hidden="true"><img src="img/brand/pk.svg" alt="" width="14" height="14"></span>Booster PK</h3>
-<p class="pkm-rules-note">Un booster gratuit, plus souvent selon ton grade : <b>100 PK</b> à chaque ouverture, sans hasard. Après 5 boosters d’affilée, le 6ᵉ rapporte <b>300 PK</b>, puis la série repart. Elle ne s’arrête que si tu ne te connectes pas à Dropicards pendant plus de 24 h.</p>
+<p class="pkm-rules-note">Un booster gratuit, plus souvent selon ton grade : <b>100 PK</b> à chaque ouverture, sans hasard. Ouvre au moins 1 booster chaque jour pendant 5 jours : l’ouverture suivante est un <b>Superbooster (300 PK)</b>, puis la série repart. Un jour sans booster la remet à zéro.</p>
 </section>
 <section aria-label="Cartes éclair" class="pkm-rules-card">
 <h3><span class="pkm-rules-ico" aria-hidden="true">⚡</span>Cartes éclair</h3>
-<p class="pkm-rules-note">12 cartes montrées 5 secondes, puis retournées : retrouve les 6 paires. Tu as 3 chances : à la 3ᵉ erreur, la partie s’arrête et ne rapporte rien. Sans aucune erreur : <b>150 PK</b> ; avec 1 ou 2 erreurs : <b>50 PK</b>. Ouvert à partir du grade Chasseur.</p>
+<p class="pkm-rules-note">6 paires de cartes à trouver, tu as 3 secondes pour mémoriser les 12 cartes. Sans la moindre erreur : <b>150 PK</b> ; avec 1 ou 2 erreurs : <b>50 PK</b> ; à la 3ᵉ erreur, la partie s’arrête : <b>0 PK</b>. Ouvert à partir du grade Chasseur.</p>
 </section>
 <section aria-label="Safari éclair" class="pkm-rules-card">
 <h3><span class="pkm-rules-ico" aria-hidden="true">🌿</span>Safari éclair</h3>
@@ -2052,7 +2052,7 @@
 <span class="pkm-gm-body">
 <span style="position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.55) 45%, rgba(255, 255, 255, 0) 60%); background-size: 260% 100%" class="pkm-gm-shine"></span>
 <img src="img/brand/pk.svg" alt="" width="74" height="74" style="position: relative; display: block; width: 74px; height: 74px; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35))">
-<span class="pkm-gm-label">BOOSTER</span>
+<span class="pkm-gm-label">{{ gm.b.label }}</span>
 <span class="pkm-gm-tag">DROPICARDS</span>
 </span>
 </div>
@@ -2067,11 +2067,11 @@
 </sc-if>
 </div>
 <button type="button" onClick="{{ gm.b.open }}" aria-disabled="{{ gm.b.dis }}" class="{{ gm.b.btnCls }}"><sc-if value="{{ gm.b.noIco }}" hint-placeholder-val="{{ false }}"><span class="pkm-gm-hg" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><g class="pkm-gm-hg-flip"><path d="M8 6.5c0 6 6.4 7.2 6.4 9.5S8 19.5 8 25.5h16c0-6-6.4-7.2-6.4-9.5S24 12.5 24 6.5z" class="pkm-gm-hg-glass"></path><path d="M10.4 9h11.2c-.6 3-4.2 4.6-5.6 6.2-1.4-1.6-5-3.2-5.6-6.2z" class="pkm-gm-hg-top"></path><path d="M9.8 24h12.4c-.4-2.6-3.4-4.4-6.2-5.4-2.8 1-5.8 2.8-6.2 5.4z" class="pkm-gm-hg-bot"></path><path d="M16 15.6v7.4" class="pkm-gm-hg-stream"></path><rect x="5.5" y="3.5" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect><rect x="5.5" y="24.9" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect></g></svg></span></sc-if>{{ gm.b.button }}</button>
-<p style="margin: 0; text-align: center; font-size: 13px; line-height: 1.4; color: #C9D3EA">Gain fixe : <b class="pkm-sk-acc">100 PK</b> à chaque ouverture, sans hasard (200 PK pendant un 2XP PK).</p>
+<p class="pkm-sk-bgain">Gain : <b class="pkm-sk-acc">100 PK</b> à chaque ouverture</p>
 <div class="pkm-sk-sup">
-<div class="pkm-sk-sup-row"><span class="pkm-sk-sup-ico" aria-hidden="true"><img src="img/brand/pk.svg" alt=""></span><span class="pkm-sk-sup-t"><b>6ᵉ booster d’affilée · 300 PK</b>{{ gm.sup.text }}</span><span class="pkm-sk-sup-n">{{ gm.sup.count }}</span></div>
-<div class="pkm-sk-dots" aria-hidden="true"><sc-for list="{{ gm.sup.dots }}" as="sd" hint-placeholder-count="6"><i class="{{ sd.cls }}">{{ sd.t }}</i></sc-for></div>
-<p class="pkm-sk-sup-rule">{{ gm.sup.rule }}</p>
+<div class="pkm-sk-sup-row"><span class="pkm-sk-sup-ico" aria-hidden="true"><img src="img/brand/pk.svg" alt=""></span><span class="pkm-sk-sup-t">Ouvre au moins 1 booster chaque jour pendant 5 j pour avoir un <b class="pkm-sk-sup-name">Superbooster (300 PK)</b></span><span class="pkm-sk-sup-n">{{ gm.sup.count }}</span></div>
+<div class="pkm-sk-dots" aria-hidden="true"><sc-for list="{{ gm.sup.dots }}" as="sd" hint-placeholder-count="5"><i class="{{ sd.cls }}">{{ sd.t }}</i></sc-for></div>
+<p class="pkm-sk-sup-rule">{{ gm.sup.text }}</p>
 </div>
 </section>
 
@@ -2080,8 +2080,13 @@
 <h2 class="pkm-gm-title">Cartes éclair</h2>
 <span style="font-size: 12.5px; color: #9AA8C3">{{ gm.mm.every }}</span>
 </div>
-<p style="margin: 0; font-size: 13.5px; line-height: 1.45; color: #C9D3EA">12 cartes montrées 5 secondes, 6 paires à retrouver, 3 chances. <b class="pkm-sk-acc">150 PK</b> sans aucune erreur, <b class="pkm-sk-acc">50 PK</b> avec 1 ou 2 erreurs, rien à la 3ᵉ erreur. Aucun hasard : seule ta mémoire compte.</p>
-<div aria-hidden="true" class="pkm-mm-grid" style="max-width: 220px; align-self: center"><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span></div>
+<p style="margin: 0; font-size: 13.5px; line-height: 1.45; color: #C9D3EA">6 paires de cartes à trouver, tu as 3 secondes pour mémoriser les cartes.</p>
+<ul class="pkm-mm-gains">
+<li><b class="pkm-mm-g150">150 PK</b> si tu trouves les 6 paires sans la moindre erreur</li>
+<li><b class="pkm-mm-g50">50 PK</b> si tu fais 1 ou 2 erreurs</li>
+<li><b class="pkm-mm-g0">0 PK</b> si tu fais 3 erreurs</li>
+</ul>
+<div aria-hidden="true" class="pkm-mm-grid pkm-mm-preview"><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span><span class="pkm-mm-c"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span></span></span></div>
 <button type="button" onClick="{{ gm.mm.play }}" class="{{ gm.mm.btnCls }}"><sc-if value="{{ gm.mm.noIco }}" hint-placeholder-val="{{ false }}"><span class="pkm-gm-hg" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32"><g class="pkm-gm-hg-flip"><path d="M8 6.5c0 6 6.4 7.2 6.4 9.5S8 19.5 8 25.5h16c0-6-6.4-7.2-6.4-9.5S24 12.5 24 6.5z" class="pkm-gm-hg-glass"></path><path d="M10.4 9h11.2c-.6 3-4.2 4.6-5.6 6.2-1.4-1.6-5-3.2-5.6-6.2z" class="pkm-gm-hg-top"></path><path d="M9.8 24h12.4c-.4-2.6-3.4-4.4-6.2-5.4-2.8 1-5.8 2.8-6.2 5.4z" class="pkm-gm-hg-bot"></path><path d="M16 15.6v7.4" class="pkm-gm-hg-stream"></path><rect x="5.5" y="3.5" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect><rect x="5.5" y="24.9" width="21" height="3.6" rx="1.8" class="pkm-gm-hg-cap"></rect></g></svg></span></sc-if>{{ gm.mm.button }}</button>
 <sc-if value="{{ gm.mm.locked }}" hint-placeholder-val="{{ false }}"><p style="margin: -4px 0 0; text-align: center; font-size: 13px; line-height: 1.4; color: #C9D3EA">{{ gm.mm.lockText }}</p></sc-if>
 </section>

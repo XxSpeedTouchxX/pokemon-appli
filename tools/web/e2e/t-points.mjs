@@ -38,7 +38,7 @@ ok('page vue : gardée sur l’appareil', await page.evaluate(() => window.__pkm
 await page.screenshot({ path: shot('points-open.png') });
 
 // 3. Les 3 onglets.
-for (const [i, title, re] of [[0, 'Mes PK', /Booster PK.*6ᵉ booster d’affilée.*Cartes éclair.*Safari éclair.*Bienvenue/], [1, 'Mes PA', /Chaque jour dès minuit.*Série de connexion.*Pokédex.*Mon avatar.*Boîte mystère/], [2, 'Mes PL', /Parrainer un ami.*\+200 PL.*TikTok.*jours d’affilée.*Classement de la saison/]]) {
+for (const [i, title, re] of [[0, 'Mes PK', /Booster PK.*Superbooster.*Cartes éclair.*Safari éclair.*Bienvenue/], [1, 'Mes PA', /Chaque jour dès minuit.*Série de connexion.*Pokédex.*Mon avatar.*Boîte mystère/], [2, 'Mes PL', /Parrainer un ami.*\+200 PL.*TikTok.*jours d’affilée.*Classement de la saison/]]) {
   await dlg.locator('[role="tab"]').nth(i).click(); await page.waitForTimeout(250);
   const p = dlg.locator('section[role="tabpanel"]'), t = N(await p.innerText());
   ok('onglet ' + title + ' : C’est quoi, Comment les gagner, À quoi servent-ils, Bon à savoir', (await p.getAttribute('aria-label')) === title && /C’est quoi \?/.test(t) && /Comment les gagner \?/.test(t) && /À quoi servent-ils \?/.test(t) && /Bon à savoir/.test(t) && re.test(t));

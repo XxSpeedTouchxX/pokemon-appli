@@ -46,7 +46,7 @@ ok('onglet PK : solde sur la carte (' + cardPk + '), c’est quoi, jeux, bienven
 ok('onglet PK : plus de « Compagnons à thème » ni de « Mon Pokédex »', !/Compagnons à thème|Mon Pokédex|Kyogre/.test(sheetText) && (await sheet.locator('button[aria-label^="Voir "][aria-label$=" PA"]').count()) === 0);
 ok('« Mes points » : bouton « Règles complètes des PK et PA »', (await page.locator('section[aria-label="Mes points"] button', { hasText: 'Règles complètes des PK et PA' }).count()) === 1);
 const order = await sheet.locator('.pkm-pts-block').nth(1).locator('.pkm-pts-st b').allInnerTexts();
-ok('gains : ' + order.join(' / '), order.join() === 'Booster PK,6ᵉ booster d’affilée,Cartes éclair,Safari éclair,Bienvenue,2XP PK');
+ok('gains : ' + order.join(' / '), order.join() === 'Booster PK,Superbooster,Cartes éclair,Safari éclair,Bienvenue,2XP PK');
 ok('onglet PK : les PK ne s’achètent pas', /ne s’achètent pas et n’ont aucune valeur en euros/.test(sheetText));
 ok('onglet PK : plus de +300 ni de « Partager Dropicards » (2026-11-14, porteur)', !/\+300/.test(sheetText) && !/Partager Dropicards/.test(sheetText) && !/Tous les compagnons/.test(sheetText));
 await page.screenshot({ path: shot('pk-panneau.png') });

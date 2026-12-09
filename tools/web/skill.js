@@ -1,17 +1,17 @@
   // ——— Jeux à PK sans hasard (2026-12-09, porteur : refus d'Apple pour « jeux de hasard » ; « on remplace tous les jeux
   // de hasard », « partout ») ; serveur : tools/supabase/050_jeux_sans_hasard.sql ———
-  // - Booster PK : 100 PK (games.js, GM_BOOSTER), même délai selon le grade ; plus aucune chance affichée. Série de
-  //   boosters (2026-12-09, porteur) : après 5 boosters d'affilée, le 6ᵉ rapporte 300 PK, puis la série repart ; seule une
-  //   absence de plus de 24 h (app pas ouverte) la remet à zéro (games.js, gmRun ; serveur : booster_runs).
+  // - Booster PK : 100 PK (games.js, GM_BOOSTER), même délai selon le grade ; plus aucune chance affichée. Superbooster
+  //   (2026-12-09, porteur) : au moins 1 booster chaque jour pendant 5 jours, l'ouverture suivante rapporte 300 PK, puis la
+  //   série repart ; un jour sans booster la remet à zéro (games.js, gmRun ; serveur : 052_superbooster_jours.sql).
   // - Pile ou face retiré. « Cartes éclair » prend toute sa place (2026-12-09, porteur) : mêmes réglages (dès le grade
-  //   Chasseur, délai de la pièce coinH, games.coinAt, notifications « coin »). 12 cartes, 6 paires, montrées 5 s face
+  //   Chasseur, délai de la pièce coinH, games.coinAt, notifications « coin »). 12 cartes, 6 paires, montrées 3 s face
   //   visible puis retournées ; 3 chances : à la 3ᵉ erreur la partie s'arrête (0 PK) ; 6 paires sans erreur 150 PK, avec
   //   1 ou 2 erreurs 50 PK. Le serveur place les paires et recompte les coups. « Plus ou moins cher ? » est retiré
   //   (idée gardée pour plus tard).
   // - Gains doublés pendant un 2XP PK. Sans serveur (tests automatiques), tout se joue sur l'appareil, avec les mêmes règles.
   // Les parties se jouent dans un calque posé sur l'app (hors de Vue), comme le Safari éclair. Noms en SK_ ou sk.
   const skProto = Component.prototype;
-  const SK_LIVES = 3, SK_SHOW_MS = 5000;
+  const SK_LIVES = 3, SK_SHOW_MS = 3000;
   const skMemoGain = errs => (errs <= 0 ? 150 : errs < SK_LIVES ? 50 : 0);
   const skCloud = () => typeof gcOn === 'function' && gcOn();
   const skEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -54,26 +54,8 @@
     Cloud.rpc('skill_state').then(x => {
       if (!x) return;
       const s = this.st();
-      this.setState({ bRun: x.booster_run | 0, bSeen: Date.now(), skOff: false, games: Object.assign({}, s.games || {}, { coinAt: x.memo_last || (s.games || {}).coinAt || '' }) });
+      this.setState({ bRun: x.booster_run | 0, bDay: x.booster_day || '', skOff: false, games: Object.assign({}, s.games || {}, { coinAt: x.memo_last || (s.games || {}).coinAt || '' }) });
     }, e => { if (e && e.code === 'not_installed') this.setState({ skOff: true }); });
-  };
-
-  // ——— Série de boosters : connexion notée sur l'appareil ———
-  // À l'ouverture de l'app, chaque minute et au retour au premier plan : plus de 24 h depuis la connexion précédente,
-  // la série repart à zéro. Avec le serveur, la connexion compte aussi là-bas (temps passé, 025) et skill_state fait foi.
-  const skSeen = app => {
-    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-    const s = app.st(), now = Date.now(), last = Number(s.bSeen) || 0;
-    if (last && now - last > 24 * 3600000) app.setState({ bRun: 0, bSeen: now });
-    else if (!last || now - last > 5 * 60000) app.setState({ bSeen: now });
-  };
-  const skBasePaInit = skProto.paInit;
-  skProto.paInit = function () {
-    if (skBasePaInit) skBasePaInit.call(this);
-    skSeen(this);
-    if (typeof window === 'undefined' || typeof document === 'undefined') return;
-    setInterval(() => skSeen(this), 60000);
-    document.addEventListener('visibilitychange', () => skSeen(this));
   };
 
   // ——— Calque commun aux deux jeux ———
@@ -211,8 +193,8 @@
   const skHearts = n => Array.from({ length: SK_LIVES }, (_, i) => '<i class="pkm-mm-life' + (i < n ? '' : ' pkm-mm-life-off') + '">♥</i>').join('');
   skProto.mmBrief = function () {
     this.skPanel('<div class="pkm-sk-card"><h2 class="pkm-sk-h">Retrouve les 6 paires</h2>'
-      + '<p class="pkm-sk-p">Les 12 cartes se montrent 5 secondes, puis se retournent. Retourne-les deux par deux. Tu as <b>3 chances</b> : à la 3ᵉ erreur, la partie s’arrête.</p>'
-      + '<div class="pkm-sk-rules"><div><b class="pkm-sk-plus">150</b>PK sans aucune erreur</div><div><b class="pkm-sk-plus">50</b>PK avec 1 ou 2 erreurs</div><div><b class="pkm-sk-minus">0</b>PK à la 3ᵉ erreur</div></div>'
+      + '<p class="pkm-sk-p">6 paires de cartes à trouver : tu as <b>3 secondes</b> pour mémoriser les 12 cartes, puis elles se retournent. Retourne-les deux par deux. Tu as <b>3 chances</b> : à la 3ᵉ erreur, la partie s’arrête.</p>'
+      + '<div class="pkm-sk-rules"><div><b class="pkm-mm-g150">150</b>PK sans aucune erreur</div><div><b class="pkm-mm-g50">50</b>PK avec 1 ou 2 erreurs</div><div><b class="pkm-mm-g0">0</b>PK avec 3 erreurs</div></div>'
       + '<p class="pkm-sk-safe">✓ Aucun hasard dans le gain : seule ta mémoire compte.</p>'
       + '<button type="button" class="pkm-sk-go">C’est parti !</button></div>');
     SK.el.querySelector('.pkm-sk-go').addEventListener('click', () => this.mmPlay());
@@ -272,14 +254,15 @@
     const r = skBaseVGames.call(this, s);
     this.skSync(false);
     const g = s.games || {}, busy = !!s.skOpen, off = !!s.skOff && skCloud() && !Cloud.isAdmin();
-    // Série de boosters : 5 ouverts d'affilée, le 6ᵉ rapporte 300 PK.
-    const run = gmRun(s), left = 5 - run, xp = typeof this.xpMul === 'function' ? this.xpMul() : 1;
+    // Superbooster : au moins 1 booster chaque jour pendant 5 jours, puis 300 PK.
+    const run = gmRun(s), left = 5 - run, xp = typeof this.xpMul === 'function' ? this.xpMul() : 1, today = gmDay();
+    const doneToday = run > 0 && run < 5 && s.bDay === today;
     r.sup = {
-      text: run >= 5 ? 'Ton prochain booster rapporte ' + (GM_BOOSTER_BIG * xp).toLocaleString('fr-FR') + ' PK !'
-        : 'Encore ' + left + ' booster' + (left > 1 ? 's' : '') + ' d’affilée, puis le suivant rapporte ' + (GM_BOOSTER_BIG * xp).toLocaleString('fr-FR') + ' PK',
-      count: run + ' / 5',
-      dots: Array.from({ length: 6 }, (_, i) => ({ cls: 'pkm-sk-dot' + (i === 5 ? ' pkm-sk-dot-big' : '') + (i < run ? ' pkm-sk-dot-on' : i === 5 && run >= 5 ? ' pkm-sk-dot-next' : ''), t: i === 5 ? '300' : '' })),
-      rule: 'Série remise à zéro seulement si tu ne te connectes pas à Dropicards pendant plus de 24 h.'
+      text: run >= 5 ? 'Superbooster prêt : ton prochain booster rapporte ' + (GM_BOOSTER_BIG * xp).toLocaleString('fr-FR') + ' PK !'
+        : (doneToday ? 'Booster du jour ouvert ✓ · ' : '') + 'Encore ' + left + ' jour' + (left > 1 ? 's' : ''),
+      count: run + ' / 5 j',
+      dots: Array.from({ length: 5 }, (_, i) => ({ cls: 'pkm-sk-dot' + (i < run ? ' pkm-sk-dot-on' : '') + (run >= 5 ? ' pkm-sk-dot-full' : ''), t: 'J' + (i + 1) })),
+      ready: run >= 5
     };
     const mh = this.mmHours(), mw = this.mmWaitMs(), mLock = !mh;
     r.mm = {

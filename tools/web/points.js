@@ -50,7 +50,7 @@
       : { key: 'pa', cur: 'pa', ico: 'img/brand/pa.svg', title: 'PA du jour', sub: (typeof paNextText === 'function' && paNextText(s)) || 'Récupérés aujourd’hui', state: 'done', cta: 'Fait', off: true,
         aria: 'PA du jour déjà récupérés', go: () => {} });
     const bw = gmWait(g.boosterAt, gmBoosterMs(self)), xp = ptsXpPk(self), x2 = v => ptsNum(v * (xp ? 2 : 1));
-    row({ key: 'booster', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Booster PK', sub: bw ? 'Prêt dans ' + gmLeft(bw) : x2(gmRun(s) >= 5 ? GM_BOOSTER_BIG : GM_BOOSTER) + ' PK à récupérer' + (gmRun(s) >= 5 ? ' · 6ᵉ d’affilée' : '') + (xp ? ' · 2XP' : ''), state: bw ? 'wait' : 'ready', cta: bw ? 'Voir' : 'Ouvrir',
+    row({ key: 'booster', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Booster PK', sub: bw ? 'Prêt dans ' + gmLeft(bw) : x2(gmRun(s) >= 5 ? GM_BOOSTER_BIG : GM_BOOSTER) + ' PK à récupérer' + (gmRun(s) >= 5 ? ' · Superbooster' : '') + (xp ? ' · 2XP' : ''), state: bw ? 'wait' : 'ready', cta: bw ? 'Voir' : 'Ouvrir',
       aria: 'Booster PK : ' + (bw ? 'prêt dans ' + gmLeft(bw) : 'prêt, ' + GM_BOOSTER + ' PK'), go: () => self.ptsGames('Booster PK') });
     if (!P.coinH) row({ key: 'coin', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Cartes éclair', sub: 'Dès le grade ' + self.perkGrade('coinH'), state: 'lock', cta: 'Voir',
       aria: 'Cartes éclair : au grade ' + self.perkGrade('coinH'), go: () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.coinH) })) });
@@ -101,8 +101,8 @@
         title: 'Mes PK', ico: 'img/brand/pk.svg', what: 'Les PK sont la monnaie de Dropicards. Tu les gagnes gratuitement en jouant dans l’onglet Jeux : ils ne s’achètent pas et n’ont aucune valeur en euros.',
         earn: [
           step('img/brand/pk.svg', 'Booster PK', 'Un booster offert toutes les ' + P.boosterH + ' h à ton grade : toujours le même gain.', x2(GM_BOOSTER) + ' PK' + xpT, () => self.ptsGames('Booster PK'), 'Jouer'),
-          step('img/brand/pk.svg', '6ᵉ booster d’affilée', 'Ouvre 5 boosters d’affilée : le 6ᵉ rapporte 300 PK. La série ne s’arrête que si tu ne te connectes pas pendant plus de 24 h.', x2(300) + ' PK' + xpT, () => self.ptsGames('Booster PK'), 'Voir'),
-          P.coinH ? step('img/brand/pk.svg', 'Cartes éclair', 'Une partie toutes les ' + P.coinH + ' h : retrouve les 6 paires, 3 chances. 150 PK sans erreur, 50 PK avec 1 ou 2 erreurs.', 'Jusqu’à ' + x2(150) + ' PK' + xpT, () => self.ptsGames('Cartes éclair'), 'Jouer')
+          step('img/brand/pk.svg', 'Superbooster', 'Ouvre au moins 1 booster chaque jour pendant 5 j pour avoir un Superbooster (300 PK). Un jour sans booster remet la série à zéro.', x2(300) + ' PK' + xpT, () => self.ptsGames('Booster PK'), 'Voir'),
+          P.coinH ? step('img/brand/pk.svg', 'Cartes éclair', 'Une partie toutes les ' + P.coinH + ' h : 6 paires à trouver, 3 secondes pour mémoriser les cartes. 150 PK sans erreur, 50 PK avec 1 ou 2 erreurs, 0 PK à 3 erreurs.', 'Jusqu’à ' + x2(150) + ' PK' + xpT, () => self.ptsGames('Cartes éclair'), 'Jouer')
             : step('img/brand/pk.svg', 'Cartes éclair', 'Se débloque au grade ' + self.perkGrade('coinH') + '.', 'Jusqu’à 150 PK', () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.coinH) })), 'Voir'),
           P.safariH ? step('img/brand/pk.svg', 'Safari éclair', 'Une partie toutes les ' + P.safariH + ' h : touche les Pokémon du type demandé, sans jamais perdre de PK.', 'Jusqu’à ' + x2(72) + ' PK' + xpT, () => self.ptsGames('Safari éclair'), 'Jouer')
             : step('img/brand/pk.svg', 'Safari éclair', 'Se débloque au grade ' + self.perkGrade('safariH') + '.', 'Jusqu’à 72 PK', () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.safariH) })), 'Voir'),

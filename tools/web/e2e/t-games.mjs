@@ -14,8 +14,8 @@ ok('booster et Cartes éclair affichés ; pile ou face, « Plus ou moins cher ? 
   && (await page.locator('section[aria-label="Mémo des cartes"], section[aria-label="Plus ou moins cher ?"]').count()) === 0 && (await page.locator('section[aria-label="Pile ou face"]').count()) === 0);
 ok('« Ton solde » retiré de l’onglet Jeux (2026-11-14, porteur)', (await page.locator('main section[aria-label="Mes PK"]').count()) === 0 && !/Ton solde/.test(await page.locator('#app main').innerText()));
 const odds = (await boost.textContent()).replace(/[\u202f\u00a0]/g, ' ');
-ok('booster : gain fixe de 100 PK, plus de chances ni de pourcentages', /Gain fixe : 100 PK/.test(odds) && !/%/.test(odds) && (await boost.locator('summary').count()) === 0);
-ok('booster : série de 5 boosters, le 6ᵉ à 300 PK, coupée après 24 h sans connexion', /6ᵉ booster d’affilée · 300 PK/.test(odds) && /0 \/ 5/.test(odds) && /plus de 24 h/.test(odds) && (await boost.locator('.pkm-sk-dot').count()) === 6);
+ok('booster : gain fixe de 100 PK, plus de chances ni de pourcentages', /Gain : 100 PK à chaque ouverture/.test(odds) && !/%/.test(odds) && (await boost.locator('summary').count()) === 0);
+ok('booster : Superbooster (300 PK) après 5 jours d’affilée', /Ouvre au moins 1 booster chaque jour pendant 5 j pour avoir un Superbooster \(300 PK\)/.test(odds) && /0 \/ 5 j/.test(odds) && (await boost.locator('.pkm-sk-dot').count()) === 5);
 ok('plus de « Gratuit, sans achat… » sous le Pokédex', !/Gratuit, sans achat/.test(await page.locator('body').innerText()));
 const pk0 = await page.evaluate(() => JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}').pk);
 await boost.locator('button:has-text("Ouvrir mon booster")').click(); await page.waitForTimeout(1300);
@@ -33,7 +33,7 @@ ok('booster ouvert : 100 PK crédités, sans effacer les +1 000 PK reçus pendan
 // Grade forcé à Grand maître (helpers.mjs) : booster et pièce toutes les 4 h (2026-10-28).
 ok('booster suivant dans 4 h', /Tu dois attendre [34] h \d* ?(min )?pour rejouer|Tu dois attendre [34] h pour rejouer/.test(await boost.innerText()));
 await page.screenshot({ path: shot('games-booster.png') });
-ok('Cartes éclair : 6 paires, 3 chances, 150 / 50 PK, aucun hasard', /6 paires/.test(await coin.innerText()) && /3 chances/.test(await coin.innerText()) && /150 PK/.test(await coin.innerText()) && /Aucun hasard/.test(await coin.innerText()));
+ok('Cartes éclair : 6 paires, 3 secondes, 150 / 50 / 0 PK', /6 paires/.test(await coin.innerText()) && /3 secondes/.test(await coin.innerText()) && /150 PK/.test(await coin.innerText()) && /0 PK\s+si tu fais 3 erreurs/.test(await coin.innerText()));
 await page.screenshot({ path: shot('games-coin.png') });
 // Roulette retirée (2026-10-25) : Pokédex avec les PA (points d'Aura) ; déblocage des Pokémon en PA (2026-10-28).
 ok('roulette retirée', (await page.locator('section[aria-label="Roulette"]').count()) === 0);

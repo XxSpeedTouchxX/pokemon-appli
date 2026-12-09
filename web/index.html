@@ -2554,6 +2554,14 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-my-oddsnote { margin: 2px 0 0; font-size: 12px; color: #C9B6FF; text-align: center; }
 .pkm-my-oddshead { margin: 8px 0 4px; font-size: 13px; font-weight: 700; color: #C9B6FF; }
 .pkm-my-odds-ask { margin-bottom: 4px; }
+/* Superbooster (2026-12-09, porteur : « un booster un peu arc-en-ciel comme le fond de la carte du DropiPass ») : quand
+   5 jours d'affilée sont faits, le Booster PK prend les couleurs holo du logo du DropiPass (dropipass-2b.svg). */
+.pkm-gm-super .pkm-gm-body { background: linear-gradient(135deg, #FF9AD5 0%, #9CC8FF 28%, #9BFFD0 52%, #FFF19A 76%, #FFB592 100%); background-size: 220% 220%; animation: pkmGmHolo 4s ease-in-out infinite; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 26px rgba(186, 160, 255, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.6); }
+.pkm-gm-super .pkm-gm-top { background: repeating-linear-gradient(90deg, #2A1A55 0 6px, #4A3488 6px 9px); }
+.pkm-gm-super .pkm-gm-label { font-size: 15px; letter-spacing: 0.02em; color: #2A1A55; }
+.pkm-gm-super .pkm-gm-tag { background: #2A1A55; color: #FFF19A; }
+@keyframes pkmGmHolo { 0%, 100% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } }
+@media (prefers-reduced-motion: reduce) { .pkm-gm-super .pkm-gm-body { animation: none; } }
 
 /* Jeux sans hasard (skill.js, 2026-12-09) : calque de « Plus ou moins cher ? » et du « Mémo des cartes », dans le style
    du Safari éclair ; super booster dans la carte du Booster PK. */
@@ -2649,6 +2657,21 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-sk-sup-n { flex: none; font: 800 14px/1 'Sora', sans-serif; color: #FFD60A; }
 .pkm-sk-sup-rule { margin: 0; font-size: 11.5px; line-height: 1.35; color: #9AA8C3; }
 .pkm-sk-acc { color: #FFD60A; }
+/* Booster PK et Cartes éclair (2026-12-09, soir, porteur) : texte du gain, Superbooster par jours, gains en couleur. */
+.pkm-sk-bgain { margin: 0; text-align: center; font-size: 14px; line-height: 1.4; color: #C9D3EA; }
+.pkm-sk-sup-ico { background: linear-gradient(135deg, #FF9AD5 0%, #9CC8FF 28%, #9BFFD0 52%, #FFF19A 76%, #FFB592 100%); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55); }
+.pkm-sk-sup-t .pkm-sk-sup-name { display: inline; font: inherit; font-weight: 800; color: #FFD60A; }
+.pkm-sk-dots .pkm-sk-dot { height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font: 800 10.5px/1 'Sora', sans-serif; font-style: normal; color: rgba(255, 255, 255, 0.5); }
+.pkm-sk-dots .pkm-sk-dot-on { color: #0B1120; }
+.pkm-sk-dots .pkm-sk-dot-full { background: linear-gradient(135deg, #FF9AD5, #9CC8FF, #9BFFD0, #FFF19A, #FFB592); color: #2A1A55; }
+.pkm-sk-sup-n { white-space: nowrap; }
+.pkm-mm-gains { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.35; color: #C9D3EA; }
+.pkm-mm-gains li { display: flex; align-items: baseline; gap: 8px; }
+.pkm-mm-gains b { flex: none; min-width: 58px; font: 800 14.5px/1.2 'Sora', sans-serif; }
+.pkm-mm-g150 { color: #1FA65A !important; }
+.pkm-mm-g50 { color: #C8E650 !important; }
+.pkm-mm-g0 { color: #FF5A5A !important; }
+.pkm-mm-grid.pkm-mm-preview { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 250px; align-self: center; }
 
 /* Pokédex (2026-10-28, demande du porteur) : l'ancien jeu « Évolution » de l'onglet Jeux. En tête, le Pokédex rouge
    dessiné (web/img/brand/pokedex.svg, gemme des PK sur l'objectif) : le Pokémon du moment sur l'écran de gauche, le solde
@@ -5951,6 +5974,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=224fdcee"></script>
+<script src="app.js?v=f7ac573d"></script>
 </body>
 </html>
