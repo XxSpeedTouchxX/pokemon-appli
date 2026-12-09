@@ -2609,6 +2609,9 @@ html, body { touch-action: pan-x pan-y; }
 /* En jeu : cartes agrandies (2026-12-09, porteur), 3 colonnes × 4 lignes, à la hauteur de l'écran. */
 .pkm-mm .pkm-mm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; width: min(100%, calc((100dvh - 150px - env(safe-area-inset-top, 0px)) * 0.54)); margin: 0 auto; }
 .pkm-mm .pkm-mm-back, .pkm-mm .pkm-mm-face { border-radius: 10px; }
+.pkm-sk-panel:has(.pkm-mm) { padding-left: 6px; padding-right: 6px; }
+.pkm-sk-card.pkm-mm { padding: 8px 6px; max-width: 460px; }
+.pkm-mm .pkm-mm-grid { gap: 8px; }
 .pkm-mm-lives { display: inline-flex; gap: 3px; font-size: 18px; line-height: 1; color: #FF5C7A; }
 .pkm-mm-life-off { color: rgba(255, 255, 255, 0.2); }
 .pkm-sk-minus { color: #FF6B6B; }
