@@ -11,7 +11,7 @@
 - **Demande** (porteur) : Booster PK : seulement « Gain : 100 PK à chaque ouverture », puis « Ouvre au moins 1 booster chaque jour pendant 5 j pour avoir un Superbooster (300 PK) », Superbooster arc-en-ciel comme le fond de la carte du DropiPass ; Cartes éclair : « 6 paires de cartes à trouver, tu as 3 secondes pour mémoriser les cartes », 150 PK vert foncé, 50 PK vert clair, 0 PK rouge, arrêt à 3 erreurs, visuel des 12 cartes face cachée en 3 lignes de 4.
 - **Règle changée** : la série compte des **jours** (heure de Paris) avec au moins un booster, et non plus 5 boosters d'affilée coupés après 24 h sans connexion. Au bout de 5 jours, l'ouverture suivante est le Superbooster (300 PK, 600 en 2XP PK), puis la série repart ; le jour du Superbooster ne compte pas ; un jour sans booster remet la série à 0 ; un Superbooster gagné reste acquis (**validé par le porteur le 2026-12-09**).
 - **Fait** : `052_superbooster_jours.sql` (17 tests, rejouable, ligne dans `000_verifier.sql`), app (`games.js`, `game-cloud.js`, `skill.js`, `catalog.dc.html`, `games.css`, `skill.css`, `points.js`, `legal.js`), tests `t-skill`, `t-games`, `t-2xp`, `t-pk`, `t-points` ; cache v369.
-- **À faire par le porteur** : coller `052_superbooster_jours.sql` dans Studio, puis `000_verifier.sql` (ligne 052 « oui »).
+- **Installé par le porteur** le même jour (052 vérifié « oui »).
 
 ## 2026-12-09 (suite 2) — Paliers des grades relevés
 
