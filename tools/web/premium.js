@@ -30,7 +30,7 @@
     { kind: 'pg', ico: '', title: 'Pré-gradation 60/mois', proto: true, text: 'La note probable de tes cartes chez PSA, PCA et CCC, à partir de tes photos.' },
     { kind: 'xp', ico: '', title: 'Double XP permanent sur tes PA', text: 'Tes PA comptent double, tous les jours.' },
     // 2XP PK offert le premier mois (2026-11-09, porteur ; serveur : 018, une fois par compte).
-    { kind: 'xppk', ico: '', title: '1er mois : 2XP PK offert', text: 'Tes PK des jeux (Booster PK, « Plus ou moins cher ? », Mémo, Safari) doublés pendant 30 jours.' },
+    { kind: 'xppk', ico: '', title: '1er mois : 2XP PK offert', text: 'Tes PK des jeux (Booster PK, Cartes éclair, Safari) doublés pendant 30 jours.' },
     { kind: 'hist', ico: '', title: 'Historique des prix complet', text: 'Toute l’évolution de la cote de chaque carte.' },
     // Calendrier JCC (2026-11-20, porteur : « Le calendrier JCC Pokémon mis à jour régulièrement avec les toutes dernières
     // sorties », juste sous l'historique des prix, avec un calendrier aux dates cochées).

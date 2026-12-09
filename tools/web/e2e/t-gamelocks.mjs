@@ -28,7 +28,7 @@ for (const [label, extra] of [['joueur', null], ['admin, mode Admin (PK illimit�
   for (let g = 0; g < 6; g++) {
     await atGrade(g, extra);
     const shown = await page.evaluate(() => window.__pkm.tierOf().cur.name);
-    const b = await card('Booster PK'), c = await card('Plus ou moins cher ?'), s = await card('Safari éclair');
+    const b = await card('Booster PK'), c = await card('Cartes éclair'), s = await card('Safari éclair');
     const bOk = new RegExp('toutes les ' + BOOSTER[g] + ' h').test(b) && /Ouvrir mon booster/.test(b);
     const cOk = COIN[g] ? new RegExp('toutes les ' + COIN[g] + ' h').test(c) && /Jouer/.test(c) : /🔒 Dès le grade Chasseur/.test(c);
     const sOk = SAFARI[g] ? new RegExp('toutes les ' + SAFARI[g] + ' h').test(s) && !/Sans délai/.test(s) && /GO/.test(s) : /🔒 Dès le grade Collectionneur/.test(s);

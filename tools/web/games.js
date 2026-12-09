@@ -19,7 +19,12 @@
   const GM_TABLE = [[30, 40, 'Commun', '#9AA8C3'], [50, 30, 'Peu commun', '#5EE0CF'], [100, 15, 'Rare', '#A8B6FF'], [200, 10, 'Ultra rare', '#FFD60A'], [500, 5, 'Jackpot !', '#FF7AD9']];
   // Plus aucun tirage (2026-12-09, porteur, refus d'Apple pour « jeux de hasard ») : le Booster PK donne toujours 100 PK
   // (doublés pendant un 2XP PK), comme le serveur (050_jeux_sans_hasard.sql). GM_TABLE n'est plus utilisé pour les gains.
-  const GM_BOOSTER = 100, GM_BOOSTER_COLOR = '#FFD60A';
+  const GM_BOOSTER = 100, GM_BOOSTER_BIG = 300, GM_BOOSTER_COLOR = '#FFD60A';
+  // Série de boosters (2026-12-09, porteur) : 5 boosters ouverts d'affilée, le 6ᵉ rapporte 300 PK, puis la série repart.
+  // Seule une absence de plus de 24 h (app pas ouverte) la remet à zéro ; délai et grade ne comptent pas.
+  // bRun : boosters de la série en cours (0 à 5) ; bSeen : dernière connexion (ms). Avec le serveur, skill_state fait foi.
+  const GM_RUN_GAP = 24 * 3600000;
+  const gmRun = s => (s.bSeen && Date.now() - Number(s.bSeen) > GM_RUN_GAP) ? 0 : Math.max(0, Math.min(5, Number(s.bRun) || 0));
   const gmRand = () => {
     try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); }
   };
@@ -68,16 +73,18 @@
     if (gmWait(g.boosterAt, gmBoosterMs(this)) > 0) return;
     // 2XP PK (xppk.js, 2026-11-08) : gain doublé pendant la durée achetée.
     const mul = typeof this.xpMul === 'function' ? this.xpMul() : 1;
-    const i = 0, win = GM_BOOSTER * mul, at = new Date().toISOString();
+    const run = gmRun(s), jack = run >= 5, base = jack ? GM_BOOSTER_BIG : GM_BOOSTER;
+    const i = 0, win = base * mul, at = new Date().toISOString();
     const hist = [{ at: at, game: 'booster', pk: win }].concat(g.hist || []).slice(0, 20);
     const credit = () => {
       const t = this.st();
-      this.setState({ toast: '+' + win.toLocaleString('fr-FR') + ' PK gagnés' + (mul > 1 ? ' (2XP PK)' : '') });
+      this.setState({ toast: (jack ? '6ᵉ booster d’affilée ! ' : '') + '+' + win.toLocaleString('fr-FR') + ' PK gagnés' + (mul > 1 ? ' (2XP PK)' : '') });
+      if (jack && typeof gmParty === 'function') gmParty(win);
       // Gemmes qui volent jusqu'au solde, comme les PA du jour (pa.js, pkFlyGain, 2026-11-13).
       this.pkFlyGain('section[aria-label="Booster PK"] .pkm-gm-reveal', win, Number(t.pk) || 0, (Number(t.pk) || 0) + win);
     };
     // Enregistré tout de suite (une fermeture pendant l'animation ne rejoue pas le booster), crédité à la révélation.
-    this.setState({ games: Object.assign({}, g, { boosterAt: at, bWin: i, bMul: mul, bWon: win, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
+    this.setState({ bRun: jack ? 0 : run + 1, bSeen: Date.now(), games: Object.assign({}, g, { boosterAt: at, bWin: i, bMul: mul, bWon: win, bJack: jack, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
     if (gmStill()) { credit(); return; }
     this.sfxBooster(3); // bruit d'ouverture (sfx.js, 2026-11-01), toujours le même air (gain fixe)
     gmLater(() => this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'tear' }) }), 700);
@@ -101,8 +108,8 @@
       b: {
         idle: bPhase === 'idle' || bPhase === 'done', shake: bPhase === 'shake', tear: bPhase === 'tear', reveal: bPhase === 'reveal',
         showPack: bPhase !== 'reveal', packClass: bPhase === 'shake' ? 'pkm-gm-shake' : bPhase === 'tear' ? 'pkm-gm-tear' : 'pkm-gm-float',
-        prizePk: '+' + (g.bWon || GM_BOOSTER * (g.bMul || 1)).toLocaleString('fr-FR') + ' PK', prizeXp: (g.bMul || 1) > 1, prizeName: 'Booster PK', prizeColor: GM_BOOSTER_COLOR,
-        prizeGlow: '0 0 0 2px ' + GM_BOOSTER_COLOR + ', 0 0 34px ' + GM_BOOSTER_COLOR, jackpot: false,
+        prizePk: '+' + (g.bWon || GM_BOOSTER * (g.bMul || 1)).toLocaleString('fr-FR') + ' PK', prizeXp: (g.bMul || 1) > 1, prizeName: g.bJack ? '6ᵉ booster d’affilée' : 'Booster PK', prizeColor: GM_BOOSTER_COLOR,
+        prizeGlow: '0 0 0 2px ' + GM_BOOSTER_COLOR + ', 0 0 34px ' + GM_BOOSTER_COLOR, jackpot: !!g.bJack,
         ready: bw === 0 && !busyB, wait: bw > 0, dis: busyB, every: '1 offert toutes les ' + P.boosterH + ' h',
         button: busyB ? 'Ouverture…' : bw > 0 ? 'Tu dois attendre ' + gmLeft(bw) + ' pour rejouer' : bPhase === 'reveal' ? 'Ouvrir un autre booster' : 'Ouvrir mon booster',
         btnCls: 'pkm-gm-go' + (bw > 0 && !busyB ? ' pkm-gm-go-no' + (s.gmNoWhich === 'b' ? ' pkm-gm-go-shake' : '') : ''), noIco: bw > 0 && !busyB,
@@ -112,7 +119,7 @@
         },
         again: () => this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'idle' }) })
       },
-      rules: 'Gratuit, sans achat ni hasard : les PK n’ont aucune valeur en euros et ne s’échangent pas, et chaque gain est fixe ou dépend seulement de ton jeu. Ton grade (' + P.name + ') : un Booster PK et une partie de Mémo toutes les ' + P.boosterH + ' h' + (coinOpen ? ', « Plus ou moins cher ? » toutes les ' + P.coinH + ' h' : ', « Plus ou moins cher ? » au grade ' + this.perkGrade('coinH')) + ' ; plus ton grade monte, plus c’est souvent.',
+      rules: 'Gratuit, sans achat ni hasard : les PK n’ont aucune valeur en euros et ne s’échangent pas, et chaque gain est fixe ou dépend seulement de ton jeu. Ton grade (' + P.name + ') : un Booster PK toutes les ' + P.boosterH + ' h' + (coinOpen ? ', Cartes éclair toutes les ' + P.coinH + ' h' : ', Cartes éclair au grade ' + this.perkGrade('coinH')) + ' ; plus ton grade monte, plus c’est souvent.',
       hist: (g.hist || []).slice(0, 5).map(h => ({ text: (h.game === 'booster' ? 'Booster' : h.game === 'wheel' ? 'Roulette (retirée)' : 'Pile ou face (retiré)') + ' · ' + this.d2(h.at.slice(0, 10)), pk: h.pk > 0 ? '+' + h.pk.toLocaleString('fr-FR') + ' PK' : h.pk < 0 ? '−' + Math.abs(h.pk).toLocaleString('fr-FR') + ' PK' : '0 PK', color: h.pk > 0 ? 'var(--pkm-accent)' : '#9AA8C3' })),
       hasHist: (g.hist || []).length > 0
     };

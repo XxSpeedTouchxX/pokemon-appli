@@ -49,6 +49,15 @@
 .pkm-mm-bar i { display: block; height: 100%; background: #FFD60A; transform-origin: left; animation: pkmMmBar 2s linear forwards; }
 @keyframes pkmMmBar { to { transform: scaleX(0); } }
 .pkm-mm-grid { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+/* En jeu : cartes agrandies (2026-12-09, porteur), 3 colonnes × 4 lignes, à la hauteur de l'écran. */
+.pkm-mm .pkm-mm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; width: min(100%, calc((100dvh - 150px - env(safe-area-inset-top, 0px)) * 0.54)); margin: 0 auto; }
+.pkm-mm .pkm-mm-back, .pkm-mm .pkm-mm-face { border-radius: 10px; }
+.pkm-sk-panel:has(.pkm-mm) { padding-left: 6px; padding-right: 6px; }
+.pkm-sk-card.pkm-mm { padding: 8px 6px; max-width: 460px; }
+.pkm-mm .pkm-mm-grid { gap: 8px; }
+.pkm-mm-lives { display: inline-flex; gap: 3px; font-size: 18px; line-height: 1; color: #FF5C7A; }
+.pkm-mm-life-off { color: rgba(255, 255, 255, 0.2); }
+.pkm-sk-minus { color: #FF6B6B; }
 .pkm-mm-c { position: relative; padding: 0; border: 0; background: none; aspect-ratio: 600 / 825; perspective: 700px; cursor: pointer; }
 .pkm-mm-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.35s ease; }
 .pkm-mm-up .pkm-mm-in { transform: rotateY(180deg); }
@@ -65,7 +74,7 @@
 .pkm-mm-end-c { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 800 12.5px/1.2 'Sora', sans-serif; color: #FFD60A; }
 .pkm-mm-end-c img { width: 100%; border-radius: 7px; }
 
-/* Super booster dans la carte du Booster PK : série de 5 jours et bouton d'ouverture. */
+/* Série de boosters dans la carte du Booster PK : 5 boosters d'affilée, puis le 6ᵉ à 300 PK. */
 .pkm-sk-sup { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; border: 1px solid rgba(255, 214, 10, 0.35); background: linear-gradient(135deg, rgba(255, 214, 10, 0.14), rgba(255, 122, 217, 0.1)); }
 .pkm-sk-sup-row { display: flex; align-items: center; gap: 10px; }
 .pkm-sk-sup-ico { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #FFD60A; }
@@ -75,6 +84,11 @@
 .pkm-sk-dots { display: flex; gap: 6px; }
 .pkm-sk-dot { flex: 1; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); }
 .pkm-sk-dot-on { background: #FFD60A; }
-.pkm-sk-sup-btn { height: 46px; border: 0; border-radius: 14px; background: #FFD60A; color: #0B1120; font: 800 15px/1 'Sora', sans-serif; box-shadow: 0 4px 0 #B38F00; cursor: pointer; }
-.pkm-sk-sup-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #B38F00; }
+.pkm-sk-dots { align-items: center; }
+.pkm-sk-dot-big { flex: 1.6; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font: 800 11px/1 'Sora', sans-serif; font-style: normal; color: rgba(255, 255, 255, 0.55); border: 1px dashed rgba(255, 214, 10, 0.55); background: rgba(255, 214, 10, 0.08); }
+.pkm-sk-dot-next { background: #FFD60A; color: #0B1120; border-style: solid; animation: pkmSkNext 1.4s ease-in-out infinite; }
+@keyframes pkmSkNext { 50% { box-shadow: 0 0 14px rgba(255, 214, 10, 0.8); } }
+@media (prefers-reduced-motion: reduce) { .pkm-sk-dot-next { animation: none; } }
+.pkm-sk-sup-n { flex: none; font: 800 14px/1 'Sora', sans-serif; color: #FFD60A; }
+.pkm-sk-sup-rule { margin: 0; font-size: 11.5px; line-height: 1.35; color: #9AA8C3; }
 .pkm-sk-acc { color: #FFD60A; }

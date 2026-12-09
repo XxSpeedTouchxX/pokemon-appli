@@ -50,16 +50,12 @@
       : { key: 'pa', cur: 'pa', ico: 'img/brand/pa.svg', title: 'PA du jour', sub: (typeof paNextText === 'function' && paNextText(s)) || 'Récupérés aujourd’hui', state: 'done', cta: 'Fait', off: true,
         aria: 'PA du jour déjà récupérés', go: () => {} });
     const bw = gmWait(g.boosterAt, gmBoosterMs(self)), xp = ptsXpPk(self), x2 = v => ptsNum(v * (xp ? 2 : 1));
-    row({ key: 'booster', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Booster PK', sub: bw ? 'Prêt dans ' + gmLeft(bw) : x2(GM_BOOSTER) + ' PK à récupérer' + (xp ? ' · 2XP' : ''), state: bw ? 'wait' : 'ready', cta: bw ? 'Voir' : 'Ouvrir',
+    row({ key: 'booster', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Booster PK', sub: bw ? 'Prêt dans ' + gmLeft(bw) : x2(gmRun(s) >= 5 ? GM_BOOSTER_BIG : GM_BOOSTER) + ' PK à récupérer' + (gmRun(s) >= 5 ? ' · 6ᵉ d’affilée' : '') + (xp ? ' · 2XP' : ''), state: bw ? 'wait' : 'ready', cta: bw ? 'Voir' : 'Ouvrir',
       aria: 'Booster PK : ' + (bw ? 'prêt dans ' + gmLeft(bw) : 'prêt, ' + GM_BOOSTER + ' PK'), go: () => self.ptsGames('Booster PK') });
-    if ((s.superN | 0) > 0) row({ key: 'super', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Super booster', sub: x2(300) + ' PK à récupérer' + (xp ? ' · 2XP' : ''), state: 'ready', cta: 'Ouvrir',
-      aria: 'Super booster : 300 PK à récupérer', go: () => self.ptsGames('Booster PK') });
-    if (!P.coinH) row({ key: 'coin', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Plus ou moins cher ?', sub: 'Dès le grade ' + self.perkGrade('coinH'), state: 'lock', cta: 'Voir',
-      aria: 'Plus ou moins cher : au grade ' + self.perkGrade('coinH'), go: () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.coinH) })) });
-    else { const cw = gmWait(g.coinAt, gmCoinMs(self)); row({ key: 'coin', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Plus ou moins cher ?', sub: cw ? 'Prêt dans ' + gmLeft(cw) : 'Jusqu’à ' + x2(50) + ' PK selon tes réponses' + (xp ? ' · 2XP' : ''), state: cw ? 'wait' : 'ready', cta: cw ? 'Voir' : 'Jouer',
-      aria: 'Plus ou moins cher : ' + (cw ? 'prêt dans ' + gmLeft(cw) : 'prêt'), go: () => self.ptsGames('Plus ou moins cher ?') }); }
-    { const mw = gmWait(g.memoAt, gmBoosterMs(self)); row({ key: 'memo', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Mémo des cartes', sub: mw ? 'Prêt dans ' + gmLeft(mw) : 'Jusqu’à ' + x2(60) + ' PK selon tes coups' + (xp ? ' · 2XP' : ''), state: mw ? 'wait' : 'ready', cta: mw ? 'Voir' : 'Jouer',
-      aria: 'Mémo des cartes : ' + (mw ? 'prêt dans ' + gmLeft(mw) : 'prêt'), go: () => self.ptsGames('Mémo des cartes') }); }
+    if (!P.coinH) row({ key: 'coin', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Cartes éclair', sub: 'Dès le grade ' + self.perkGrade('coinH'), state: 'lock', cta: 'Voir',
+      aria: 'Cartes éclair : au grade ' + self.perkGrade('coinH'), go: () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.coinH) })) });
+    else { const cw = gmWait(g.coinAt, gmCoinMs(self)); row({ key: 'coin', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Cartes éclair', sub: cw ? 'Prêt dans ' + gmLeft(cw) : 'Jusqu’à ' + x2(150) + ' PK sans erreur' + (xp ? ' · 2XP' : ''), state: cw ? 'wait' : 'ready', cta: cw ? 'Voir' : 'Jouer',
+      aria: 'Cartes éclair : ' + (cw ? 'prêt dans ' + gmLeft(cw) : 'prêt'), go: () => self.ptsGames('Cartes éclair') }); }
     if (typeof self.sfLocked === 'function') {
       if (self.sfLocked()) row({ key: 'safari', cur: 'pk', ico: 'img/brand/pk.svg', title: 'Safari éclair', sub: 'Dès le grade ' + (self.perkGrade('safariH') || 'Collectionneur'), state: 'lock', cta: 'Voir',
         aria: 'Safari éclair : au grade ' + (self.perkGrade('safariH') || 'Collectionneur'), go: () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.safariH) })) });
@@ -79,15 +75,13 @@
     let n = (typeof paPending === 'function' && paPending(s)) ? 1 : 0;
     if (!gmWait(g.boosterAt, gmBoosterMs(this))) n++;
     if (P.coinH && !gmWait(g.coinAt, gmCoinMs(this))) n++;
-    if (!gmWait(g.memoAt, gmBoosterMs(this))) n++;
-    if ((s.superN | 0) > 0) n++;
     if (typeof this.sfLocked === 'function' && !this.sfLocked() && !this.sfWaitMs()) n++;
     return n;
   };
   // Prochain jeu qui sera prêt (pour rafraîchir la pastille de l'accueil à ce moment-là, une seule fois).
   const ptsNextReady = (self, s) => {
     const g = s.games || {}, P = self.perks();
-    const ws = [gmWait(g.boosterAt, gmBoosterMs(self)), gmWait(g.memoAt, gmBoosterMs(self)), P.coinH ? gmWait(g.coinAt, gmCoinMs(self)) : 0,
+    const ws = [gmWait(g.boosterAt, gmBoosterMs(self)), P.coinH ? gmWait(g.coinAt, gmCoinMs(self)) : 0,
       typeof self.sfLocked === 'function' && !self.sfLocked() ? self.sfWaitMs() : 0].filter(w => w > 0);
     return ws.length ? Math.min.apply(null, ws) : 0;
   };
@@ -107,10 +101,9 @@
         title: 'Mes PK', ico: 'img/brand/pk.svg', what: 'Les PK sont la monnaie de Dropicards. Tu les gagnes gratuitement en jouant dans l’onglet Jeux : ils ne s’achètent pas et n’ont aucune valeur en euros.',
         earn: [
           step('img/brand/pk.svg', 'Booster PK', 'Un booster offert toutes les ' + P.boosterH + ' h à ton grade : toujours le même gain.', x2(GM_BOOSTER) + ' PK' + xpT, () => self.ptsGames('Booster PK'), 'Jouer'),
-          step('img/brand/pk.svg', 'Super booster', 'Récupère tes PA 5 jours d’affilée : un super booster t’attend dans l’onglet Jeux.', x2(300) + ' PK' + xpT, () => self.ptsGames('Booster PK'), 'Voir'),
-          P.coinH ? step('img/brand/pk.svg', 'Plus ou moins cher ?', 'Une partie toutes les ' + P.coinH + ' h : 5 duels de cartes, 10 PK par bonne réponse.', 'Jusqu’à ' + x2(50) + ' PK' + xpT, () => self.ptsGames('Plus ou moins cher ?'), 'Jouer')
-            : step('img/brand/pk.svg', 'Plus ou moins cher ?', 'Se débloque au grade ' + self.perkGrade('coinH') + '.', 'Jusqu’à 50 PK', () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.coinH) })), 'Voir'),
-          step('img/brand/pk.svg', 'Mémo des cartes', 'Une partie toutes les ' + P.boosterH + ' h : retrouve les 6 paires en un minimum de coups.', 'Jusqu’à ' + x2(60) + ' PK' + xpT, () => self.ptsGames('Mémo des cartes'), 'Jouer'),
+          step('img/brand/pk.svg', '6ᵉ booster d’affilée', 'Ouvre 5 boosters d’affilée : le 6ᵉ rapporte 300 PK. La série ne s’arrête que si tu ne te connectes pas pendant plus de 24 h.', x2(300) + ' PK' + xpT, () => self.ptsGames('Booster PK'), 'Voir'),
+          P.coinH ? step('img/brand/pk.svg', 'Cartes éclair', 'Une partie toutes les ' + P.coinH + ' h : retrouve les 6 paires, 3 chances. 150 PK sans erreur, 50 PK avec 1 ou 2 erreurs.', 'Jusqu’à ' + x2(150) + ' PK' + xpT, () => self.ptsGames('Cartes éclair'), 'Jouer')
+            : step('img/brand/pk.svg', 'Cartes éclair', 'Se débloque au grade ' + self.perkGrade('coinH') + '.', 'Jusqu’à 150 PK', () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.coinH) })), 'Voir'),
           P.safariH ? step('img/brand/pk.svg', 'Safari éclair', 'Une partie toutes les ' + P.safariH + ' h : touche les Pokémon du type demandé, sans jamais perdre de PK.', 'Jusqu’à ' + x2(72) + ' PK' + xpT, () => self.ptsGames('Safari éclair'), 'Jouer')
             : step('img/brand/pk.svg', 'Safari éclair', 'Se débloque au grade ' + self.perkGrade('safariH') + '.', 'Jusqu’à 72 PK', () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.safariH) })), 'Voir'),
           step('img/brand/pk.svg', 'Bienvenue', 'Offerts une fois, à ton arrivée.', '+' + PK_WELCOME + ' PK'),

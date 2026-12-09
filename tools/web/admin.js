@@ -139,7 +139,7 @@
       ['+500 PK', () => this.setState({ pk: pk + 500, admBal: undefined })],
       ['Tout débloquer', () => { this.setState({ pkOwn: HOME_BUDDIES.map(([k]) => k), toast: 'Tous les compagnons sont débloqués' }); this.flash(); }],
       ['Tout reverrouiller', () => { this.setState({ pkOwn: [], buddy: 25, toast: 'Compagnons reverrouillés (Pikachu remis)' }); this.flash(); }],
-      ['Rejouer les jeux (booster, duel, mémo)', () => { this.setState({ games: Object.assign({}, s.games || {}, { boosterAt: '', coinAt: '', memoAt: '', bPhase: 'idle', cPhase: '' }), toast: 'Booster, « Plus ou moins cher ? » et Mémo de nouveau disponibles' }); this.flash(); }],
+      ['Rejouer les jeux (booster, Cartes éclair)', () => { this.setState({ games: Object.assign({}, s.games || {}, { boosterAt: '', coinAt: '', bPhase: 'idle', cPhase: '' }), toast: 'Booster et Cartes éclair de nouveau disponibles' }); this.flash(); }],
       // +10 000 PA d'un coup (2026-11-01, porteur ; +500 avant) pour débloquer le Pokédex sans attendre.
       ['+10 000 PA (Pokédex)', () => { this.setState({ pa: (Number(s.pa) || 0) + 10000, toast: '+10 000 PA' }); this.flash(); }],
       // PA à volonté (2026-11-01, porteur) : chaque appui sur le solde de PA ouvre « Récupérer mes PA », sans attendre 24 h.

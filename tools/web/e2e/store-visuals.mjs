@@ -32,7 +32,7 @@ const phone = (p, i) => p.none ? '' : `<div class="ph${p.tilt ? ' tilt' : ''}" s
   <div class="scr" data-i="${i}">${status}<div class="app${p.photo ? ' photo' : ''}" style="background-image:url(${p.src})"></div><i class="di"></i></div></div>`;
 const head = (p, i) => `<div class="hd${p.small ? ' sm' : ''}" style="left:${i * W}px">${p.t ? '<h1>' + p.t + '</h1>' : ''}${p.s ? '<p>' + p.s + '</p>' : ''}${p.bullets ? '<ul>' + p.bullets.map(x => '<li>' + x + '</li>').join('') + '</ul>' : ''}</div>`;
 const chip = (p, i) => p.chipX ? `<div class="chip" style="left:${i * W + 238}px;top:${H - 268}px"><span class="ok">${p.chip[0]}</span><span><b>${p.chip[1]}</b><small>${p.chip[2]}</small></span></div>` : '';
-const games = (p, i) => p.games ? ['Booster PK', 'Plus ou moins cher ?', 'Safari éclair'].map((g, k) => `<div class="tag t${k}" style="left:${i * W + [10, 140, 18][k]}px;top:${[470, 640, 790][k]}px"><span>${g}</span></div>`).join('') : '';
+const games = (p, i) => p.games ? ['Booster PK', 'Cartes éclair', 'Safari éclair'].map((g, k) => `<div class="tag t${k}" style="left:${i * W + [10, 140, 18][k]}px;top:${[470, 640, 790][k]}px"><span>${g}</span></div>`).join('') : '';
 // Éléments qui passent d'une photo à l'autre (bords 1|2, 2|3, 4|5, 5|6, 6|7).
 const deco = `
   <img class="gem" src="${img('brand/pk.svg')}" style="left:${4 * W + 8}px;top:236px;width:64px;transform:rotate(-14deg)">

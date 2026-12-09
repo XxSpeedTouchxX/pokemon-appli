@@ -20,8 +20,8 @@ const PAID = Array.from({ length: 151 }, (_, i) => i + 1).filter(n => [1, 4, 7, 
 
 // 1. Recrue (premier lancement)
 await go('start=market'); await seed({ tuto: 'done', onb: 0 }); await go('start=market');
-const coin = await text('section[aria-label="Plus ou moins cher ?"]');
-ok('Recrue : « Plus ou moins cher ? » fermé (« ' + coin.slice(-110) + ' »)', /Dès le grade Chasseur/.test(coin) && /se débloque au grade Chasseur/.test(coin));
+const coin = await text('section[aria-label="Cartes éclair"]');
+ok('Recrue : Cartes éclair fermé (« ' + coin.slice(-110) + ' »)', /Dès le grade Chasseur/.test(coin) && /se débloque au grade Chasseur/.test(coin));
 ok('Recrue : un booster toutes les 24 h', /1 offert toutes les 24 h/.test(await text('section[aria-label="Booster PK"]')));
 await page.screenshot({ path: shot('grades-recrue-jeux.png'), fullPage: true });
 const toShop = async () => { await go('start=market'); await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(700); };
@@ -59,7 +59,7 @@ ok('Recrue : 5 scans par jour, épuisés', /Tes 5 scans du jour sont utilisés\.
 // 2. Collectionneur : 7 500 PK gagnés et 30 compagnons (4 offerts + 26 débloqués ; conditions du 2026-11-07)
 await seed({ pkEarned: 7500, pk: 2500, pkOwn: PAID.slice(0, 26), scanN: 0 });
 await go('start=market');
-ok('Collectionneur : booster et pièce toutes les 12 h', /1 offert toutes les 12 h/.test(await text('section[aria-label="Booster PK"]')) && /1 partie toutes les 12 h/.test(await text('section[aria-label="Plus ou moins cher ?"]')));
+ok('Collectionneur : booster et pièce toutes les 12 h', /1 offert toutes les 12 h/.test(await text('section[aria-label="Booster PK"]')) && /1 partie toutes les 12 h/.test(await text('section[aria-label="Cartes éclair"]')));
 await toShop();
 ok('Collectionneur : item rare ouvert, ETB toujours verrouillée', !/Déverrouillé/.test(await text('section[aria-label="Item rare au choix"]')) && /Déverrouillé au grade Maître Pokémon/.test(await text('section[aria-label="ETB 30 ans"]')));
 ok('emblème Collectionneur dans l’en-tête', (await page.locator('header img[src="img/grades/grade-3.svg"]').count()) > 0);

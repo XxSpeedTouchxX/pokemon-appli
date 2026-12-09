@@ -132,12 +132,10 @@
     const from = document.querySelector('.pkm-pa-claim-btn'), to = document.querySelector('header .pkm-pa-bar') || document.querySelector('.pkm-pa-bar');
     const old = Number(s.pa) || 0, total = old + n.gain;
     // Boîte mystère offerte au 7e jour d'affilée (puis tous les 7 jours) : rangée avec les boîtes offertes du PK shop.
-    // Super booster (050, skill.js) : un au 5ᵉ, 10ᵉ, 15ᵉ… jour d'affilée ; avec le serveur, skill_state fait foi ensuite.
-    const sup = n.run > 0 && n.run % 5 === 0;
-    this.setState({ superN: (Number(s.superN) || 0) + (sup ? 1 : 0), pa: total, paDay: paToday(), paAt: paNow(), paStreak: n.streak, paRun: n.run, myFree: (Number(s.myFree) || 0) + (n.gift ? 1 : 0), paClaim: false, paCount: paStill() || !from || !to ? null : old,
+    this.setState({ pa: total, paDay: paToday(), paAt: paNow(), paStreak: n.streak, paRun: n.run, myFree: (Number(s.myFree) || 0) + (n.gift ? 1 : 0), paClaim: false, paCount: paStill() || !from || !to ? null : old,
       toast: null });
     this.saveNow();
-    const end = () => { paFlyOn = false; this.setState({ paCount: null, paGain: n.gain, toast: '+' + n.gain + ' PA · ' + (n.run > 1 ? n.run + ' jours d’affilée' : 'premier jour') + (n.gift ? ' · une boîte mystère offerte ! Ouvre-la au PK shop' : '') + (sup ? ' · un super booster de 300 PK t’attend dans Jeux !' : '') }); this.flash(); setTimeout(() => { if (this.st().paGain) this.setState({ paGain: 0 }); }, 2200); };
+    const end = () => { paFlyOn = false; this.setState({ paCount: null, paGain: n.gain, toast: '+' + n.gain + ' PA · ' + (n.run > 1 ? n.run + ' jours d’affilée' : 'premier jour') + (n.gift ? ' · une boîte mystère offerte ! Ouvre-la au PK shop' : '') }); this.flash(); setTimeout(() => { if (this.st().paGain) this.setState({ paGain: 0 }); }, 2200); };
     if (paStill() || !from || !to) { end(); return; }
     paFlyOn = true;
     const drops = Math.min(14, Math.max(8, Math.round(n.gain / 2)));

@@ -187,7 +187,7 @@
       'Accès à toutes les séries Pokémon et à leurs extensions',
       pfN(g.scans) + ' scans disponibles par jour',
       '« Booster PK » toutes les ' + g.boosterH + ' h'
-    ].concat(g.coinH ? ['« Plus ou moins cher ? » toutes les ' + g.coinH + ' h'] : [],
+    ].concat(g.coinH ? ['Cartes éclair toutes les ' + g.coinH + ' h'] : [],
       // Safari éclair dès Collectionneur (2026-11-13, porteur) : 24 h, 12 h, 6 h, 4 h.
       g.safariH ? ['« Safari éclair » toutes les ' + g.safariH + ' h'] : [],
       [i >= 4 ? 'Ticket Or + achat « ETB » au PK shop' : i >= 2 ? 'Ticket Argent + achat « item rare » au PK shop' : 'Ticket Bronze + achat de « booster » au PK shop'],

@@ -160,7 +160,7 @@
       open: () => this.ptsOpen('pk'), close: () => this.ptsClose(), sheet: s.points === 'pk',
       balance: pkNum(s.pk),
       rules: [
-        ['Jeux', 'Booster PK, « Plus ou moins cher ? », Mémo des cartes et Safari éclair, dans l’onglet Jeux'],
+        ['Jeux', 'Booster PK, Cartes éclair et Safari éclair, dans l’onglet Jeux'],
         ['+' + PK_WELCOME, 'de bienvenue, offerts une fois']
       ].map(([n, t]) => ({ n: n, text: t })), // « +300 en partageant l’app » retiré le 2026-11-14 (porteur)
       shop: shop,

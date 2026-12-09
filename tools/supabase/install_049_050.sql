@@ -177,29 +177,29 @@ notify pgrst, 'reload schema';
 -- 050_jeux_sans_hasard.sql — Jeux à PK sans hasard (2026-12-09, porteur : refus d'Apple pour « jeux de hasard » ;
 -- « on remplace tous les jeux de hasard », « partout »). À installer après 049 (un seul fichier : install_049_050.sql).
 -- Rejouable (Studio › SQL Editor › Run).
---   1. Booster PK : toujours 100 PK (doublés pendant un 2XP PK), même délai selon le grade. Plus aucun tirage.
---   2. Super booster : 300 PK (doublés pendant un 2XP PK), gagné au 5ᵉ, 10ᵉ, 15ᵉ… jour d'affilée de PA du jour
---      récupérés (même série que la boîte offerte de 019). Gardé jusqu'à son ouverture (open_super_booster).
---   3. Pile ou face retiré : flip_coin refuse. À sa place, « Plus ou moins cher ? » (même place, même grade, même
---      délai, journal « coin » pour garder délais, notifications et compteurs) : 5 questions, +10 PK par bonne réponse
---      (0 à 50 PK, doublés pendant un 2XP PK). Le serveur n'a pas les cotes : il donne la graine des questions, le
---      téléphone les pose et envoie le nombre de bonnes réponses ; le serveur plafonne à 5, refuse une partie de moins
---      de 5 s ou de plus de 10 min, une seule fin par partie (défaut à confirmer).
---   4. « Mémo des cartes » : 12 cartes, 6 paires, ouvert à tous les grades, une partie au rythme du Booster PK.
---      Le serveur tire la place des paires et recompte les coups envoyés : 6 à 8 coups 60 PK, 9 à 11 coups 40 PK,
---      12 coups et plus 20 PK, partie pas finie 0 PK (doublés pendant un 2XP PK).
+--   1. Booster PK : 100 PK par ouverture (doublés pendant un 2XP PK), même délai selon le grade. Plus aucun tirage.
+--   2. Série de boosters (2026-12-09, porteur) : après 5 boosters ouverts d'affilée, le 6ᵉ rapporte 300 PK (600 pendant
+--      un 2XP PK), puis la série repart à zéro. Le délai et le grade ne comptent pas : seule une absence de plus de 24 h
+--      (aucune connexion à Dropicards, c'est-à-dire aucun envoi du temps passé de 025 ni aucune ouverture de booster)
+--      remet la série à zéro. (Le super booster lié aux PA du jour, prévu le même jour, est retiré.)
+--   3. Pile ou face retiré : flip_coin refuse. « Cartes éclair » prend toute sa place (2026-12-09, porteur) : même
+--      grade (dès Chasseur), même délai (coin_h), journal « coin » (délais, notifications, compteurs). 12 cartes,
+--      6 paires, montrées quelques secondes face visible puis retournées ; 3 chances : à la 3ᵉ erreur la partie
+--      s'arrête, 0 PK ; 6 paires sans erreur 150 PK ; avec 1 ou 2 erreurs 50 PK (doublés pendant un 2XP PK). Le serveur
+--      tire la place des paires et recompte les coups envoyés. « Plus ou moins cher ? » est retiré (idée gardée).
+--   4. (Le « Mémo des cartes » au rythme du Booster PK, prévu le même jour, est devenu Cartes éclair.)
 --   5. Safari éclair : on ne perd plus jamais de PK. Facile +2 / −1 (inchangé), Normal +3 / −1, Difficile +4 / −1
 --      (vitesse inchangée : ×1, ×2, ×3) ; le total de la partie ne descend jamais sous 0 et rien n'est retiré du solde.
 --      Gain maximal : 36, 54 et 72 PK (Difficile : 144 avant).
---   6. Notifications : « Plus ou moins cher ? prêt » à la place de « Pièce prête » (push_due de 049, textes seuls).
--- Le hasard ne décide plus d'aucun gain. Il reste seulement l'ordre des questions, la place des cartes du mémo et les
+--   6. Notifications : « Cartes éclair prêt » à la place de « Pièce prête » (push_due de 049, textes seuls).
+-- Le hasard ne décide plus d'aucun gain. Il reste seulement la place des cartes de Cartes éclair (montrées avant) et les
 -- Pokémon du Safari, qui ne changent rien au gain possible. Le coffre mystère (019, 023) est inchangé : chances
 -- affichées dans l'app (règle 3.1.1 d'Apple).
 
 do $$ begin
-  if to_regprocedure('public.open_gift_box(uuid)') is null or to_regprocedure('public.safari_start(uuid,integer)') is null
+  if to_regprocedure('public.open_gift_box(uuid)') is null or to_regclass('public.app_time') is null or to_regprocedure('public.safari_start(uuid,integer)') is null
      or to_regprocedure('public._safari_free(uuid)') is null or to_regprocedure('public._want_text(uuid, text, text)') is null then
-    raise exception 'Installe d''abord 019, 026, 027, 044 et 049 (install_049_050.sql contient 049)';
+    raise exception 'Installe d''abord 019, 025, 026, 027, 044 et 049 (install_049_050.sql contient 049)';
   end if;
 end $$;
 
@@ -208,10 +208,44 @@ alter table public.ledger drop constraint if exists ledger_kind_check;
 alter table public.ledger add constraint ledger_kind_check check (kind in ('welcome', 'reprise', 'share', 'pa_day', 'booster', 'coin',
   'unlock', 'shop', 'admin', 'purchase', 'avatar', 'boost', 'mystery', 'scan_bonus', 'safari', 'super_booster', 'memo'));
 
--- 1. Booster PK : 100 PK fixes.
+-- 1. Booster PK : 100 PK, le 6ᵉ d'affilée 300 PK.
+-- Série de boosters : n = boosters ouverts dans la série en cours (0 à 5) ; seen_at = dernière connexion connue.
+create table if not exists public.booster_runs (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  n int not null default 0 check (n between 0 and 5),
+  seen_at timestamptz not null default now()
+);
+alter table public.booster_runs enable row level security;
+drop policy if exists booster_runs_own on public.booster_runs;
+create policy booster_runs_own on public.booster_runs for select to authenticated using (user_id = auth.uid());
+revoke insert, update, delete on public.booster_runs from public, anon, authenticated;
+grant select on public.booster_runs to authenticated;
+
+-- Une connexion (envoi du temps passé, 025) : la série est remise à zéro si la précédente date de plus de 24 h.
+create or replace function public._booster_seen() returns trigger
+language plpgsql volatile security definer set search_path = '' as $$
+begin
+  insert into public.booster_runs as b (user_id, n, seen_at) values (new.user_id, 0, now())
+  on conflict (user_id) do update
+    set n = case when b.seen_at < now() - interval '24 hours' then 0 else b.n end, seen_at = now();
+  return null;
+end; $$;
+revoke all on function public._booster_seen() from public, anon, authenticated;
+drop trigger if exists app_time_booster_seen on public.app_time;
+create trigger app_time_booster_seen after insert or update on public.app_time for each row execute function public._booster_seen();
+
+-- Boosters de la série en cours, vus maintenant (0 si plus de 24 h sans connexion).
+create or replace function public._booster_run(uid uuid) returns int
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select case when b.seen_at < now() - interval '24 hours' then 0 else b.n end
+    from public.booster_runs b where b.user_id = uid), 0);
+$$;
+revoke all on function public._booster_run(uuid) from public, anon, authenticated;
+
 create or replace function public.open_booster(req uuid) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare uid uuid := public._game_begin(); gr public.game_grades%rowtype; last timestamptz; won int := 100; m int; r jsonb;
+declare uid uuid := public._game_begin(); gr public.game_grades%rowtype; last timestamptz; won int; m int; r jsonb;
+  had int; jack boolean;
 begin
   r := public._game_replay(uid, req); if r is not null then return r; end if;
   select * into gr from public.game_grades where i = public._game_grade(uid);
@@ -219,32 +253,28 @@ begin
   if not public._game_free(uid) and last is not null and last + make_interval(hours => gr.booster_h) > now() then
     raise exception 'Booster pas encore prêt' using errcode = 'P0001';
   end if;
+  had := public._booster_run(uid);
+  jack := had >= 5;
+  won := case when jack then 300 else 100 end;
+  insert into public.booster_runs as b (user_id, n, seen_at) values (uid, case when jack then 0 else had + 1 end, now())
+  on conflict (user_id) do update set n = case when jack then 0 else had + 1 end, seen_at = now();
   m := case when public._pk_boost_on(uid) then 2 else 1 end;
-  return public._game_move(uid, 'booster', won * m, 0, case when m = 2 then '2XP PK' end, req)
-    || jsonb_build_object('won', won * m, 'base', won, 'boost', m = 2, 'next', now() + make_interval(hours => gr.booster_h));
+  return public._game_move(uid, 'booster', won * m, 0,
+      case when jack then '6ᵉ booster d''affilée' else 'Série ' || (had + 1) || '/5' end || case when m = 2 then ' · 2XP PK' else '' end, req)
+    || jsonb_build_object('won', won * m, 'base', won, 'boost', m = 2, 'jackpot', jack, 'run', case when jack then 0 else had + 1 end,
+      'next', now() + make_interval(hours => gr.booster_h));
 end; $$;
 revoke all on function public.open_booster(uuid) from public, anon;
 grant execute on function public.open_booster(uuid) to authenticated;
-comment on function public.open_booster(uuid) is '050 : Booster PK à 100 PK fixes';
+comment on function public.open_booster(uuid) is '050 : Booster PK à 100 PK, 300 PK au 6ᵉ d''affilée';
 
--- 2. Super boosters gagnés (un par série de 5 jours), ouverts quand le joueur veut.
-create table if not exists public.super_boosters (
-  user_id uuid primary key references auth.users (id) on delete cascade,
-  boxes int not null default 0 check (boxes >= 0),
-  earned int not null default 0,
-  updated_at timestamptz not null default now()
-);
-alter table public.super_boosters enable row level security;
-drop policy if exists super_boosters_own on public.super_boosters;
-create policy super_boosters_own on public.super_boosters for select to authenticated using (user_id = auth.uid());
-revoke insert, update, delete on public.super_boosters from public, anon, authenticated;
-grant select on public.super_boosters to authenticated;
-
--- PA du jour (remplace 019) : en plus, un super booster au 5ᵉ, 10ᵉ, 15ᵉ… jour d'affilée.
+-- 2. Super booster lié aux PA du jour : retiré (2026-12-09, porteur). PA du jour comme dans 019 (boîte offerte gardée).
+drop function if exists public.open_super_booster(uuid);
+drop table if exists public.super_boosters;
 create or replace function public.claim_daily_pa(req uuid) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare uid uuid := public._game_begin(); w public.wallets%rowtype; today date := public._game_today(); s int; run int; gain int; r jsonb;
-  prem boolean; xp boolean; gift boolean; sup boolean;
+  prem boolean; xp boolean; gift boolean;
 begin
   r := public._game_replay(uid, req); if r is not null then return r; end if;
   select * into w from public.wallets where user_id = uid;
@@ -253,7 +283,6 @@ begin
     when w.pa_day = today - 2 then greatest(1, least(w.pa_streak, 3)) else 1 end;
   run := case when w.pa_day = today - 1 then greatest(w.pa_run, 1) + 1 else 1 end;
   gift := run % 7 = 0;
-  sup := run % 5 = 0;
   prem := public._premium_on(uid);
   xp := public._pa_boost_on(uid);
   gain := (array[20, 30, 40, 50, 60, 70, 80])[s] * case when prem or xp then 2 else 1 end;
@@ -262,97 +291,29 @@ begin
     insert into public.mystery_gifts (user_id, boxes) values (uid, 1)
     on conflict (user_id) do update set boxes = public.mystery_gifts.boxes + 1, updated_at = now();
   end if;
-  if sup then
-    insert into public.super_boosters (user_id, boxes, earned) values (uid, 1, 1)
-    on conflict (user_id) do update set boxes = public.super_boosters.boxes + 1, earned = public.super_boosters.earned + 1, updated_at = now();
-  end if;
   return public._game_move(uid, 'pa_day', 0, gain, 'J' || s || case when prem then ' · Premium ×2' when xp then ' · 2XP PA' else '' end
-      || case when gift then ' · boîte offerte' else '' end || case when sup then ' · super booster' else '' end, req)
-    || jsonb_build_object('gain', gain, 'streak', s, 'run', run, 'gift', gift, 'super', sup, 'premium', prem, 'xp_pa', xp);
+      || case when gift then ' · boîte offerte' else '' end, req)
+    || jsonb_build_object('gain', gain, 'streak', s, 'run', run, 'gift', gift, 'premium', prem, 'xp_pa', xp);
 end; $$;
 revoke all on function public.claim_daily_pa(uuid) from public, anon;
 grant execute on function public.claim_daily_pa(uuid) to authenticated;
-comment on function public.claim_daily_pa(uuid) is '050 : super booster tous les 5 jours d''affilée';
-
--- Ouvrir un super booster : 300 PK fixes.
-create or replace function public.open_super_booster(req uuid) returns jsonb
-language plpgsql volatile security definer set search_path = '' as $$
-declare uid uuid := public._game_begin(); n int; m int; won int := 300; r jsonb;
-begin
-  r := public._game_replay(uid, req); if r is not null then return r; end if;
-  update public.super_boosters sb set boxes = boxes - 1, updated_at = now() where sb.user_id = uid and sb.boxes > 0 returning boxes into n;
-  if n is null then raise exception 'Pas de super booster à ouvrir : récupère tes PA 5 jours d''affilée' using errcode = 'P0001'; end if;
-  m := case when public._pk_boost_on(uid) then 2 else 1 end;
-  return public._game_move(uid, 'super_booster', won * m, 0, 'Super booster' || case when m = 2 then ' · 2XP PK' else '' end, req)
-    || jsonb_build_object('won', won * m, 'base', won, 'boost', m = 2, 'left', n);
-end; $$;
-revoke all on function public.open_super_booster(uuid) from public, anon;
-grant execute on function public.open_super_booster(uuid) to authenticated;
+comment on function public.claim_daily_pa(uuid) is '050 : comme 019';
 
 -- 3. Pile ou face retiré.
 create or replace function public.flip_coin(req uuid) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 begin
-  raise exception 'Pile ou face est retiré : joue à « Plus ou moins cher ? »' using errcode = 'P0001';
+  raise exception 'Pile ou face est retiré : joue à Cartes éclair' using errcode = 'P0001';
 end; $$;
 revoke all on function public.flip_coin(uuid) from public, anon;
 grant execute on function public.flip_coin(uuid) to authenticated;
 
--- « Plus ou moins cher ? »
-create table if not exists public.quiz_rounds (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users (id) on delete cascade,
-  req uuid not null,
-  seed int not null,
-  started_at timestamptz not null default now(),
-  finished_at timestamptz,
-  good int, won int,
-  unique (user_id, req)
-);
-alter table public.quiz_rounds enable row level security;
-revoke all on public.quiz_rounds from public, anon, authenticated;
+-- « Plus ou moins cher ? » : retiré (2026-12-09, porteur ; idée gardée pour plus tard).
+drop function if exists public.quiz_start(uuid);
+drop function if exists public.quiz_finish(uuid, int, uuid);
+drop table if exists public.quiz_rounds;
 
-create or replace function public.quiz_start(req uuid) returns jsonb
-language plpgsql volatile security definer set search_path = '' as $$
-declare uid uuid := public._game_begin(); gr public.game_grades%rowtype; last timestamptz; old public.quiz_rounds%rowtype; rid uuid; sd int;
-begin
-  select * into old from public.quiz_rounds q where q.user_id = uid and q.req = quiz_start.req;
-  if found then return jsonb_build_object('round', old.id, 'seed', old.seed, 'n', 5, 'server_now', now()); end if;
-  select * into gr from public.game_grades where i = public._game_grade(uid);
-  if coalesce(gr.coin_h, 0) = 0 then raise exception '« Plus ou moins cher ? » s’ouvre au grade Chasseur' using errcode = 'P0001'; end if;
-  select max(at) into last from public.ledger where user_id = uid and kind = 'coin';
-  if not public._game_free(uid) and last is not null and last + make_interval(hours => gr.coin_h) > now() then
-    raise exception 'Plus ou moins cher pas encore prêt' using errcode = 'P0001';
-  end if;
-  sd := 1 + floor(public._game_rand() * 2000000000)::int;
-  delete from public.quiz_rounds q where q.user_id = uid and q.finished_at is null;
-  insert into public.quiz_rounds (user_id, req, seed) values (uid, quiz_start.req, sd) returning id into rid;
-  return jsonb_build_object('round', rid, 'seed', sd, 'n', 5, 'server_now', now());
-end; $$;
-revoke all on function public.quiz_start(uuid) from public, anon;
-grant execute on function public.quiz_start(uuid) to authenticated;
-
-create or replace function public.quiz_finish(round uuid, good int, req uuid) returns jsonb
-language plpgsql volatile security definer set search_path = '' as $$
-declare uid uuid := public._game_begin(); r jsonb; q public.quiz_rounds%rowtype; g int; w int; m int; gr public.game_grades%rowtype;
-begin
-  r := public._game_replay(uid, req); if r is not null then return r; end if;
-  select * into q from public.quiz_rounds x where x.id = round and x.user_id = uid for update;
-  if not found or q.finished_at is not null then raise exception 'Partie introuvable ou déjà finie' using errcode = 'P0001'; end if;
-  if now() < q.started_at + interval '5 seconds' then raise exception 'Partie pas encore finie' using errcode = 'P0001'; end if;
-  if now() > q.started_at + interval '10 minutes' then raise exception 'Partie expirée : relance-la' using errcode = 'P0001'; end if;
-  g := least(5, greatest(0, coalesce(good, 0)));
-  m := case when g > 0 and public._pk_boost_on(uid) then 2 else 1 end;
-  w := 10 * g * m;
-  update public.quiz_rounds x set finished_at = now(), good = g, won = w where x.id = q.id;
-  select * into gr from public.game_grades where i = public._game_grade(uid);
-  return public._game_move(uid, 'coin', w, 0, 'Plus ou moins cher ' || g || '/5' || case when m = 2 then ' · 2XP PK' else '' end, req)
-    || jsonb_build_object('won', w, 'base', w / m, 'boost', m = 2, 'good', g, 'next', now() + make_interval(hours => greatest(gr.coin_h, 4)));
-end; $$;
-revoke all on function public.quiz_finish(uuid, int, uuid) from public, anon;
-grant execute on function public.quiz_finish(uuid, int, uuid) to authenticated;
-
--- 4. « Mémo des cartes ».
+-- 4. « Cartes éclair » (tables et fonctions memo_*), à la place de pile ou face.
 create table if not exists public.memo_rounds (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -373,9 +334,10 @@ begin
   select * into old from public.memo_rounds x where x.user_id = uid and x.req = memo_start.req;
   if found then return jsonb_build_object('round', old.id, 'layout', to_jsonb(old.layout), 'server_now', now()); end if;
   select * into gr from public.game_grades where i = public._game_grade(uid);
-  select max(at) into last from public.ledger where user_id = uid and kind = 'memo';
-  if not public._game_free(uid) and last is not null and last + make_interval(hours => gr.booster_h) > now() then
-    raise exception 'Mémo pas encore prêt' using errcode = 'P0001';
+  if coalesce(gr.coin_h, 0) = 0 then raise exception 'Cartes éclair s’ouvre au grade Chasseur' using errcode = 'P0001'; end if;
+  select max(at) into last from public.ledger where user_id = uid and kind = 'coin';
+  if not public._game_free(uid) and last is not null and last + make_interval(hours => gr.coin_h) > now() then
+    raise exception 'Cartes éclair pas encore prêt' using errcode = 'P0001';
   end if;
   select array_agg(p order by k) into lay from (select g % 6 as p, public._game_rand() as k from generate_series(0, 11) g) t;
   delete from public.memo_rounds x where x.user_id = uid and x.finished_at is null;
@@ -385,42 +347,45 @@ end; $$;
 revoke all on function public.memo_start(uuid) from public, anon;
 grant execute on function public.memo_start(uuid) to authenticated;
 
--- Gain selon les coups (une paire de cartes retournées = un coup).
-create or replace function public._memo_gain(moves int) returns int
+-- Gain selon les erreurs : 0 → 150 PK, 1 ou 2 → 50 PK, 3 (partie arrêtée) → 0.
+drop function if exists public._memo_gain(int);
+create or replace function public._memo_gain(errs int) returns int
 language sql immutable set search_path = '' as $$
-  select case when moves <= 8 then 60 when moves <= 11 then 40 else 20 end;
+  select case when errs <= 0 then 150 when errs <= 2 then 50 else 0 end;
 $$;
 revoke all on function public._memo_gain(int) from public, anon, authenticated;
 
 create or replace function public.memo_finish(round uuid, flips int[], req uuid) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare uid uuid := public._game_begin(); r jsonb; x public.memo_rounds%rowtype; done boolean[] := array_fill(false, array[12]);
-  n int; k int; a int; b int; mv int := 0; found_n int := 0; w int := 0; m int; gr public.game_grades%rowtype;
+  n int; k int; a int; b int; mv int := 0; er int := 0; found_n int := 0; w int := 0; m int; gr public.game_grades%rowtype;
 begin
   r := public._game_replay(uid, req); if r is not null then return r; end if;
   select * into x from public.memo_rounds t where t.id = round and t.user_id = uid for update;
   if not found or x.finished_at is not null then raise exception 'Partie introuvable ou déjà finie' using errcode = 'P0001'; end if;
-  if now() < x.started_at + interval '6 seconds' then raise exception 'Partie pas encore finie' using errcode = 'P0001'; end if;
+  if now() < x.started_at + interval '8 seconds' then raise exception 'Partie pas encore finie' using errcode = 'P0001'; end if;
   if now() > x.started_at + interval '10 minutes' then raise exception 'Partie expirée : relance-la' using errcode = 'P0001'; end if;
   n := coalesce(array_length(flips, 1), 0);
   if n > 120 then raise exception 'Trop de coups' using errcode = 'P0001'; end if;
   k := 1;
-  while k + 1 <= n loop
+  while k + 1 <= n and er < 3 and found_n < 6 loop
     a := flips[k]; b := flips[k + 1];
     if a is null or b is null or a not between 0 and 11 or b not between 0 and 11 or a = b or done[a + 1] or done[b + 1] then
       raise exception 'Coup impossible' using errcode = 'P0001';
     end if;
     mv := mv + 1;
-    if x.layout[a + 1] = x.layout[b + 1] then done[a + 1] := true; done[b + 1] := true; found_n := found_n + 1; end if;
+    if x.layout[a + 1] = x.layout[b + 1] then done[a + 1] := true; done[b + 1] := true; found_n := found_n + 1; else er := er + 1; end if;
     k := k + 2;
   end loop;
-  if found_n = 6 then w := public._memo_gain(mv); end if;
+  if found_n = 6 and er < 3 then w := public._memo_gain(er); end if;
   m := case when w > 0 and public._pk_boost_on(uid) then 2 else 1 end;
   w := w * m;
   update public.memo_rounds t set finished_at = now(), moves = mv, won = w where t.id = x.id;
   select * into gr from public.game_grades where i = public._game_grade(uid);
-  return public._game_move(uid, 'memo', w, 0, 'Mémo ' || found_n || '/6 en ' || mv || ' coups' || case when m = 2 then ' · 2XP PK' else '' end, req)
-    || jsonb_build_object('won', w, 'base', w / m, 'boost', m = 2, 'moves', mv, 'pairs', found_n, 'next', now() + make_interval(hours => gr.booster_h));
+  return public._game_move(uid, 'coin', w, 0, 'Cartes éclair ' || found_n || '/6, ' || er || ' erreur' || case when er > 1 then 's' else '' end
+      || case when m = 2 then ' · 2XP PK' else '' end, req)
+    || jsonb_build_object('won', w, 'base', w / m, 'boost', m = 2, 'moves', mv, 'errors', er, 'pairs', found_n, 'over', er >= 3,
+      'next', now() + make_interval(hours => greatest(gr.coin_h, 4)));
 end; $$;
 revoke all on function public.memo_finish(uuid, int[], uuid) from public, anon;
 grant execute on function public.memo_finish(uuid, int[], uuid) to authenticated;
@@ -434,11 +399,9 @@ begin
   free := public._game_free(uid);
   select * into gr from public.game_grades where i = public._game_grade(uid);
   return jsonb_build_object(
-    'super_boosters', coalesce((select boxes from public.super_boosters where user_id = uid), 0),
-    'memo_last', case when not free then (select max(at) from public.ledger where user_id = uid and kind = 'memo') end,
-    'memo_h', gr.booster_h,
-    'quiz_last', case when not free then (select max(at) from public.ledger where user_id = uid and kind = 'coin') end,
-    'quiz_h', gr.coin_h,
+    'booster_run', public._booster_run(uid),
+    'memo_last', case when not free then (select max(at) from public.ledger where user_id = uid and kind = 'coin') end,
+    'memo_h', gr.coin_h,
     'run', coalesce((select pa_run from public.wallets where user_id = uid), 0),
     'pa_day', (select pa_day from public.wallets where user_id = uid),
     'today', public._game_today());
@@ -481,7 +444,7 @@ revoke all on function public.safari_finish(uuid, int[], uuid) from public, anon
 grant execute on function public.safari_finish(uuid, int[], uuid) to authenticated;
 comment on function public.safari_finish(uuid, int[], uuid) is '050 : Safari sans perte';
 
--- 6. Notifications (remplace 049, textes seuls) : « Plus ou moins cher ? » à la place de la pièce.
+-- 6. Notifications (remplace 049, textes seuls) : « Cartes éclair » à la place de la pièce.
 create or replace function public.push_due(now_at timestamptz default now(), max_rows int default 2000)
 returns table (sub_id bigint, endpoint text, p256dh text, auth text, user_id uuid, kind text, title text, body text, url text)
 language plpgsql security definer set search_path = '' as $$
@@ -558,10 +521,10 @@ begin
     left join lateral (select x.card_name from public.showcase x where x.card_id = a.card_id and x.card_name is not null order by x.updated_at desc limit 1) sc on true
   )
   select s.id, s.endpoint, s.p256dh, s.auth, i.user_id, i.kind,
-    case i.kind when 'want' then 'Une carte que tu cherches est dispo !' when 'booster' then 'Booster PK prêt' when 'coin' then 'Plus ou moins cher ? prêt' when 'safari' then 'Safari éclair prêt'
+    case i.kind when 'want' then 'Une carte que tu cherches est dispo !' when 'booster' then 'Booster PK prêt' when 'coin' then 'Cartes éclair prêt' when 'safari' then 'Safari éclair prêt'
       when 'pa' then 'PA dispo aujourd’hui' when 'away3' then 'Tes jeux t’attendent' else 'Ça fait une semaine !' end,
     case i.kind when 'want' then i.wtxt
-      when 'booster' then 'Ton Booster PK gratuit peut être ouvert' when 'coin' then 'Tu peux rejouer à « Plus ou moins cher ? » pour gagner des PK'
+      when 'booster' then 'Ton Booster PK gratuit peut être ouvert' when 'coin' then 'Tu peux rejouer à Cartes éclair pour gagner des PK'
       when 'safari' then 'Tu peux rejouer au Safari éclair' when 'pa' then 'Tes points d’Aura t’attendent'
       when 'away3' then 'Booster PK, jeux et PA du jour sont prêts. Reviens les récupérer !'
       else 'Ta collection a peut-être pris de la valeur. Viens voir sur Dropicards.' end,

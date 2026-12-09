@@ -307,8 +307,8 @@ for (const role of ['user', 'admin']) {
       // La pièce, fermée au grade Recrue, ouvre la même fenêtre.
       await p4.evaluate(() => localStorage.setItem('pkm-grade-force', '1')); await p4.reload({ waitUntil: 'load' }); await p4.waitForTimeout(1200);
       await p4.evaluate(() => window.__pkm.setState({ gradeUp: null }));
-      await p4.locator('section[aria-label="Plus ou moins cher ?"] button.pkm-gm-go').click(); await p4.waitForTimeout(400);
-      res4.push('pièce:' + ((await lw.count()) === 1 && /Plus ou moins cher/.test(await lw.innerText()) && /Chasseur/.test(await lw.innerText())));
+      await p4.locator('section[aria-label="Cartes éclair"] button.pkm-gm-go').click(); await p4.waitForTimeout(400);
+      res4.push('pièce:' + ((await lw.count()) === 1 && /Cartes éclair/.test(await lw.innerText()) && /Chasseur/.test(await lw.innerText())));
       await lw.locator('button:has-text("Compris")').click(); await p4.waitForTimeout(400);
     }
   }

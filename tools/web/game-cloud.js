@@ -51,7 +51,7 @@
       this.setState(patch);
       if (this.admGradeSync) this.admGradeSync(false, g.grade | 0); // grade du mode Admin suivi par le serveur (045)
       if (this.shopSync) this.shopSync(); // état du PK shop (018 ; sans 018 installé, rien ne change)
-      if (this.skSync) this.skSync(true); // super boosters et Mémo (050, skill.js)
+      if (this.skSync) this.skSync(true); // série de boosters et Cartes éclair (050, skill.js)
       return g;
     }, e => { gcSyncing = null; if (e && e.code !== 'network') console.warn('Dropicards : état du jeu indisponible', e.message); return null; });
     return gcSyncing;
@@ -101,18 +101,19 @@
       this.setState({ games: Object.assign({}, g, { bPhase: 'shake' }) });
       Cloud.rpc('open_booster', { req: Cloud.reqId() }).then(r => {
         // 2XP PK (016) : r.base est le gain du tirage, r.won le gain crédité (doublé pendant un 2XP).
-        // Gain fixe (050) : 100 PK, 200 pendant un 2XP PK ; le chiffre du serveur fait foi.
-        const i = 0, mul = r.boost ? 2 : 1, win = r.won || GM_BOOSTER * mul, at = new Date().toISOString();
+        // Gain fixe (050) : 100 PK, 300 PK au 6ᵉ booster d'affilée, doublés pendant un 2XP PK ; le serveur fait foi.
+        const i = 0, mul = r.boost ? 2 : 1, jack = !!r.jackpot, win = r.won || (jack ? GM_BOOSTER_BIG : GM_BOOSTER) * mul, at = new Date().toISOString();
         if (this.xpCheck) this.xpCheck(r.boost); // badge « 2XP » toujours d'accord avec le serveur (xppk.js)
         const t = this.st(), gg = t.games || {};
         const hist = [{ at: at, game: 'booster', pk: win }].concat(gg.hist || []).slice(0, 20);
         const credit = () => {
           const now = this.st(), from = Number(now.pk) || 0;
-          this.setState({ pkEarned: r.pk_earned, toast: '+' + win.toLocaleString('fr-FR') + ' PK gagnés' + (mul > 1 ? ' (2XP PK)' : '') });
+          this.setState({ pkEarned: r.pk_earned, toast: (jack ? '6ᵉ booster d’affilée ! ' : '') + '+' + win.toLocaleString('fr-FR') + ' PK gagnés' + (mul > 1 ? ' (2XP PK)' : '') });
+          if (jack) gmParty(win);
           // Gemmes qui volent jusqu'au solde, comme les PA du jour (pa.js, pkFlyGain, 2026-11-13) ; solde final du serveur.
           this.pkFlyGain('section[aria-label="Booster PK"] .pkm-gm-reveal', win, from, gcPk(now, r.pk), null, true);
         };
-        this.setState({ games: Object.assign({}, gg, { boosterAt: at, bWin: i, bMul: mul, bWon: win, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
+        this.setState({ bRun: typeof r.run === 'number' ? r.run : (jack ? 0 : gmRun(t) + 1), bSeen: Date.now(), games: Object.assign({}, gg, { boosterAt: at, bWin: i, bMul: mul, bWon: win, bJack: jack, bPhase: gmStill() ? 'reveal' : 'shake', hist: hist }) });
         if (gmStill()) { credit(); return; }
         this.sfxBooster(3);
         gmLater(() => this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'tear' }) }), 700);
@@ -121,7 +122,7 @@
     };
   })(gcProto.gmOpenBooster);
 
-  // Pile ou face : retiré le 2026-12-09 (refus d'Apple) ; « Plus ou moins cher ? » prend sa place (skill.js).
+  // Pile ou face : retiré le 2026-12-09 (refus d'Apple) ; Cartes éclair prend sa place (skill.js).
 
   // Partage de l'app : +300 PK une fois.
   gcProto.pkShare = (function (base) {
