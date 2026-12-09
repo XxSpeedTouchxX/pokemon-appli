@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T02:06:21Z",
+ "updated": "2026-12-09T19:23:36Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,13 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon Sleep : Évènement \"Fêtes 2026 : Fragments de Rêve doublés\" + nouveaux Pokémon !",
+   "url": "https://www.pokebip.com/news/7684/pokemon-sleep-evenement-fetes-2026-fragments-de-reve-doubles-nouveaux-pokemon",
+   "date": "2026-12-09T08:18:36Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Nouveau trailer pour Pokémon: Wild Card !",
    "url": "https://www.pokebip.com/news/7683/nouveau-trailer-pour-pokemon-wild-card",
@@ -120,13 +127,6 @@
    "title": "Pokémon Pocket : Mise à jour du pass premium !",
    "url": "https://www.pokebip.com/news/7669/pokemon-pocket-mise-a-jour-du-pass-premium",
    "date": "2026-12-01T08:26:03Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Nouveaux évènements sur Pokémon Café ReMix !",
-   "url": "https://www.pokebip.com/news/7668/nouveaux-evenements-sur-pokemon-cafe-remix",
-   "date": "2026-12-01T08:21:21Z",
    "source": "Pokébip",
    "tcg": false
   },
