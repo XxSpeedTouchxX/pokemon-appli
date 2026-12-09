@@ -10,7 +10,7 @@
 
 - **Demande** (porteur) : Booster PK à 100 PK (200 en 2XP), 6ᵉ booster d'affilée à 300 PK, série coupée seulement après plus de 24 h sans connexion ; « Plus ou moins cher ? » supprimé (idée gardée) ; Mémo renommé « Cartes éclair », cartes agrandies, 3 chances (0 PK à la 3ᵉ erreur), 150 PK sans erreur, 50 PK avec 1 ou 2 erreurs, mêmes réglages que pile ou face.
 - **Fait** : serveur `050` refait (`booster_runs`, connexion notée par le temps passé de 025, `open_booster`, Cartes éclair sur le journal « coin » et `coin_h`, quiz supprimé, super booster des PA retiré ; 42 tests) ; app (`games.js`, `skill.js`, textes, règles, notifications) ; cache v367.
-- **Défauts à confirmer** : 6ᵉ booster à 600 PK en 2XP PK ; (cartes montrées 5 s au départ : **validé par le porteur**, même jour) ; « connexion » = app ouverte (envoi du temps passé chaque minute).
+- **Validé par le porteur** : 6ᵉ booster à 600 PK en 2XP PK ; (cartes montrées 5 s au départ : **validé par le porteur**, même jour) ; « connexion » = app ouverte (envoi du temps passé chaque minute).
 - **À faire par le porteur** : `install_049_050.sql` dans Studio, puis `000_verifier.sql`.
 
 ## 2026-12-04 (suite 3) — Courbe de la valeur lue au doigt, vitrine au premier écran
