@@ -237,4 +237,36 @@
     };
     app.addEventListener('touchend', end, { passive: true });
     app.addEventListener('touchcancel', end, { passive: true });
+    // Page d'un grade : glisser à gauche = grade suivant, à droite = grade précédent, n'importe où sur la page.
+    let gg = null;
+    const ggIx = () => { const s = inst.st(); return s.screen === 'grade' ? Math.max(0, Number(s.gradeIx) || 0) : -1; };
+    app.addEventListener('touchstart', e => {
+      const t = e.touches[0], box = app.getBoundingClientRect();
+      if (e.touches.length !== 1 || ggIx() < 0 || t.clientX - box.left <= 24 || inst.st().zoom || inst.st().sheet) { gg = null; return; }
+      gg = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0, on: false, w: box.width, n: (inst.tiers ? inst.tiers().length : 6) };
+    }, { passive: true });
+    app.addEventListener('touchmove', e => {
+      if (!gg) return;
+      const t = e.touches[0], dx = t.clientX - gg.x, dy = t.clientY - gg.y;
+      if (!gg.on && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { gg = null; return; }
+      if (!gg.on && Math.abs(dx) > 10) gg.on = true;
+      if (!gg.on) return;
+      const i = ggIx(), edge = (dx > 0 && i <= 0) || (dx < 0 && i >= gg.n - 1);
+      gg.dx = dx;
+      const m = navMain();
+      // Le contenu suit un peu le doigt (moins aux extrémités : pas de grade de ce côté).
+      if (m && !navStill()) { m.style.transition = 'none'; m.style.transform = 'translateX(' + Math.round(dx * (edge ? 0.15 : 0.4)) + 'px)'; }
+    }, { passive: true });
+    const ggEnd = () => {
+      if (!gg) return;
+      const i = ggIx(), dx = gg.dx, fast = Math.abs(dx) > 40 && Date.now() - gg.t < 300, on = gg.on, w = gg.w, n = gg.n;
+      gg = null;
+      const m = navMain();
+      if (m) { m.style.transition = 'transform 0.25s cubic-bezier(0.32, 0.72, 0, 1)'; m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 260); }
+      if (!on || i < 0 || !(Math.abs(dx) > w / 5 || fast)) return;
+      if (dx < 0 && i < n - 1) { if (m) { m.style.transition = ''; m.style.transform = ''; } inst.navSlide('fwd', { gradeIx: i + 1 }); }
+      else if (dx > 0 && i > 0) { if (m) { m.style.transition = ''; m.style.transform = ''; } inst.navSlide('back', { gradeIx: i - 1 }); }
+    };
+    app.addEventListener('touchend', ggEnd, { passive: true });
+    app.addEventListener('touchcancel', ggEnd, { passive: true });
   };

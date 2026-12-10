@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-10 (suite 3) — Changer de grade en glissant le doigt
+
+- **Demande** (porteur) : sur la page d'un grade, glisser à gauche ou à droite pour passer au grade suivant ou précédent, depuis le haut de la page, sans descendre jusqu'aux boutons.
+- **Fait** : geste reconnu sur toute la page (sauf la bande de 24 px du bord gauche, gardée pour le retour) ; le contenu suit un peu le doigt, il faut glisser d'un cinquième de l'écran (ou un geste rapide) ; rien avant Recrue ni après Grand maître Pokémon ; un geste vertical fait défiler normalement (`nav.js`, test `t-gradeswipe.mjs`) ; cache v376.
+
 ## 2026-12-10 (suite 2) — Cartes éclair : sans prix, cartes plus grandes, cœurs retirés
 
 - **Demande** (porteur) : aucun prix pendant Cartes éclair, 12 cartes un peu plus grandes, cœurs retirés au fur et à mesure des erreurs.
