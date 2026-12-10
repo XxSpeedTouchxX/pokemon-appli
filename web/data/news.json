@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T06:26:13Z",
+ "updated": "2026-12-10T21:18:15Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,27 @@
   }
  ],
  "items": [
+  {
+   "title": "Distributions d'Yveltal shiny sur Légendes Pokémon : Z-A et de meubles sur Pokémon Pokopia !",
+   "url": "https://www.pokebip.com/news/7637/distributions-dyveltal-shiny-sur-legendes-pokemon-z-a-et-de-meubles-sur-pokemon-pokopia",
+   "date": "2026-12-10T19:49:02Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Pokopia : Nouvelle distribution !",
+   "url": "https://www.pokebip.com/news/7686/pokemon-pokopia-nouvelle-distribution",
+   "date": "2026-12-10T19:48:16Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Légendes Pokémon Z-A : Saison Y des combats classés !",
+   "url": "https://www.pokebip.com/news/7685/legendes-pokemon-z-a-saison-y-des-combats-classes",
+   "date": "2026-12-10T19:32:33Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Pokémon Sleep : Évènement \"Fêtes 2026 : Fragments de Rêve doublés\" + nouveaux Pokémon !",
    "url": "https://www.pokebip.com/news/7684/pokemon-sleep-evenement-fetes-2026-fragments-de-reve-doubles-nouveaux-pokemon",
@@ -117,20 +138,6 @@
    "tcg": false
   },
   {
-   "title": "Pokémon Pocket : Saison de matchs classés C1 !",
-   "url": "https://www.pokebip.com/news/7670/pokemon-pocket-saison-de-matchs-classes-c1",
-   "date": "2026-12-01T08:29:07Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Pocket : Mise à jour du pass premium !",
-   "url": "https://www.pokebip.com/news/7669/pokemon-pocket-mise-a-jour-du-pass-premium",
-   "date": "2026-12-01T08:26:03Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
    "title": "Pokémon JCC : L’extension Poings Fluides se dévoile",
    "url": "https://www.margxt.fr/pokemon-jcc-lextension-poings-fluides-se-devoile/",
    "date": "2026-11-28T10:27:32Z",
@@ -155,13 +162,6 @@
    "title": "Journée Communauté classique de janvier : retour d'Arcko !",
    "url": "https://www.pokebip.com/news/7650/journee-communaute-classique-de-janvier-retour-darcko",
    "date": "2026-11-20T16:27:00Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Distributions d'Yveltal shiny sur Légendes Pokémon : Z-A et de meubles sur Pokémon Pokopia !",
-   "url": "https://www.pokebip.com/news/7637/distributions-dyveltal-shiny-sur-legendes-pokemon-z-a-et-de-meubles-sur-pokemon-pokopia",
-   "date": "2026-11-12T20:29:47Z",
    "source": "Pokébip",
    "tcg": false
   },
