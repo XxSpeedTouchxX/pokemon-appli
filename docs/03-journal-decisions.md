@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-10 — Coche verte sur les jours de booster validés
+
+- **Demande** (porteur) : une petite coche verte en haut à droite de chaque bulle J1, J2… quand la journée de booster est validée.
+- **Fait** : pastille verte cochée sur les cases faites (`skill.css`), test `t-skill` (28) ; cache v372.
+
 ## 2026-12-09 (suite 5) — Vitrine réservée au DropiPass et au grade Dresseur Pokémon
 
 - **Demande** (porteur) : ligne « Ta vitrine débloquée » dans le DropiPass, entre l'historique des prix et le calendrier JCC, avec le logo de la vitrine et « Pour pouvoir échanger ou vendre tes cartes avec d'autres dresseurs de l'app » ; vitrine bloquée sans DropiPass ni grade Dresseur Pokémon, sans même voir les boutons à cocher.

@@ -108,3 +108,8 @@
 .pkm-mm-g50 { color: #C8E650 !important; }
 .pkm-mm-g0 { color: #FF5A5A !important; }
 .pkm-mm-grid.pkm-mm-preview { grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 250px; align-self: center; }
+/* Jour de booster validé (2026-12-10, porteur : « une petite coche verte en haut à droite de chaque bulle J1, J2… ») :
+   pastille verte cochée posée sur le coin haut droit de chaque case faite. */
+.pkm-sk-dots { padding-top: 6px; }
+.pkm-sk-dots .pkm-sk-dot { position: relative; overflow: visible; }
+.pkm-sk-dots .pkm-sk-dot-on::after { content: ''; position: absolute; top: -6px; right: -4px; width: 15px; height: 15px; border-radius: 50%; background: #22B35E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 11px no-repeat; box-shadow: 0 0 0 2px #111A2C; }

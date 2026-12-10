@@ -72,6 +72,7 @@ ok('Booster PK : « Gain : 100 PK à chaque ouverture » seul, puis la règle du
 const gains = [];
 for (let k = 0; k < 5; k++) { if (k) await yesterday(); await openB(); gains.push(await page.evaluate(() => window.__pkm.st().games.hist[0].pk)); }
 ok('5 jours d’affilée : 100 PK chaque jour (' + gains.join(', ') + '), série 5 / 5', gains.join() === '100,100,100,100,100' && await page.evaluate(() => window.__pkm.st().bRun === 5));
+ok('5 jours faits : une coche verte en haut à droite de J1 à J5', (await boost.locator('.pkm-sk-dot').evaluateAll(ds => ds.filter(d => getComputedStyle(d, '::after').backgroundColor === 'rgb(34, 179, 94)').length)) === 5);
 await page.evaluate(() => { const c = window.__pkm; c.setState({ games: Object.assign({}, c.st().games, { boosterAt: '', bPhase: 'idle' }) }); }); await page.waitForTimeout(250);
 ok('Superbooster prêt : booster arc-en-ciel « SUPERBOOSTER », bouton « Ouvrir mon Superbooster »', (await boost.locator('.pkm-gm-super').count()) === 1 && /SUPERBOOSTER/.test(await boost.innerText()) && /Ouvrir mon Superbooster/.test(await boost.innerText()));
 await boost.screenshot({ path: shot('skill-superbooster.png') });
@@ -81,6 +82,7 @@ await openB();
 ok('même jour que le Superbooster : 100 PK, série toujours à 0', (await page.evaluate(() => window.__pkm.st().games.hist[0].pk)) === 100 && await page.evaluate(() => window.__pkm.st().bRun === 0));
 await yesterday(); await openB();
 ok('lendemain : série 1 / 5 j', await page.evaluate(() => window.__pkm.st().bRun === 1) && /1 \/ 5 j/.test(await boost.innerText()));
+ok('1 jour fait : coche verte sur J1 seulement', (await boost.locator('.pkm-sk-dot').evaluateAll(ds => ds.map(d => getComputedStyle(d, '::after').backgroundColor === 'rgb(34, 179, 94)').join())) === 'true,false,false,false,false');
 await openB();
 ok('2ᵉ booster du même jour : série toujours 1 / 5 j', await page.evaluate(() => window.__pkm.st().bRun === 1));
 await boost.screenshot({ path: shot('skill-booster-run.png') });
