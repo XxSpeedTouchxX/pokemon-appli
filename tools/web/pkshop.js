@@ -129,7 +129,8 @@
     binder: 'Avec le DropiPass, ton classeur devient illimité.',
     pg: 'Avec le DropiPass, tu as 60 pré-gradations par mois.',
     cal: 'Avec le DropiPass, tu as tout le calendrier JCC et ses rappels.',
-    hist: 'Avec le DropiPass, tu vois toute l’évolution du prix de chaque carte.'
+    hist: 'Avec le DropiPass, tu vois toute l’évolution du prix de chaque carte.',
+    vit: 'Tu peux aussi l’avoir tout de suite avec le DropiPass, qui débloque ta vitrine.'
   };
   // Achats fermés aux joueurs (store.js, NOBUY_ON) : pas de bouton, mais la même information.
   const SHOP_DP_SOON = {
@@ -138,7 +139,8 @@
     binder: 'Le DropiPass arrive très bientôt. Ton classeur y sera illimité.',
     pg: 'Le DropiPass arrive très bientôt. 60 pré-gradations par mois y seront incluses.',
     cal: 'Le DropiPass arrive très bientôt. Le calendrier JCC y sera inclus.',
-    hist: 'Le DropiPass arrive très bientôt. L’historique du prix y sera inclus.'
+    hist: 'Le DropiPass arrive très bientôt. L’historique du prix y sera inclus.',
+    vit: 'Le DropiPass arrive très bientôt. Ta vitrine y sera débloquée.'
   };
   // Typographie française (2026-12-04, porteur : « des ":" en début de ligne ») : espace insécable avant « : ; ! ? »
   // et à l'intérieur des guillemets, pour qu'un signe ne commence jamais une ligne.
@@ -154,6 +156,7 @@
       : 'Le calendrier JCC est réservé au DropiPass. Tu y retrouves toutes les sorties, de l’Édition 1 aux prochaines extensions, avec les rappels « Préviens-moi ».';
     if (lk.kind === 'hist') return store ? 'L’historique du prix n’est pas encore disponible dans cette version.'
       : 'L’historique du prix est réservé au DropiPass. Tu y vois l’évolution de la cote sur 1 semaine, 1 mois et depuis le début.';
+    if (lk.kind === 'vit') return 'Ta vitrine se débloque au grade « ' + g + ' » ou avec le DropiPass. Tu pourras y mettre tes cartes pour les échanger ou les vendre avec d’autres dresseurs de l’app.';
     if (lk.kind === 'radar') return 'Tu ne peux pas accéder au Radar tant que tu n’as pas atteint le grade « ' + g + ' ».';
     if (lk.kind === 'safari') return 'Tu ne peux pas jouer au Safari éclair tant que tu n’as pas atteint le grade « ' + g + ' ». Il reste ensuite ouvert à tous les grades au-dessus.';
     if (lk.kind === 'coin') return 'Tu ne peux pas jouer à « Cartes éclair » tant que tu n’as pas atteint le grade « ' + g + ' ». Le jeu reste ensuite ouvert à tous les grades au-dessus.';

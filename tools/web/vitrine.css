@@ -333,3 +333,12 @@
 @keyframes pkmHfxBeat { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.22); } 65% { transform: scale(0.95); } }
 .pkm-hfx-still .pkm-hfx-veil, .pkm-hfx-still .pkm-hfx-fly, .pkm-hfx-still .pkm-hfx-heart, .pkm-hfx-still .pkm-hfx-txt { animation: none; }
 .pkm-hfx-still .pkm-hfx-bits { display: none; }
+/* Vitrine verrouillée (2026-12-09, porteur) : sans DropiPass ni grade Dresseur Pokémon, une seule ligne à la place des
+   interrupteurs ; un appui ouvre « Accès verrouillé ». */
+.pkm-vt-lock { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px dashed rgba(255, 214, 10, 0.45); border-radius: 16px; background: rgba(255, 214, 10, 0.06); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pkm-vt-lock-ico { position: relative; flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; }
+.pkm-vt-lock-ico img { width: 34px; height: 34px; opacity: 0.55; filter: grayscale(0.6); }
+.pkm-vt-lock-ico i { position: absolute; right: -3px; bottom: -3px; font-style: normal; font-size: 15px; }
+.pkm-vt-lock-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pkm-vt-lock-t b { font-size: 14px; }
+.pkm-vt-lock-t small { font-size: 12px; line-height: 1.35; opacity: 0.75; }

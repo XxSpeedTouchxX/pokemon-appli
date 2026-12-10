@@ -142,3 +142,4 @@
 .pkm-prem-legal .pkm-prem-cgv { min-height: 40px; padding: 0 8px; font-size: 12.5px; }
 .pkm-prem-restore { align-self: center; min-height: 44px; padding: 0 18px; border: 1px solid rgba(207, 196, 245, 0.55); border-radius: 999px; background: transparent; color: #F3F6FC; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .pkm-prem-restore[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
+.pkm-prem-vit { width: 28px; height: 28px; display: block; }

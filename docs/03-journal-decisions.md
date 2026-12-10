@@ -6,6 +6,13 @@
 
 ---
 
+## 2026-12-09 (suite 5) — Vitrine réservée au DropiPass et au grade Dresseur Pokémon
+
+- **Demande** (porteur) : ligne « Ta vitrine débloquée » dans le DropiPass, entre l'historique des prix et le calendrier JCC, avec le logo de la vitrine et « Pour pouvoir échanger ou vendre tes cartes avec d'autres dresseurs de l'app » ; vitrine bloquée sans DropiPass ni grade Dresseur Pokémon, sans même voir les boutons à cocher.
+- **Fait** : `premium.js` (ligne et logo), `vitrine.js` (`vtLockMin`, ligne verrouillée dans la fiche et dans Ma vitrine, interrupteurs cachés), `pkshop.js` (fenêtre « Accès verrouillé » de la vitrine), `profile.js` (avantage dès Dresseur Pokémon) ; serveur `053_vitrine_verrou.sql` (10 tests) ; test `t-vitlock.mjs` (10) ; cache v371.
+- **Défauts à confirmer** : les cartes déjà en vitrine d'un joueur sans accès restent visibles (rien n'est effacé) ; « Je la cherche », la recherche et les propositions restent ouvertes à tous.
+- **À faire par le porteur** : coller `053_vitrine_verrou.sql` dans Studio, puis `000_verifier.sql` (ligne 053 « oui »).
+
 ## 2026-12-09 (suite 4) — Cartes éclair : 3 vraies secondes de mémorisation
 
 - **Demande** (porteur) : 3 secondes de mémorisation, pas une.

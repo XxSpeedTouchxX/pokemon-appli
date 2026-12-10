@@ -223,7 +223,22 @@
 
   // ——— Actions de la fiche ———
   vtProto.vtSet = function (vit) { this.setState({ vit: vit, vtEver: true }); this.vtSync(); };
+  // Vitrine réservée (2026-12-09, porteur : « tu bloques la Vitrine pour tous ceux qui n'ont pas DropiPass ou alors
+  // atteint le niveau Dresseur Pokémon ; il ne pourra même pas voir l'interface des boutons à cocher ») : grade qui
+  // l'ouvre si celui du joueur ne suffit pas, sinon -1 (DropiPass, grade Dresseur Pokémon ou plus, admin déverrouillé).
+  // Serveur : 053_vitrine_verrou.sql (showcase_set refuse les ajouts).
+  vtProto.vtLockMin = function () {
+    if (this.premOn && this.premOn()) return -1;
+    const i = this.shopGrade ? this.shopGrade() : 5, min = PF_GRADES.findIndex(g => g.vitrine);
+    return min < 0 || i >= min ? -1 : min;
+  };
+  vtProto.vtLockOpen = function () { const min = this.vtLockMin(); if (min >= 0) this.setState({ shopLock: { g: min, kind: 'vit' }, toast: null }); };
+  vtProto.vtLockView = function () {
+    const min = this.vtLockMin();
+    return min < 0 ? { lockShow: false } : { lockShow: true, lockTitle: 'Ta vitrine est verrouillée', lockSub: 'Débloquée au grade ' + PF_GRADES[min].name + ' ou avec le DropiPass, pour échanger ou vendre tes cartes avec d’autres dresseurs de l’app.', lockOpen: () => this.vtLockOpen() };
+  };
   vtProto.vtToggle = function (ref, what) {
+    if (this.vtLockMin() >= 0) { this.vtLockOpen(); return; }
     const s = this.st(), vit = Object.assign({}, s.vit || {}), v = vit[ref] ? Object.assign({}, vit[ref]) : null;
     const full = !v && Object.keys(vit).length >= VT_MAX;
     if (full) { this.setState({ toast: 'Ta vitrine peut montrer 30 cartes au plus : retire une carte avant d’en ajouter une.' }); this.flash(); return; }
@@ -334,6 +349,9 @@
         wantSub: on ? 'Retrouve-la dans Le coin des dresseurs › Ma vitrine, rubrique « Je cherche »' + (n ? ' : ' + n + ' joueur' + (n > 1 ? 's l’ont' : ' l’a') + ' pour trade ou à vendre.' : '. Tu seras prévenu dès qu’un dresseur la propose.')
           : n ? n + ' joueur' + (n > 1 ? 's l’ont' : ' l’a') + ' pour trade ou à vendre' : 'Ajoute-la à ta liste : tu verras qui l’a pour trade ou à vendre.' };
     }
+    // Vitrine verrouillée : ni interrupteurs ni prix, seulement la ligne verrouillée (un appui : « Accès verrouillé »).
+    const lockV = this.vtLockView();
+    if (lockV.lockShow) return Object.assign({ show: false, groups: [], wantShow: false }, lockV);
     const many = groups.length > 1;
     const list = groups.map(g => {
       const ref = vtRef(p.id, g), v = vit[ref], c = this.vtCard(p.id, g.lang, g.cond, g.gr), mine = (st.mine || {})[ref];
@@ -384,16 +402,17 @@
         open: () => this.pcOpen({ id: x.id, pseudo: x.pseudo, grade: x.grade, avatar: x.avatar || null }, 'PL', 0), aria: (x.pseudo || '—') + ' ' + text + '. Voir sa vitrine' };
     });
     const err = s.vtErr === 'old' || m.err === 'old' ? vtOld() : !online ? 'Connecte-toi à ton compte Dropicards pour échanger avec les joueurs de ta ligue.' : m.err === 'net' ? 'Pas de réseau : les échanges possibles s’afficheront dès que tu seras connecté.' : '';
-    return {
+    const lockT = this.vtLockView();
+    return Object.assign({
       show: true, msg: err, hasMsg: !!err,
-      vitCount: Object.keys(vit).length + ' / ' + VT_MAX,
-      mine: mine, hasMine: mine.length > 0, noMine: !mine.length, mineEmpty: 'Ouvre une carte de ton classeur et active « Pour trade » ou « À vendre » : elle apparaît ici et dans ta vitrine.',
+      vitCount: lockT.lockShow ? '🔒' : Object.keys(vit).length + ' / ' + VT_MAX,
+      mine: mine, hasMine: mine.length > 0 && !lockT.lockShow, noMine: !mine.length && !lockT.lockShow, mineEmpty: 'Ouvre une carte de ton classeur et active « Pour trade » ou « À vendre » : elle apparaît ici et dans ta vitrine.',
       wants: wants, hasWants: wants.length > 0, noWants: !wants.length, wantCount: wants.length + ' / ' + WANT_MAX, wantsEmpty: 'Dans la fiche d’une carte que tu n’as pas, touche « ♡ Je la cherche ».',
       matches: matches, hasMatches: matches.length > 0, noMatches: !matches.length && online && s.vtErr !== 'old' && m.err !== 'old',
       matchesEmpty: m.busy ? 'Recherche des échanges possibles…' : 'Pas encore d’échange possible : plus il y a de cartes Pour trade et de « Je cherche », plus il y en aura.',
       refresh: () => this.vtTabLoad(true),
       rules: 'Dropicards n’est pas une plateforme de vente : il montre qui veut échanger ou vendre quoi. Pas de texte libre, pas de paiement dans l’app ; la vente ou l’échange se fait entre joueurs, sous leur responsabilité.'
-    };
+    }, lockT);
   };
 
   // ——— Carte de dresseur : sa vitrine ———
