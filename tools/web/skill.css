@@ -113,3 +113,12 @@
 .pkm-sk-dots { padding-top: 6px; }
 .pkm-sk-dots .pkm-sk-dot { position: relative; overflow: visible; }
 .pkm-sk-dots .pkm-sk-dot-on::after { content: ''; position: absolute; top: -6px; right: -4px; width: 15px; height: 15px; border-radius: 50%; background: #22B35E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.4l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 11px no-repeat; box-shadow: 0 0 0 2px #111A2C; }
+/* Cartes éclair (2026-12-10, porteur) : cartes encore plus grandes (plus de cadre autour de la grille, marges réduites) ;
+   cœur perdu qui éclate puis disparaît, seuls les cœurs restants sont gardés. */
+.pkm-sk-panel:has(.pkm-mm) { padding-left: 4px; padding-right: 4px; }
+.pkm-sk-card.pkm-mm { padding: 2px 0; max-width: 480px; border: 0; background: none; box-shadow: none; }
+.pkm-mm .pkm-mm-grid { gap: 6px; width: min(100%, calc((100dvh - 120px - env(safe-area-inset-top, 0px)) * 0.545)); }
+.pkm-mm-lives { min-width: 0; }
+.pkm-mm-life-lose { display: inline-block; animation: pkmMmLifeLose 0.7s ease-in forwards; }
+@keyframes pkmMmLifeLose { 0% { transform: scale(1); opacity: 1; } 30% { transform: scale(1.6); opacity: 1; color: #FF2D55; } 100% { transform: scale(0) rotate(25deg); opacity: 0; width: 0; margin: 0; } }
+@media (prefers-reduced-motion: reduce) { .pkm-mm-life-lose { animation: none; display: none; } }

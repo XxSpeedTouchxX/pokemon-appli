@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-10 (suite 2) — Cartes éclair : sans prix, cartes plus grandes, cœurs retirés
+
+- **Demande** (porteur) : aucun prix pendant Cartes éclair, 12 cartes un peu plus grandes, cœurs retirés au fur et à mesure des erreurs.
+- **Fait** : prix retirés de l'écran de fin, grille sans cadre (123 px par carte au lieu de 116 sur 390 px de large), cœur perdu qui éclate et disparaît (`skill.js`, `skill.css`) ; `t-skill` (29) ; cache v375.
+
 ## 2026-12-10 (suite) — Vitrine verrouillée pour son propriétaire, Cartes éclair en 2,5 secondes
 
 - **Décision** (porteur) : les cartes déjà en vitrine d'un joueur sans accès restent visibles pour les autres, mais lui ne peut plus accéder à sa vitrine tant qu'il ne l'a pas débloquée (grade Dresseur Pokémon ou DropiPass).

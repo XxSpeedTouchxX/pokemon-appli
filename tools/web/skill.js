@@ -190,7 +190,9 @@
       this.mmBrief();
     });
   };
-  const skHearts = n => Array.from({ length: SK_LIVES }, (_, i) => '<i class="pkm-mm-life' + (i < n ? '' : ' pkm-mm-life-off') + '">♥</i>').join('');
+  // Cœurs retirés au fur et à mesure (2026-12-10, porteur) : seuls les cœurs restants sont affichés ; celui qu'on vient de
+  // perdre éclate puis disparaît (lost = vrai juste après une erreur).
+  const skHearts = (n, lost) => Array.from({ length: n }, () => '<i class="pkm-mm-life">♥</i>').join('') + (lost ? '<i class="pkm-mm-life pkm-mm-life-lose" aria-hidden="true">♥</i>' : '');
   skProto.mmBrief = function () {
     this.skPanel('<div class="pkm-sk-card"><h2 class="pkm-sk-h">Retrouve les 6 paires</h2>'
       + '<p class="pkm-sk-p">6 paires de cartes à trouver : tu as <b>2,5 secondes</b> pour mémoriser les 12 cartes, puis elles se retournent. Retourne-les deux par deux. Tu as <b>3 chances</b> : à la 3ᵉ erreur, la partie s’arrête.</p>'
@@ -204,7 +206,7 @@
     const imgOf = p => skEsc((TCG.item(SK.ids[p]) || {}).img || '') + '" data-id="' + skEsc(SK.ids[p]);
     const cells = SK.lay.map((p, i) => '<button type="button" class="pkm-mm-c pkm-mm-up" data-i="' + i + '" aria-label="Carte ' + (i + 1) + '"><span class="pkm-mm-in"><span class="pkm-mm-back"><img src="img/brand/pk.svg" alt=""></span><span class="pkm-mm-face"><img src="' + imgOf(p) + '" alt="" draggable="false"></span></span></button>').join('');
     this.skPanel('<div class="pkm-sk-card pkm-mm"><div class="pkm-mm-bar"><i></i></div><div class="pkm-mm-grid">' + cells + '</div></div>');
-    const hud = () => this.skHud('<span class="pkm-mm-lives" aria-label="' + (SK_LIVES - SK.errs) + ' chance' + (SK_LIVES - SK.errs > 1 ? 's' : '') + ' restante' + (SK_LIVES - SK.errs > 1 ? 's' : '') + '">' + skHearts(SK_LIVES - SK.errs) + '</span><span class="pkm-mm-pairs">' + SK.done.size / 2 + ' / 6</span>');
+    const hud = lost => this.skHud('<span class="pkm-mm-lives" aria-label="' + (SK_LIVES - SK.errs) + ' chance' + (SK_LIVES - SK.errs > 1 ? 's' : '') + ' restante' + (SK_LIVES - SK.errs > 1 ? 's' : '') + '">' + skHearts(SK_LIVES - SK.errs, lost) + '</span><span class="pkm-mm-pairs">' + SK.done.size / 2 + ' / 6</span>');
     hud();
     const btns = Array.from(SK.el.querySelectorAll('.pkm-mm-c'));
     SK.locked = true;
@@ -237,7 +239,7 @@
         return;
       }
       SK.errs++;
-      hud();
+      hud(true);
       SK.locked = true;
       [a, c].forEach(j => btns[j].classList.add('pkm-mm-ko'));
       if (SK.errs >= SK_LIVES) { skLater(() => this.mmEnd(), 1000); return; } // 3ᵉ erreur : partie terminée
@@ -249,7 +251,8 @@
     this.skHud('');
     const errs = SK.errs, pairs = SK.done.size / 2, ids = SK.ids, mul = typeof this.xpMul === 'function' ? this.xpMul() : 1;
     this.skPanel('<div class="pkm-sk-card"><p class="pkm-sk-p">On compte tes paires…</p></div>');
-    const cards = ids.map(id => { const p = TCG.item(id), v = p ? this.cote(p) : null; return p ? '<div class="pkm-mm-end-c"><img src="' + skEsc(p.img) + '" data-id="' + skEsc(id) + '" alt="' + skEsc(p.name) + '"><span>' + skEsc(v ? this.eur(v) : '') + '</span></div>' : ''; }).join('');
+    // Sans prix (2026-12-10, porteur : « je ne veux pas que tu fasses apparaître les prix quand on joue à Cartes éclair »).
+    const cards = ids.map(id => { const p = TCG.item(id); return p ? '<div class="pkm-mm-end-c"><img src="' + skEsc(p.img) + '" data-id="' + skEsc(id) + '" alt="' + skEsc(p.name) + '"></div>' : ''; }).join('');
     this.skFinish('memo_finish', { round: SK.round, flips: SK.flips }, () => { const w = pairs === 6 ? skMemoGain(errs) : 0; return { errors: errs, pairs: pairs, over: errs >= SK_LIVES, won: w * mul, boost: w > 0 && mul > 1 }; },
       res => {
         const e = res.errors | 0, over = !!res.over || e >= SK_LIVES;

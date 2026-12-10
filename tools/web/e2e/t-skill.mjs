@@ -35,23 +35,25 @@ const play = async (miss, label) => {
   const P = Object.values(pairs);
   const click = async i => page.locator('.pkm-sk .pkm-mm-c').nth(i).evaluate(e => e.click());
   for (let k = 0; k < miss; k++) { await click(P[0][0]); await click(P[1][0]); await page.waitForTimeout(1150); }
-  const lives = await page.locator('.pkm-sk .pkm-mm-life:not(.pkm-mm-life-off)').count();
+  const lives = await page.locator('.pkm-sk .pkm-mm-life:not(.pkm-mm-life-lose)').count();
+  const hearts = await page.locator('.pkm-sk .pkm-mm-life').evaluateAll(es => es.filter(e => getComputedStyle(e).opacity !== '0' && e.getBoundingClientRect().width > 0).length);
   if (miss < 3) for (const [a, b] of P) { await click(a); await click(b); await page.waitForTimeout(120); }
   if (label === 'parfait') await page.screenshot({ path: shot('skill-eclair-play.png') });
   await page.waitForTimeout(1500);
   const end = await page.locator('.pkm-sk').innerText();
   await page.locator('.pkm-sk .pkm-sk-go').click(); await page.waitForTimeout(3800);
-  return { brief, shown, w, stillUp, hidden, pairs: P, lives, end, won: (await pkOf()) - p0 };
+  return { brief, shown, w, stillUp, hidden, pairs: P, lives, heartsShown: hearts, end, won: (await pkOf()) - p0 };
 };
 const g0 = await play(0, 'parfait');
 ok('consigne : 2,5 secondes pour mémoriser, 3 chances, 150 / 50 / 0 PK, aucun hasard', /2,5 secondes/.test(g0.brief) && /3 chances/.test(g0.brief) && /150PKsansaucuneerreur/.test(g0.brief.replace(/\s+/g, '')) && /Aucun hasard dans le gain/.test(g0.brief));
 ok('12 cartes montrées 2,5 s (encore visibles à 2 s, retournées à 3 s)', g0.shown === 12 && g0.stillUp === 12 && g0.hidden === 0);
 ok('6 paires de cartes différentes', g0.pairs.length === 6 && g0.pairs.every(a => a.length === 2));
-ok('cartes agrandies : 3 colonnes (' + Math.round(g0.w) + ' px de large)', g0.w > 110);
+ok('cartes agrandies : 3 colonnes (' + Math.round(g0.w) + ' px de large)', g0.w > 120);
+ok('fin de partie : les cartes sans aucun prix', !/€/.test(g0.end));
 ok('sans erreur : « Parfait ! », 150 PK crédités (' + g0.won + ')', /Parfait/.test(g0.end) && /sans aucune erreur/.test(g0.end) && g0.won === 150);
 ok('délai de la pièce ensuite (coinAt)', /Tu dois attendre/.test(await memo.innerText()) && await page.evaluate(() => !!window.__pkm.st().games.coinAt));
 const g2 = await play(2, 'deux');
-ok('2 erreurs : 1 chance restante, 50 PK (' + g2.won + ')', g2.lives === 1 && /avec 2 erreurs/.test(g2.end) && g2.won === 50);
+ok('2 erreurs : 1 chance restante, un seul cœur affiché, 50 PK (' + g2.won + ')', g2.lives === 1 && g2.heartsShown === 1 && /avec 2 erreurs/.test(g2.end) && g2.won === 50);
 const g1 = await play(1, 'une');
 ok('1 erreur : 50 PK (' + g1.won + ')', g1.won === 50);
 const g3 = await play(3, 'trois');
