@@ -429,7 +429,8 @@
   vtProto.vPcVit = function (s) {
     const c = s.pcVit, sd = s.pcCard && s.pcCard.seed;
     if (!c || !sd || c.id !== sd.id || c.err === 'gone') return { show: false, items: [], wants: [] };
-    const d = c.data || {}, me = !!sd.me, myWants = s.wants || [];
+    const ses = typeof Cloud !== 'undefined' && Cloud.session ? Cloud.session() : null;
+    const d = c.data || {}, me = !!sd.me || !!(d && d.me) || !!(ses && ses.uid && ses.uid === sd.id), myWants = s.wants || [];
     const owned = id => vtGroups(s, id).length > 0;
     const items = (Array.isArray(d.items) ? d.items : []).map(x => {
       const cd = this.vtCard(x.card_id, x.lang, x.cond, x.grade), avail = (x.trade || x.sale) && !x.deal, wanted = !me && myWants.indexOf(x.card_id) >= 0;
@@ -442,6 +443,12 @@
     const hf = Number(d.has_for_me) || 0, wm = Number(d.wants_mine) || 0;
     const match = !me && (hf || wm) ? [hf ? 'Il a ' + hf + ' carte' + (hf > 1 ? 's' : '') + ' que tu cherches' : '', wm ? 'il cherche ' + wm + ' de tes cartes' : ''].filter(Boolean).join(' et ') : '';
     const note = c.busy ? 'Chargement de la vitrine…' : c.err === 'old' ? vtOld() : c.err === 'net' ? 'Pas de réseau : la vitrine s’affichera une fois connecté.' : c.err ? 'La vitrine n’est pas disponible pour le moment.' : '';
+    // Ma propre carte de dresseur sans accès (2026-12-10, porteur : « la personne qui n'a plus les droits ne peut plus
+    // accéder à sa vitrine tant qu'elle ne l'a pas débloquée ») : ses cartes restent visibles chez les autres, mais pas
+    // pour elle ; la ligne verrouillée les remplace.
+    if (me && this.vtLockMin() >= 0) return Object.assign({ show: true, isMe: true, title: 'Ma vitrine', count: '', items: [], hasItems: false, empty: false, emptyText: '',
+      wants: wants, hasWants: wants.length > 0, wantsTitle: 'Je cherche', wantsCount: (Array.isArray(d.wants) ? d.wants.length : 0) + ' carte' + ((Array.isArray(d.wants) ? d.wants.length : 0) > 1 ? 's' : ''),
+      match: '', hasMatch: false, note: '', hasNote: false }, this.vtLockView());
     return { show: true, isMe: me, title: me ? 'Ma vitrine' : 'Sa vitrine', count: items.length ? items.length + ' carte' + (items.length > 1 ? 's' : '') : '',
       items: items, hasItems: items.length > 0, empty: !c.busy && !c.err && !items.length, emptyText: me ? 'Ta vitrine est vide : ouvre une carte de ton classeur et active « Dans ma vitrine ».' : 'Pas encore de carte dans sa vitrine.',
       wants: wants, hasWants: wants.length > 0, wantsTitle: me ? 'Je cherche' : 'Il cherche', wantsCount: (Array.isArray(d.wants) ? d.wants.length : 0) + ' carte' + ((Array.isArray(d.wants) ? d.wants.length : 0) > 1 ? 's' : ''),

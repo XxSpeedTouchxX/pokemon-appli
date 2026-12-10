@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-10 (suite) — Vitrine verrouillée pour son propriétaire, Cartes éclair en 2,5 secondes
+
+- **Décision** (porteur) : les cartes déjà en vitrine d'un joueur sans accès restent visibles pour les autres, mais lui ne peut plus accéder à sa vitrine tant qu'il ne l'a pas débloquée (grade Dresseur Pokémon ou DropiPass).
+- **Fait** : sa carte de dresseur affiche la ligne « Ta vitrine est verrouillée » à la place de ses cartes (`vitrine.js`, `vPcVit`) ; fiche et « Ma vitrine » déjà verrouillées (v371) ; `t-vitlock` (12).
+- **Demande** (porteur) : mémorisation de Cartes éclair en 2,5 secondes au lieu de 3. **Fait** : `SK_SHOW_MS` 2500, barre de 2,5 s, textes partout ; `t-skill` (28), `t-games` (42) ; cache v374.
+
 ## 2026-12-10 — Coche verte sur les jours de booster validés
 
 - **Demande** (porteur) : une petite coche verte en haut à droite de chaque bulle J1, J2… quand la journée de booster est validée.

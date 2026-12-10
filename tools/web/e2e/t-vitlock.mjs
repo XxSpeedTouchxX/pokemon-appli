@@ -42,7 +42,7 @@ const setup = async (S, role) => {
       if (fn === 'trade_adult_confirm') { S.adult = true; return send(200, { ok: true, adult: true }); }
       if (fn === 'trade_card') return send(200, { wanted: 2, offered: 1 });
       if (fn === 'trade_matches') return send(200, [{ id: 'u-ond', pseudo: 'Ondine', avatar: { skin: 's2', hair: 'long', hc: 'roux', bg: 'holo', poke: 25 }, grade: 3, has: 2, wants: 1, has_ids: [S.ids[5]], want_ids: [S.ids[0]] }]);
-      if (fn === 'player_showcase') return send(200, body.target === UID ? { me: true, items: [], wants: [] } : { me: false, has_for_me: 1, wants_mine: 1, wants: [S.ids[0], S.ids[6]], items: [
+      if (fn === 'player_showcase') return send(200, body.target === UID ? { me: true, items: S.myItems || [], wants: [] } : { me: false, has_for_me: 1, wants_mine: 1, wants: [S.ids[0], S.ids[6]], items: [
         { sid: 501, card_id: S.ids[5], lang: 'FR', cond: 'NM', grade: null, trade: true, sale: false, price_cents: null, deal: false },
         { sid: 502, card_id: S.ids[6], lang: 'FR', cond: 'EX', grade: null, trade: false, sale: true, price_cents: 4000, deal: false },
         { sid: 503, card_id: S.ids[7], lang: 'EN', cond: 'NM', grade: null, trade: true, sale: true, price_cents: 1250, deal: true }] });
@@ -99,6 +99,17 @@ await force(3, true); await fiche();
 ok('Collectionneur avec DropiPass : interrupteurs visibles', (await fi.locator('[role="switch"]', { hasText: 'Dans ma vitrine' }).count()) >= 1);
 await force(3, false); await fiche();
 ok('Collectionneur sans DropiPass : verrouillée', (await fi.locator('[role="switch"]').count()) === 0 && (await fi.locator('.pkm-vt-lock').count()) === 1);
+// Ma carte de dresseur : cartes déjà en vitrine cachées pour moi tant que c'est verrouillé.
+S.myItems = [{ sid: 801, card_id: S.ids[0], lang: 'FR', cond: 'NM', grade: null, trade: true, sale: false, price_cents: null, deal: false }];
+const myCard = async () => { await page.evaluate(() => window.__pkm.setState({ fiId: null, pcCard: null, pcVit: null })); await page.waitForTimeout(250);
+  await page.evaluate(uid => window.__pkm.pcOpen({ id: uid, pseudo: 'Sacha', grade: 0, avatar: null }, 'PL', 0), UID); await page.waitForTimeout(1500); };
+await force(1, false); await myCard();
+const pcv = page.locator('section', { hasText: 'Ma vitrine' }).filter({ has: page.locator('.pkm-vt-lock') });
+ok('ma carte de dresseur, verrouillée : mes cartes en vitrine cachées, ligne verrouillée', (await pcv.count()) >= 1 && (await page.locator('.pkm-vt-lock').count()) >= 1 && !/POUR TRADE/.test(N(await page.locator('body').innerText())));
+await page.screenshot({ path: shot('vitrine-verrou-carte.png') });
+await force(4, false); await myCard();
+ok('ma carte de dresseur, Dresseur Pokémon : ma vitrine de nouveau visible', /POUR TRADE/.test(N(await page.locator('body').innerText())) && (await page.locator('.pkm-vt-lock').count()) === 0);
+await page.evaluate(() => window.__pkm.setState({ pcCard: null, pcVit: null })); await page.waitForTimeout(300);
 // Offre DropiPass : « Ta vitrine débloquée » entre l'historique et le calendrier.
 await page.evaluate(() => window.__pkm.setState({ fiId: null })); await page.waitForTimeout(250);
 await force(3, true); await page.evaluate(() => window.__pkm.premOpen()); await page.waitForTimeout(1200);

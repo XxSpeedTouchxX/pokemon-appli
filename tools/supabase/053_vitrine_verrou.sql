@@ -4,8 +4,8 @@
 --   - Ouverte : DropiPass actif (Stripe ou Apple, _premium_on), grade Dresseur Pokémon ou plus (_game_grade >= 3), ou
 --     compte admin actif.
 --   - Fermée : showcase_set refuse d'ajouter ou de garder des cartes (une vitrine vide est toujours acceptée, pour
---     retirer ses cartes). Les cartes déjà en vitrine restent visibles tant que le joueur ne la modifie pas (défaut à
---     confirmer : rien n'est effacé).
+--     retirer ses cartes). Les cartes déjà en vitrine restent visibles tant que le joueur ne la modifie pas (validé par le
+--     porteur le 2026-12-10 : rien n'est effacé ; l'app ne les montre plus à leur propriétaire).
 --   - « Je la cherche », la recherche et les propositions reçues ne changent pas.
 do $$ begin
   if to_regprocedure('public.want_alerts_take()') is null then raise exception 'Installe d''abord 047 (install_043_a_047.sql)'; end if;

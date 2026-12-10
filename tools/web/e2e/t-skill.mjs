@@ -10,11 +10,11 @@ const pkOf = () => page.evaluate(() => Number(window.__pkm.st().pk) || 0);
 await page.goto(E2E + '/?start=market&debug', { waitUntil: 'load' });
 await page.waitForTimeout(3500); // catalogue des cartes chargé
 
-// Cartes éclair (à la place de pile ou face) : 12 cartes montrées 3 s, 6 paires, 3 chances ; 150 PK sans erreur,
+// Cartes éclair (à la place de pile ou face) : 12 cartes montrées 2,5 s, 6 paires, 3 chances ; 150 PK sans erreur,
 // 50 PK avec 1 ou 2 erreurs, 0 PK à la 3ᵉ erreur (partie arrêtée).
 ok('« Plus ou moins cher ? » retiré', (await page.locator('section[aria-label="Plus ou moins cher ?"]').count()) === 0 && !/Plus ou moins cher/.test(await page.locator('#app main').innerText()));
 const memo = page.locator('section[aria-label="Cartes éclair"]');
-{ const mt = (await memo.innerText()).replace(/\s+/g, ' '); ok('Cartes éclair : 3 secondes, 150 / 50 / 0 PK en couleur, aperçu 12 cartes en 4 × 3, délai de la pièce', /6 paires de cartes à trouver, tu as 3 secondes pour mémoriser les cartes/.test(mt) && /150 PK si tu trouves les 6 paires sans la moindre erreur/.test(mt) && /50 PK si tu fais 1 ou 2 erreurs/.test(mt) && /0 PK si tu fais 3 erreurs/.test(mt) && (await memo.locator('.pkm-mm-g150').count()) === 1 && (await memo.locator('.pkm-mm-g0').count()) === 1 && (await memo.locator('.pkm-mm-preview .pkm-mm-c').count()) === 12 && /1 partie toutes les 4 h/.test(mt)); }
+{ const mt = (await memo.innerText()).replace(/\s+/g, ' '); ok('Cartes éclair : 2,5 secondes, 150 / 50 / 0 PK en couleur, aperçu 12 cartes en 4 × 3, délai de la pièce', /6 paires de cartes à trouver, tu as 2,5 secondes pour mémoriser les cartes/.test(mt) && /150 PK si tu trouves les 6 paires sans la moindre erreur/.test(mt) && /50 PK si tu fais 1 ou 2 erreurs/.test(mt) && /0 PK si tu fais 3 erreurs/.test(mt) && (await memo.locator('.pkm-mm-g150').count()) === 1 && (await memo.locator('.pkm-mm-g0').count()) === 1 && (await memo.locator('.pkm-mm-preview .pkm-mm-c').count()) === 12 && /1 partie toutes les 4 h/.test(mt)); }
 const ready = () => page.evaluate(() => { const c = window.__pkm; c.setState({ games: Object.assign({}, c.st().games, { coinAt: '' }) }); });
 // Joue une partie : `miss` erreurs d'abord (deux cartes de paires différentes), puis toutes les paires.
 const play = async (miss, label) => {
@@ -26,9 +26,9 @@ const play = async (miss, label) => {
   const shown = await page.locator('.pkm-sk .pkm-mm-c.pkm-mm-up').count();
   const w = await page.locator('.pkm-sk .pkm-mm-c').first().evaluate(e => e.getBoundingClientRect().width);
   if (label === 'parfait') await page.screenshot({ path: shot('skill-eclair-show.png') });
-  await page.waitForTimeout(2100);
+  await page.waitForTimeout(1700);
   const stillUp = await page.locator('.pkm-sk .pkm-mm-c.pkm-mm-up').count();
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1000);
   const hidden = await page.locator('.pkm-sk .pkm-mm-c.pkm-mm-up').count();
   const srcs = await page.evaluate(() => [...document.querySelectorAll('.pkm-sk .pkm-mm-c .pkm-mm-face img')].map(i => i.getAttribute('data-id')));
   const pairs = {}; srcs.forEach((x, i) => { (pairs[x] = pairs[x] || []).push(i); });
@@ -44,8 +44,8 @@ const play = async (miss, label) => {
   return { brief, shown, w, stillUp, hidden, pairs: P, lives, end, won: (await pkOf()) - p0 };
 };
 const g0 = await play(0, 'parfait');
-ok('consigne : 3 secondes pour mémoriser, 3 chances, 150 / 50 / 0 PK, aucun hasard', /3 secondes/.test(g0.brief) && /3 chances/.test(g0.brief) && /150PKsansaucuneerreur/.test(g0.brief.replace(/\s+/g, '')) && /Aucun hasard dans le gain/.test(g0.brief));
-ok('12 cartes montrées 3 s (encore visibles à 2,4 s, retournées à 3,6 s)', g0.shown === 12 && g0.stillUp === 12 && g0.hidden === 0);
+ok('consigne : 2,5 secondes pour mémoriser, 3 chances, 150 / 50 / 0 PK, aucun hasard', /2,5 secondes/.test(g0.brief) && /3 chances/.test(g0.brief) && /150PKsansaucuneerreur/.test(g0.brief.replace(/\s+/g, '')) && /Aucun hasard dans le gain/.test(g0.brief));
+ok('12 cartes montrées 2,5 s (encore visibles à 2 s, retournées à 3 s)', g0.shown === 12 && g0.stillUp === 12 && g0.hidden === 0);
 ok('6 paires de cartes différentes', g0.pairs.length === 6 && g0.pairs.every(a => a.length === 2));
 ok('cartes agrandies : 3 colonnes (' + Math.round(g0.w) + ' px de large)', g0.w > 110);
 ok('sans erreur : « Parfait ! », 150 PK crédités (' + g0.won + ')', /Parfait/.test(g0.end) && /sans aucune erreur/.test(g0.end) && g0.won === 150);

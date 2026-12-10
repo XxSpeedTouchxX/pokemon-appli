@@ -4,14 +4,14 @@
   //   (2026-12-09, porteur) : au moins 1 booster chaque jour pendant 5 jours, l'ouverture suivante rapporte 300 PK, puis la
   //   série repart ; un jour sans booster la remet à zéro (games.js, gmRun ; serveur : 052_superbooster_jours.sql).
   // - Pile ou face retiré. « Cartes éclair » prend toute sa place (2026-12-09, porteur) : mêmes réglages (dès le grade
-  //   Chasseur, délai de la pièce coinH, games.coinAt, notifications « coin »). 12 cartes, 6 paires, montrées 3 s (dès que les visuels sont chargés) face
+  //   Chasseur, délai de la pièce coinH, games.coinAt, notifications « coin »). 12 cartes, 6 paires, montrées 2,5 s (dès que les visuels sont chargés) face
   //   visible puis retournées ; 3 chances : à la 3ᵉ erreur la partie s'arrête (0 PK) ; 6 paires sans erreur 150 PK, avec
   //   1 ou 2 erreurs 50 PK. Le serveur place les paires et recompte les coups. « Plus ou moins cher ? » est retiré
   //   (idée gardée pour plus tard).
   // - Gains doublés pendant un 2XP PK. Sans serveur (tests automatiques), tout se joue sur l'appareil, avec les mêmes règles.
   // Les parties se jouent dans un calque posé sur l'app (hors de Vue), comme le Safari éclair. Noms en SK_ ou sk.
   const skProto = Component.prototype;
-  const SK_LIVES = 3, SK_SHOW_MS = 3000;
+  const SK_LIVES = 3, SK_SHOW_MS = 2500;
   const skMemoGain = errs => (errs <= 0 ? 150 : errs < SK_LIVES ? 50 : 0);
   const skCloud = () => typeof gcOn === 'function' && gcOn();
   const skEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -193,7 +193,7 @@
   const skHearts = n => Array.from({ length: SK_LIVES }, (_, i) => '<i class="pkm-mm-life' + (i < n ? '' : ' pkm-mm-life-off') + '">♥</i>').join('');
   skProto.mmBrief = function () {
     this.skPanel('<div class="pkm-sk-card"><h2 class="pkm-sk-h">Retrouve les 6 paires</h2>'
-      + '<p class="pkm-sk-p">6 paires de cartes à trouver : tu as <b>3 secondes</b> pour mémoriser les 12 cartes, puis elles se retournent. Retourne-les deux par deux. Tu as <b>3 chances</b> : à la 3ᵉ erreur, la partie s’arrête.</p>'
+      + '<p class="pkm-sk-p">6 paires de cartes à trouver : tu as <b>2,5 secondes</b> pour mémoriser les 12 cartes, puis elles se retournent. Retourne-les deux par deux. Tu as <b>3 chances</b> : à la 3ᵉ erreur, la partie s’arrête.</p>'
       + '<div class="pkm-sk-rules"><div><b class="pkm-mm-g150">150</b>PK sans aucune erreur</div><div><b class="pkm-mm-g50">50</b>PK avec 1 ou 2 erreurs</div><div><b class="pkm-mm-g0">0</b>PK avec 3 erreurs</div></div>'
       + '<p class="pkm-sk-safe">✓ Aucun hasard dans le gain : seule ta mémoire compte.</p>'
       + '<button type="button" class="pkm-sk-go">C’est parti !</button></div>');
@@ -208,7 +208,7 @@
     hud();
     const btns = Array.from(SK.el.querySelectorAll('.pkm-mm-c'));
     SK.locked = true;
-    // Les 3 secondes de mémorisation (2026-12-09, porteur) ne partent qu'une fois les 12 visuels chargés (5 s d'attente au
+    // Les 2,5 secondes de mémorisation (2026-12-10, porteur ; 3 s le 2026-12-09) ne partent qu'une fois les 12 visuels chargés (5 s d'attente au
     // plus) : sur un téléphone, les images arrivaient après le début du compte et on ne voyait les cartes qu'une seconde.
     const bar = SK.el.querySelector('.pkm-mm-bar i'), imgs = Array.from(SK.el.querySelectorAll('.pkm-mm-face img'));
     let started = false;

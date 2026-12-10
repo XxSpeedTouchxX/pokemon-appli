@@ -33,7 +33,7 @@ ok('booster ouvert : 100 PK crédités, sans effacer les +1 000 PK reçus pendan
 // Grade forcé à Grand maître (helpers.mjs) : booster et pièce toutes les 4 h (2026-10-28).
 ok('booster suivant dans 4 h', /Tu dois attendre [34] h \d* ?(min )?pour rejouer|Tu dois attendre [34] h pour rejouer/.test(await boost.innerText()));
 await page.screenshot({ path: shot('games-booster.png') });
-ok('Cartes éclair : 6 paires, 3 secondes, 150 / 50 / 0 PK', /6 paires/.test(await coin.innerText()) && /3 secondes/.test(await coin.innerText()) && /150 PK/.test(await coin.innerText()) && /0 PK\s+si tu fais 3 erreurs/.test(await coin.innerText()));
+ok('Cartes éclair : 6 paires, 2,5 secondes, 150 / 50 / 0 PK', /6 paires/.test(await coin.innerText()) && /2,5 secondes/.test(await coin.innerText()) && /150 PK/.test(await coin.innerText()) && /0 PK\s+si tu fais 3 erreurs/.test(await coin.innerText()));
 await page.screenshot({ path: shot('games-coin.png') });
 // Roulette retirée (2026-10-25) : Pokédex avec les PA (points d'Aura) ; déblocage des Pokémon en PA (2026-10-28).
 ok('roulette retirée', (await page.locator('section[aria-label="Roulette"]').count()) === 0);
