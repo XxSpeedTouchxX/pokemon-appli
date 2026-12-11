@@ -48,7 +48,8 @@ const close = async page => { await page.locator(LW + ' button:has-text("Compris
   await page.evaluate(() => window.__pkm.setState({ screen: 'coin', stack: [], coinTab: 'cal' })); await page.waitForTimeout(1500);
   const calVeil = page.locator('section[aria-label="Frise du JCC Pokémon"] .pkm-lock-veil');
   ok('calendrier sans DropiPass : voile « Réservé au DropiPass »', (await calVeil.count()) === 1 && /Réservé au DropiPass/.test(await calVeil.innerText()));
-  ok('calendrier : frise floutée', /blur/.test(await page.locator('section[aria-label="Frise du JCC Pokémon"] .pkm-cal-strip').evaluate(e => getComputedStyle(e).filter).catch(() => '')));
+  ok('calendrier : frise floutée sans filtre (textes fantômes, rien à dessiner en retard)', await page.locator('section[aria-label="Frise du JCC Pokémon"] .pkm-cal-strip').evaluate((e => { const t = e.querySelector('span,b,i,small,em') || e; const c = getComputedStyle(t); return getComputedStyle(e).filter === 'none' && c.color === 'rgba(0, 0, 0, 0)' && /7px/.test(c.textShadow); })).catch(() => false));
+  ok('calendrier : cadenas jaune sans ombre filtrée', (await page.locator('section[aria-label="Frise du JCC Pokémon"] .pkm-fh-veil-lock').evaluate(e => getComputedStyle(e).filter).catch(() => '')) === 'none');
   await page.screenshot({ path: shot('dplock-cal-veil.png') });
   await calVeil.click(); await page.waitForTimeout(500);
   t = await lockText(page);

@@ -121,15 +121,16 @@ const open = async (w, h, route, prem = true) => {
   const H = page.locator('section.pkm-fi section[aria-label="Historique du prix"]'), per = H.locator('.pkm-fh-per button');
   const blur = H.locator('.pkm-fh-blur'), veil = H.locator('button.pkm-fh-veil');
   ok('sans DropiPass : tout l’historique flouté (courbe, montants, dates, bulles)', (await blur.count()) === 1 && (await blur.locator('.pkm-fh-plot').count()) === 1 && (await blur.locator('.pkm-fh-per').count()) === 1
-    && /blur/.test(await blur.evaluate(e => getComputedStyle(e).filter)) && (await blur.getAttribute('aria-hidden')) === 'true');
+    && (await blur.evaluate((e => { const t = e.querySelector('span,b,i,small,em') || e; const c = getComputedStyle(t); return getComputedStyle(e).filter === 'none' && c.color === 'rgba(0, 0, 0, 0)' && /7px/.test(c.textShadow); }))) && (await H.locator('.pkm-fh-veil-lock').evaluate(e => getComputedStyle(e).filter)) === 'none' && (await blur.getAttribute('aria-hidden')) === 'true');
   ok('sans DropiPass : les 3 bulles portent un cadenas', (await per.count()) === 3 && (await per.locator('svg.pkm-fh-lock').count()) === 3);
   ok('sans DropiPass : voile « Historique du prix · Réservé au DropiPass · Débloquer »', (await veil.count()) === 1 && /Historique du prix/.test(N(await veil.innerText())) && /Réservé au DropiPass/.test(N(await veil.innerText())) && /Débloquer/.test(N(await veil.innerText())));
   await H.screenshot({ path: shot('fihist-floute.png') });
   await veil.click(); await page.waitForTimeout(500);
   const lw = page.locator('section[aria-label="Accès verrouillé"]');
   ok('sans DropiPass : voile → fenêtre « Accès verrouillé » (réservé au DropiPass, sans grade)', await lw.isVisible() && /historique du prix est réservé au DropiPass/.test(await lw.innerText())
-    && (await lw.locator('button:has-text("Découvrir le DropiPass")').count()) === 1 && (await lw.locator('button:has-text("Voir le grade")').count()) === 0
+    && (await lw.locator('button:has-text("Découvrir le DropiPass") img[src$="dropipass-2b.svg"]').count()) === 1 && (await lw.locator('button:has-text("Découvrir le DropiPass") svg').count()) === 0 && (await lw.locator('button:has-text("Voir le grade")').count()) === 0
     && (await lw.locator('img[src="img/brand/historique.svg"]').count()) === 1);
+  await lw.locator('.pkm-lockw-premgo').screenshot({ path: shot('fihist-lockw-dp.png') }).catch(() => {});
   await lw.locator('button:has-text("Compris")').click(); await page.waitForTimeout(300);
   ok('sans DropiPass : toujours flouté après la fenêtre', (await blur.count()) === 1);
   await ctx.close();

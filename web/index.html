@@ -2563,6 +2563,21 @@ html, body { touch-action: pan-x pan-y; }
 @keyframes pkmGmHolo { 0%, 100% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } }
 @media (prefers-reduced-motion: reduce) { .pkm-gm-super .pkm-gm-body { animation: none; } }
 
+/* Verrous sans filtre (2026-12-11, porteur : « fais pareil pour le calendrier JCC et l'historique du prix ») : le flou
+   (filter: blur) et l'ombre du cadenas (drop-shadow) étaient dessinés en retard par l'iPhone, la case jaune arrivait
+   après coup. Même apparence sans filtre : textes fantômes (transparents + ombre floue), courbe épaisse et pâle,
+   images pâles ; voile dans son propre calque. Vaut pour l'historique, le calendrier JCC et la pré-gradation. */
+.pkm-fh-blur, .pkm-lockable > :not(.pkm-lock-veil), .pkm-cal-locked > :not(.pkm-lock-veil) { filter: none; opacity: 0.6; }
+.pkm-fh-blur, .pkm-fh-blur *, .pkm-lockable > :not(.pkm-lock-veil), .pkm-lockable > :not(.pkm-lock-veil) *, .pkm-cal-locked > :not(.pkm-lock-veil), .pkm-cal-locked > :not(.pkm-lock-veil) * { color: transparent !important; text-shadow: 0 0 7px rgba(160, 172, 196, 0.85) !important; border-color: rgba(160, 172, 196, 0.25) !important; }
+.pkm-fh-blur img, .pkm-lockable > :not(.pkm-lock-veil) img, .pkm-cal-locked > :not(.pkm-lock-veil) img { opacity: 0.3; }
+.pkm-fh-blur svg text, .pkm-cal-locked svg text, .pkm-lockable svg text { fill: transparent; }
+.pkm-fh-blur .pkm-fh-line { stroke-width: 14px; opacity: 0.35; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-fh-blur .pkm-fh-area { opacity: 0.12; }
+.pkm-fh-blur .pkm-fh-dot, .pkm-fh-blur .pkm-fh-buy, .pkm-fh-blur .pkm-fh-buyl { visibility: hidden; }
+.pkm-fh-veil { transform: translateZ(0); }
+.pkm-fh-veil-lock { filter: none; }
+.pkm-lockw-dplogo { flex: none; width: 26px; height: 26px; object-fit: contain; }
+
 /* Jeux sans hasard (skill.js, 2026-12-09) : calque de « Plus ou moins cher ? » et du « Mémo des cartes », dans le style
    du Safari éclair ; super booster dans la carte du Booster PK. */
 .pkm-sk { position: fixed; z-index: 3000; overflow: hidden; border-radius: inherit; background: radial-gradient(120% 70% at 50% 0%, rgba(255, 214, 10, 0.14), rgba(255, 214, 10, 0) 60%), #0B1120; color: #F3F6FC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; animation: pkmSfIn 0.3s ease-out both; }
@@ -6016,6 +6031,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=bc4c5355"></script>
+<script src="app.js?v=819c36f9"></script>
 </body>
 </html>

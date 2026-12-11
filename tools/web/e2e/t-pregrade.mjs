@@ -97,7 +97,7 @@ const order = await page.evaluate(() => { const a = [...document.querySelectorAl
 ok('accueil : la rubrique est sous les boutiques (' + order.join(' < ') + ')', order[0] >= 0 && order[1] === order[0] + 1);
 const homeTxt = await home.innerText().catch(() => '');
 ok('sans DropiPass : voile « Réservé au DropiPass » sur la rubrique', /Réservé au DropiPass/.test(homeTxt) && await home.locator('.pkm-lock-veil').count() === 1);
-ok('sans DropiPass : contenu flouté', /blur/.test(await home.locator('.pkm-pgh-top').evaluate(e => getComputedStyle(e.parentElement.querySelector('.pkm-pgh-top')).filter).catch(() => '')));
+ok('sans DropiPass : contenu flouté sans filtre', await home.locator('.pkm-pgh-top').evaluate((e => { const t = e.querySelector('span,b,i,small,em') || e; const c = getComputedStyle(t); return getComputedStyle(e).filter === 'none' && c.color === 'rgba(0, 0, 0, 0)' && /7px/.test(c.textShadow); })).catch(() => false));
 await home.screenshot({ path: shot('pregrade-home-lock.png') }).catch(() => {});
 await home.locator('.pkm-lock-veil').click(); await page.waitForTimeout(500);
 const lw = await page.locator('section[aria-label="Accès verrouillé"], .pkm-lockw').first().innerText().catch(() => '');

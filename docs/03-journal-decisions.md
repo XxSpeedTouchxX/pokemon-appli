@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-11 (suite 4) — Calendrier JCC et historique sans latence, logo du DropiPass
+
+- **Demande** (porteur) : faire pareil (plus de latence du cadenas) pour le calendrier JCC et l'historique du prix ; dans la fenêtre verrouillée, remplacer la couronne à gauche de « Découvrir le DropiPass » par le logo du DropiPass (carte arc-en-ciel).
+- **Fait** : plus aucun `filter` sous les voiles « Réservé au DropiPass » (calendrier, historique, pré-gradation de l'accueil) : textes fantômes (transparents + ombre floue), courbe épaisse et pâle, images pâles, cadenas sans `drop-shadow`, voile en `translateZ(0)` ; logo `dropipass-2b.svg` dans le bouton ; cache v381.
+- **Reste** : essai sur téléphone par le porteur.
+
 ## 2026-12-11 (suite 3) — Cadenas de la vitrine sans latence
 
 - **Demande** (porteur) : le cadenas et la case jaune de la vitrine verrouillée apparaissent avec un temps de retard ; plus de latence.

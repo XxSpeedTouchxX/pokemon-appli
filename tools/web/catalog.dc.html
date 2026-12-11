@@ -2636,7 +2636,7 @@ PKCOUNTER
 <h2>Accès verrouillé</h2>
 <p class="pkm-lockw-p">{{ lockw.text }}</p>
 <sc-if value="{{ lockw.hasGrade }}" hint-placeholder-val="{{ true }}"><p class="pkm-lockw-cond">{{ lockw.cond }}</p></sc-if>
-<sc-if value="{{ lockw.prem }}" hint-placeholder-val="{{ false }}"><p class="pkm-lockw-prem">{{ lockw.premText }}</p><button type="button" onClick="{{ lockw.premGo }}" class="pkm-lockw-premgo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"></path></svg>Découvrir le DropiPass</button></sc-if>
+<sc-if value="{{ lockw.prem }}" hint-placeholder-val="{{ false }}"><p class="pkm-lockw-prem">{{ lockw.premText }}</p><button type="button" onClick="{{ lockw.premGo }}" class="pkm-lockw-premgo"><img src="img/brand/dropipass-2b.svg" alt="" width="26" height="26" class="pkm-lockw-dplogo">Découvrir le DropiPass</button></sc-if>
 <sc-if value="{{ lockw.soon }}" hint-placeholder-val="{{ false }}"><p class="pkm-lockw-soon">{{ lockw.soonText }}</p></sc-if>
 <sc-if value="{{ lockw.hasGrade }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ lockw.grades }}" class="pkm-lockw-go">Voir le grade {{ lockw.grade }}</button></sc-if>
 <button type="button" onClick="{{ lockw.close }}" class="pkm-pas-cancel">Compris</button>
