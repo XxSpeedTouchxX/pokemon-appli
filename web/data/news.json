@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T08:12:35Z",
+ "updated": "2026-12-11T22:21:36Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -12,6 +12,20 @@
  ],
  "items": [
   {
+   "title": "Légendes Pokémon Z-A : Saison Y des combats classés !",
+   "url": "https://www.pokebip.com/news/7685/legendes-pokemon-z-a-saison-y-des-combats-classes",
+   "date": "2026-12-11T09:00:02Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Sleep : Quarante-deuxième Journée du doux dodo !",
+   "url": "https://www.pokebip.com/news/7687/pokemon-sleep-quarante-deuxieme-journee-du-doux-dodo",
+   "date": "2026-12-11T08:51:50Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
    "title": "Distributions d'Yveltal shiny sur Légendes Pokémon : Z-A et de meubles sur Pokémon Pokopia !",
    "url": "https://www.pokebip.com/news/7637/distributions-dyveltal-shiny-sur-legendes-pokemon-z-a-et-de-meubles-sur-pokemon-pokopia",
    "date": "2026-12-10T19:49:02Z",
@@ -22,13 +36,6 @@
    "title": "Pokémon Pokopia : Nouvelle distribution !",
    "url": "https://www.pokebip.com/news/7686/pokemon-pokopia-nouvelle-distribution",
    "date": "2026-12-10T19:48:16Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Légendes Pokémon Z-A : Saison Y des combats classés !",
-   "url": "https://www.pokebip.com/news/7685/legendes-pokemon-z-a-saison-y-des-combats-classes",
-   "date": "2026-12-10T19:32:33Z",
    "source": "Pokébip",
    "tcg": false
   },
@@ -127,13 +134,6 @@
    "title": "Pokémon Champions : Saison M-9 des combats classés !",
    "url": "https://www.pokebip.com/news/7672/pokemon-champions-saison-m-9-des-combats-classes",
    "date": "2026-12-02T08:26:27Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Sleep : Maintenance, mise à jour 3.10.0 et nouveautés à venir !",
-   "url": "https://www.pokebip.com/news/7671/pokemon-sleep-maintenance-mise-a-jour-3100-et-nouveautes-a-venir",
-   "date": "2026-12-01T08:42:54Z",
    "source": "Pokébip",
    "tcg": false
   },
