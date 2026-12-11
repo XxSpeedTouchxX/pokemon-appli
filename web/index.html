@@ -4164,6 +4164,16 @@ button.pkm-pg-row:active, .pkm-pg-podbtn:active { transform: scale(0.98); }
 .pkm-vt-locked .pkm-fh-veil { background: linear-gradient(180deg, rgba(18, 28, 51, 0.1), rgba(18, 28, 51, 0.5)); }
 .pkm-vt-locked .pkm-fh-veil-in small { text-align: center; max-width: 240px; }
 
+/* Cadenas sans latence (2026-12-11, porteur : « il y a une latence avant que l'on voit la case jaune apparaître ») :
+   plus aucun filtre (flou des interrupteurs, ombre du cadenas), que l'iPhone peint en retard au défilement ; le flou
+   est imité par un texte fantôme (couleur transparente + ombre douce) et des interrupteurs pâles, et le voile est
+   peint dans son propre calque dès l'ouverture. */
+.pkm-lockable.pkm-vt-locked > .pkm-vt-fake { filter: none; opacity: 0.55; }
+.pkm-vt-locked .pkm-vt-fake .pkm-nt-label, .pkm-vt-locked .pkm-vt-fake .pkm-nt-sub { color: transparent; text-shadow: 0 0 7px rgba(243, 246, 252, 0.75); }
+.pkm-vt-locked .pkm-vt-fake .pkm-nt-sw { opacity: 0.5; }
+.pkm-vt-locked .pkm-fh-veil { transform: translateZ(0); }
+.pkm-vt-locked .pkm-fh-veil-lock { filter: none; }
+
 /* Application toujours à la verticale (orient.js, 2026-11-16, porteur). Téléphone à l'horizontale (iPhone,
    navigateur) : écran plein « Remets ton téléphone droit », au-dessus de tout ; l'app reste en place derrière. */
 .pkm-rotlock { display: none; }
@@ -6006,6 +6016,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=ef15981c"></script>
+<script src="app.js?v=bc4c5355"></script>
 </body>
 </html>

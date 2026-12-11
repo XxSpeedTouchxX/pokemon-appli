@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-11 (suite 3) — Cadenas de la vitrine sans latence
+
+- **Demande** (porteur) : le cadenas et la case jaune de la vitrine verrouillée apparaissent avec un temps de retard ; plus de latence.
+- **Constat** : le voile est dans la page 7 ms après l'ouverture de la fiche ; le retard vient des filtres (flou des interrupteurs factices, ombre du cadenas), que l'iPhone peint en différé, surtout au défilement.
+- **Fait** : plus aucun filtre sur la vitrine verrouillée (texte fantôme flou par ombre de texte, interrupteurs pâles, cadenas sans ombre), voile dans son propre calque ; même apparence ; test `t-vitlock.mjs` ; cache v380 ; essai sur téléphone à faire.
+
 ## 2026-12-11 (suite 2) — Vitrine verrouillée comme le calendrier JCC
 
 - **Demande** (porteur) : le blocage de la vitrine exactement comme celui du calendrier JCC et de l'historique du prix, avec le cadenas jaune.
