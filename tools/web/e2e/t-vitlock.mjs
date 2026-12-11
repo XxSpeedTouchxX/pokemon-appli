@@ -79,9 +79,11 @@ const force = async (g, prem) => { await page.evaluate(([g, p]) => { localStorag
 // Recrue sans DropiPass : verrouillée.
 await force(1, false); await fiche();
 const fi = page.locator('section.pkm-fi');
-ok('Recrue : aucun interrupteur « Dans ma vitrine », « Pour trade » ni « À vendre »', (await fi.locator('[role="switch"]').count()) === 0 && !/Pour trade|À vendre/.test(N(await fi.innerText())));
-const lock = fi.locator('section[aria-label="Ma vitrine verrouillée"] .pkm-vt-lock');
-ok('Recrue : ligne « Ta vitrine est verrouillée », grade Dresseur Pokémon ou DropiPass', (await lock.count()) === 1 && /Ta vitrine est verrouillée/.test(N(await lock.innerText())) && /Dresseur Pokémon ou avec le DropiPass/.test(N(await lock.innerText())));
+ok('Recrue : aucun vrai interrupteur « Dans ma vitrine », « Pour trade » ni « À vendre » (seulement des factices floutés, cachés aux lecteurs d’écran)', (await fi.locator('[role="switch"]').count()) === 0 && (await fi.locator('.pkm-vt-fake[aria-hidden="true"]').count()) === 1 && !/Pour trade|À vendre/.test(N(await fi.evaluate(el => { const c = el.cloneNode(true); c.querySelectorAll('.pkm-vt-fake').forEach(x => x.remove()); return c.textContent; }))));
+const lock = fi.locator('section[aria-label="Ma vitrine verrouillée"] .pkm-vt-locked .pkm-fh-veil');
+ok('Recrue : voile comme le calendrier JCC (cadenas jaune, « Ma vitrine », « Réservé au DropiPass ou au grade Dresseur Pokémon », « Débloquer »)', (await lock.count()) === 1 && (await lock.locator('svg.pkm-fh-veil-lock').count()) === 1 && /Ma vitrine/.test(N(await lock.innerText())) && /Réservé au DropiPass ou au grade Dresseur Pokémon/.test(N(await lock.innerText())) && /Débloquer/.test(N(await lock.innerText())));
+const veilSt = await lock.evaluate(el => ({ lock: getComputedStyle(el.querySelector('.pkm-fh-veil-lock')).color, blur: getComputedStyle(el.parentElement.querySelector('.pkm-vt-fake')).filter }));
+ok('cadenas jaune et interrupteurs factices floutés derrière (' + veilSt.lock + ', ' + veilSt.blur + ')', veilSt.lock === 'rgb(255, 214, 10)' && /blur/.test(veilSt.blur));
 await fi.screenshot({ path: shot('vitrine-verrou-fiche.png') });
 await lock.click(); await page.waitForTimeout(700);
 const lw = page.locator('.pkm-lockw');
@@ -100,27 +102,27 @@ ok('Recrue : vtToggle ne touche pas la vitrine (fenêtre verrouillée à la plac
 await page.evaluate(() => window.__pkm.setState({ shopLock: null, fiId: null })); await page.waitForTimeout(300);
 // Dresseur Pokémon : ouverte.
 await force(4, false); await fiche();
-ok('Dresseur Pokémon : interrupteurs de la vitrine visibles', (await fi.locator('[role="switch"]', { hasText: 'Dans ma vitrine' }).count()) >= 1 && (await fi.locator('.pkm-vt-lock').count()) === 0);
+ok('Dresseur Pokémon : interrupteurs de la vitrine visibles', (await fi.locator('[role="switch"]', { hasText: 'Dans ma vitrine' }).count()) >= 1 && (await fi.locator('.pkm-vt-locked').count()) === 0);
 // Collectionneur avec DropiPass : ouverte.
 await force(3, true); await fiche();
 ok('Collectionneur avec DropiPass : interrupteurs visibles', (await fi.locator('[role="switch"]', { hasText: 'Dans ma vitrine' }).count()) >= 1);
 await force(3, false); await fiche();
-ok('Collectionneur sans DropiPass : verrouillée', (await fi.locator('[role="switch"]').count()) === 0 && (await fi.locator('.pkm-vt-lock').count()) === 1);
+ok('Collectionneur sans DropiPass : verrouillée', (await fi.locator('[role="switch"]').count()) === 0 && (await fi.locator('.pkm-vt-locked').count()) === 1);
 // Ma carte de dresseur : cartes déjà en vitrine cachées pour moi tant que c'est verrouillé.
 S.myItems = [{ sid: 801, card_id: S.ids[0], lang: 'FR', cond: 'NM', grade: null, trade: true, sale: false, price_cents: null, deal: false }];
 const myCard = async () => { await page.evaluate(() => window.__pkm.setState({ fiId: null, pcCard: null, pcVit: null })); await page.waitForTimeout(250);
   await page.evaluate(uid => window.__pkm.pcOpen({ id: uid, pseudo: 'Sacha', grade: 0, avatar: null }, 'PL', 0), UID); await page.waitForTimeout(1500); };
 await force(1, false); await myCard();
-const pcv = page.locator('section', { hasText: 'Ma vitrine' }).filter({ has: page.locator('.pkm-vt-lock') });
-ok('ma carte de dresseur, verrouillée : mes cartes en vitrine cachées, ligne verrouillée', (await pcv.count()) >= 1 && (await page.locator('.pkm-vt-lock').count()) >= 1 && !/POUR TRADE/.test(N(await page.locator('body').innerText())));
+const pcv = page.locator('section', { hasText: 'Ma vitrine' }).filter({ has: page.locator('.pkm-vt-locked') });
+ok('ma carte de dresseur, verrouillée : mes cartes en vitrine cachées, ligne verrouillée', (await pcv.count()) >= 1 && (await page.locator('.pkm-vt-locked').count()) >= 1 && !/POUR TRADE/.test(N(await page.locator('body').innerText())));
 await page.screenshot({ path: shot('vitrine-verrou-carte.png') });
-await page.locator('.pkm-vt-lock').first().click(); await page.waitForTimeout(700);
+await page.locator('.pkm-vt-locked').first().click(); await page.waitForTimeout(700);
 await page.locator('.pkm-lockw button', { hasText: 'Voir le grade' }).click(); await page.waitForTimeout(900);
 const gst2 = await page.evaluate(() => { const s = window.__pkm.st(); return { screen: s.screen, ix: Number(s.gradeIx), pc: s.pcCard }; });
 ok('ma carte de dresseur › « Voir le grade » : carte fermée, page du grade Dresseur Pokémon', gst2.screen === 'grade' && gst2.ix === 3 && !gst2.pc);
 await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await force(4, false); await myCard();
-ok('ma carte de dresseur, Dresseur Pokémon : ma vitrine de nouveau visible', /POUR TRADE/.test(N(await page.locator('body').innerText())) && (await page.locator('.pkm-vt-lock').count()) === 0);
+ok('ma carte de dresseur, Dresseur Pokémon : ma vitrine de nouveau visible', /POUR TRADE/.test(N(await page.locator('body').innerText())) && (await page.locator('.pkm-vt-locked').count()) === 0);
 await page.evaluate(() => window.__pkm.setState({ pcCard: null, pcVit: null })); await page.waitForTimeout(300);
 // Offre DropiPass : « Ta vitrine débloquée » entre l'historique et le calendrier.
 await page.evaluate(() => window.__pkm.setState({ fiId: null })); await page.waitForTimeout(250);

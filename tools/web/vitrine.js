@@ -235,7 +235,12 @@
   vtProto.vtLockOpen = function () { const min = this.vtLockMin(); if (min >= 0) this.setState({ shopLock: { g: min, kind: 'vit' }, toast: null }); };
   vtProto.vtLockView = function () {
     const min = this.vtLockMin();
-    return min < 0 ? { lockShow: false } : { lockShow: true, lockTitle: 'Ta vitrine est verrouillée', lockSub: 'Débloquée au grade ' + PF_GRADES[min].name + ' ou avec le DropiPass, pour échanger ou vendre tes cartes avec d’autres dresseurs de l’app.', lockOpen: () => this.vtLockOpen() };
+    // Même voile que le calendrier JCC et l'historique du prix (2026-12-11, porteur) : contenu flouté, cadenas jaune,
+    // « Débloquer » qui ouvre « Accès verrouillé » (grade et DropiPass).
+    const store = typeof storeApp !== 'undefined' && storeApp, g = PF_GRADES[min] ? PF_GRADES[min].name : '';
+    return min < 0 ? { lockShow: false } : { lockShow: true, lockTitle: 'Ma vitrine',
+      lockSub: store || min < 0 ? 'Débloquée au grade ' + g : 'Réservé au DropiPass ou au grade ' + g, lockBtn: 'Débloquer',
+      lockAria: 'Ma vitrine verrouillée : débloquée au grade ' + g + (store ? '' : ' ou avec le DropiPass'), lockOpen: () => this.vtLockOpen() };
   };
   vtProto.vtToggle = function (ref, what) {
     if (this.vtLockMin() >= 0) { this.vtLockOpen(); return; }

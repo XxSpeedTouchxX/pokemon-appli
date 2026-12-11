@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-11 (suite 2) — Vitrine verrouillée comme le calendrier JCC
+
+- **Demande** (porteur) : le blocage de la vitrine exactement comme celui du calendrier JCC et de l'historique du prix, avec le cadenas jaune.
+- **Fait** : la ligne en pointillés « Ta vitrine est verrouillée » est remplacée, dans la fiche d'une carte, la carte de dresseur et « Ma vitrine », par le même voile (interrupteurs factices floutés, cadenas jaune, « Ma vitrine », « Réservé au DropiPass ou au grade Dresseur Pokémon », « Débloquer ») ; « Débloquer » ouvre toujours « Accès verrouillé » ; app Android sans DropiPass : « Débloquée au grade Dresseur Pokémon » ; test `t-vitlock.mjs` ; cache v379.
+
 ## 2026-12-11 (suite) — Vitrine verrouillée : « Voir le grade » depuis la fiche
 
 - **Demande** (porteur) : depuis la fiche d'une carte du classeur, rubrique vitrine, la même fenêtre que le Radar (emblème du grade, message pour débloquer), et « Voir le grade » qui mène vraiment à la page du grade, comme dans « Ma vitrine », partout où la vitrine est verrouillée.
