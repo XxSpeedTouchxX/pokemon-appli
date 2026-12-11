@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-11 (suite) — Vitrine verrouillée : « Voir le grade » depuis la fiche
+
+- **Demande** (porteur) : depuis la fiche d'une carte du classeur, rubrique vitrine, la même fenêtre que le Radar (emblème du grade, message pour débloquer), et « Voir le grade » qui mène vraiment à la page du grade, comme dans « Ma vitrine », partout où la vitrine est verrouillée.
+- **Fait** : la fenêtre « Accès verrouillé » s'ouvrait déjà, mais « Voir le grade » ouvrait la page du grade derrière la fiche (ou la carte de dresseur) restée ouverte ; le bouton ferme maintenant la fiche, la carte de dresseur et la fiche d'échange avant d'ouvrir le grade (`pkshop.js`) ; test `t-vitlock.mjs` ; cache v378.
+
 ## 2026-12-11 — Achats Apple ouverts à tous les comptes dans l'app iPhone
 
 - **Déclencheur** : refus d'Apple (règle 2.1(b)) : le testeur, connecté avec le compte de démo (non admin), ne trouvait ni l'offre DropiPass ni « Recharger mes PA ». Cause : `NOBUY_ON` (store.js) réservait tous les achats aux admins, app iPhone comprise.

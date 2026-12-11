@@ -693,7 +693,9 @@
       prem: !!SHOP_DP[lk.kind] && typeof this.premOpen === 'function',
       premText: shopNb(SHOP_DP[lk.kind] || ''), soon: false, soonText: shopNb(SHOP_DP_SOON[lk.kind] || ''),
       premGo: () => { this.setState({ shopLock: null }); this.premOpen(); },
-      grades: () => { this.setState({ shopLock: null, shopTk: null }); if (lk.g >= 0) this.push('grade', { gradeIx: lk.g }); }
+      // Fiche d'une carte et carte de dresseur fermées d'abord (2026-12-11, porteur) : sinon la page du grade s'ouvrait
+      // derrière elles (vitrine verrouillée depuis la fiche du classeur).
+      grades: () => { this.setState({ shopLock: null, shopTk: null, fiId: null, fiZoom: false, fiEtat: null, pcCard: null, tcs: null }); if (lk.g >= 0) this.push('grade', { gradeIx: lk.g }); }
     } : { open: false };
     return r;
   };
