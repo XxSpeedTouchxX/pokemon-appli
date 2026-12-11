@@ -56,7 +56,9 @@
   const NOBUY_ON = true;
   const nobuyProto = Component.prototype;
   const nobuyAdmin = () => typeof Cloud !== 'undefined' && (Cloud.on() ? Cloud.isAdmin() : true);
-  nobuyProto.buyLocked = function () { return NOBUY_ON && !storeApp && !nobuyAdmin(); }; // app iPhone comprise
+  // App iPhone (2026-12-11, porteur : refus d'Apple 2.1(b), le testeur ne trouvait pas les achats intégrés) : les achats
+  // Apple sont ouverts à tous les comptes connectés ; le site (Stripe) reste réservé aux admins, Android sans offre.
+  nobuyProto.buyLocked = function () { return NOBUY_ON && !storeApp && !storeIap && !nobuyAdmin(); };
   const nobuyBaseOpen = nobuyProto.premOpen;
   nobuyProto.premOpen = function () {
     if (this.buyLocked() && !(this.premOn && this.premOn())) { if (this.st().premOpen) this.setState({ premOpen: false }); this.setState({ toast: 'Le DropiPass arrive très bientôt !' }); return; }

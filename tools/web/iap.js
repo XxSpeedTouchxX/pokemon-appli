@@ -8,7 +8,7 @@
   // ou crédite les PA → seulement alors l'app clôt la transaction (finishTransaction). Une transaction non close (app
   // fermée, réseau coupé) revient à l'ouverture suivante et repasse par le serveur, qui ne crédite jamais deux fois.
   // « Restaurer mes achats » renvoie les achats en cours de l'identifiant Apple au serveur. « Gérer mon abonnement »
-  // ouvre la page des abonnements d'Apple. Achats toujours réservés aux admins tant que NOBUY_ON (store.js) est vrai.
+  // ouvre la page des abonnements d'Apple. Achats ouverts à tous les comptes connectés dans l'app iPhone (2026-12-11) ; sur le site, réservés aux admins tant que NOBUY_ON (store.js) est vrai.
   // Pour les tests automatiques seulement : window.__pkmIapFake remplace le module natif (navigator.webdriver).
   // Ce module partage la portée des autres : ses noms commencent par IAP_ ou iap.
   const IAP_SUBS = { year: 'fr.dropicards.app.dropipass.annuel', semester: 'fr.dropicards.app.dropipass.semestriel', quarter: 'fr.dropicards.app.dropipass.trimestriel', month: 'fr.dropicards.app.dropipass.mensuel' };

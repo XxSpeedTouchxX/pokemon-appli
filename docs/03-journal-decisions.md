@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-11 — Achats Apple ouverts à tous les comptes dans l'app iPhone
+
+- **Déclencheur** : refus d'Apple (règle 2.1(b)) : le testeur, connecté avec le compte de démo (non admin), ne trouvait ni l'offre DropiPass ni « Recharger mes PA ». Cause : `NOBUY_ON` (store.js) réservait tous les achats aux admins, app iPhone comprise.
+- **Décision** (porteur) : dans l'app iPhone et iPad, achats intégrés d'Apple ouverts à tous les comptes connectés ; le site (Stripe) reste réservé aux admins ; Android inchangé (aucune offre).
+- **Fait** : `buyLocked` faux dans l'app iPhone (`storeIap`, qui couvre aussi l'iPad : plateforme Capacitor « ios ») ; test `t-iap.mjs` avec un compte non admin (bannière de Mon profil, offre, achat, Mes PA › « Recharger mes PA », iPad, site toujours fermé) ; cache v377 ; pas de nouvelle fabrication Codemagic.
+
 ## 2026-12-10 (suite 3) — Changer de grade en glissant le doigt
 
 - **Demande** (porteur) : sur la page d'un grade, glisser à gauche ou à droite pour passer au grade suivant ou précédent, depuis le haut de la page, sans descendre jusqu'aux boutons.

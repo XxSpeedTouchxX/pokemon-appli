@@ -15,7 +15,7 @@ const N = t => String(t || '').replace(/[\s  ]+/g, ' ').trim();
 const KEY = 'pkm-collection-v1';
 const UID = '6f1c2a30-1111-4222-8333-944455556666', EMAIL = 'ondine@exemple.fr';
 const TOKEN = 'h.' + Buffer.from(JSON.stringify({ sub: UID, email: EMAIL })).toString('base64url') + '.s';
-const S = { pa: 120, premium: false, store: null, first: true, verify: [], stripe: 0, down: false };
+const S = { role: 'admin', pa: 120, premium: false, store: null, first: true, verify: [], stripe: 0, down: false };
 async function fake(route) {
   const req = route.request(), url = new URL(req.url()), p = url.pathname;
   const send = (status, j) => route.fulfill({ status: status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
@@ -39,7 +39,7 @@ async function fake(route) {
     const pa = Number(t.split('.').pop()) * (S.first ? 2 : 1); S.pa += pa; S.first = false; TX[body.transactionId] = Object.assign(new String(t), { done: true });
     return send(200, { ok: true, kind: 'pa', pa_given: pa, first: pa > 0 });
   }
-  if (p === '/rest/v1/profiles') return send(200, [{ pseudo: 'Ondine', age_range: '25-35', starter: 7, news_optin: false, role: 'admin', status: 'active' }]);
+  if (p === '/rest/v1/profiles') return send(200, [{ pseudo: 'Ondine', age_range: '25-35', starter: 7, news_optin: false, role: S.role, status: 'active' }]);
   if (p === '/auth/v1/token') return send(200, { access_token: TOKEN, refresh_token: 'r', expires_in: 3600, user: { id: UID, email: EMAIL } });
   if (p.startsWith('/rest/v1/rpc/')) return send(200, null);
   return send(404, {});
@@ -185,6 +185,54 @@ ok('iPhone : règles du PK shop sans tirage', !/tirage/i.test(await page.evaluat
 await page.evaluate(() => window.__pkm.legalOpen('pk')); await page.waitForTimeout(500);
 ok('iPhone : « Règles des PK » sans « tirage au sort »', !/tirage au sort/.test(await page.locator('section[aria-label="Informations légales"]').innerText().catch(() => 'tirage au sort')));
 await page.evaluate(() => window.__pkm.setState({ legal: '' })); await page.waitForTimeout(300);
+
+// ——— Compte NON admin dans l'app iPhone (2026-12-11, refus d'Apple 2.1(b) : le testeur ne trouvait pas les achats) ———
+// Achats Apple ouverts à tous les comptes connectés ; le site reste fermé aux non-admins (Stripe, NOBUY_ON).
+Object.assign(S, { role: 'user', premium: false, store: null, first: true });
+const ctxU = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'fr-FR' });
+await ctxU.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg/, r => r.abort());
+await ctxU.route(FAKE + '/**', fake);
+await ctxU.exposeFunction('__iapKnow', (id, pid) => { TX[id] = pid; });
+await ctxU.addInitScript(FAKE_PLUGIN);
+const pu = await ctxU.newPage(); pu.on('pageerror', e => errors.push(e.message));
+await pu.goto(E2E + '/?start=market&store=ios' + Q, { waitUntil: 'load' }); await pu.waitForTimeout(800);
+await pu.evaluate(([k, tok, uid, email]) => {
+  const d = JSON.parse(localStorage.getItem(k) || '{}'); d.tuto = 'done'; d.onb = 0; localStorage.setItem(k, JSON.stringify(d));
+  localStorage.setItem('pkm-cloud-session', JSON.stringify({ access_token: tok, refresh_token: 'r', expires_at: Date.now() + 3600e3, uid: uid, email: email, role: 'user' }));
+}, [KEY, TOKEN, UID, EMAIL]);
+await pu.goto(E2E + '/?start=market&debug&store=ios' + Q, { waitUntil: 'load' }); await pu.waitForTimeout(1800);
+ok('non admin, iPhone : compte connecté (rôle user), achats ouverts (buyLocked faux, pas de classe pkm-nobuy)',
+  S.role === 'user' && await pu.evaluate(() => !window.__pkm.buyLocked() && !document.documentElement.classList.contains('pkm-nobuy') && !document.documentElement.classList.contains('pkm-nobuy-pa')));
+await pu.evaluate(() => window.__pkm.push('profile')); await pu.waitForTimeout(900);
+const banU = pu.locator('button.pkm-prem-banner[aria-label="Découvrir le DropiPass"]:visible');
+ok('non admin, iPhone : bannière DropiPass visible dans Mon profil', (await banU.count()) >= 1);
+await banU.first().click(); await pu.waitForTimeout(900);
+const shU = pu.locator('section[aria-label="DropiPass"]');
+const plU = N(await shU.locator('.pkm-prem-plans').innerText().catch(() => ''));
+ok('non admin, iPhone : offre DropiPass ouverte avec les prix d’Apple et « Prendre le DropiPass »', await pu.evaluate(() => !!window.__pkm.st().premOpen) && /69,99 €/.test(plU) && /Prendre le DropiPass/.test(N(await shU.locator('.pkm-prem-plans + .pkm-prem-cta').innerText().catch(() => ''))) && !/arrive très bientôt/.test(N(await pu.evaluate(() => window.__pkm.st().toast || ''))));
+await shU.locator('.pkm-prem-plans + .pkm-prem-cta').click(); await pu.waitForTimeout(1500);
+ok('non admin, iPhone : achat du DropiPass envoyé à Apple puis vérifié par le serveur', (await pu.evaluate(() => window.__iapLog.slice())).some(l => l[0] === 'buy' && l[1].productIdentifier === 'fr.dropicards.app.dropipass.annuel') && S.premium);
+await shU.locator('.pkm-prem-back').click().catch(() => {}); await pu.waitForTimeout(700);
+await pu.evaluate(() => window.__pkm.setState({ paClaim: false, points: 'pa' })); await pu.waitForTimeout(700);
+const reU = pu.locator('section[aria-label="Mes PA"] button.pkm-pa-recharge');
+ok('non admin, iPhone : Mes PA › bouton « Recharger mes PA » visible', (await reU.count()) === 1 && await reU.isVisible());
+await reU.click(); await pu.waitForTimeout(700);
+const secU = pu.locator('section[aria-label="Recharger mes PA"]');
+ok('non admin, iPhone : « Recharger mes PA » ouvert, 4 packs aux prix d’Apple', (await secU.locator('.pkm-pas-pack').count()) === 4 && /5,49 €/.test(N(await secU.locator('.pkm-pas-pack').first().innerText())));
+await shot(pu, 'iap-non-admin-pa');
+// iPad : même plateforme « ios » pour Capacitor, donc même code (storeIap).
+const pad = await ctxU.newPage();
+await pad.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios' }; });
+await pad.goto(E2E + '/?start=market&debug' + Q, { waitUntil: 'load' }); await pad.waitForTimeout(1800);
+ok('iPad (Capacitor, plateforme « ios ») : app iPhone reconnue, achats ouverts au non-admin', await pad.evaluate(() => document.documentElement.classList.contains('pkm-store-ios') && !window.__pkm.buyLocked()));
+await pad.close();
+// Site, même compte non admin : toujours fermé (Stripe réservé aux admins).
+const pw = await ctxU.newPage();
+await pw.evaluate(() => sessionStorage.clear()).catch(() => {});
+await pw.goto(E2E + '/?start=market&debug' + Q, { waitUntil: 'load' }); await pw.waitForTimeout(1800);
+ok('site, non admin : achats toujours fermés (buyLocked vrai, « Recharger mes PA » caché)', await pw.evaluate(() => sessionStorage.getItem('pkm-store') === null && window.__pkm.buyLocked() && document.documentElement.classList.contains('pkm-nobuy-pa')));
+await ctxU.close();
+Object.assign(S, { role: 'admin' });
 
 // ——— Site (sans ?store=ios) : Stripe, jamais Apple ———
 const page2 = await ctx.newPage();
