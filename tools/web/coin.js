@@ -595,7 +595,7 @@
         const store = typeof storeApp !== 'undefined' && !!storeApp;
         const locked = !(typeof this.premOn === 'function' && this.premOn()) && !(typeof admOf === 'function' && admOf(s).on);
         Object.assign(r.cal, { locked: locked, heroCls: 'pkm-cal-hero pkm-dark' + (locked ? ' pkm-cal-locked' : ''), unlock: () => this.dpLock('cal'),
-          lockSub: store ? 'Bientôt disponible dans cette version' : 'Réservé au DropiPass', lockBtn: store ? 'En savoir plus' : 'Débloquer',
+          lockSub: store ? 'Bientôt disponible dans cette version' : 'Réservé au DropiPass', lockDp: !store, lockGrade: false, lockBtn: store ? 'En savoir plus' : 'Débloquer',
           lockAria: store ? 'Calendrier JCC : bientôt disponible' : 'Calendrier JCC réservé au DropiPass : en savoir plus' });
         if (locked) r.cal.hasSel = false;
       }

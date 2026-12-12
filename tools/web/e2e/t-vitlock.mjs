@@ -85,6 +85,9 @@ ok('Recrue : voile comme le calendrier JCC (cadenas jaune, « Ma vitrine », « 
 const veilSt = await lock.evaluate(el => { const f = el.parentElement.querySelector('.pkm-vt-fake'), lab = f.querySelector('.pkm-nt-label'); return { lock: getComputedStyle(el.querySelector('.pkm-fh-veil-lock')).color, lockF: getComputedStyle(el.querySelector('.pkm-fh-veil-lock')).filter, fakeF: getComputedStyle(f).filter, ghost: getComputedStyle(lab).color, shadow: getComputedStyle(lab).textShadow }; });
 ok('cadenas jaune et interrupteurs factices flous (' + veilSt.lock + ', ' + veilSt.shadow + ')', veilSt.lock === 'rgb(255, 214, 10)' && veilSt.ghost === 'rgba(0, 0, 0, 0)' && /7px/.test(veilSt.shadow));
 ok('sans latence : aucun filtre à peindre (flou ' + veilSt.fakeF + ', ombre du cadenas ' + veilSt.lockF + ')', veilSt.fakeF === 'none' && veilSt.lockF === 'none');
+await lock.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(300); await lock.locator('.pkm-fh-veil-in').screenshot({ path: shot('vitrine-verrou-logos.png') }).catch(() => {});
+const logos = await lock.locator('small img').evaluateAll(l => l.map(e => e.getAttribute('src')));
+ok('logos à la suite de « Réservé au … » : DropiPass puis emblème du grade Dresseur Pokémon (' + logos.join(', ') + ')', logos.length === 2 && /dropipass-2b\.svg$/.test(logos[0]) && /grade-4\.svg$/.test(logos[1]));
 await fi.screenshot({ path: shot('vitrine-verrou-fiche.png') });
 await lock.click(); await page.waitForTimeout(700);
 const lw = page.locator('.pkm-lockw');

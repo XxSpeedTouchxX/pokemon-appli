@@ -240,6 +240,8 @@
     const store = typeof storeApp !== 'undefined' && storeApp, g = PF_GRADES[min] ? PF_GRADES[min].name : '';
     return min < 0 ? { lockShow: false } : { lockShow: true, lockTitle: 'Ma vitrine',
       lockSub: store || min < 0 ? 'Débloquée au grade ' + g : 'Réservé au DropiPass ou au grade ' + g, lockBtn: 'Débloquer',
+      // Logos à la suite du texte (2026-12-12, porteur) : DropiPass, puis l'emblème du grade quand le grade débloque aussi.
+      lockDp: !store, lockGrade: true, lockGradeImg: 'img/grades/grade-' + (min + 1) + '.svg',
       lockAria: 'Ma vitrine verrouillée : débloquée au grade ' + g + (store ? '' : ' ou avec le DropiPass'), lockOpen: () => this.vtLockOpen() };
   };
   vtProto.vtToggle = function (ref, what) {

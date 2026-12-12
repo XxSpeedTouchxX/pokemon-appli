@@ -572,7 +572,7 @@
       show: true, logoSrc: 'img/brand/pregrade.svg', counter: q.text, counterShort: q.short, empty: q.empty, upsell: q.upsell, hasUpsell: q.hasUpsell,
       // Voile « Réservé au DropiPass » sur toute la rubrique, comme l'historique du prix (2026-11-20, porteur).
       locked: !!q.locked, cardCls: 'pkm-pgh-card pkm-dark' + (q.locked ? ' pkm-lockable' : ''), bodyCls: q.locked ? 'pkm-fh-blur' : '', hide: q.locked ? 'true' : 'false',
-      unlock: () => this.dpLock('pg'), lockSub: pgStore() ? 'Bientôt disponible dans cette version' : 'Réservé au DropiPass', lockBtn: pgStore() ? 'En savoir plus' : 'Débloquer',
+      unlock: () => this.dpLock('pg'), lockSub: pgStore() ? 'Bientôt disponible dans cette version' : 'Réservé au DropiPass', lockDp: !pgStore(), lockGrade: false, lockBtn: pgStore() ? 'En savoir plus' : 'Débloquer',
       lockAria: pgStore() ? 'Pré-gradation : bientôt disponible' : 'Pré-gradation réservée au DropiPass : en savoir plus',
       btn: q.empty ? 'Voir mes pré-gradations' : 'Pré-grader une carte', btnCls: 'pkm-pgh-btn' + (q.empty ? ' pkm-pgh-btn-off' : ''),
       open: () => this.pgOpen(),

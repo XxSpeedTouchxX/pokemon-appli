@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-12 — Logos à la suite de « Réservé au … »
+
+- **Demande** (porteur) : après « Réservé au DropiPass », le logo du DropiPass ; après « Réservé au DropiPass ou au grade … », le logo du DropiPass puis celui du grade.
+- **Fait** : historique du prix, calendrier JCC et pré-gradation (logo du DropiPass) ; vitrine (DropiPass + emblème du grade Dresseur Pokémon) ; cache v382.
+
 ## 2026-12-11 (suite 4) — Calendrier JCC et historique sans latence, logo du DropiPass
 
 - **Demande** (porteur) : faire pareil (plus de latence du cadenas) pour le calendrier JCC et l'historique du prix ; dans la fenêtre verrouillée, remplacer la couronne à gauche de « Découvrir le DropiPass » par le logo du DropiPass (carte arc-en-ciel).

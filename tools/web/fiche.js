@@ -653,7 +653,7 @@
     const histLock = !full && !!(hist && hist.ready), store = typeof storeApp !== 'undefined' && storeApp;
     if (hist && hist.ready) Object.assign(hist, histLock ? {
       locked: true, wrapCls: 'pkm-fh-body pkm-fh-blur', hide: 'true', unlock: () => this.dpLock('hist'),
-      lockTitle: 'Historique du prix', lockSub: store ? 'Bientôt disponible dans cette version' : 'Réservé au DropiPass', lockBtn: store ? 'En savoir plus' : 'Débloquer',
+      lockTitle: 'Historique du prix', lockSub: store ? 'Bientôt disponible dans cette version' : 'Réservé au DropiPass', lockDp: !store, lockGrade: false, lockBtn: store ? 'En savoir plus' : 'Débloquer',
       lockAria: store ? 'Historique du prix : bientôt disponible' : 'Historique du prix réservé au DropiPass : en savoir plus',
       periods: (hist.periods || []).map(q => Object.assign({}, q, { lock: true, pick: () => this.dpLock('hist') }))
     } : { locked: false, wrapCls: 'pkm-fh-body', hide: 'false' });

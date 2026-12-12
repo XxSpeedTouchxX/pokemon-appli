@@ -124,6 +124,9 @@ const open = async (w, h, route, prem = true) => {
     && (await blur.evaluate((e => { const t = e.querySelector('span,b,i,small,em') || e; const c = getComputedStyle(t); return getComputedStyle(e).filter === 'none' && c.color === 'rgba(0, 0, 0, 0)' && /7px/.test(c.textShadow); }))) && (await H.locator('.pkm-fh-veil-lock').evaluate(e => getComputedStyle(e).filter)) === 'none' && (await blur.getAttribute('aria-hidden')) === 'true');
   ok('sans DropiPass : les 3 bulles portent un cadenas', (await per.count()) === 3 && (await per.locator('svg.pkm-fh-lock').count()) === 3);
   ok('sans DropiPass : voile « Historique du prix · Réservé au DropiPass · Débloquer »', (await veil.count()) === 1 && /Historique du prix/.test(N(await veil.innerText())) && /Réservé au DropiPass/.test(N(await veil.innerText())) && /Débloquer/.test(N(await veil.innerText())));
+
+  { const lg = await veil.locator('small img').evaluateAll(l => l.map(e => e.getAttribute('src')));
+    ok('logo du DropiPass seul à la suite de « Réservé au DropiPass » (' + lg.join(', ') + ')', lg.length === 1 && /dropipass-2b\.svg$/.test(lg[0])); }
   await H.screenshot({ path: shot('fihist-floute.png') });
   await veil.click(); await page.waitForTimeout(500);
   const lw = page.locator('section[aria-label="Accès verrouillé"]');

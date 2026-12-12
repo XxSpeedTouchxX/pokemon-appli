@@ -2297,3 +2297,8 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-fh-veil { transform: translateZ(0); }
 .pkm-fh-veil-lock { filter: none; }
 .pkm-lockw-dplogo { flex: none; width: 26px; height: 26px; object-fit: contain; }
+
+/* Logos à la suite de « Réservé au … » (2026-12-12, porteur) : DropiPass seul, ou DropiPass puis l'emblème du grade. */
+.pkm-fh-veil-in small.pkm-fh-veil-sub { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; max-width: 250px; }
+.pkm-fh-veil-logo { flex: none; width: 22px; height: 22px; object-fit: contain; vertical-align: middle; }
+.pkm-fh-veil-grade { width: 30px; }
