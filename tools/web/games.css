@@ -2302,3 +2302,6 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-fh-veil-in small.pkm-fh-veil-sub { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; max-width: 250px; }
 .pkm-fh-veil-logo { flex: none; width: 22px; height: 22px; object-fit: contain; vertical-align: middle; }
 .pkm-fh-veil-grade { width: 30px; }
+
+/* Carte agrandie zoomée (2026-12-12) : les flèches restent au-dessus de la carte. */
+.pkm-zoom-nav { position: relative; z-index: 2; }

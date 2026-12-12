@@ -2583,6 +2583,9 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-fh-veil-logo { flex: none; width: 22px; height: 22px; object-fit: contain; vertical-align: middle; }
 .pkm-fh-veil-grade { width: 30px; }
 
+/* Carte agrandie zoomée (2026-12-12) : les flèches restent au-dessus de la carte. */
+.pkm-zoom-nav { position: relative; z-index: 2; }
+
 /* Jeux sans hasard (skill.js, 2026-12-09) : calque de « Plus ou moins cher ? » et du « Mémo des cartes », dans le style
    du Safari éclair ; super booster dans la carte du Booster PK. */
 .pkm-sk { position: fixed; z-index: 3000; overflow: hidden; border-radius: inherit; background: radial-gradient(120% 70% at 50% 0%, rgba(255, 214, 10, 0.14), rgba(255, 214, 10, 0) 60%), #0B1120; color: #F3F6FC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; animation: pkmSfIn 0.3s ease-out both; }
@@ -6036,6 +6039,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=0d66dc02"></script>
+<script src="app.js?v=caa305b4"></script>
 </body>
 </html>

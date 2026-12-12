@@ -37,7 +37,13 @@
   // chaque exemplaire gradé à sa place. Flèche grisée à la première et à la dernière carte ; la fiche derrière suit.
   fiProto.fiNavView = function (s) {
     const n = FI_NAV, cur = n && n.list[n.i];
-    if (!cur || cur.id !== s.fiId) return { hasNav: false, imgMax: '100%', pos: '', prevOff: true, nextOff: true, prevDim: 1, nextDim: 1, prevLabel: '', nextLabel: '', prev: null, next: null, touch: 'auto', tStart: null, tMove: null, tEnd: null };
+    // Zoom au doigt (2026-12-12, porteur : « pouvoir bien zoomer dessus ») : pincer à deux doigts, toucher deux fois,
+    // déplacer la carte zoomée ; vaut depuis le classeur comme depuis une série. Un simple toucher ne ferme plus la
+    // carte (la croix ou le fond la ferment).
+    const pz = { touch: 'none', tStart: e => fiPzStart(e), tMove: e => fiPzMove(e), tEnd: e => fiPzEnd(e, this), imgTap: e => fiPzTap(e),
+      bgTap: e => { if (e && e.target === e.currentTarget && Date.now() >= FI_PZ.until && FI_PZ.s <= 1.01) this.setState({ fiZoom: false }); },
+      hasHint: true, hint: 'Pince à deux doigts ou touche deux fois la carte pour zoomer' };
+    if (!cur || cur.id !== s.fiId) return Object.assign({ hasNav: false, imgMax: '100%', pos: '', prevOff: true, nextOff: true, prevDim: 1, nextDim: 1, prevLabel: '', nextLabel: '', prev: null, next: null }, pz);
     const first = n.i === 0, last = n.i === n.list.length - 1, sealed = !!cur.sealed;
     const what = sealed ? 'produit' : 'carte';
     return {
@@ -49,9 +55,93 @@
       // Glisser la carte au doigt (2026-11-28, porteur : « la possibilité de slider en plus des flèches ») : la carte suit
       // le doigt ; vers la gauche, carte suivante, vers la droite, précédente ; au-delà de la première ou de la dernière,
       // elle résiste puis revient. Un glissement ne ferme pas la carte agrandie (le « clic » qui le suit est ignoré).
-      touch: 'none', tStart: e => fiSwStart(e), tMove: e => fiSwMove(e), tEnd: () => fiSwEnd(this),
+      touch: pz.touch, tStart: pz.tStart, tMove: pz.tMove, tEnd: pz.tEnd, imgTap: pz.imgTap, bgTap: pz.bgTap, hasHint: true, hint: pz.hint,
       close: () => { if (Date.now() < FI_SW.until) return; this.setState({ fiZoom: false }); }
     };
+  };
+  // ——— Pincer, toucher deux fois, déplacer (2026-12-12) ———
+  // La carte grandit de 1 à 6 fois autour du point pincé ; on la déplace à un doigt tant qu'elle est zoomée ; revenue
+  // à sa taille, le glissement à un doigt change de carte (classeur). Rien n'est rendu par l'app pendant le geste :
+  // seule la transformation de l'image bouge (fluide sur téléphone).
+  const FI_PZ = { s: 1, tx: 0, ty: 0, mode: '', src: '', d0: 1, s0: 1, qx: 0, qy: 0, cx: 0, cy: 0, sx: 0, sy: 0, t0x: 0, t0y: 0, until: 0, lastTap: 0, lx: 0, ly: 0, moved: false };
+  const FI_PZ_MAX = 6;
+  const fiPzImg = () => { const im = fiSwImg(); if (im && im.currentSrc !== FI_PZ.src) { FI_PZ.src = im.currentSrc; Object.assign(FI_PZ, { s: 1, tx: 0, ty: 0, mode: '' }); } return im; };
+  const fiPzSet = (im, anim) => {
+    if (!im) return;
+    im.style.transition = anim ? 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none';
+    im.style.transformOrigin = '50% 50%';
+    im.style.transform = FI_PZ.s > 1.001 ? 'translate(' + FI_PZ.tx.toFixed(1) + 'px, ' + FI_PZ.ty.toFixed(1) + 'px) scale(' + FI_PZ.s.toFixed(3) + ')' : '';
+    im.style.cursor = FI_PZ.s > 1.001 ? 'grab' : '';
+  };
+  const fiPzClamp = im => {
+    const mx = Math.max(0, im.offsetWidth * (FI_PZ.s - 1) / 2), my = Math.max(0, im.offsetHeight * (FI_PZ.s - 1) / 2);
+    FI_PZ.tx = Math.max(-mx, Math.min(mx, FI_PZ.tx)); FI_PZ.ty = Math.max(-my, Math.min(my, FI_PZ.ty));
+  };
+  // Centre de l'image au repos (le zoom se fait autour du centre, il ne le déplace pas).
+  const fiPzRest = im => { const r = im.getBoundingClientRect(); return { x: r.left + r.width / 2 - FI_PZ.tx, y: r.top + r.height / 2 - FI_PZ.ty }; };
+  const fiPzPinch = (e, im) => {
+    const a = e.touches[0], b = e.touches[1], c = fiPzRest(im);
+    const mx = (a.clientX + b.clientX) / 2 - c.x, my = (a.clientY + b.clientY) / 2 - c.y;
+    Object.assign(FI_PZ, { mode: 'pinch', d0: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), s0: FI_PZ.s,
+      cx: c.x, cy: c.y, qx: (mx - FI_PZ.tx) / FI_PZ.s, qy: (my - FI_PZ.ty) / FI_PZ.s });
+  };
+  const fiPzStart = e => {
+    const im = fiPzImg(), n = e.touches ? e.touches.length : 0;
+    if (!im || !n) return;
+    if (n >= 2) {
+      if (FI_SW.on) { FI_SW.on = false; im.style.transform = ''; }
+      fiPzPinch(e, im); return;
+    }
+    if (FI_PZ.s > 1.01) { const t = e.touches[0]; Object.assign(FI_PZ, { mode: 'pan', moved: false, sx: t.clientX, sy: t.clientY, t0x: FI_PZ.tx, t0y: FI_PZ.ty }); return; }
+    FI_PZ.mode = '';
+    fiSwStart(e);
+  };
+  const fiPzMove = e => {
+    const im = fiSwImg();
+    if (!im) return;
+    if (FI_PZ.mode === 'pinch' && e.touches && e.touches.length >= 2) {
+      const a = e.touches[0], b = e.touches[1], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      const s = Math.max(0.85, Math.min(FI_PZ_MAX, FI_PZ.s0 * d / FI_PZ.d0));
+      const mx = (a.clientX + b.clientX) / 2 - FI_PZ.cx, my = (a.clientY + b.clientY) / 2 - FI_PZ.cy;
+      Object.assign(FI_PZ, { s: s, tx: mx - FI_PZ.qx * s, ty: my - FI_PZ.qy * s });
+      fiPzSet(im, false); return;
+    }
+    if (FI_PZ.mode === 'pan' && e.touches && e.touches[0]) {
+      const t = e.touches[0];
+      if (!FI_PZ.moved && Math.hypot(t.clientX - FI_PZ.sx, t.clientY - FI_PZ.sy) < 6) return;
+      FI_PZ.moved = true;
+      FI_PZ.tx = FI_PZ.t0x + t.clientX - FI_PZ.sx; FI_PZ.ty = FI_PZ.t0y + t.clientY - FI_PZ.sy;
+      fiPzClamp(im); fiPzSet(im, false); return;
+    }
+    if (FI_PZ.mode) return;
+    fiSwMove(e);
+  };
+  const fiPzEnd = (e, inst) => {
+    const im = fiSwImg(), left = e && e.touches ? e.touches.length : 0;
+    if (FI_PZ.mode === 'pinch' || FI_PZ.mode === 'pan') {
+      // Un simple toucher sur la carte zoomée reste un toucher (toucher deux fois) ; un vrai geste avale le clic qui suit.
+      if (FI_PZ.mode === 'pinch' || FI_PZ.moved) FI_PZ.until = Date.now() + 350;
+      if (!im) return;
+      if (left === 1 && FI_PZ.s > 1.01) { const t = e.touches[0]; Object.assign(FI_PZ, { mode: 'pan', moved: true, sx: t.clientX, sy: t.clientY, t0x: FI_PZ.tx, t0y: FI_PZ.ty }); return; }
+      if (left >= 2) { fiPzPinch(e, im); return; }
+      FI_PZ.mode = '';
+      if (FI_PZ.s < 1.05) Object.assign(FI_PZ, { s: 1, tx: 0, ty: 0 }); else fiPzClamp(im);
+      fiPzSet(im, true); return;
+    }
+    fiSwEnd(inst);
+  };
+  // Toucher deux fois : zoom × 2,5 sur le point touché, ou retour à la taille normale.
+  const fiPzTap = e => {
+    const im = fiPzImg(), now = Date.now();
+    if (!im || now < FI_PZ.until || now < FI_SW.until) return;
+    const x = e && e.clientX || 0, y = e && e.clientY || 0;
+    if (now - FI_PZ.lastTap < 320 && Math.hypot(x - FI_PZ.lx, y - FI_PZ.ly) < 40) {
+      FI_PZ.lastTap = 0;
+      if (FI_PZ.s > 1.01) Object.assign(FI_PZ, { s: 1, tx: 0, ty: 0 });
+      else { const c = fiPzRest(im), s = 2.5; Object.assign(FI_PZ, { s: s, tx: -(x - c.x) * (s - 1), ty: -(y - c.y) * (s - 1) }); fiPzClamp(im); }
+      fiPzSet(im, true); return;
+    }
+    Object.assign(FI_PZ, { lastTap: now, lx: x, ly: y });
   };
   const FI_SW = { on: false, x: 0, y: 0, dx: 0, lock: '', until: 0 };
   const fiSwImg = () => document.querySelector('#pkm-zoom img');

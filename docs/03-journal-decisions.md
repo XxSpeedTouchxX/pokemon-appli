@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-12 (suite) — Carte agrandie zoomable
+
+- **Demande** (porteur) : depuis le classeur et une série, recliquer sur la carte pour la voir entière et bien zoomer dessus, en meilleure qualité possible.
+- **Fait** : pincer à deux doigts (× 1 à × 6), déplacer au doigt, toucher deux fois (× 2,5 / retour), un toucher ne ferme plus (croix ou fond), aide affichée ; visuel PNG 600 × 825 de TCGdex (le plus grand disponible) ; cache v383.
+- **Limite** : TCGdex ne publie pas de visuel plus grand ; au-delà d'environ × 2 sur un iPhone, l'image s'adoucit.
+
 ## 2026-12-12 — Logos à la suite de « Réservé au … »
 
 - **Demande** (porteur) : après « Réservé au DropiPass », le logo du DropiPass ; après « Réservé au DropiPass ou au grade … », le logo du DropiPass puis celui du grade.
