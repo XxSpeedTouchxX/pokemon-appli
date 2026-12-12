@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-12 (suite 2) — Icônes de la barre du bas remontées
+
+- **Demande** (porteur) : les 5 icônes de la barre du bas sont trop basses.
+- **Fait** : 5 px plus haut (`--pkm-ico-top` 27 → 22 px), point de l'onglet actif qui suit, bouton du scan inchangé ; cache v384.
+
 ## 2026-12-12 (suite) — Carte agrandie zoomable
 
 - **Demande** (porteur) : depuis le classeur et une série, recliquer sur la carte pour la voir entière et bien zoomer dessus, en meilleure qualité possible.

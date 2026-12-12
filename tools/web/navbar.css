@@ -18,7 +18,7 @@ html.pkm-classic { --pkm-nb: rgba(var(--pkm-ink-rgb), 0.92); --pkm-nl: var(--pkm
    lieu de 68 : son haut ne bouge pas) pour que les 5 petites icônes soient sur la même ligne et à la même taille,
    « Le coin des dresseurs » compris, sous le scan (porteur, 2026-11-19 : « tous alignés sur la même ligne et avec la
    même taille, quitte à descendre légèrement la barre »). */
-html { --pkm-ico: 25px; --pkm-ico-top: 27px; }
+html { --pkm-ico: 25px; --pkm-ico-top: 22px; }
 nav[aria-label="Navigation principale"] { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; overflow: visible; bottom: 8px !important; height: 74px !important; }
 nav[aria-label="Navigation principale"] > button { position: relative; z-index: 2; }
 nav[aria-label="Navigation principale"] > button:not([aria-label^="Scanner"]) {
