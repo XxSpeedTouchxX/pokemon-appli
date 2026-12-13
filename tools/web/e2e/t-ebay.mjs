@@ -1,0 +1,108 @@
+// Annonces eBay de la fiche (2026-12-13, ebay.js). Le serveur est imité (page.route) : jamais le vrai serveur ni eBay.
+// Bloc « Annonces eBay » séparé du « Prix du marché », cote inchangée, liens vers eBay (affiliés si le serveur le dit),
+// aucun vendeur, rien gardé sur l'appareil ; fonction pas installée = bloc caché ; erreur = « Réessayer ».
+const { launch, BASE: E2E, shot } = await import('./helpers.mjs');
+const FAKE = 'http://127.0.0.1:59992';
+const Q = '&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test';
+const browser = await launch();
+const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const errors = [];
+const N = t => String(t).replace(/[\s  ]+/g, ' ').trim();
+const KEY = 'pkm-collection-v1', UID = 'u-eb', EMAIL = 'dresseur@exemple.fr';
+const TOKEN = 'h.' + Buffer.from(JSON.stringify({ sub: UID, email: EMAIL })).toString('base64url') + '.s';
+const IT = (i, extra) => Object.assign({ id: 'v1|' + i + '|0', title: 'Annonce eBay n° ' + i, price: 10 + i, cur: 'EUR', ship: i === 1 ? 0 : 2.5,
+  img: 'https://i.ebayimg.com/images/g/' + i + '/s-l500.jpg', url: 'https://www.ebay.fr/itm/' + i, cond: 'Occasion', loc: 'FR' }, extra || {});
+const S = { mode: 'ok', calls: [], aff: false };
+async function fake(route) {
+  const req = route.request(), url = new URL(req.url()), p = url.pathname;
+  const send = (status, j) => route.fulfill({ status: status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
+  if (p === '/functions/v1/ebay/search') {
+    S.calls.push({ q: url.searchParams.get('q'), kind: url.searchParams.get('kind'), apikey: req.headers()['apikey'] });
+    if (S.mode === 'missing') return send(404, { error: 'not found' });
+    if (S.mode === 'nokeys') return send(503, { ok: false, code: 'no_keys', error: 'Les clés eBay ne sont pas encore réglées sur le serveur.' });
+    if (S.mode === 'error') return send(502, { ok: false, code: 'ebay_error', error: 'eBay ne répond pas normalement (code 500).' });
+    if (S.mode === 'empty') return send(200, { ok: true, items: [], fr: false, affiliate: false, more: 'https://www.ebay.fr/sch/i.html?_nkw=x' });
+    const items = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => IT(i, S.aff ? { url: 'https://www.ebay.fr/itm/' + i + '?campid=5338123456' } : {}));
+    return send(200, { ok: true, items: items, fr: true, affiliate: S.aff, more: 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(url.searchParams.get('q')) + (S.aff ? '&campid=5338123456' : '') });
+  }
+  if (p === '/rest/v1/profiles') return send(200, [{ pseudo: 'Sacha', age_range: '25-35', starter: 25, news_optin: false, role: 'user', status: 'active' }]);
+  return send(404, {});
+}
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg|ebayimg/, r => r.abort());
+await ctx.route(FAKE + '/**', fake);
+const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
+await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' }); await page.waitForTimeout(800);
+await page.evaluate(([k, tok, uid, email]) => {
+  const d = JSON.parse(localStorage.getItem(k) || '{}'); d.tuto = 'done'; d.onb = 0; localStorage.setItem(k, JSON.stringify(d));
+  localStorage.setItem('pkm-cloud-session', JSON.stringify({ access_token: tok, refresh_token: 'r', expires_at: Date.now() + 3600e3, uid: uid, email: email, role: 'user' }));
+}, [KEY, TOKEN, UID, EMAIL]);
+await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' });
+await page.waitForFunction(() => window.__pkm && window.__pkmEb, null, { timeout: 15000 });
+await page.waitForTimeout(2500);
+
+const ID = 'ex8-107';
+const open = async () => { await page.evaluate(() => window.__pkm.fiClose()); await page.waitForTimeout(200); await page.evaluate(id => window.__pkm.fiOpen(id), ID); await page.waitForTimeout(1500); };
+const fi = page.locator('section.pkm-fi'), box = fi.locator('section.pkm-ebl');
+const coteTxt = async () => N(await fi.locator('section.pkm-fm').innerText());
+
+// 1. Fonction pas installée sur le serveur : bloc caché, prix du marché intact.
+S.mode = 'missing';
+await open();
+const mkt0 = await coteTxt();
+ok('fonction absente : demande envoyée avec la clé publique, bloc caché', S.calls.length === 1 && S.calls[0].apikey === 'test' && (await box.count()) === 0 && /Prix du marché/.test(mkt0));
+
+// 2. Annonces en place.
+S.mode = 'ok'; S.calls = [];
+await page.evaluate(() => window.__pkmEb.memo.clear());
+await open();
+await page.waitForSelector('section.pkm-ebl .pkm-ebl-card', { timeout: 8000 });
+const t = N(await box.innerText());
+ok('recherche = nom imprimé + numéro, type carte', S.calls.length === 1 && S.calls[0].kind === 'card' && /\d+\/\d+/.test(S.calls[0].q));
+ok('bloc « Annonces eBay » : 8 annonces, vendeurs en France, prix demandés', /^Annonces eBay/.test(t) && (await box.locator('.pkm-ebl-card').count()) === 8 && /Vendeurs en France · prix demandés/.test(t));
+ok('annonce : titre, prix, livraison gratuite ou payante', /Annonce eBay n° 1 11 € Livraison gratuite/.test(t) && /12 € \+ 2,50 € de livraison/.test(t));
+const a1 = box.locator('.pkm-ebl-card').first();
+ok('annonce : lien eBay, nouvelle page, rel sponsored', (await a1.getAttribute('href')) === 'https://www.ebay.fr/itm/1' && (await a1.getAttribute('target')) === '_blank' && /sponsored/.test(await a1.getAttribute('rel')));
+ok('« Voir toutes les annonces sur eBay » vers ebay.fr', /^https:\/\/www\.ebay\.fr\/sch\//.test(await box.locator('a.pkm-ebl-more').getAttribute('href')));
+ok('mention : jamais comptés dans la cote ; pas de mention d’affiliation sans campagne', /jamais comptés dans la cote/.test(t) && !/Liens affiliés/.test(t));
+ok('bloc séparé : placé après « Prix du marché », qui ne change pas', (await coteTxt()) === mkt0 && await page.evaluate(() => { const a = document.querySelector('section.pkm-fm'), b = document.querySelector('section.pkm-ebl'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && !a.contains(b); }));
+ok('rien d’eBay gardé sur l’appareil', await page.evaluate(() => !Object.keys(localStorage).some(k => /Annonce eBay|ebay\.fr\/itm/.test(localStorage.getItem(k) || ''))));
+await page.screenshot({ path: shot('ebay-1.png') });
+await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+await page.screenshot({ path: shot('ebay-2.png') });
+
+// 3. Fiche rouverte : mémoire de la session, pas de nouvel appel.
+await open();
+ok('fiche rouverte : annonces gardées en mémoire, aucun nouvel appel', S.calls.length === 1 && (await box.locator('.pkm-ebl-card').count()) === 8);
+
+// 4. Campagne d'affiliation réglée sur le serveur.
+S.aff = true;
+await page.evaluate(() => window.__pkmEb.memo.clear());
+await open(); await page.waitForSelector('section.pkm-ebl .pkm-ebl-card', { timeout: 8000 });
+ok('affiliation : liens affiliés et mention « Liens affiliés »', /campid=/.test(await box.locator('.pkm-ebl-card').first().getAttribute('href')) && /Liens affiliés/.test(N(await box.innerText())));
+S.aff = false;
+
+// 5. Aucune annonce, puis erreur avec « Réessayer », puis clés pas encore réglées.
+S.mode = 'empty';
+await page.evaluate(() => window.__pkmEb.memo.clear());
+await open();
+ok('aucune annonce : message clair et lien vers eBay', /Aucune annonce eBay en cours pour cette carte/.test(N(await box.innerText())) && (await box.locator('a.pkm-ebl-more').count()) === 1);
+S.mode = 'error';
+await page.evaluate(() => window.__pkmEb.memo.clear());
+await open();
+ok('erreur eBay : message et « Réessayer »', /eBay ne répond pas normalement/.test(N(await box.innerText())) && (await box.locator('button.pkm-ebl-retry').count()) === 1);
+S.mode = 'ok';
+await box.locator('button.pkm-ebl-retry').click();
+await page.waitForSelector('section.pkm-ebl .pkm-ebl-card', { timeout: 8000 });
+ok('« Réessayer » recharge les annonces', (await box.locator('.pkm-ebl-card').count()) === 8);
+S.mode = 'nokeys';
+await page.evaluate(() => window.__pkmEb.memo.clear());
+await open();
+ok('clés pas encore réglées : bloc caché', (await box.count()) === 0);
+
+ok('aucune erreur JavaScript', errors.length === 0);
+if (errors.length) console.log(errors.join('\n'));
+console.log(res.join('\n'));
+await browser.close();
+const bad = res.filter(l => l.startsWith('✗')).length;
+console.log('\n' + (res.length - bad) + ' / ' + res.length + ' tests réussis');
+process.exit(bad ? 1 : 0);
