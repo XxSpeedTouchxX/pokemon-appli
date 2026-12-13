@@ -39,6 +39,8 @@
       if (/^30e? anniversaire$|^30 anniversaire$/.test(set) || /30.?anniversaire/.test(ebNorm(name))) all.push(EB_30);
       else if (set && ebNorm(name).includes(set)) all.push([set]);
       else { const m = ebMain(name.replace(/^(coffret|collection|boite|mini boite|deck|lot de boosters|display|booster)\s+/i, '')); if (m) all.push([m]); }
+      // Produit à part entière : ni lot mêlé à autre chose, ni kit d'avant-première, ni booster vendu seul.
+      if (p.code !== 'BDL' && p.code !== 'BST') none.push('lot', 'kit', 'avant premiere', '1 booster', '1x booster', 'booster seul');
       if (p.code === 'DSP') none.push('demi display', 'demi', 'half', '18 boosters');
       if (p.code === 'ETB') none.push('pokemon center');
       const q = p.code === 'ETB' && p.setName ? 'ETB ' + p.setName : name;

@@ -76,6 +76,7 @@ const specs = await page.evaluate(() => {
   const g = id => window.__pkmEb.item(id);
   const out = {};
   for (const id of ['30th-B', '30th-c-001', 'me06-138', 'base1-4']) { const p = g(id); out[id] = p ? window.__pkmEb.spec(p, false) : null; }
+  out.dsp = window.__pkmEb.spec({ real: true, type: 'sealed', code: 'DSP', name: 'Display Règne Delta (36 boosters)', setName: 'Règne Delta' }, true);
   return out;
 });
 const sp = specs['30th-B'], cl = specs['30th-c-001'], rq = specs['me06-138'], b4 = specs['base1-4'];
@@ -83,6 +84,9 @@ ok('Mew B/RGB : recherche « Mew RGB 30 ans », « rgb » et la couleur bleue ex
   sp && /RGB 30 ans/.test(sp.q) && sp.all.some(g => g.includes('rgb')) && sp.all.some(g => g.includes('bleu')) && sp.none.includes('r/rgb') && sp.none.includes('g/rgb') && !sp.num);
 ok('réimpression des 30 ans : « 30 ans » exigé ; Dracaufeu du Set de Base : réimpressions écartées',
   cl && cl.all.some(g => g.includes('30 ans')) && /4\/102/.test(cl.num) && b4 && b4.num === '4/102' && b4.none.includes('30 ans') && b4.none.includes('celebrations') && b4.all[0].includes('dracaufeu'));
+const ds = specs.dsp;
+ok('display : « display » et l’extension exigés, demi-display, lot, kit et boîte vide écartés',
+  ds && ds.q === 'Display Règne Delta' && ds.all.some(g => g.includes('display')) && ds.all.some(g => g.includes('regne delta')) && ['demi', 'lot', 'kit', 'vide', '1x booster'].every(w => ds.none.includes(w)));
 ok('Méga-Rayquaza-ex 138/103 : nom « rayquaza », numéro exigé', rq && rq.num === '138/103' && rq.all[0].includes('rayquaza'));
 
 // 3. Fiche rouverte : mémoire de la session, pas de nouvel appel.
