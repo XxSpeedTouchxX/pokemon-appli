@@ -34,7 +34,8 @@
   EB.spec = function (p, sealed) {
     if (sealed) {
       const set = ebNorm(p.setName), name = String(p.name || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
-      const all = [], none = EB_EMPTY.slice();
+      // Plusieurs exemplaires vendus ensemble (« Lot de 2 Bundle ») : prix d'un autre produit.
+      const all = [], none = EB_EMPTY.concat(['lot de 2', 'lot de 3', 'lot de 4', 'lot de 5', 'x2', 'x3', 'x4', '2x', '3x', '4x']);
       if (EB_TYPE[p.code]) all.push(EB_TYPE[p.code]);
       if (/^30e? anniversaire$|^30 anniversaire$/.test(set) || /30.?anniversaire/.test(ebNorm(name))) all.push(EB_30);
       else if (set && ebNorm(name).includes(set)) all.push([set]);
