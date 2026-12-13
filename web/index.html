@@ -5228,6 +5228,28 @@ html.pkm-th-dark .pkm-anl-note { color: #9AA8C3; }
 /* Modes Sombre et Clair, thèmes des compagnons (2026-11-15) : texte olive prévu pour le fond jaune, remplacé par le texte secondaire du thème. */
 html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-anh-sub, html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-anl-count, html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-anl-note { color: var(--pkm-t3); }
 
+/* ——— Annonces eBay de la fiche (2026-12-13, ebay.js) : bloc séparé du « Prix du marché » ——— */
+.pkm-ebl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pkm-ebl-logo { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 8px; background: #FFFFFF; }
+.pkm-ebl-logo img { display: block; height: 15px; width: auto; }
+.pkm-ebl-sub { margin: -4px 0 0; font-size: 12.5px; color: #9AA8C3; }
+.pkm-ebl-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 6px; margin: 0 -2px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.pkm-ebl-row::-webkit-scrollbar { display: none; }
+.pkm-ebl-card { flex: none; width: 132px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 5px; padding: 8px; border-radius: 16px; border: 1px solid #24345C; background: #0E1729; color: #F3F6FC; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.pkm-ebl-card:active { transform: scale(0.97); }
+.pkm-ebl-pic { display: block; width: 100%; aspect-ratio: 1 / 1; border-radius: 11px; overflow: hidden; background: #FFFFFF; }
+.pkm-ebl-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pkm-ebl-t { font-size: 12px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.pkm-ebl-p { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700; color: #FFD60A; }
+.pkm-ebl-s { font-size: 11px; line-height: 1.3; color: #9AA8C3; }
+.pkm-ebl-empty { margin: 0; padding: 14px 12px; border-radius: 14px; background: #0E1729; color: #C9D3EA; font-size: 13.5px; line-height: 1.45; text-align: center; }
+.pkm-ebl-retry { align-self: center; height: 36px; padding: 0 16px; border: 1px solid #24345C; border-radius: 999px; background: transparent; color: #F3F6FC; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.pkm-ebl-more { display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border-radius: 999px; background: #FFD60A; color: #111111; font-size: 14px; font-weight: 800; text-decoration: none; }
+.pkm-ebl-ext { display: inline-flex; }
+.pkm-ebl-foot { margin: 0; font-size: 11.5px; line-height: 1.45; color: #8090B0; }
+.pkm-ebl-aff { margin-top: -4px; }
+@media (prefers-reduced-motion: reduce) { .pkm-ebl-card:active { transform: none; } }
+
 /* « Mon avatar » (2026-11-08, porteur, d'après sa vidéo) : aperçu, rubriques, styles PRO, choix du Pokémon. */
 .pkm-av-top { flex: none; position: relative; display: flex; justify-content: center; padding: 4px 0; }
 .pkm-av-side { position: absolute; left: 0; top: 10px; display: flex; flex-direction: column; gap: 10px; z-index: 2; }
@@ -6039,6 +6061,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=1a1a879f"></script>
+<script src="app.js?v=558fb3e7"></script>
 </body>
 </html>

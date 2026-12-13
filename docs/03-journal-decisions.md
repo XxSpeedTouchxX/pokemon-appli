@@ -6,6 +6,13 @@
 
 ---
 
+## 2026-12-13 — Annonces eBay officielles dans la fiche
+
+- **Demande** (porteur, « oui lance cela directement ») : montrer dans Dropicards les annonces eBay France en cours d'une carte, par l'API officielle (keyset Production actif, clés dans Coolify).
+- **Fait** : bloc « Annonces eBay » de la fiche, séparé du « Prix du marché » ; fonction du serveur `ebay` (Browse API, EBAY_FR, jeton et cache en mémoire, rien enregistré) ; liens affiliés EPN dès que `EBAY_CAMPAIGN_ID` est réglé ; mentions légales et confidentialité à jour ; cache v385.
+- **Règles tenues** : exemption « pas de stockage » déclarée à eBay (aucune table) ; licence eBay §9.5 et §8.1 (annonces jamais utilisées pour la cote ni mêlées aux prix Cardmarket).
+- **Reste** (porteur) : `install-ebay.sh` dans Coolify, puis `/functions/v1/ebay?test=1` ; campagne EPN puis `EBAY_CAMPAIGN_ID`.
+
 ## 2026-12-12 (suite 2) — Icônes de la barre du bas remontées
 
 - **Demande** (porteur) : les 5 icônes de la barre du bas sont trop basses.

@@ -776,6 +776,8 @@
       remove: () => this.fiRemoveOne(p, last), canRemove: owned && !!(last && last.aid),
       rows: rows, hasRows: rows.length > 0, marketDate: day ? 'Dernière mise à jour : ' + this.d2(day) : '',
       mkt: fiMarket.call(this, p, k, rows, sealed, day, s),
+      // Annonces eBay en cours (2026-12-13, ebay.js) : bloc à part, jamais mêlé aux prix du marché ni à la cote.
+      ebl: EB.view(this, p, sealed),
       // Carte du catalogue : page du produit Cardmarket (cmLink, catalog.js) ; scellé et démo : recherche par le nom.
       cmUrl: p.tcg ? cmLink(p) : 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + q,
       ebayUrl: it.ebayUrl || 'https://www.ebay.fr/sch/i.html?_nkw=' + q + '&LH_Sold=1&LH_Complete=1',
