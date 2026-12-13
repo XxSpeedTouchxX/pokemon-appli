@@ -16,7 +16,7 @@ async function fake(route) {
   const req = route.request(), url = new URL(req.url()), p = url.pathname;
   const send = (status, j) => route.fulfill({ status: status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
   if (p === '/functions/v1/ebay/search') {
-    S.calls.push({ q: url.searchParams.get('q'), kind: url.searchParams.get('kind'), apikey: req.headers()['apikey'] });
+    S.calls.push({ q: url.searchParams.get('q'), kind: url.searchParams.get('kind'), apikey: req.headers()['apikey'], num: url.searchParams.get('num'), all: url.searchParams.get('all'), none: url.searchParams.get('none'), fr: url.searchParams.get('fr') });
     if (S.mode === 'missing') return send(404, { error: 'not found' });
     if (S.mode === 'nokeys') return send(503, { ok: false, code: 'no_keys', error: 'Les clés eBay ne sont pas encore réglées sur le serveur.' });
     if (S.mode === 'error') return send(502, { ok: false, code: 'ebay_error', error: 'eBay ne répond pas normalement (code 500).' });
@@ -58,6 +58,7 @@ await open();
 await page.waitForSelector('section.pkm-ebl .pkm-ebl-card', { timeout: 8000 });
 const t = N(await box.innerText());
 ok('recherche = nom imprimé + numéro, type carte', S.calls.length === 1 && S.calls[0].kind === 'card' && /\d+\/\d+/.test(S.calls[0].q));
+ok('règles de tri envoyées : numéro imprimé, nom du Pokémon, français, réimpressions écartées', S.calls[0].num && S.calls[0].q.includes(S.calls[0].num) && S.calls[0].all.length > 2 && S.calls[0].fr === '1' && /celebrations/.test(S.calls[0].none));
 ok('bloc « Annonces eBay » : 8 annonces, vendeurs en France, prix demandés', /^Annonces eBay/.test(t) && (await box.locator('.pkm-ebl-card').count()) === 8 && /Vendeurs en France · prix demandés/.test(t));
 ok('annonce : titre, prix, livraison gratuite ou payante', /Annonce eBay n° 1 11 € Livraison gratuite/.test(t) && /12 € \+ 2,50 € de livraison/.test(t));
 const a1 = box.locator('.pkm-ebl-card').first();
@@ -69,6 +70,20 @@ ok('rien d’eBay gardé sur l’appareil', await page.evaluate(() => !Object.ke
 await page.screenshot({ path: shot('ebay-1.png') });
 await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
 await page.screenshot({ path: shot('ebay-2.png') });
+
+// 2 bis. Règles selon la carte (2026-12-13, porteur : Mew B/RGB du 30ᵉ). Calculées par l'app, sans appel.
+const specs = await page.evaluate(() => {
+  const g = id => window.__pkmEb.item(id);
+  const out = {};
+  for (const id of ['30th-B', '30th-c-001', 'me06-138', 'base1-4']) { const p = g(id); out[id] = p ? window.__pkmEb.spec(p, false) : null; }
+  return out;
+});
+const sp = specs['30th-B'], cl = specs['30th-c-001'], rq = specs['me06-138'], b4 = specs['base1-4'];
+ok('Mew B/RGB : recherche « Mew RGB 30 ans », « rgb » et la couleur bleue exigés, rouge et vert écartés',
+  sp && /RGB 30 ans/.test(sp.q) && sp.all.some(g => g.includes('rgb')) && sp.all.some(g => g.includes('bleu')) && sp.none.includes('r/rgb') && sp.none.includes('g/rgb') && !sp.num);
+ok('réimpression des 30 ans : « 30 ans » exigé ; Dracaufeu du Set de Base : réimpressions écartées',
+  cl && cl.all.some(g => g.includes('30 ans')) && /4\/102/.test(cl.num) && b4 && b4.num === '4/102' && b4.none.includes('30 ans') && b4.none.includes('celebrations') && b4.all[0].includes('dracaufeu'));
+ok('Méga-Rayquaza-ex 138/103 : nom « rayquaza », numéro exigé', rq && rq.num === '138/103' && rq.all[0].includes('rayquaza'));
 
 // 3. Fiche rouverte : mémoire de la session, pas de nouvel appel.
 await open();
@@ -85,7 +100,7 @@ S.aff = false;
 S.mode = 'empty';
 await page.evaluate(() => window.__pkmEb.memo.clear());
 await open();
-ok('aucune annonce : message clair et lien vers eBay', /Aucune annonce eBay en cours pour cette carte/.test(N(await box.innerText())) && (await box.locator('a.pkm-ebl-more').count()) === 1);
+ok('aucune annonce : message clair et lien vers eBay', /Aucune annonce eBay correspondant exactement à cette carte/.test(N(await box.innerText())) && (await box.locator('a.pkm-ebl-more').count()) === 1);
 S.mode = 'error';
 await page.evaluate(() => window.__pkmEb.memo.clear());
 await open();

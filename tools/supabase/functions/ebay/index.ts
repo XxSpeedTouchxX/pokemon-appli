@@ -27,7 +27,7 @@ export const CATEGORY = { card: '183454', sealed: '2536' };
 // Rotation eBay Partner Network de ebay.fr (pour le lien « Voir toutes les annonces »).
 const EPN_ROT = '709-53476-19255-0';
 const SCOPE = 'https://api.ebay.com/oauth/api_scope';
-const LIMIT = 12, CACHE_MS = 15 * 60e3, CACHE_MAX = 400, IP_MAX = 40, FETCH_MS = 8000, DAY_MAX_DEFAULT = 4500;
+const LIMIT = 50, KEEP = 12, CACHE_MS = 15 * 60e3, CACHE_MAX = 400, IP_MAX = 40, FETCH_MS = 8000, DAY_MAX_DEFAULT = 4500;
 
 const HDR = { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' };
 const json = (status, body, cache) => new Response(JSON.stringify(body), { status, headers: Object.assign({ 'Cache-Control': cache || 'no-store' }, HDR) });
@@ -38,6 +38,49 @@ export function cleanQuery(q, kind) {
   if (t.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return '';
   if (!/pok[eé]mon/i.test(t)) t += ' pokemon';
   return t;
+}
+
+// Tri des annonces (2026-12-13, porteur : « certaines cartes ne sont pas parfaitement calibrées », Mew RGB du 30ᵉ qui
+// montrait un Mew-EX N&B et un Mew 120/124) : eBay renvoie aussi des cartes voisines. L'app envoie des règles et le
+// serveur ne garde que les annonces dont le titre les respecte :
+//   num  : numéro imprimé (« 138/103 », « TG05/TG30 », « 105 ») : le titre doit le contenir (zéros de tête ignorés) ;
+//   all  : groupes séparés par « ; », chaque groupe = alternatives séparées par « | » : un mot ou une expression de
+//          chaque groupe doit être dans le titre (nom du Pokémon en français ou en anglais, couleur d'un Mew RGB…) ;
+//   none : alternatives séparées par « | » : aucune ne doit être dans le titre (réimpressions, boîtes vides…) ;
+//   fr=1 : annonces marquées dans une autre langue (japonais, anglais…) écartées, sauf si le titre dit aussi « FR ».
+// Titre et règles comparés sans accents ni majuscules, ponctuation changée en espaces (« / » gardé, sans espaces autour).
+export const norm = t => ' ' + String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9/]+/g, ' ').replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim() + ' ';
+const LANG_OTHER = /\s(jp|jap|japonais|japonaise|japanese|japan|japon|eng|anglais|anglaise|english|kr|coreen|coreenne|korean|chinois|chinoise|chinese|simplified|allemand|allemande|german|deutsch|italien|italienne|italian|italiano|espagnol|espagnole|spanish|portugais|thai|indonesien|indonesian)\s/;
+const LANG_FR = /\s(fr|vf|francais|francaise|french)\s/;
+const phrase = t => norm(t).trim();
+const numPart = s => { const m = /^([a-z]*)0*(\d+)([a-z]*)$/.exec(s); return m ? m[1] + '0*' + m[2] + m[3] : s.replace(/[^a-z0-9]/g, ''); };
+export function numRegex(num) {
+  const n = phrase(num).replace(/\s+/g, '');
+  if (!n || n.length > 20) return null;
+  const parts = n.split('/').filter(Boolean);
+  if (parts.length === 2) return new RegExp('(^|[^a-z0-9])' + numPart(parts[0]) + '/' + numPart(parts[1]) + '($|[^a-z0-9])');
+  if (parts.length === 1) return new RegExp('(^|[^a-z0-9/])' + numPart(parts[0]) + '($|[^a-z0-9/])');
+  return null;
+}
+export function readRules(sp) {
+  const cut = (v, n) => String(v || '').slice(0, n);
+  const groups = cut(sp.get('all'), 400).split(';').map(g => g.split('|').map(phrase).filter(Boolean).slice(0, 12)).filter(g => g.length).slice(0, 6);
+  const none = cut(sp.get('none'), 400).split('|').map(phrase).filter(Boolean).slice(0, 20);
+  const num = cut(sp.get('num'), 24).trim();
+  const r = { num: num, all: groups, none: none, fr: sp.get('fr') === '1' };
+  r.key = [num, groups.map(g => g.join('|')).join(';'), none.join('|'), r.fr ? 1 : 0].join('#');
+  r.any = !!(num || groups.length || none.length || r.fr);
+  return r;
+}
+export function keep(title, r) {
+  if (!r || !r.any) return true;
+  const t = norm(title), t2 = t.replace(/\//g, ' '), has = w => t.includes(' ' + w + ' ') || t2.includes(' ' + w + ' ');
+  if (r.num) { const re = numRegex(r.num); if (re && !re.test(t.trim())) return false; }
+  for (const g of r.all) if (!g.some(has)) return false;
+  if (r.none.some(has)) return false;
+  if (r.fr && LANG_OTHER.test(t) && !LANG_FR.test(t)) return false;
+  return true;
 }
 
 const money = v => {
@@ -126,18 +169,19 @@ export function makeHandler(env, fetchImpl = fetch, now = () => Date.now()) {
   }
 
   // Recherche : vendeurs en France d'abord ; si rien, annonces livrables en France. Prix fixe seulement.
-  async function search(q, kind) {
+  async function search(q, kind, rules) {
     const cat = CATEGORY[kind] || CATEGORY.card;
     const tries = [['buyingOptions:{FIXED_PRICE},itemLocationCountry:FR', cat, true], ['buyingOptions:{FIXED_PRICE},itemLocationCountry:FR', '', true],
       ['buyingOptions:{FIXED_PRICE},deliveryCountry:FR', cat, false]];
     let res = null, fr = true;
     for (const [f, c, isFr] of tries) {
       const r = await browse(q, f, c);
+      if (r) { r.raw = r.items.length; r.items = r.items.filter(it => keep(it.title, rules)); }
       if (r && r.items.length) { res = r; fr = isFr; break; }
       if (r && !res) res = r;
     }
     const c = campaign();
-    return { ok: true, q: q, kind: kind, items: res ? res.items : [], total: res ? res.total : 0, fr: fr && !!(res && res.items.length), affiliate: !!c, more: searchUrl(q, c), at: new Date(now()).toISOString() };
+    return { ok: true, q: q, kind: kind, items: res ? res.items.slice(0, KEEP) : [], total: res ? (rules && rules.any ? res.items.length : res.total) : 0, checked: !!(rules && rules.any), fr: fr && !!(res && res.items.length), affiliate: !!c, more: searchUrl(q, c), at: new Date(now()).toISOString() };
   }
 
   async function onSearch(req, url) {
@@ -151,13 +195,14 @@ export function makeHandler(env, fetchImpl = fetch, now = () => Date.now()) {
     w.n++; ips.set(ip, w);
     if (ips.size > 5000) ips.clear();
     if (w.n > IP_MAX) return json(429, { ok: false, code: 'too_many', error: 'Trop de recherches, réessaie dans une minute.' });
-    const key = kind + '|' + q.toLowerCase();
+    const rules = readRules(url.searchParams);
+    const key = kind + '|' + q.toLowerCase() + '|' + rules.key;
     const hit = cache.get(key);
     if (hit && t - hit.at < CACHE_MS) return json(200, Object.assign({ cached: true }, hit.body), 'public, max-age=300');
     if (count().n >= dayMax()) return json(503, { ok: false, code: 'ebay_busy', error: 'Le nombre de recherches eBay du jour est atteint. Réessaie demain.' });
     let p = flight.get(key);
     if (!p) {
-      p = search(q, kind);
+      p = search(q, kind, rules);
       flight.set(key, p);
       p.finally(() => flight.delete(key)).catch(() => {});
     }

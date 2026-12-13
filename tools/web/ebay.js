@@ -12,12 +12,59 @@
   const ebEur = (n, cur) => (cur && cur !== 'EUR' ? Number(n).toFixed(2).replace('.', ',') + ' ' + cur
     : (Math.round(Number(n) * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €');
   // Recherche envoyée au serveur : carte = nom imprimé + numéro (cardSearch, catalog.js), scellé = son nom.
-  EB.query = (p, sealed) => String(sealed ? (p.name || '') : (p.tcg ? cardSearch(p) : '')).replace(/\s+/g, ' ').trim();
-  EB.load = function (app, key, kind, q) {
+  // Règles de tri des annonces (2026-12-13, porteur : « certaines cartes ne sont pas parfaitement calibrées par rapport à
+  // la carte d'origine », Mew B/RGB du 30ᵉ qui montrait un Mew-EX N&B et un Mew 120/124) : le serveur ne garde que les
+  // titres qui portent le bon numéro imprimé, le nom du Pokémon (français ou anglais), les mots de la variante
+  // (couleur d'un Mew RGB, « 30 ans » d'une réimpression…), sans mot interdit (autre réimpression, boîte vide…), et pas
+  // dans une autre langue pour une carte française. Rien de sûr : « Aucune annonce correspondante » plutôt qu'une fausse.
+  const EB_STOP = new Set(['mega', 'ex', 'gx', 'v', 'vmax', 'vstar', 'de', 'la', 'le', 'les', 'du', 'des', 'd', 'l', 'team', 'rocket', 'star',
+    'prism', 'lv', 'x', 'y', 'break', 'obscur', 'radieux', 'radiant', 'dark', 'light', 'brillant', 'shining', 'alola', 'galar', 'hisui', 'paldea', 'of', 'the', 'and', 'et']);
+  const ebNorm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  // Mot principal d'un nom (« Méga-Rayquaza-ex » → rayquaza, « Mewtwo-ex de la Team Rocket » → mewtwo).
+  const ebMain = t => ebNorm(t).split(' ').filter(w => w.length > 1 && !EB_STOP.has(w)).sort((a, b) => b.length - a.length)[0] || '';
+  const EB_REPRINT = ['celebrations', 'celebration', '25th', '25 ans', '25eme', '30 ans', '30th', '30e', '30eme', '30c', '30cfr', 'collection classique', 'classic collection'];
+  const EB_30 = ['30 ans', '30th', '30e', '30eme', '30c', '30cfr', 'anniversaire', 'anniversary', 'classique', 'classic'];
+  const EB_RGB = { R: ['r/rgb', 'rouge', 'red'], G: ['g/rgb', 'vert', 'verte', 'green'], B: ['b/rgb', 'bleu', 'blue'] };
+  const EB_TYPE = {
+    ETB: ['etb', 'coffret dresseur', 'dresseur d elite', 'elite trainer'], DSP: ['display', '36 boosters', 'booster box'],
+    BDL: ['lot de boosters', 'bundle', '6 boosters'], TIN: ['tin', 'boite', 'mini boite', 'pokebox'], UPC: ['ultra premium', 'upc'],
+    DCK: ['deck', 'boitier', 'strategies'], BST: ['booster', 'boosters']
+  };
+  const EB_EMPTY = ['vide', 'empty', 'sans booster', 'sans boosters', 'factice', 'boite seule', 'emballage'];
+  EB.spec = function (p, sealed) {
+    if (sealed) {
+      const set = ebNorm(p.setName), name = String(p.name || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+      const all = [], none = EB_EMPTY.slice();
+      if (EB_TYPE[p.code]) all.push(EB_TYPE[p.code]);
+      if (/^30e? anniversaire$|^30 anniversaire$/.test(set) || /30.?anniversaire/.test(ebNorm(name))) all.push(EB_30);
+      else if (set && ebNorm(name).includes(set)) all.push([set]);
+      else { const m = ebMain(name.replace(/^(coffret|collection|boite|mini boite|deck|lot de boosters|display|booster)\s+/i, '')); if (m) all.push([m]); }
+      if (p.code === 'DSP') none.push('demi display', 'demi', 'half', '18 boosters');
+      if (p.code === 'ETB') none.push('pokemon center');
+      const q = p.code === 'ETB' && p.setName ? 'ETB ' + p.setName : name;
+      return { q: q, all: all, none: none, fr: true, num: '' };
+    }
+    const fr = String(p.lang || 'FR').toUpperCase() === 'FR';
+    const names = [ebMain(p.name), ebMain(p.en)].filter((w, i, a) => w && a.indexOf(w) === i);
+    const all = names.length ? [names] : [], none = [];
+    let q = cardSearch(p), num = String(p.numShort || '');
+    const rgb = /^[RGB]$/.test(num) && p.set === '30th';
+    if (rgb) { all.push(['rgb']); all.push(EB_RGB[num]); none.push(...EB_RGB[num === 'R' ? 'G' : 'R'].slice(0, 1), ...EB_RGB[num === 'B' ? 'G' : 'B'].slice(0, 1)); num = ''; q = (p.name || '') + ' RGB 30 ans'; }
+    else if (p.reprintOf || /^30th-c-/.test(p.id || '')) { all.push(EB_30); q += ' 30 ans'; }
+    else if (/^cel25c/.test(p.set || '')) { all.push(['celebrations', 'celebration', '25 ans', '25th', 'classique', 'classic']); q += ' Celebrations'; }
+    else if (p.set !== '30th' && !/^cel25/.test(p.set || '')) none.push(...EB_REPRINT);
+    // Numéro sans chiffre ni lettre utile (« ? ») : pas de règle de numéro.
+    if (!/[0-9]/.test(num)) num = '';
+    return { q: q, all: all, none: none, fr: fr, num: num };
+  };
+  EB.query = (p, sealed) => String(EB.spec(p, sealed).q || '').replace(/\s+/g, ' ').trim();
+  EB.params = s => '&num=' + encodeURIComponent(s.num || '') + '&all=' + encodeURIComponent(s.all.map(g => g.join('|')).join(';'))
+    + '&none=' + encodeURIComponent(s.none.join('|')) + (s.fr ? '&fr=1' : '');
+  EB.load = function (app, key, kind, q, extra) {
     if (EB.busy.has(key) || typeof Cloud === 'undefined' || !Cloud.url || !Cloud.key) return;
     EB.busy.add(key);
     const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null, t = ctl ? setTimeout(() => ctl.abort(), 15000) : 0;
-    fetch(Cloud.url + '/functions/v1/ebay/search?kind=' + kind + '&q=' + encodeURIComponent(q), { headers: { apikey: Cloud.key, Authorization: 'Bearer ' + Cloud.key }, signal: ctl ? ctl.signal : undefined })
+    fetch(Cloud.url + '/functions/v1/ebay/search?kind=' + kind + '&q=' + encodeURIComponent(q) + (extra || ''), { headers: { apikey: Cloud.key, Authorization: 'Bearer ' + Cloud.key }, signal: ctl ? ctl.signal : undefined })
       .then(r => r.json().catch(() => null).then(j => {
         if (r.ok && j && j.ok && Array.isArray(j.items)) EB.memo.set(key, { at: Date.now(), items: j.items, aff: !!j.affiliate, more: j.more || '', fr: !!j.fr });
         else EB.memo.set(key, { at: Date.now(), err: (j && j.code === 'no_keys') ? 'Les annonces eBay arrivent très bientôt.' : (j && j.error) || 'Impossible de charger les annonces eBay.', off: !!(j && j.code === 'no_keys') || r.status === 404 });
@@ -33,12 +80,12 @@
   EB.view = function (app, p, sealed) {
     const off = { show: false, items: [] };
     if (!p || (!sealed && !p.tcg) || (sealed && !p.real)) return off;
-    const q = EB.query(p, sealed);
+    const spec = EB.spec(p, sealed), q = String(spec.q || '').replace(/\s+/g, ' ').trim(), extra = EB.params(spec);
     if (q.length < 2) return off;
-    const kind = sealed ? 'sealed' : 'card', key = kind + '|' + q.toLowerCase();
+    const kind = sealed ? 'sealed' : 'card', key = kind + '|' + q.toLowerCase() + extra;
     let m = EB.memo.get(key);
     if (m && Date.now() - m.at > (m.err ? EB.ERR_TTL : EB.TTL)) { EB.memo.delete(key); m = null; }
-    if (!m) EB.load(app, key, kind, q);
+    if (!m) EB.load(app, key, kind, q, extra);
     // Serveur sans la fonction « ebay » (pas encore installée) : bloc caché plutôt qu'une erreur.
     if (m && m.off) return off;
     const items = m && m.items ? m.items.slice(0, EB.MAX).map(it => ({
@@ -48,7 +95,7 @@
       aria: 'Voir l’annonce ' + it.title + ' sur eBay, ' + ebEur(it.price, it.cur) + ' (nouvelle page)'
     })) : [];
     const loading = !m;
-    const empty = loading ? 'Recherche des annonces eBay…' : m.err ? m.err : !items.length ? 'Aucune annonce eBay en cours pour ' + (sealed ? 'ce produit' : 'cette carte') + ' en ce moment.' : '';
+    const empty = loading ? 'Recherche des annonces eBay…' : m.err ? m.err : !items.length ? 'Aucune annonce eBay correspondant exactement à ' + (sealed ? 'ce produit' : 'cette carte') + ' en ce moment.' : '';
     const more = (m && m.more) || 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q + (/pok[eé]mon/i.test(q) ? '' : ' pokemon'));
     return {
       show: true, items: items, hasItems: items.length > 0, loading: loading, isEmpty: !!empty, empty: empty,
@@ -59,4 +106,4 @@
       aff: !!(m && m.aff), affNote: 'Liens affiliés : Dropicards peut recevoir une commission d’eBay, sans frais en plus pour toi.'
     };
   };
-  try { if (/[?&]debug\b/.test(location.search)) window.__pkmEb = EB; } catch (e) { /* adresse sans paramètres */ }
+  try { if (/[?&]debug\b/.test(location.search)) { window.__pkmEb = EB; EB.item = id => TCG.item(id); } } catch (e) { /* adresse sans paramètres */ }
