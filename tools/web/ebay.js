@@ -54,7 +54,9 @@
     if (rgb) { all.push(['rgb']); all.push(EB_RGB[num]); none.push(...EB_RGB[num === 'R' ? 'G' : 'R'].slice(0, 1), ...EB_RGB[num === 'B' ? 'G' : 'B'].slice(0, 1)); num = ''; q = (p.name || '') + ' RGB 30 ans'; }
     else if (p.reprintOf || /^30th-c-/.test(p.id || '')) { all.push(EB_30); q += ' 30 ans'; }
     else if (/^cel25c/.test(p.set || '')) { all.push(['celebrations', 'celebration', '25 ans', '25th', 'classique', 'classic']); q += ' Celebrations'; }
-    else if (p.set !== '30th' && !/^cel25/.test(p.set || '')) none.push(...EB_REPRINT);
+    // Cartes d'avant 2025 seulement (celles que le 30ᵉ et Célébrations ont réimprimées) : une promo récente vendue dans un
+    // coffret des 30 ans (Mew MEP 105) garde ses annonces « 30 ans ».
+    else if (p.set !== '30th' && !/^cel25/.test(p.set || '') && String((TCG.doc && TCG.doc.sets[p.set] || [])[2] || '9999') < '2025') none.push(...EB_REPRINT);
     // Numéro sans chiffre ni lettre utile (« ? ») : pas de règle de numéro.
     if (!/[0-9]/.test(num)) num = '';
     return { q: q, all: all, none: none, fr: fr, num: num };
