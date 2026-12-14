@@ -4,4 +4,4 @@
 
 "sealed":{"checked":"2026-12-13T19:03:27Z","ok":true,"upstream":"2026-12-12T02:44:37+0100","count":96,"previous":96,"delta":0,"warnings":["prix du 2026-12-12 : guide Cardmarket non renouvelé depuis 41 h"],"errors":[],"details":{"priced":85,"pricedBefore":85,"days":31}},
 
-"stores":{"checked":"2026-12-07T14:32:16Z","ok":true,"upstream":"2026-12-07","count":4269,"previous":4231,"delta":38,"warnings":[],"errors":[],"details":{"regions":{"11":611,"24":176,"27":216,"28":249,"32":350,"44":368,"52":271,"53":275,"75":458,"76":412,"84":522,"93":325,"94":36}}}}
+"stores":{"checked":"2026-12-14T20:21:07Z","ok":true,"upstream":"2026-12-14","count":4257,"previous":4269,"delta":-12,"warnings":[],"errors":[],"details":{"regions":{"11":610,"24":175,"27":217,"28":249,"32":350,"44":370,"52":265,"53":278,"75":444,"76":413,"84":524,"93":325,"94":37}}}}
