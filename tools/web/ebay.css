@@ -38,3 +38,19 @@
 .pkm-vtl-go { font-size: 12px; white-space: nowrap; font-weight: 700; color: #3FD3DB; }
 .pkm-vtl-more { background: #09B1BA; color: #FFFFFF; }
 @media (prefers-reduced-motion: reduce) { .pkm-vtl-card:active { transform: none; } }
+
+/* Annonces rangées sous leur ligne du « Prix du marché » (2026-12-14, porteur : « une petite flèche sous le lien pour
+   ouvrir cette interface »). Fermées par défaut ; la flèche tourne et le panneau glisse à l'ouverture. */
+.pkm-fm-drop { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin-top: -2px; }
+.pkm-fm-tog { align-self: center; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px 0 16px; border-radius: 999px; border: 1px solid #24345C; background: #18233F; color: #DDE5F5; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 0.15s ease, transform 0.12s ease; }
+.pkm-fm-tog:active { transform: scale(0.96); }
+.pkm-fm-tog-eb { border-color: #2B3F6B; }
+.pkm-fm-tog-vt { border-color: #1C4A55; color: #BFF1F3; }
+.pkm-fm-tog-on { background: #1F2C4D; }
+.pkm-fm-chev { flex: none; transition: transform 0.22s ease; }
+.pkm-fm-tog-on .pkm-fm-chev { transform: rotate(180deg); }
+.pkm-fm-panel { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; border: 1px solid #24345C; background: #0F1830; animation: pkm-fm-drop-in 0.24s ease-out; }
+.pkm-fm-panel.pkm-vtl { border-color: #1C4A55; }
+.pkm-fm-panel .pkm-ebl-sub { margin: 0; }
+@keyframes pkm-fm-drop-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pkm-fm-panel { animation: none; } .pkm-fm-chev { transition: none; } .pkm-fm-tog:active { transform: none; } }

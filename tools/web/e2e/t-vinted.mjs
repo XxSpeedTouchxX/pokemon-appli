@@ -16,7 +16,10 @@ await page.waitForTimeout(2500);
 const open = async id => { await page.evaluate(() => window.__pkm.fiClose()); await page.waitForTimeout(200); await page.evaluate(i => window.__pkm.fiOpen(i), id); await page.waitForTimeout(1500); };
 const box = page.locator('section.pkm-fi section.pkm-vtl');
 
+const tog = page.locator('section.pkm-fi button.pkm-fm-tog-vt');
 await open('me06-138');
+ok('fermé par défaut : flèche « Voir les annonces Vinted » sous la ligne Vinted', (await box.count()) === 0 && /Voir les annonces Vinted/.test(await tog.innerText()) && (await tog.getAttribute('aria-expanded')) === 'false' && await page.evaluate(() => { const r = document.querySelector('section.pkm-fm a.pkm-fm-vt'); return !!(r && r.nextElementSibling && r.nextElementSibling.querySelector('button.pkm-fm-tog-vt')); }));
+await tog.click(); await page.waitForTimeout(500);
 const n = await box.count();
 ok('bloc « Annonces Vinted » présent', n === 1);
 const tiles = await box.locator('a.pkm-vtl-card').evaluateAll(as => as.map(a => ({ href: a.href, t: a.innerText })));
@@ -29,7 +32,7 @@ ok('aucun prix dans le bloc', !/€/.test(await box.innerText()));
 ok('visuel de la carte dans chaque vignette', (await box.locator('img.pkm-vtl-img').count()) === 4);
 await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
 await box.screenshot({ path: '/tmp/vtl-card.png' });
-await open('base1-4'); await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200); await box.screenshot({ path: '/tmp/vtl-base.png' });
+await open('base1-4'); await tog.click(); await page.waitForTimeout(500); await page.locator('section.pkm-fm').scrollIntoViewIfNeeded(); await page.waitForTimeout(800); await page.locator('section.pkm-fm').screenshot({ path: '/tmp/fm-vt-open.png' }); await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200); await box.screenshot({ path: '/tmp/vtl-base.png' });
 
 const sv = await page.evaluate(() => window.__pkmVt.view({ real: true, type: 'sealed', code: 'ETB', name: 'Coffret Dresseur d’Élite Nuit Noire' }, true, 'x.webp'));
 ok('scellé : une seule vignette, recherche par le nom', sv.show && sv.tiles.length === 1 && /Nuit/.test(decodeURIComponent(sv.tiles[0].href)));

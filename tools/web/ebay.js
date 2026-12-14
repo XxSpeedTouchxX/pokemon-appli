@@ -82,7 +82,8 @@
       });
   };
   // Vue du bloc pour la fiche (fiView, fiche.js). Rien pour les articles de démo sans vraie référence.
-  EB.view = function (app, p, sealed) {
+  // open : bloc déplié sous la ligne eBay du prix du marché (2026-12-14). Fermé, rien n'est demandé au serveur.
+  EB.view = function (app, p, sealed, open) {
     const off = { show: false, items: [] };
     if (!p || (!sealed && !p.tcg) || (sealed && !p.real)) return off;
     const spec = EB.spec(p, sealed), q = String(spec.q || '').replace(/\s+/g, ' ').trim(), extra = EB.params(spec);
@@ -90,7 +91,7 @@
     const kind = sealed ? 'sealed' : 'card', key = kind + '|' + q.toLowerCase() + extra;
     let m = EB.memo.get(key);
     if (m && Date.now() - m.at > (m.err ? EB.ERR_TTL : EB.TTL)) { EB.memo.delete(key); m = null; }
-    if (!m) EB.load(app, key, kind, q, extra);
+    if (!m && open) EB.load(app, key, kind, q, extra);
     // Serveur sans la fonction « ebay » (pas encore installée) : bloc caché plutôt qu'une erreur.
     if (m && m.off) return off;
     const items = m && m.items ? m.items.slice(0, EB.MAX).map(it => ({
@@ -102,8 +103,11 @@
     const loading = !m;
     const empty = loading ? 'Recherche des annonces eBay…' : m.err ? m.err : !items.length ? 'Aucune annonce eBay correspondant exactement à ' + (sealed ? 'ce produit' : 'cette carte') + ' en ce moment.' : '';
     const more = (m && m.more) || 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q + (/pok[eé]mon/i.test(q) ? '' : ' pokemon'));
+    const nb = m && m.items ? Math.min(m.items.length, EB.MAX) : -1;
     return {
-      show: true, items: items, hasItems: items.length > 0, loading: loading, isEmpty: !!empty, empty: empty,
+      show: true, open: !!open, items: items,
+      togLabel: open ? 'Masquer les annonces eBay' : 'Voir les annonces eBay' + (nb > 0 ? ' (' + nb + ')' : ''),
+      togCls: 'pkm-fm-tog pkm-fm-tog-eb' + (open ? ' pkm-fm-tog-on' : ''), hasItems: items.length > 0, loading: loading, isEmpty: !!empty, empty: empty,
       retry: !!(m && m.err), doRetry: () => { EB.memo.delete(key); try { app.setState({ ebTick: Date.now() }); } catch (e) { /* fiche fermée */ } },
       sub: items.length ? (m.fr ? 'Vendeurs en France · prix demandés' : 'Livrables en France · prix demandés') : 'Annonces en cours sur eBay.fr',
       moreUrl: more, moreLabel: 'Voir toutes les annonces sur eBay',
@@ -119,7 +123,7 @@
   // de la carte (ou du produit) et chacune ouvre une recherche exacte sur Vinted (vintedLink, catalog.js) : toutes les
   // annonces, puis, pour une carte, les versions gradées PSA, PCA et CCC (2 × 2). Aucun prix affiché : rien n'est mêlé à la cote.
   const VT = {};
-  VT.view = function (p, sealed, img) {
+  VT.view = function (p, sealed, img, open) {
     const off = { show: false, tiles: [] };
     if (!p || (!sealed && !p.tcg) || (sealed && !p.real)) return off;
     const base = String(p.tcg ? cardSearch(p) : p.name || '').replace(/\s+/g, ' ').trim();
@@ -139,7 +143,9 @@
       aria: t.label + ' de ' + (p.name || what) + ' sur Vinted (nouvelle page)'
     }));
     return {
-      show: true, tiles: tiles, sub: 'Recherche « ' + base + ' » sur Vinted.fr',
+      show: true, open: !!open, tiles: tiles,
+      togLabel: open ? 'Masquer les annonces Vinted' : 'Voir les annonces Vinted',
+      togCls: 'pkm-fm-tog pkm-fm-tog-vt' + (open ? ' pkm-fm-tog-on' : ''), sub: 'Recherche « ' + base + ' » sur Vinted.fr',
       moreUrl: tiles[0].href, moreLabel: 'Voir les annonces sur Vinted',
       foot: 'Les annonces s’ouvrent sur Vinted. Dropicards ne vend rien et ne compte jamais ces prix dans la cote.'
     };
