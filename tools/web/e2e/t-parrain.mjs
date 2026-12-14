@@ -75,6 +75,7 @@ await page.locator('form.pkm-acc').screenshot({ path: shot('parrain-inscription.
 await page.fill('input[name="email"]', 'filleul@exemple.fr');
 await page.fill('input[name="nickname"]', 'Pierre');
 await page.fill('input[name="password"]', 'motdepasse-solide-123');
+await page.check('input[name="age13"]');
 await refIn.fill('ab'); await refIn.dispatchEvent('change');
 await page.locator('form.pkm-acc button[type="submit"]').click(); await page.waitForTimeout(600);
 ok('code trop court : message clair, rien n’est envoyé', /Code de parrainage : 4 à 12 lettres/.test(N(await page.locator('form.pkm-acc').innerText())) && !S.signup);
