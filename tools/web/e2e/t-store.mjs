@@ -64,14 +64,14 @@ ok('app des stores : marque « pkm-store » sur la page', await page.evaluate(()
 await page.evaluate(() => window.__pkm.setState({ shopLock: null }));
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(700);
 ok('app des stores : ni onglet « Recharger mes PA » ni bannière Premium', !(await vis('.pkm-shop-tabs')) && !(await vis('.pkm-prem-banner')) && !(await vis('section[aria-label="Recharger mes PA"]')));
-ok('app des stores : le Magasin du PK shop reste là (tickets)', await vis('section[aria-label="Tickets du tirage au sort"]'));
+ok('app des stores : PK shop sans tickets du tirage au sort (2026-12-14)', !(await vis('section[aria-label="Tickets du tirage au sort"]')) && (await page.evaluate(() => window.__pkm.renderVals().pks.tickets.length)) === 0);
 await page.evaluate(() => { window.__pkm.setState({ shopTab: 'pa', paStore: true }); window.__pkm.premOpen(); }); await page.waitForTimeout(500);
 ok('app des stores : l’offre Premium et les packs de PA ne s’ouvrent jamais', !(await vis('section[aria-label="DropiPass"]')) && !(await vis('section[aria-label="Recharger mes PA"]')));
 await page.evaluate(() => window.__pkm.setState({ shopTab: 'store', shopLock: { kind: 'radar', g: 4 } })); await page.waitForTimeout(500);
 ok('Radar verrouillé : fenêtre affichée, sans « Découvrir Premium »', await vis('section[aria-label="Accès verrouillé"]') && !(await vis('.pkm-lockw-premgo')));
 await page.evaluate(() => window.__pkm.setState({ shopLock: null }));
 const rules = await page.evaluate(() => (window.__pkm.renderVals().pks || {}).rules || '');
-ok('règles du tirage : « Google et Apple ne sont ni organisateurs, ni partenaires »', /Google et Apple ne sont ni organisateurs, ni partenaires/.test(rules));
+ok('règles du PK shop : sans tirage, « Google n’est ni organisateur »', !/tirage/i.test(rules) && /Google n’est ni organisateur/.test(rules));
 await page.screenshot({ path: shot('store-pkshop.png') });
 
 // 3. Supprimer mon compte.

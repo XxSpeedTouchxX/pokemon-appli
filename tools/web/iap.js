@@ -193,7 +193,8 @@
   // aussi les tirages au sort de lots physiques du PK shop ») : la rubrique des tickets Bronze, Argent et Or, leur fiche,
   // leur compteur et leurs mentions dans les règles sont retirés. Les achats directs (booster, item rare, ETB : sans
   // hasard) et le site restent inchangés. Ma ligue garde sa grille (classement, pas un tirage).
-  if (storeIap) {
+  // Même chose dans l'app Android (2026-12-14, préparation de la vérification Google Play).
+  if (storeIap || storeApp) {
     try {
       const pk = LEGAL.pk.blocks;
       for (let i = pk.length - 1; i >= 0; i--) if (pk[i][0] === 'PK shop et tirage au sort') pk.splice(i, 1);
@@ -201,6 +202,20 @@
     } catch (e) { /* textes légaux absents */ }
     const iapBasePk = iapProto.pkView;
     iapProto.pkView = function (s) { return Object.assign(iapBasePk.call(this, s), { wrapCls: '', hasTickets: false }); };
+    if (storeApp) {
+      // App Android : mêmes retraits que dans le rendu de l'app iPhone ci-dessous (tickets, fiche, règles).
+      const drawBaseRender = iapProto.renderVals;
+      iapProto.renderVals = function () {
+        const r = drawBaseRender.apply(this, arguments);
+        if (r.legal && r.legal.pk && Array.isArray(r.legal.pk.shop)) r.legal.pk.shop = r.legal.pk.shop.filter(x => !x.isTicket);
+        if (r.pks && Array.isArray(r.pks.tickets)) {
+          r.pks.tickets = [];
+          if (r.pks.sheet) r.pks.sheet = Object.assign({}, r.pks.sheet, { open: false });
+          if (typeof r.pks.rules === 'string') r.pks.rules = 'Participation gratuite : les PK se gagnent sans achat et n’ont aucune valeur en euros. Achats directs en quantité limitée, réassort le 1er de chaque mois à 20 h, un par compte et par mois. Achats ouverts 7 jours après la confirmation de ton adresse ; pièce d’identité vérifiée avant tout envoi. Google n’est ni organisateur, ni partenaire, ni sponsor de ces offres.';
+        }
+        return r;
+      };
+    }
   }
   if (storeIap) {
     // Ouverture de l'offre ou de « Recharger mes PA » : prix d'Apple et état du compte relus.
