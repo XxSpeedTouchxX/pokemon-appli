@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T06:44:36Z",
+ "updated": "2026-12-14T23:19:35Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,20 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon GO : Programme du mois de janvier !",
+   "url": "https://www.pokebip.com/news/7688/pokemon-go-programme-du-mois-de-janvier",
+   "date": "2026-12-14T21:03:53Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Journée Communauté classique de janvier : retour d'Arcko !",
+   "url": "https://www.pokebip.com/news/7650/journee-communaute-classique-de-janvier-retour-darcko",
+   "date": "2026-12-14T15:30:02Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Légendes Pokémon Z-A : Saison Y des combats classés !",
    "url": "https://www.pokebip.com/news/7685/legendes-pokemon-z-a-saison-y-des-combats-classes",
@@ -131,13 +145,6 @@
    "tcg": false
   },
   {
-   "title": "Pokémon Champions : Saison M-9 des combats classés !",
-   "url": "https://www.pokebip.com/news/7672/pokemon-champions-saison-m-9-des-combats-classes",
-   "date": "2026-12-02T08:26:27Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
    "title": "Pokémon JCC : L’extension Poings Fluides se dévoile",
    "url": "https://www.margxt.fr/pokemon-jcc-lextension-poings-fluides-se-devoile/",
    "date": "2026-11-28T10:27:32Z",
@@ -157,13 +164,6 @@
    "date": "2026-11-28T07:05:15Z",
    "source": "Margxt",
    "tcg": true
-  },
-  {
-   "title": "Journée Communauté classique de janvier : retour d'Arcko !",
-   "url": "https://www.pokebip.com/news/7650/journee-communaute-classique-de-janvier-retour-darcko",
-   "date": "2026-11-20T16:27:00Z",
-   "source": "Pokébip",
-   "tcg": false
   },
   {
    "title": "Liste des cartes Promo McDonald’s 2027 du jeu de cartes Pokémon",
