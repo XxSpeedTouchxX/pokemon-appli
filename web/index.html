@@ -5249,6 +5249,24 @@ html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-anh-sub, html[class*="pkm-theme
 .pkm-ebl-foot { margin: 0; font-size: 11.5px; line-height: 1.45; color: #8090B0; }
 .pkm-ebl-aff { margin-top: -4px; }
 @media (prefers-reduced-motion: reduce) { .pkm-ebl-card:active { transform: none; } }
+/* ——— Annonces Vinted (2026-12-14, ebay.js VT.view) : vignettes au visuel Dropicards, liens de recherche exacte ——— */
+.pkm-vtl-logo { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 8px; background: #FFFFFF; }
+.pkm-vtl-logo img { display: block; height: 14px; width: auto; }
+.pkm-vtl .pkm-ebl-row { overflow: visible; }
+.pkm-vtl-card { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 16px; border: 1px solid #1C4A55; background: linear-gradient(180deg, #0D2830 0%, #0E1729 70%); color: #F3F6FC; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.pkm-vtl-card:active { transform: scale(0.97); }
+.pkm-vtl-pic { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; height: 140px; border-radius: 11px; background: radial-gradient(circle at 50% 40%, rgba(9, 177, 186, 0.35), rgba(9, 177, 186, 0) 70%); }
+.pkm-vtl-img { display: block; height: 124px; width: auto; max-width: 100%; border-radius: 6px; object-fit: contain; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); }
+.pkm-vtl-sealed .pkm-vtl-img { height: 116px; border-radius: 4px; box-shadow: none; }
+/* Version gradée : la carte dans un étui (bord clair, étiquette du logo en haut). */
+.pkm-vtl-graded .pkm-vtl-pic { padding-top: 22px; }
+.pkm-vtl-graded .pkm-vtl-img { height: 98px; border-radius: 2px; outline: 2px solid rgba(235, 242, 255, 0.9); outline-offset: 3px; }
+.pkm-vtl-badge { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; width: 64px; height: 18px; border-radius: 4px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.pkm-vtl-badge img { display: block; height: 13px; width: auto; }
+.pkm-vtl-t { min-height: 0; -webkit-line-clamp: 2; font-size: 12.5px; }
+.pkm-vtl-go { font-size: 11.5px; white-space: nowrap; font-weight: 700; color: #3FD3DB; }
+.pkm-vtl-more { background: #09B1BA; color: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .pkm-vtl-card:active { transform: none; } }
 
 /* « Mon avatar » (2026-11-08, porteur, d'après sa vidéo) : aperçu, rubriques, styles PRO, choix du Pokémon. */
 .pkm-av-top { flex: none; position: relative; display: flex; justify-content: center; padding: 4px 0; }
@@ -6061,6 +6079,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=11e741ce"></script>
+<script src="app.js?v=eca42d82"></script>
 </body>
 </html>

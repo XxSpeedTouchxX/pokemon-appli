@@ -778,6 +778,8 @@
       mkt: fiMarket.call(this, p, k, rows, sealed, day, s),
       // Annonces eBay en cours (2026-12-13, ebay.js) : bloc à part, jamais mêlé aux prix du marché ni à la cote.
       ebl: EB.view(this, p, sealed),
+      // Annonces Vinted (2026-12-14, ebay.js) : vignettes au visuel Dropicards, chacune un lien de recherche exacte.
+      vtl: VT.view(p, sealed, it.img),
       // Carte du catalogue : page du produit Cardmarket (cmLink, catalog.js) ; scellé et démo : recherche par le nom.
       cmUrl: p.tcg ? cmLink(p) : 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + q,
       ebayUrl: it.ebayUrl || 'https://www.ebay.fr/sch/i.html?_nkw=' + q + '&LH_Sold=1&LH_Complete=1',

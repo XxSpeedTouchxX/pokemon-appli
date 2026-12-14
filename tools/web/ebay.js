@@ -112,3 +112,34 @@
     };
   };
   try { if (/[?&]debug\b/.test(location.search)) { window.__pkmEb = EB; EB.item = id => TCG.item(id); } } catch (e) { /* adresse sans paramètres */ }
+
+  // ——— Bloc « Annonces Vinted » de la fiche (2026-12-14, porteur : « comme sur eBay, où on voit visuellement quelques
+  // cartes avant d'appuyer et être redirigé ; juste une nouvelle interface de lien de redirection »). Vinted n'a pas d'API
+  // publique et bloque les robots (403, docs/42) : on ne lit RIEN chez Vinted. Les vignettes montrent le visuel Dropicards
+  // de la carte (ou du produit) et chacune ouvre une recherche exacte sur Vinted (vintedLink, catalog.js) : toutes les
+  // annonces, puis, pour une carte, les versions gradées PSA et PCA. Aucun prix affiché : rien n'est mêlé à la cote.
+  const VT = {};
+  VT.view = function (p, sealed, img) {
+    const off = { show: false, tiles: [] };
+    if (!p || (!sealed && !p.tcg) || (sealed && !p.real)) return off;
+    const base = String(p.tcg ? cardSearch(p) : p.name || '').replace(/\s+/g, ' ').trim();
+    if (base.length < 2) return off;
+    const what = sealed ? 'ce produit' : 'cette carte';
+    const list = [{ k: 'all', label: 'Toutes', sub: 'Recherche exacte', q: base, badge: '' }];
+    if (!sealed) {
+      list.push({ k: 'psa', label: 'Gradées PSA', sub: 'Version en étui', q: base + ' PSA', badge: 'img/grading/psa-color.png' });
+      list.push({ k: 'pca', label: 'Gradées PCA', sub: 'Version en étui', q: base + ' PCA', badge: 'img/grading/pca.png' });
+    }
+    const tiles = list.map(t => ({
+      key: t.k, label: t.label, sub: t.sub, href: vintedLink(t.q), img: img || '', hasImg: !!img,
+      badge: t.badge, hasBadge: !!t.badge, slab: !!t.badge,
+      cls: 'pkm-vtl-card' + (t.badge ? ' pkm-vtl-graded' : '') + (sealed ? ' pkm-vtl-sealed' : ''),
+      aria: t.label + ' de ' + (p.name || what) + ' sur Vinted (nouvelle page)'
+    }));
+    return {
+      show: true, tiles: tiles, sub: 'Recherche « ' + base + ' » sur Vinted.fr',
+      moreUrl: tiles[0].href, moreLabel: 'Voir les annonces sur Vinted',
+      foot: 'Les annonces s’ouvrent sur Vinted. Dropicards ne vend rien et ne compte jamais ces prix dans la cote.'
+    };
+  };
+  try { if (/[?&]debug\b/.test(location.search)) window.__pkmVt = VT; } catch (e) { /* adresse sans paramètres */ }
