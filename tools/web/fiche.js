@@ -26,7 +26,7 @@
     const nv = opts && opts.nav;
     FI_NAV = nv && Array.isArray(nv.list) && nv.list.length > 1 && nv.i >= 0 && nv.list[nv.i] && nv.list[nv.i].id === id ? { list: nv.list, i: nv.i } : null;
     const ex = this.st().extra || [], p = this.catalog().find(q => q.id === id);
-    this.setState(Object.assign({ fiId: id, fiPer: 'COMPLET', fiCond: false, fiZoom: false, fiEtat: null, fiLang: 'fr', fiLangOpen: false, fiFrom: opts && opts.from || '' }, p ? {} : { extra: ex.indexOf(id) >= 0 ? ex : ex.concat([id]) }));
+    this.setState(Object.assign({ fiId: id, fiPer: 'COMPLET', fiCond: false, fiZoom: false, fiEtat: null, fiLang: 'fr', fiLangOpen: false, fiEbOpen: false, fiVtOpen: false, fiFrom: opts && opts.from || '' }, p ? {} : { extra: ex.indexOf(id) >= 0 ? ex : ex.concat([id]) }));
   };
   fiProto.fiClose = function () { FI_NAV = null; this.setState({ fiId: null, fiZoom: false, fiEtat: null }); };
 
@@ -777,7 +777,12 @@
       rows: rows, hasRows: rows.length > 0, marketDate: day ? 'Dernière mise à jour : ' + this.d2(day) : '',
       mkt: fiMarket.call(this, p, k, rows, sealed, day, s),
       // Annonces eBay en cours (2026-12-13, ebay.js) : bloc à part, jamais mêlé aux prix du marché ni à la cote.
-      ebl: EB.view(this, p, sealed),
+      // Depuis le 2026-12-14 (porteur) : rangé sous la ligne eBay du prix du marché, ouvert par une petite flèche ;
+      // les annonces ne sont demandées au serveur qu'à l'ouverture.
+      ebl: Object.assign(EB.view(this, p, sealed, !!s.fiEbOpen), { toggle: () => this.setState({ fiEbOpen: !s.fiEbOpen }) }),
+      // Annonces Vinted (2026-12-14, ebay.js) : vignettes au visuel Dropicards, chacune un lien de recherche exacte.
+      // Rangé sous la ligne Vinted du prix du marché, ouvert par une petite flèche (2026-12-14, porteur).
+      vtl: Object.assign(VT.view(p, sealed, it.img, !!s.fiVtOpen), { toggle: () => this.setState({ fiVtOpen: !s.fiVtOpen }) }),
       // Carte du catalogue : page du produit Cardmarket (cmLink, catalog.js) ; scellé et démo : recherche par le nom.
       cmUrl: p.tcg ? cmLink(p) : 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + q,
       ebayUrl: it.ebayUrl || 'https://www.ebay.fr/sch/i.html?_nkw=' + q + '&LH_Sold=1&LH_Complete=1',

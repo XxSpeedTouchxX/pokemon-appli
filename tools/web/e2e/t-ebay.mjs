@@ -41,15 +41,21 @@ await page.waitForFunction(() => window.__pkm && window.__pkmEb, null, { timeout
 await page.waitForTimeout(2500);
 
 const ID = 'ex8-107';
-const open = async () => { await page.evaluate(() => window.__pkm.fiClose()); await page.waitForTimeout(200); await page.evaluate(id => window.__pkm.fiOpen(id), ID); await page.waitForTimeout(1500); };
+const tog = page.locator('section.pkm-fi button.pkm-fm-tog-eb');
+// Fiche ouverte, puis (2026-12-14) flèche « Voir les annonces eBay » sous la ligne eBay du prix du marché.
+const openFiche = async () => { await page.evaluate(() => window.__pkm.fiClose()); await page.waitForTimeout(200); await page.evaluate(id => window.__pkm.fiOpen(id), ID); await page.waitForTimeout(1500); };
+const open = async () => { await openFiche(); await tog.click(); await page.waitForTimeout(1200); };
 const fi = page.locator('section.pkm-fi'), box = fi.locator('section.pkm-ebl');
-const coteTxt = async () => N(await fi.locator('section.pkm-fm').innerText());
+const coteTxt = async () => N((await fi.locator('section.pkm-fm .pkm-fm-row').allInnerTexts()).join(' | '));
 
 // 1. Fonction pas installée sur le serveur : bloc caché, prix du marché intact.
 S.mode = 'missing';
-await open();
+await openFiche();
+ok('fermé par défaut : flèche « Voir les annonces eBay », aucune demande au serveur', S.calls.length === 0 && (await box.count()) === 0 && /^Voir les annonces eBay$/.test(N(await tog.innerText())) && (await tog.getAttribute('aria-expanded')) === 'false');
+ok('flèche juste sous la ligne eBay du prix du marché', await page.evaluate(() => { const r = document.querySelector('section.pkm-fm a.pkm-fm-eb'), d = r && r.nextElementSibling; return !!(d && d.querySelector('button.pkm-fm-tog-eb')); }));
+await tog.click(); await page.waitForTimeout(1200);
 const mkt0 = await coteTxt();
-ok('fonction absente : demande envoyée avec la clé publique, bloc caché', S.calls.length === 1 && S.calls[0].apikey === 'test' && (await box.count()) === 0 && /Prix du marché/.test(mkt0));
+ok('fonction absente : demande envoyée à l’ouverture avec la clé publique, bloc et flèche cachés', S.calls.length === 1 && S.calls[0].apikey === 'test' && (await box.count()) === 0 && (await tog.count()) === 0 && /Dropicards/.test(mkt0));
 
 // 2. Annonces en place.
 S.mode = 'ok'; S.calls = [];
@@ -59,13 +65,16 @@ await page.waitForSelector('section.pkm-ebl .pkm-ebl-card', { timeout: 8000 });
 const t = N(await box.innerText());
 ok('recherche = nom imprimé + numéro, type carte', S.calls.length === 1 && S.calls[0].kind === 'card' && /\d+\/\d+/.test(S.calls[0].q));
 ok('règles de tri envoyées : numéro imprimé, nom du Pokémon, français, réimpressions écartées', S.calls[0].num && S.calls[0].q.includes(S.calls[0].num) && S.calls[0].all.length > 2 && S.calls[0].fr === '1' && /celebrations/.test(S.calls[0].none));
-ok('bloc « Annonces eBay » : 8 annonces, vendeurs en France, prix demandés', /^Annonces eBay/.test(t) && (await box.locator('.pkm-ebl-card').count()) === 8 && /Vendeurs en France · prix demandés/.test(t));
+ok('bloc « Annonces eBay » : 8 annonces, vendeurs en France, prix demandés', /^Masquer les annonces eBay$/.test(N(await tog.innerText())) && (await tog.getAttribute('aria-expanded')) === 'true' && (await box.locator('.pkm-ebl-card').count()) === 8 && /Vendeurs en France · prix demandés/.test(t));
 ok('annonce : titre, prix, livraison gratuite ou payante', /Annonce eBay n° 1 11 € Livraison gratuite/.test(t) && /12 € \+ 2,50 € de livraison/.test(t));
 const a1 = box.locator('.pkm-ebl-card').first();
 ok('annonce : lien eBay, nouvelle page, rel sponsored', (await a1.getAttribute('href')) === 'https://www.ebay.fr/itm/1' && (await a1.getAttribute('target')) === '_blank' && /sponsored/.test(await a1.getAttribute('rel')));
 ok('« Voir toutes les annonces sur eBay » vers ebay.fr', /^https:\/\/www\.ebay\.fr\/sch\//.test(await box.locator('a.pkm-ebl-more').getAttribute('href')));
 ok('mention : jamais comptés dans la cote ; pas de mention d’affiliation sans campagne', /jamais comptés dans la cote/.test(t) && !/Liens affiliés/.test(t));
-ok('bloc séparé : placé après « Prix du marché », qui ne change pas', (await coteTxt()) === mkt0 && await page.evaluate(() => { const a = document.querySelector('section.pkm-fm'), b = document.querySelector('section.pkm-ebl'); return !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && !a.contains(b); }));
+ok('panneau déplié sous la ligne eBay, lignes du prix du marché inchangées', (await coteTxt()) === mkt0 && await page.evaluate(() => { const r = document.querySelector('section.pkm-fm a.pkm-fm-eb'), b = document.querySelector('section.pkm-ebl'); return !!(r && b && r.nextElementSibling.contains(b)); }));
+await tog.click(); await page.waitForTimeout(400);
+ok('la flèche replie le panneau', (await box.count()) === 0 && /^Voir les annonces eBay \(8\)$/.test(N(await tog.innerText())));
+await tog.click(); await page.waitForTimeout(600);
 ok('rien d’eBay gardé sur l’appareil', await page.evaluate(() => !Object.keys(localStorage).some(k => /Annonce eBay|ebay\.fr\/itm/.test(localStorage.getItem(k) || ''))));
 await page.screenshot({ path: shot('ebay-1.png') });
 await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
