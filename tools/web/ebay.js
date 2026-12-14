@@ -117,7 +117,7 @@
   // cartes avant d'appuyer et être redirigé ; juste une nouvelle interface de lien de redirection »). Vinted n'a pas d'API
   // publique et bloque les robots (403, docs/42) : on ne lit RIEN chez Vinted. Les vignettes montrent le visuel Dropicards
   // de la carte (ou du produit) et chacune ouvre une recherche exacte sur Vinted (vintedLink, catalog.js) : toutes les
-  // annonces, puis, pour une carte, les versions gradées PSA et PCA. Aucun prix affiché : rien n'est mêlé à la cote.
+  // annonces, puis, pour une carte, les versions gradées PSA, PCA et CCC (2 × 2). Aucun prix affiché : rien n'est mêlé à la cote.
   const VT = {};
   VT.view = function (p, sealed, img) {
     const off = { show: false, tiles: [] };
@@ -129,11 +129,13 @@
     if (!sealed) {
       list.push({ k: 'psa', label: 'Gradées PSA', sub: 'Version en étui', q: base + ' PSA', badge: 'img/grading/psa-color.png' });
       list.push({ k: 'pca', label: 'Gradées PCA', sub: 'Version en étui', q: base + ' PCA', badge: 'img/grading/pca.png' });
+      // CCC (2026-12-14, porteur) : logo blanc, posé sur une étiquette sombre.
+      list.push({ k: 'ccc', label: 'Gradées CCC', sub: 'Version en étui', q: base + ' CCC', badge: 'img/grading/ccc.svg', dark: true });
     }
     const tiles = list.map(t => ({
       key: t.k, label: t.label, sub: t.sub, href: vintedLink(t.q), img: img || '', hasImg: !!img,
       badge: t.badge, hasBadge: !!t.badge, slab: !!t.badge,
-      cls: 'pkm-vtl-card' + (t.badge ? ' pkm-vtl-graded' : '') + (sealed ? ' pkm-vtl-sealed' : ''),
+      cls: 'pkm-vtl-card' + (t.badge ? ' pkm-vtl-graded' : '') + (t.dark ? ' pkm-vtl-dark' : '') + (sealed ? ' pkm-vtl-sealed' : ''),
       aria: t.label + ' de ' + (p.name || what) + ' sur Vinted (nouvelle page)'
     }));
     return {
