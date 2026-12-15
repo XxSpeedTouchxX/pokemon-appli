@@ -26,6 +26,8 @@ async function fake(route) {
   const p = url.pathname;
   if (p === '/auth/v1/signup') {
     const ex = users[body.email];
+    // Serveur du porteur (inscription sans vérification obligatoire) : 422 user_already_exists ; ancien réglage : identities vides.
+    if (ex && ex.confirmed && /doublon2/i.test(String((body.data || {}).pseudo || ''))) return send(422, { code: 422, error_code: 'user_already_exists', msg: 'User already registered' });
     if (ex && ex.confirmed) return send(200, { id: 'fake', email: body.email, identities: [] });
     users[body.email] = { id: 'u-' + Object.keys(users).length, email: body.email, pwd: body.password, meta: body.data, confirmed: false };
     return send(200, { id: users[body.email].id, email: body.email, identities: [{}] });
@@ -266,6 +268,12 @@ await f2.locator('input[name=email]').fill('ondine@exemple.fr'); await f2.locato
 await f2.locator('button[type=submit]').click(); await page.waitForTimeout(900);
 ok('adresse déjà inscrite : connexion proposée dès la page 2', (await page.locator('form[aria-label="Connecte-toi"]').count()) === 1 && /Un compte existe déjà/.test(await page.locator('.pkm-acc-err').innerText().catch(() => '')));
 await page.click('button:has-text("Créer un compte")'); await page.waitForTimeout(300);
+{ const f3 = page.locator('form[aria-label="Crée ton compte Dropicards"]');
+  await f3.locator('input[name=email]').fill('ondine@exemple.fr'); await f3.locator('input[name=password]').fill('encore-un-mot-de-passe'); await f3.locator('input[name=nickname]').fill('Doublon2');
+  await f3.locator('button[type=submit]').click(); await page.waitForTimeout(900);
+  const t3 = await page.locator('.pkm-acc-err').innerText().catch(() => '');
+  ok('adresse déjà inscrite (réponse 422 du serveur) : « Un compte existe déjà avec cette adresse e-mail », page de connexion (' + t3 + ')', (await page.locator('form[aria-label="Connecte-toi"]').count()) === 1 && /Un compte existe déjà avec cette adresse e-mail/.test(t3) && !/Une erreur est survenue/.test(t3));
+  await page.click('button:has-text("Créer un compte")'); await page.waitForTimeout(300); }
 f2 = page.locator('form[aria-label="Crée ton compte Dropicards"]');
 await f2.locator('input[name=email]').fill('pierre@exemple.fr'); await f2.locator('input[name=password]').fill('encore-un-mot-de-passe'); await f2.locator('input[name=nickname]').fill('Pierre');
 down = true;

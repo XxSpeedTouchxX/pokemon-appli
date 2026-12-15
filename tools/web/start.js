@@ -208,7 +208,7 @@
         if (mode === 'reset') {
           if (!resetSent) {
             this.setState({ obEmail: email, obBusy: true, obErr: '' });
-            try { await Cloud.recover(email); this.setState({ obBusy: false, obResetSent: true, obCode: '', obNote: 'Code envoyé à ' + email + ' (regarde aussi dans les spams).' }); } catch (e2) { fail(e2); }
+            try { await Cloud.recover(email); this.setState({ obBusy: false, obResetSent: true, obCode: '', obNote: 'Code envoyé à ' + email + ' (regarde aussi dans les spams ou le courrier indésirable).' }); } catch (e2) { fail(e2); }
             return;
           }
           const code = String(f && f.code ? f.code.value : t.obCode || '').replace(/\D/g, '');
@@ -237,13 +237,17 @@
           try {
             if (ref0 && typeof this.plRemember === 'function') this.plRemember(ref0);
             const res = await Cloud.signUp(email, pwd, Object.assign({ pseudo: nick0, news_optin: news }, ref0 ? { parrain: ref0 } : {}));
-            if (res.exists) { this.setState({ obBusy: false, obMode: 'login', obPwd: '', obErr: 'Un compte existe déjà avec cette adresse : connecte-toi.' }); return; }
+            if (res.exists) { this.setState({ obBusy: false, obMode: 'login', obPwd: '', obErr: 'Un compte existe déjà avec cette adresse e-mail : connecte-toi.' }); return; }
             let ok = !!res.session;
             if (!ok) { try { await Cloud.signIn(email, pwd); ok = true; } catch (e3) { if (e3.code !== 'email_not_confirmed') throw e3; } }
-            if (!ok) { this.setState({ obBusy: false, obPwd: pwd, onb: 4, obCode: '', obAfter: 'p3', obNote: 'Code envoyé à ' + email + ' (regarde aussi dans les spams).' }); return; }
+            if (!ok) { this.setState({ obBusy: false, obPwd: pwd, onb: 4, obCode: '', obAfter: 'p3', obNote: 'Code envoyé à ' + email + ' (regarde aussi dans les spams ou le courrier indésirable).' }); return; }
             this.setState({ obBusy: false, obPwd: '', onb: 3, obErr: '', obNote: '', obNickSet: true });
             this.pkyOfferNow();
-          } catch (e2) { fail(e2); }
+          } catch (e2) {
+            // Adresse déjà utilisée : on passe directement à « Connecte-toi », adresse gardée.
+            if (e2 && e2.code === 'user_already_exists') { this.setState({ obBusy: false, obMode: 'login', obPwd: '', obErr: e2.message }); return; }
+            fail(e2);
+          }
           return;
         }
         // Sans serveur (tests) ou compte déjà connecté : le mot de passe reste en mémoire (jamais enregistré).
@@ -277,7 +281,7 @@
         const t = this.st();
         if (t.obBusy) return;
         this.setState({ obBusy: true, obErr: '' });
-        try { await Cloud.resend(t.obEmail); this.setState({ obBusy: false, obNote: 'Nouveau code envoyé (regarde aussi dans les spams).' }); } catch (e2) { fail(e2); }
+        try { await Cloud.resend(t.obEmail); this.setState({ obBusy: false, obNote: 'Nouveau code envoyé (regarde aussi dans les spams ou le courrier indésirable).' }); } catch (e2) { fail(e2); }
       },
       submit: async e => {
         if (e && e.preventDefault) e.preventDefault();
@@ -357,7 +361,7 @@
           const res = await Cloud.signUp(email, pwd, { pseudo: nick, age_range: obAge, starter: num, news_optin: news });
           if (res.exists) { this.setState({ obBusy: false, onb: 2, obMode: 'login', obPwd: '', obErr: 'Un compte existe déjà avec cette adresse : connecte-toi.' }); return; }
           if (res.session) { done(t, nick, obAge, line, true); return; }
-          this.setState({ obBusy: false, onb: 4, obCode: '', obAfter: '', obPending: { nick: nick, age: obAge, line: line }, obNote: 'Code envoyé à ' + email + ' (regarde aussi dans les spams).' });
+          this.setState({ obBusy: false, onb: 4, obCode: '', obAfter: '', obPending: { nick: nick, age: obAge, line: line }, obNote: 'Code envoyé à ' + email + ' (regarde aussi dans les spams ou le courrier indésirable).' });
         } catch (e2) {
           fail(e2, { obLocal: e2.code === 'network' });
         }

@@ -95,6 +95,17 @@ await page.goto(BASE + '/?start=profile' + Q, { waitUntil: 'load' }); await page
 await tr.locator('button:has-text("Retirer")').click(); await page.waitForTimeout(1200);
 ok('appareil retiré : « Non activé »', passkeys.length === 0 && /Non activé/.test(await tr.innerText()));
 
+// 4. App iPhone (2026-12-15, porteur : Face ID refusé dans l'app) : sans domaines associés, la clé d'accès est refusée
+// aussitôt ; ni bouton Face ID, ni demande automatique, ni proposition dans l'app des stores.
+{
+  const nV = calls.filter(c => c === 'POST /auth/v1/passkeys/authentication/verify').length;
+  await page.evaluate(() => localStorage.removeItem('pkm-cloud-session'));
+  await page.goto(BASE + '/?store=ios&z=1' + Q, { waitUntil: 'load' }); await page.waitForTimeout(3500);
+  const login = page.locator('form[aria-label="Connecte-toi"]');
+  ok('app iPhone : page de connexion sans bouton Face ID ni demande automatique', (await login.count()) === 1
+    && (await page.locator('button:has-text("Me connecter avec Face ID")').count()) === 0
+    && calls.filter(c => c === 'POST /auth/v1/passkeys/authentication/verify').length === nV);
+}
 ok('aucune erreur JS', errors.length === 0);
 console.log(res.join('\n')); if (errors.length) console.log('Erreurs :', errors);
 await browser.close();
