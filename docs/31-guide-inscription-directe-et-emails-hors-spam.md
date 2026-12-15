@@ -113,6 +113,23 @@ C'est l'outil gratuit de Google qui montre la réputation de ton domaine chez Gm
 - Demande à tes premiers testeurs, s'ils trouvent l'e-mail dans les spams, de cliquer sur **« Non spam »** : c'est ce qui construit la réputation du domaine.
 - Dans 2 à 4 semaines, si les rapports DMARC sont propres (Brevo les reçoit), on pourra passer le DMARC de `p=none` à `p=quarantine` (encore plus de confiance de la part de Gmail). Je te dirai quoi changer.
 
+### B6. Hotmail, Outlook et Live (2026-12-15, code « Mot de passe oublié » reçu dans les spams)
+
+Microsoft est le plus sévère avec les domaines récents qui envoient peu d'e-mails. Aucun réglage de l'app ne peut forcer la boîte de réception : tout se joue sur le domaine et sa réputation.
+
+1. **Vérifie d'abord B1 et B2** : SPF avec Brevo (`include:spf.brevo.com`) et suivi des clics coupé. Sans ça, Microsoft classe presque toujours en courrier indésirable.
+2. **Expéditeur et objet clairs** (Coolify, variables de Supabase Auth) :
+   - `GOTRUE_SMTP_SENDER_NAME` = `Dropicards` ;
+   - `GOTRUE_MAILER_SUBJECTS_RECOVERY` = `Ton code Dropicards pour changer de mot de passe`.
+
+   Puis redémarre Supabase Auth. Un objet simple, sans majuscules ni émoji, passe mieux.
+3. **Brevo › Expéditeurs, domaines et IP** : `dropicards.fr` doit être « Authentifié » (coche verte sur DKIM et DMARC). S'il manque une coche, Brevo donne la ligne DNS à ajouter chez OVH.
+4. **Microsoft SNDS** (gratuit) : sur `sendersupport.olc.protection.outlook.com/snds`, Microsoft montre comment il voit tes envois. Brevo partage ses serveurs d'envoi, donc ce suivi est surtout utile avec une IP dédiée (offre payante de Brevo, plus tard).
+5. **Les premiers joueurs** : dans Outlook ou Hotmail, « Courrier indésirable » › l'e-mail › **« Pas un courrier indésirable »**, et ajouter `noreply@dropicards.fr` aux contacts. Chaque geste améliore la réputation pour tout le monde.
+6. **Dans 2 à 4 semaines** : DMARC de `p=none` à `p=quarantine` (voir B5). Microsoft fait davantage confiance à un domaine qui l'applique.
+
+Dans l'app, chaque message « Code envoyé » dit désormais : « regarde aussi dans les spams ou le courrier indésirable » (Hotmail et Outlook appellent les spams ainsi).
+
 ---
 
 ## Ce qui change pour un joueur

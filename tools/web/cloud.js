@@ -29,6 +29,8 @@
     webauthn_credential_not_found: 'Aucun Face ID ni empreinte enregistré pour ce compte : connecte-toi avec ton mot de passe, puis active-le dans Mon profil.',
     user_banned: 'Ce compte est suspendu. Écris-nous à contact@dropicards.fr.',
     same_password: 'Choisis un mot de passe différent de l’ancien.',
+    // Inscription avec une adresse déjà utilisée (2026-12-15, porteur) : GoTrue répond 422 user_already_exists.
+    user_already_exists: 'Un compte existe déjà avec cette adresse e-mail : connecte-toi.',
     // Fonction ou table absente du serveur (script SQL pas encore installé, 2026-11-10) : PostgREST PGRST202, ou
     // Postgres 42883, 42P01, 42703. Avant, le joueur lisait « Une erreur est survenue » (boîte mystère sans 019).
     not_installed: 'Cette fonction n’est pas encore en place sur le serveur de Dropicards. Réessaie un peu plus tard.',
@@ -46,6 +48,7 @@
     if (!k && /invalid login credentials|invalid_grant/i.test(msg + code)) k = 'invalid_credentials';
     if (!k && /not confirmed/i.test(msg)) k = 'email_not_confirmed';
     if (!k && /expired|invalid.*(otp|token)|token.*(invalid|expired)/i.test(msg)) k = 'otp_expired';
+    if (!k && (code === 'email_exists' || /already (been )?registered|already exists/i.test(msg))) k = 'user_already_exists';
     if (!k && status === 429) k = 'over_request_rate_limit';
     if (!k && (/^(PGRST202|42883|42P01|42703)$/.test(String(code)) || (status === 404 && !code))) k = 'not_installed';
     // Adresse jetable refusée par la base (tools/supabase/005_jetables.sql) : GoTrue répond « Database error ».
@@ -190,7 +193,11 @@
     // (docs/26). La clé reste dans le téléphone (trousseau iCloud, gestionnaire de mots de passe Google) ; le serveur ne
     // garde que sa partie publique. Connexion sans adresse ni mot de passe ; le mot de passe reste en secours.
     // Mis de côté le 2026-11-06, remis pour tout le monde le 2026-11-07 (porteur) : visible dès que le téléphone sait le faire.
+    // Apps des stores (2026-12-15, porteur : Face ID refusé dans l'app iPhone) : sans « domaines associés »
+    // (webcredentials:dropicards.fr) dans l'app et le fichier apple-app-site-association sur le site, le téléphone
+    // refuse aussitôt la clé d'accès (NotAllowedError). Masqué dans les apps iPhone et Android jusque-là ; le site garde Face ID.
     passkeyOk() {
+      try { if (typeof storeNative !== 'undefined' && storeNative) return false; } catch (e) { /* store.js pas encore lu */ }
       try { return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get); } catch (e) { return false; }
     },
     async passkeyRegister() {

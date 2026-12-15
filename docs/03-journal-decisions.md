@@ -13,6 +13,13 @@
 - **Règles tenues** : exemption « pas de stockage » déclarée à eBay (aucune table) ; licence eBay §9.5 et §8.1 (annonces jamais utilisées pour la cote ni mêlées aux prix Cardmarket).
 - **Reste** (porteur) : `install-ebay.sh` dans Coolify, puis `/functions/v1/ebay?test=1` ; campagne EPN puis `EBAY_CAMPAIGN_ID`.
 
+## 2026-12-15 — Retouches après la sortie sur l'App Store
+
+- **Demandes** (porteur) : texte du premier écran ; « Une erreur est survenue » à l'inscription avec une adresse déjà utilisée ; Face ID refusé à la connexion dans l'app iPhone ; code « Mot de passe oublié » reçu dans les spams.
+- **Fait** : « Scanne en quelques secondes toutes les cartes de ton classeur » ; réponse 422 `user_already_exists` reconnue (« Un compte existe déjà avec cette adresse e-mail : connecte-toi. », page de connexion) ; Face ID masqué dans les apps des stores ; « courrier indésirable » dans les messages de code ; guide `docs/31` B6 (Hotmail, Outlook) ; cache v393.
+- **Cause de Face ID** : l'app iPhone n'a pas de « domaines associés » ; le téléphone refuse donc toute clé d'accès de dropicards.fr dans l'app. Remise en place possible : capacité « Associated Domains » sur l'identifiant de l'app (Apple Developer), fichier `/.well-known/apple-app-site-association` sur dropicards.fr, entitlement dans le projet iOS, nouvelle fabrication et nouvelle soumission. **« Go » attendu.**
+- **Spams** : aucun réglage de l'app ne force la boîte de réception ; SPF, suivi des clics, expéditeur et objet à régler par le porteur (`docs/31` B1, B2, B6).
+
 ## 2026-12-12 (suite 2) — Icônes de la barre du bas remontées
 
 - **Demande** (porteur) : les 5 icônes de la barre du bas sont trop basses.
