@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Face ID / Touch ID (clés d'accès) avec les comptes de dropicards.fr (2026-12-16, docs/26 §5). Le site publie
+	     /.well-known/apple-app-site-association avec l'identifiant de l'équipe Apple + fr.dropicards.app. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>webcredentials:dropicards.fr</string>
+	</array>
+</dict>
+</plist>

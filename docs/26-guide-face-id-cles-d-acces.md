@@ -69,6 +69,24 @@ Le script (`tools/server/check-faceid.sh`) affiche la version de Supabase Auth, 
 
 Pourquoi ça a pu casser : une mise à jour du modèle Supabase de Coolify peut remettre l'ancienne image (`v2.186.0`) ou retirer les lignes ajoutées le 2026-11-06.
 
+## 3 ter. Face ID dans l'app iPhone (« go » du porteur, 2026-12-16)
+
+Serveur vérifié le même jour par `check-faceid.sh` : tout « OK ». Ce qui manquait est côté app : Apple n'autorise une clé
+d'accès de dropicards.fr dans l'app que si l'app **et** le site se déclarent l'un l'autre (« domaines associés »).
+
+- **App (fait)** : `mobile/ios/App/App/App.entitlements` (`webcredentials:dropicards.fr`), relié au projet
+  (`CODE_SIGN_ENTITLEMENTS`) ; nom de navigateur `DropicardsApp/iOS PK/1` pour reconnaître la nouvelle version.
+- **Apple (fait par Codemagic, plus rien à cocher à la main)** : `codemagic.yaml` coche « Associated Domains » sur
+  `fr.dropicards.app`, remplace le profil devenu invalide (`--delete-stale-profiles`) et **affiche le TEAM ID** dans le
+  journal (étape « Identifiant de l'équipe Apple »).
+- **Site (dès que le Team ID est connu)** : `web/.well-known/apple-app-site-association` :
+  `{"webcredentials":{"apps":["TEAMID.fr.dropicards.app"]}}`.
+- **Affichage** (`Cloud.passkeyOk`) : Face ID réapparaît seulement dans une app `PK/1` **et** quand ce fichier nomme l'app ;
+  l'app actuelle de l'App Store garde le mot de passe. Test `t-passkey.mjs` (17).
+
+**À faire par le porteur** : Codemagic › Start new build › workflow « App iPhone (TestFlight) » ; recopier à Claude la
+ligne `TEAM ID : …` du journal ; une fois le fichier publié, essayer sur TestFlight, puis envoyer la version à Apple.
+
 ## 4. Côté app
 
 - `tools/web/cloud.js` :
