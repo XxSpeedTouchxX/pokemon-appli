@@ -19,5 +19,5 @@ for (let i = 0; i < N; i++) {
 }
 await b.close();
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', FR + '%04d.jpg', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '18', '-movflags', '+faststart', OUTD + 'dracaufeu.mp4']);
-for (const s of [1.5, 5.6, 7.5, 10.5, 16.5, 23]) execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-ss', String(s), '-i', OUTD + 'dracaufeu.mp4', '-frames:v', '1', '-vf', 'scale=360:-1', FR + 'apercu-' + s + '.png']);
+for (const s of [0, 0.9, 1.5, 1.9, 2.6, 4.2, 6.5, 18.5]) execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-ss', String(s), '-i', OUTD + 'dracaufeu.mp4', '-frames:v', '1', '-vf', 'scale=360:-1', FR + 'apercu-' + s + '.png']);
 console.log('✓ ' + OUTD + 'dracaufeu.mp4', N, 'images');

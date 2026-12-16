@@ -1,14 +1,14 @@
 # Vidéo « Ton vieux Dracaufeu vaut combien ? » (PKM-App, vivant)
 
-2026-12-16, demande du porteur. Vidéo verticale de 25 s (1080 × 1920) pour TikTok, Reels et Shorts : `dracaufeu.mp4`.
+2026-12-16, demande du porteur. Vidéo verticale de 20,5 s (1080 × 1920) pour TikTok, Reels et Shorts : `dracaufeu.mp4`.
 Légendes incrustées, sans musique : ajouter un son tendance dans TikTok au moment de publier.
 
-## Déroulé
-- 0-3 s : « Ton vieux Dracaufeu vaut combien ? » + la carte scannée.
-- 3-6,6 s : « En Édition 1, il est coté à… » → 3 870 € (cote Dropicards du 15/12, Near Mint).
-- 6,6-9,4 s : « Mais en tirage normal, c'est beaucoup moins » (≈ 124 € sur Cardmarket) : honnête, et pousse à vérifier sa carte.
-- 9,4-21,6 s : l'app (scan, valeur de la collection, classeur, boutiques autour de soi).
-- 21,6-25 s : « Gratuit sur l'App Store · Recherche « Dropicards » » et la mention de non-affiliation.
+## Déroulé (accroche refaite le 2026-12-16, porteur : « plus percutant »)
+- 0-1,7 s : « Ton Dracaufeu a CE symbole ? 👀 », flèche rouge puis zoom sur le tampon « Édition 1 » entouré de rouge.
+- 1,7-3,6 s : « Alors il vaut… » → 3 870 € qui tombe d'un coup (éclair, secousse, pièces) ; « C'est l'Édition 1 de 1999 ».
+- 3,6-5,8 s : « Et sans le symbole ? » → ≈ 124 € ; « Et toi, tu as laquelle ? 👇 ».
+- 5,8-17 s : l'app (scan, valeur de la collection, classeur, boutiques autour de soi).
+- 17-20,5 s : « Gratuit sur l'App Store · Recherche « Dropicards » » et la mention de non-affiliation.
 
 ## Texte du post (à copier)
 Ton vieux Dracaufeu dort dans un classeur depuis 1999 ? 👀🔥
