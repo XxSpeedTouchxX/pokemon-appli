@@ -84,6 +84,10 @@ d'accès de dropicards.fr dans l'app que si l'app **et** le site se déclarent l
 - **Affichage** (`Cloud.passkeyOk`) : Face ID réapparaît seulement dans une app `PK/1` **et** quand ce fichier nomme l'app ;
   l'app actuelle de l'App Store garde le mot de passe. Test `t-passkey.mjs` (17).
 
+**1ʳᵉ fabrication (2026-12-16)** : étapes Apple et fabrication réussies ; envoi refusé par Apple (« train version '1.0' is closed » : la 1.0 est déjà publiée) → version **1.1** (`APP_VERSION` dans `codemagic.yaml`, à monter à chaque nouvelle version publiée) ; Team ID non affiché (profil rangé dans un autre dossier) → cherché dans les 2 dossiers, sinon dans le nom du certificat.
+
+**Team ID reçu (2026-12-16) : X2DVDTFV47** ; fichier `web/.well-known/apple-app-site-association` publié ; bloc nginx facultatif (servi en JSON) dans `tools/server/coolify-nginx.conf` ; vérification : `check-faceid.sh` (point 6).
+
 **À faire par le porteur** : Codemagic › Start new build › workflow « App iPhone (TestFlight) » ; recopier à Claude la
 ligne `TEAM ID : …` du journal ; une fois le fichier publié, essayer sur TestFlight, puis envoyer la version à Apple.
 

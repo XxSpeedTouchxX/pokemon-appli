@@ -57,6 +57,17 @@ case "$R" in
   *)   ko "api.dropicards.fr répond $R : $B" ;;
 esac
 
+# 6. Fichier lu par Apple pour Face ID dans l'app iPhone (docs/26 §3 ter).
+# Apple lit d'abord /.well-known/…, sinon le même fichier à la racine du site.
+H="$(curl -s -m 20 -D - -o /tmp/aasa.$$ https://dropicards.fr/.well-known/apple-app-site-association || true)"
+grep -q 'X2DVDTFV47' /tmp/aasa.$$ 2>/dev/null || { echo "  /.well-known/ : $(echo "$H" | head -1 | tr -d '\r') ; essai à la racine du site"; H="$(curl -s -m 20 -D - -o /tmp/aasa.$$ https://dropicards.fr/apple-app-site-association || true)"; }
+if grep -q 'X2DVDTFV47.fr.dropicards.app' /tmp/aasa.$$ 2>/dev/null; then ok "dropicards.fr publie apple-app-site-association pour l'app iPhone"
+  echo "$H" | grep -qi '^content-type: *application/json' && ok "le fichier est servi en JSON" || echo "  (conseil : servir ce fichier en application/json, bloc « apple-app-site-association » de tools/server/coolify-nginx.conf)"
+else ko "dropicards.fr ne publie pas encore apple-app-site-association ($(echo "$H" | head -1 | tr -d '\r'))."
+  V="$(curl -s -m 20 https://dropicards.fr/sw.js | grep -o 'pkm-demo-v[0-9]*' | head -1)"
+  echo "  version du site en ligne : ${V:-inconnue} (le fichier est arrivé avec la v395 : si c'est moins, le site n'est pas encore à jour)"; fi
+rm -f /tmp/aasa.$$
+
 echo "=== Bilan ==="
 if [ "$PB" -eq 0 ]; then echo "TOUT EST BON côté serveur. Si Face ID échoue encore : essaie sur https://dropicards.fr dans Safari (pas dans l'app) et envoie la capture du message."
 else echo "$PB point(s) à corriger : suis l'étape A du guide docs/26 (Coolify › Supabase › Edit Compose File), puis relance cette commande."; fi

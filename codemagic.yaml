@@ -22,6 +22,9 @@ workflows:
         APP_APPLE_ID: "6843051391" # App Store Connect › Informations sur l'app › Identifiant Apple
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
+        # Version affichée sur l'App Store : à monter à chaque nouvelle version publiée (1.0 est déjà sortie ; Apple
+        # refuse tout nouvel envoi sur une version déjà publiée : « The train version '1.0' is closed »).
+        APP_VERSION: "1.1"
     scripts:
       - name: Dépendances
         script: npm ci --no-audit --no-fund
@@ -63,12 +66,19 @@ workflows:
           fi
       - name: Certificat et profil App Store (créés chez Apple s'ils manquent)
         script: app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key=@file:/tmp/cert_key.pem --create --delete-stale-profiles
+      - name: Certificat dans le trousseau
+        script: keychain add-certificates
+      - name: Signature du projet
+        script: xcode-project use-profiles
       - name: Identifiant de l'équipe Apple (Team ID, pour le fichier apple-app-site-association du site)
         script: |
-          P=$(ls "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision 2>/dev/null | head -1)
-          [ -n "$P" ] || { echo "Profil introuvable."; exit 0; }
-          security cms -D -i "$P" > /tmp/profil.plist
-          TEAM=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' /tmp/profil.plist)
+          # Selon la version des outils, le profil est rangé dans l'un ou l'autre dossier.
+          P=$(find "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" -name '*.mobileprovision' 2>/dev/null | head -1)
+          TEAM=""
+          if [ -n "$P" ]; then security cms -D -i "$P" > /tmp/profil.plist; TEAM=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' /tmp/profil.plist 2>/dev/null); fi
+          # Sinon, le Team ID est écrit entre parenthèses dans le nom du certificat (« Apple Distribution: … (ABCDE12345) »).
+          [ -n "$TEAM" ] || TEAM=$(security find-identity -v -p codesigning | grep -o '([A-Z0-9]\{10\})' | head -1 | tr -d '()')
+          [ -n "$TEAM" ] || { echo "Team ID introuvable (ni profil ni certificat)."; exit 0; }
           echo "=============================================="
           echo "TEAM ID : $TEAM   (à envoyer à Claude)"
           echo "=============================================="
@@ -78,17 +88,14 @@ workflows:
           AASA=$(curl -fsS -m 20 https://dropicards.fr/.well-known/apple-app-site-association 2>/dev/null || true)
           echo "$AASA" | grep -q "$TEAM.$BUNDLE_ID" && echo "OK : dropicards.fr déclare bien l'app." \
             || echo "À FAIRE : dropicards.fr ne déclare pas encore $TEAM.$BUNDLE_ID (envoie le TEAM ID à Claude)." 
-      - name: Certificat dans le trousseau
-        script: keychain add-certificates
-      - name: Signature du projet
-        script: xcode-project use-profiles
       - name: Numéro de fabrication (dernier sur TestFlight + 1 ; 1 pour la toute première)
         script: |
           LAST=$(app-store-connect get-latest-testflight-build-number "$APP_APPLE_ID" 2>/dev/null || echo 0)
           case "$LAST" in ''|*[!0-9]*) LAST=0 ;; esac
           N=$((LAST + 1))
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $N;/" "$XCODE_PROJECT/project.pbxproj"
-          echo "Numéro de fabrication : $N"
+          sed -i '' "s/MARKETING_VERSION = [0-9.]*;/MARKETING_VERSION = $APP_VERSION;/" "$XCODE_PROJECT/project.pbxproj"
+          echo "Version $APP_VERSION, numéro de fabrication : $N"
       - name: Fabrication
         script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
     artifacts:
