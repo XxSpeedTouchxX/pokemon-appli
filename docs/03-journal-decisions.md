@@ -6,6 +6,11 @@
 
 ---
 
+## 2026-12-16 — Vidéo TikTok et erreurs de Face ID lisibles
+
+- **Vidéo** (porteur) : `docs/55-video-dracaufeu/dracaufeu.mp4`, 20,5 s, accroche « Ton Dracaufeu a CE symbole ? » (tampon Édition 1), 3 870 € puis ≈ 124 € sans le tampon, l'app, fin « Gratuit sur l'App Store » ; légendes incrustées, sans musique ; texte du post dans le README.
+- **Face ID** (porteur : « Une erreur est survenue » sur iPhone) : ce message vient du serveur, pas du téléphone. Route absente (404/405 : Supabase Auth revenu à une version sans clés d'accès, ou clés coupées) → « pas encore activée sur le serveur » ; autre erreur → code technique à la fin du message. Cache v394. Cause à vérifier par le porteur (version de Supabase Auth et 4 réglages de `docs/26`).
+
 ## 2026-12-13 — Annonces eBay officielles dans la fiche
 
 - **Demande** (porteur, « oui lance cela directement ») : montrer dans Dropicards les annonces eBay France en cours d'une carte, par l'API officielle (keyset Production actif, clés dans Coolify).

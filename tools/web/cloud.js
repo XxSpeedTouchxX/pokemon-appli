@@ -200,25 +200,37 @@
       try { if (typeof storeNative !== 'undefined' && storeNative) return false; } catch (e) { /* store.js pas encore lu */ }
       try { return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get); } catch (e) { return false; }
     },
+    // Erreurs du serveur pendant Face ID (2026-12-16, porteur : « Une erreur est survenue » sur iPhone) : une route
+    // absente (404/405 : Supabase Auth trop ancien ou clés d'accès coupées) devient « pas encore activée », toute autre
+    // erreur garde son code technique à la fin du message, pour qu'une capture d'écran suffise à trouver la cause.
+    async pkyReq(path, o) {
+      try { return await this.req(path, o); } catch (e) {
+        if (e && e.code === 'other' && (e.status === 404 || e.status === 405 || /not.?found|disabled/i.test(e.tech || ''))) {
+          const n = new Error(CLOUD_ERR.passkey_disabled); n.code = 'passkey_disabled'; n.status = e.status; n.tech = e.tech; throw n;
+        }
+        if (e && e.code === 'other' && e.tech) e.message = CLOUD_ERR.other + ' (code : ' + e.tech + ')';
+        throw e;
+      }
+    },
     async passkeyRegister() {
       const tk = await this.token();
-      const o = await this.req('/auth/v1/passkeys/registration/options', { method: 'POST', token: tk, body: {} });
+      const o = await this.pkyReq('/auth/v1/passkeys/registration/options', { method: 'POST', token: tk, body: {} });
       const pk = Object.assign({}, o.options, { challenge: pkyBuf(o.options.challenge), user: Object.assign({}, o.options.user, { id: pkyBuf(o.options.user.id) }) });
       if (Array.isArray(pk.excludeCredentials)) pk.excludeCredentials = pk.excludeCredentials.map(c => Object.assign({}, c, { id: pkyBuf(c.id) }));
       const cred = await pkyAsk(() => navigator.credentials.create({ publicKey: pk }));
       const r = cred.response;
-      return this.req('/auth/v1/passkeys/registration/verify', { method: 'POST', token: await this.token(), body: { challenge_id: o.challenge_id, credential: {
+      return this.pkyReq('/auth/v1/passkeys/registration/verify', { method: 'POST', token: await this.token(), body: { challenge_id: o.challenge_id, credential: {
         id: cred.id, rawId: pkyB64(cred.rawId), type: cred.type, authenticatorAttachment: cred.authenticatorAttachment || undefined,
         clientExtensionResults: cred.getClientExtensionResults ? cred.getClientExtensionResults() : {},
         response: { clientDataJSON: pkyB64(r.clientDataJSON), attestationObject: pkyB64(r.attestationObject), transports: r.getTransports ? r.getTransports() : undefined } } } });
     },
     async passkeyLogin() {
-      const o = await this.req('/auth/v1/passkeys/authentication/options', { method: 'POST', body: {} });
+      const o = await this.pkyReq('/auth/v1/passkeys/authentication/options', { method: 'POST', body: {} });
       const pk = Object.assign({}, o.options, { challenge: pkyBuf(o.options.challenge) });
       if (Array.isArray(pk.allowCredentials)) pk.allowCredentials = pk.allowCredentials.map(c => Object.assign({}, c, { id: pkyBuf(c.id) }));
       const cred = await pkyAsk(() => navigator.credentials.get({ publicKey: pk }));
       const r = cred.response;
-      const j = await this.req('/auth/v1/passkeys/authentication/verify', { method: 'POST', body: { challenge_id: o.challenge_id, credential: {
+      const j = await this.pkyReq('/auth/v1/passkeys/authentication/verify', { method: 'POST', body: { challenge_id: o.challenge_id, credential: {
         id: cred.id, rawId: pkyB64(cred.rawId), type: cred.type, authenticatorAttachment: cred.authenticatorAttachment || undefined,
         clientExtensionResults: cred.getClientExtensionResults ? cred.getClientExtensionResults() : {},
         response: { clientDataJSON: pkyB64(r.clientDataJSON), authenticatorData: pkyB64(r.authenticatorData), signature: pkyB64(r.signature), userHandle: r.userHandle ? pkyB64(r.userHandle) : undefined } } } });
