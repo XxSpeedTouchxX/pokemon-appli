@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T07:46:46Z",
+ "updated": "2026-12-16T16:17:40Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,20 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon Sleep : Nouvel An 2027 !",
+   "url": "https://www.pokebip.com/news/7692/pokemon-sleep-nouvel-an-2027",
+   "date": "2026-12-16T09:23:45Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Pocket : Nouvelle extension et nouveautés en boutique !",
+   "url": "https://www.pokebip.com/news/7691/pokemon-pocket-nouvelle-extension-et-nouveautes-en-boutique",
+   "date": "2026-12-16T08:53:18Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Pokémon GO : Marathon hivernal : On s'échauffe !",
    "url": "https://www.pokebip.com/news/7690/pokemon-go-marathon-hivernal-on-sechauffe",
@@ -127,20 +141,6 @@
    "title": "Pokémon Pokopia : Nouvel évènement annoncé !",
    "url": "https://www.pokebip.com/news/7677/pokemon-pokopia-nouvel-evenement-annonce",
    "date": "2026-12-02T15:18:18Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Pocket : Nouvelle extension Légende des Océans d’Argent !",
-   "url": "https://www.pokebip.com/news/7676/pokemon-pocket-nouvelle-extension-legende-des-oceans-dargent",
-   "date": "2026-12-02T15:12:31Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Champions : Participez au \"Défi mondial III (2027)\" !",
-   "url": "https://www.pokebip.com/news/7675/pokemon-champions-participez-au-defi-mondial-iii-2027",
-   "date": "2026-12-02T08:57:33Z",
    "source": "Pokébip",
    "tcg": false
   },
