@@ -16,6 +16,7 @@ async function fake(route) {
   calls.push(req.method() + ' ' + p);
   const send = (st, j) => route.fulfill({ status: st, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
   if (req.headers().apikey !== 'test') return send(401, {});
+  if (globalThis.PKFAIL && p.startsWith('/auth/v1/passkeys/')) return send(globalThis.PKFAIL, globalThis.PKFAIL === 404 ? { code: 404, msg: '404 page not found' } : { code: 500, error_code: 'unexpected_failure', msg: 'Unexpected failure, please check server logs' });
   if (p === '/auth/v1/passkeys/registration/options') return send(200, { challenge_id: 'rc1', expires_at: 0, options: {
     challenge: b64u('defi-inscription-' + Date.now()), rp: { name: 'Dropicards', id: 'localhost' }, user: { id: b64u(U.id), name: U.email, displayName: U.email },
     pubKeyCredParams: [{ type: 'public-key', alg: -7 }], authenticatorSelection: { residentKey: 'required', userVerification: 'required' }, timeout: 60000, attestation: 'none' } });
@@ -105,6 +106,24 @@ ok('appareil retiré : « Non activé »', passkeys.length === 0 && /Non activé
   ok('app iPhone : page de connexion sans bouton Face ID ni demande automatique', (await login.count()) === 1
     && (await page.locator('button:has-text("Me connecter avec Face ID")').count()) === 0
     && calls.filter(c => c === 'POST /auth/v1/passkeys/authentication/verify').length === nV);
+}
+// 5. Erreurs du serveur pendant Face ID (2026-12-16, porteur : « Une erreur est survenue » sur iPhone) : nouvel onglet
+// (sans le mode iPhone de la partie 4), bouton « Me connecter avec Face ID / Touch ID ».
+{
+  const p2 = await page.context().newPage();
+  const run = async st => {
+    await p2.evaluate(() => { localStorage.removeItem('pkm-cloud-session'); localStorage.setItem('pkm-pky-has', '1'); localStorage.setItem('pkm-pky-out', '1'); }).catch(() => {});
+    await p2.goto(BASE + '/?z=' + st + Q, { waitUntil: 'load' }); await p2.waitForTimeout(2500);
+    globalThis.PKFAIL = st;
+    await p2.locator('button[aria-label="Me connecter avec Face ID / Touch ID"]').click(); await p2.waitForTimeout(1500);
+    globalThis.PKFAIL = 0;
+    return p2.locator('form[aria-label="Connecte-toi"]').innerText();
+  };
+  await p2.goto(BASE + '/?z=0' + Q, { waitUntil: 'load' });
+  const m404 = await run(404), m500 = await run(500);
+  ok('route absente (404) : « pas encore activée sur le serveur »', /pas encore activée sur le serveur/.test(m404));
+  ok('autre erreur : code technique affiché · ' + m500.replace(/\s+/g, ' ').slice(0, 300), /Une erreur est survenue.*\(code : unexpected_failure · Unexpected failure/.test(m500));
+  await p2.close();
 }
 ok('aucune erreur JS', errors.length === 0);
 console.log(res.join('\n')); if (errors.length) console.log('Erreurs :', errors);
