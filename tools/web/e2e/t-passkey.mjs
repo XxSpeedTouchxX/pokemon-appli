@@ -115,7 +115,7 @@ ok('appareil retiré : « Non activé »', passkeys.length === 0 && /Non activé
     const c2 = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: UA });
     await c2.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg/, r => r.abort());
     await c2.route(FAKE + '/**', fake);
-    await c2.route('**/.well-known/apple-app-site-association', r => aasa ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(aasa) }) : r.fulfill({ status: 404, body: '' }));
+    await c2.route(/apple-app-site-association/, r => aasa ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(aasa) }) : r.fulfill({ status: 404, body: '' }));
     await c2.addInitScript(([k, uid, email]) => {
       if (sessionStorage.getItem('pk-init')) return; sessionStorage.setItem('pk-init', '1');
       localStorage.setItem(k, JSON.stringify({ v: 1, purchases: [], sales: [], tuto: 'done', account: { email: email, server: true, uid: uid, age: '25-35' }, trainer: { name: 'Sacha' } }));

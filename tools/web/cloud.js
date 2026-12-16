@@ -80,7 +80,9 @@
     if (cb) cloudAasaWait.push(cb);
     if (cloudAasaAsked) return; cloudAasaAsked = true;
     try {
-      fetch('/.well-known/apple-app-site-association', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+      // Même ordre qu'Apple : /.well-known/ d'abord, puis la racine du site.
+      const get = u => fetch(u, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+      get('/.well-known/apple-app-site-association').then(j => j || get('/apple-app-site-association')).then(j => {
         const apps = j && j.webcredentials && Array.isArray(j.webcredentials.apps) ? j.webcredentials.apps : [];
         const ok = apps.some(a => /^[A-Z0-9]{10}\.fr\.dropicards\.app$/.test(String(a)));
         let was = null;
