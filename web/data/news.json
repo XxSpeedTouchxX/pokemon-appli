@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T12:59:18Z",
+ "updated": "2026-12-16T01:30:02Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,20 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon GO : Marathon hivernal : On s'échauffe !",
+   "url": "https://www.pokebip.com/news/7690/pokemon-go-marathon-hivernal-on-sechauffe",
+   "date": "2026-12-15T21:04:01Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Journée Communauté de janvier : Charbambin à l'affiche !",
+   "url": "https://www.pokebip.com/news/7689/journee-communaute-de-janvier-charbambin-a-laffiche",
+   "date": "2026-12-15T19:24:01Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Pokémon GO : Programme du mois de janvier !",
    "url": "https://www.pokebip.com/news/7688/pokemon-go-programme-du-mois-de-janvier",
@@ -127,20 +141,6 @@
    "title": "Pokémon Champions : Participez au \"Défi mondial III (2027)\" !",
    "url": "https://www.pokebip.com/news/7675/pokemon-champions-participez-au-defi-mondial-iii-2027",
    "date": "2026-12-02T08:57:33Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Champions : Participez au \"Défi Mensuel de décembre 2026\" !",
-   "url": "https://www.pokebip.com/news/7674/pokemon-champions-participez-au-defi-mensuel-de-decembre-2026",
-   "date": "2026-12-02T08:53:56Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Champions : Arrivée du Lot Novice !",
-   "url": "https://www.pokebip.com/news/7673/pokemon-champions-arrivee-du-lot-novice",
-   "date": "2026-12-02T08:46:57Z",
    "source": "Pokébip",
    "tcg": false
   },
