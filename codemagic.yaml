@@ -48,8 +48,36 @@ workflows:
           openssl pkey -in /tmp/cert_key_in.pem -traditional -out /tmp/cert_key.pem 2>/dev/null || cp /tmp/cert_key_in.pem /tmp/cert_key.pem
           rm -f /tmp/cert_key_in.pem
           echo "OK : clé du certificat lisible (${#BODY} caractères)."
+      - name: Face ID (« Associated Domains » activé sur l'identifiant de l'app)
+        # 2026-12-16 (docs/26 §5) : coche la case « Associated Domains » de fr.dropicards.app chez Apple, comme on le
+        # ferait sur developer.apple.com. Apple rend alors l'ancien profil invalide : l'étape suivante le remplace.
+        script: |
+          BID=$(app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --platform IOS --json 2>/dev/null \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d[0]["id"] if d else "")')
+          if [ -z "$BID" ]; then echo "ARRÊT : identifiant $BUNDLE_ID introuvable chez Apple."; exit 1; fi
+          if app-store-connect bundle-ids capabilities "$BID" --json 2>/dev/null | grep -q ASSOCIATED_DOMAINS; then
+            echo "OK : Associated Domains déjà activé."
+          else
+            app-store-connect bundle-ids enable-capabilities "$BID" --capability "Associated Domains"
+            echo "OK : Associated Domains activé sur $BUNDLE_ID."
+          fi
       - name: Certificat et profil App Store (créés chez Apple s'ils manquent)
-        script: app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key=@file:/tmp/cert_key.pem --create
+        script: app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key=@file:/tmp/cert_key.pem --create --delete-stale-profiles
+      - name: Identifiant de l'équipe Apple (Team ID, pour le fichier apple-app-site-association du site)
+        script: |
+          P=$(ls "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision 2>/dev/null | head -1)
+          [ -n "$P" ] || { echo "Profil introuvable."; exit 0; }
+          security cms -D -i "$P" > /tmp/profil.plist
+          TEAM=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' /tmp/profil.plist)
+          echo "=============================================="
+          echo "TEAM ID : $TEAM   (à envoyer à Claude)"
+          echo "=============================================="
+          /usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.associated-domains' /tmp/profil.plist >/dev/null 2>&1 \
+            && echo "OK : le profil autorise les domaines associés (Face ID)." \
+            || echo "ATTENTION : le profil n'autorise pas encore les domaines associés."
+          AASA=$(curl -fsS -m 20 https://dropicards.fr/.well-known/apple-app-site-association 2>/dev/null || true)
+          echo "$AASA" | grep -q "$TEAM.$BUNDLE_ID" && echo "OK : dropicards.fr déclare bien l'app." \
+            || echo "À FAIRE : dropicards.fr ne déclare pas encore $TEAM.$BUNDLE_ID (envoie le TEAM ID à Claude)." 
       - name: Certificat dans le trousseau
         script: keychain add-certificates
       - name: Signature du projet

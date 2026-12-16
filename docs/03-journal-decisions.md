@@ -6,6 +6,12 @@
 
 ---
 
+## 2026-12-16 (suite) — Face ID dans l'app iPhone
+
+- **Constat** : serveur vérifié par le porteur (`tools/server/check-faceid.sh`), tout « OK ». Le refus vient de l'app : il lui manque les « domaines associés ».
+- **Fait (« go » du porteur)** : déclaration `webcredentials:dropicards.fr` dans l'app, Codemagic coche « Associated Domains » chez Apple, renouvelle le profil et affiche le Team ID ; Face ID réaffiché seulement dans la nouvelle app quand le site publie `apple-app-site-association` (cache v395). Détail : `docs/26` §3 ter.
+- **Reste** : nouvelle fabrication Codemagic par le porteur, Team ID à transmettre, fichier du site, essai TestFlight, envoi à Apple.
+
 ## 2026-12-16 — Vidéo TikTok et erreurs de Face ID lisibles
 
 - **Vidéo** (porteur) : `docs/55-video-dracaufeu/dracaufeu.mp4`, 20,5 s, accroche « Ton Dracaufeu a CE symbole ? » (tampon Édition 1), 3 870 € puis ≈ 124 € sans le tampon, l'app, fin « Gratuit sur l'App Store » ; légendes incrustées, sans musique ; texte du post dans le README.

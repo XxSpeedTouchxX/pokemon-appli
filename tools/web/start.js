@@ -176,7 +176,7 @@
       err: err, hasErr: !!err && page === 2, notice: note, hasNotice: !!note && !err && page === 2,
       note: 'Ton adresse sert à te connecter et, seulement si tu le coches, à recevoir nos nouveautés. Tu peux te désinscrire à tout moment.',
       // Connexion avec Face ID, Touch ID ou l'empreinte (clés d'accès, cloud.js, 2026-11-06, « go » du porteur).
-      pkyOk: cloud && mode === 'login' && Cloud.passkeyOk(), pkyLabel: busy ? 'Un instant…' : 'Me connecter avec ' + PKY_NAME,
+      pkyOk: cloud && mode === 'login' && Cloud.passkeyOk(() => this.setState({})), pkyLabel: busy ? 'Un instant…' : 'Me connecter avec ' + PKY_NAME,
       pkyLogin: async auto => {
         if (this.st().obBusy) return;
         this.setState({ obBusy: true, obErr: '' });

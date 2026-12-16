@@ -107,6 +107,29 @@ ok('appareil retiré : « Non activé »', passkeys.length === 0 && /Non activé
     && (await page.locator('button:has-text("Me connecter avec Face ID")').count()) === 0
     && calls.filter(c => c === 'POST /auth/v1/passkeys/authentication/verify').length === nV);
 }
+// 4 bis. Nouvelle app iPhone (2026-12-16, « go » du porteur) : nom de navigateur « DropicardsApp/iOS PK/1 » (domaines
+// associés dans l'app) ; Face ID revient seulement quand dropicards.fr publie apple-app-site-association avec l'app.
+{
+  const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 DropicardsApp/iOS PK/1';
+  const run = async aasa => {
+    const c2 = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: UA });
+    await c2.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg/, r => r.abort());
+    await c2.route(FAKE + '/**', fake);
+    await c2.route('**/.well-known/apple-app-site-association', r => aasa ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(aasa) }) : r.fulfill({ status: 404, body: '' }));
+    await c2.addInitScript(([k, uid, email]) => {
+      if (sessionStorage.getItem('pk-init')) return; sessionStorage.setItem('pk-init', '1');
+      localStorage.setItem(k, JSON.stringify({ v: 1, purchases: [], sales: [], tuto: 'done', account: { email: email, server: true, uid: uid, age: '25-35' }, trainer: { name: 'Sacha' } }));
+      localStorage.setItem('pkm-pky-has', '1'); localStorage.setItem('pkm-pky-out', '1'); localStorage.setItem('pkm-intro-skip', '1');
+    }, [KEY, U.id, U.email]);
+    const p3 = await c2.newPage(); p3.on('pageerror', e => errors.push(e.message));
+    await p3.goto(BASE + '/?k=1' + Q, { waitUntil: 'load' }); await p3.waitForTimeout(3500);
+    const n = await p3.locator('button[aria-label="Me connecter avec Face ID / Touch ID"]').count();
+    await c2.close(); return n;
+  };
+  ok('nouvelle app iPhone sans fichier apple-app-site-association : Face ID masqué', (await run(null)) === 0);
+  ok('fichier qui nomme une autre app : Face ID masqué', (await run({ webcredentials: { apps: ['ABCDE12345.fr.autre.app'] } })) === 0);
+  ok('fichier qui nomme fr.dropicards.app : bouton « Me connecter avec Face ID / Touch ID »', (await run({ webcredentials: { apps: ['ABCDE12345.fr.dropicards.app'] } })) === 1);
+}
 // 5. Erreurs du serveur pendant Face ID (2026-12-16, porteur : « Une erreur est survenue » sur iPhone) : nouvel onglet
 // (sans le mode iPhone de la partie 4), bouton « Me connecter avec Face ID / Touch ID ».
 {

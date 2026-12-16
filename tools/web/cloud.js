@@ -74,6 +74,21 @@
       n.code = 'passkey_device'; throw n;
     }
   };
+  // Le site déclare-t-il l'app iPhone pour Face ID ? (fichier /.well-known/apple-app-site-association ; une fois par ouverture)
+  let cloudAasaAsked = false; const cloudAasaWait = [];
+  const cloudAasa = cb => {
+    if (cb) cloudAasaWait.push(cb);
+    if (cloudAasaAsked) return; cloudAasaAsked = true;
+    try {
+      fetch('/.well-known/apple-app-site-association', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+        const apps = j && j.webcredentials && Array.isArray(j.webcredentials.apps) ? j.webcredentials.apps : [];
+        const ok = apps.some(a => /^[A-Z0-9]{10}\.fr\.dropicards\.app$/.test(String(a)));
+        let was = null;
+        try { was = localStorage.getItem('pkm-aasa'); if (ok) localStorage.setItem('pkm-aasa', '1'); else localStorage.removeItem('pkm-aasa'); } catch (e) { /* stockage indisponible */ }
+        if ((was === '1') !== ok) cloudAasaWait.forEach(f => { try { f(); } catch (e) { /* écran fermé */ } });
+      }).catch(() => {});
+    } catch (e) { /* hors navigateur */ }
+  };
   const Cloud = {
     // Adresse du serveur modifiable pour les tests (?cloud=http://127.0.0.1:…, avec ?cloudkey=…).
     url: CLOUD_URL, key: CLOUD_KEY,
@@ -196,8 +211,17 @@
     // Apps des stores (2026-12-15, porteur : Face ID refusé dans l'app iPhone) : sans « domaines associés »
     // (webcredentials:dropicards.fr) dans l'app et le fichier apple-app-site-association sur le site, le téléphone
     // refuse aussitôt la clé d'accès (NotAllowedError). Masqué dans les apps iPhone et Android jusque-là ; le site garde Face ID.
-    passkeyOk() {
-      try { if (typeof storeNative !== 'undefined' && storeNative) return false; } catch (e) { /* store.js pas encore lu */ }
+    // App iPhone (2026-12-16, porteur : « go ») : Face ID revient dans les versions de l'app qui déclarent
+    // webcredentials:dropicards.fr (nom de navigateur « PK/1 »), et seulement quand le site publie le fichier
+    // apple-app-site-association qui nomme l'app (relu en arrière-plan, gardé sur l'appareil). Android : toujours masqué.
+    passkeyOk(cb) {
+      try {
+        if (typeof storeNative !== 'undefined' && storeNative) {
+          if (!(typeof storeIap !== 'undefined' && storeIap && /PK\/1/.test(navigator.userAgent || ''))) return false;
+          cloudAasa(cb);
+          if (localStorage.getItem('pkm-aasa') !== '1') return false;
+        }
+      } catch (e) { return false; }
       try { return !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create && navigator.credentials.get); } catch (e) { return false; }
     },
     // Erreurs du serveur pendant Face ID (2026-12-16, porteur : « Une erreur est survenue » sur iPhone) : une route

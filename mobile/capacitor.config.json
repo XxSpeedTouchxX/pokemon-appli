@@ -16,7 +16,7 @@
     "includePlugins": []
   },
   "ios": {
-    "appendUserAgent": "DropicardsApp/iOS",
+    "appendUserAgent": "DropicardsApp/iOS PK/1",
     "contentInset": "never",
     "backgroundColor": "#FFD60A",
     "preferredContentMode": "mobile",
