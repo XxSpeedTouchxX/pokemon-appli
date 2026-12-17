@@ -24,7 +24,7 @@ workflows:
         XCODE_SCHEME: App
         # Version affichée sur l'App Store : à monter à chaque nouvelle version publiée (1.0 est déjà sortie ; Apple
         # refuse tout nouvel envoi sur une version déjà publiée : « The train version '1.0' is closed »).
-        APP_VERSION: "1.1"
+        APP_VERSION: "1.2"
     scripts:
       - name: Dépendances
         script: npm ci --no-audit --no-fund

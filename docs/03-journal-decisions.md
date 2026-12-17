@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-17 — Attribution Apple Ads** (porteur, prompt « attribution Apple Ads (AdServices) ») : module natif AdAttribution dans l'app iPhone 1.2, fonction `attribution`, `054_attribution_apple_ads.sql`, `requetes_apple_ads.sql`, guide `docs/56` ; pas d'ATT ; fiche « Confidentialité de l'app » : ajouter Données publicitaires (associées, pas de suivi, Analyses) ; cache v400.
 - **2026-12-17 — Annonces eBay au scan** (porteur : « en dessous, avant d'ajouter une carte, les annonces eBay similaires ») : même bloc que la fiche, sous « Pas la bonne carte ? » de l'écran du scan ; cache v399.
 - **2026-12-17 — Annonces eBay toujours ouvertes sous l'historique du prix** (porteur : « oui bloc toujours ouvert ») : bloc sorti du « Prix du marché », placé sous « Historique du prix », sans flèche ; caché tant que la fonction `ebay` n'est pas installée (`install-ebay.sh`, à faire par le porteur) ; cache v398.
 ## 2026-12-16 (suite) — Face ID dans l'app iPhone
