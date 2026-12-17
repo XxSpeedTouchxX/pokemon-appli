@@ -54,3 +54,7 @@
 .pkm-fm-panel .pkm-ebl-sub { margin: 0; }
 @keyframes pkm-fm-drop-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pkm-fm-panel { animation: none; } .pkm-fm-chev { transition: none; } .pkm-fm-tog:active { transform: none; } }
+/* Bloc « Annonces eBay » toujours ouvert sous l'historique du prix (2026-12-17, porteur). */
+.pkm-ebl-box { display: flex; flex-direction: column; gap: 10px; }
+.pkm-ebl-box .pkm-ebl-sub { margin: -2px 0 0; }
+.pkm-ebl-h { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
