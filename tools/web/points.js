@@ -113,10 +113,11 @@
         use: [
           // Pas de tirage dans l'app iPhone (iap.js, 2026-12-04).
           ...(typeof storeIap !== 'undefined' && storeIap ? [] : [step('img/brand/pk.svg', 'Tickets du tirage', 'Un ticket Bronze, Argent ou Or pour le tirage au sort du mois, au PK shop.', range(shopT), () => self.ptsShop(), 'PK shop')]),
-          step('img/brand/pk.svg', 'Achats directs', 'Booster, item rare ou ETB, en quantité limitée chaque mois.', range(shopB), () => self.ptsShop(), 'PK shop'),
+          // Sans bulle de prix (2026-12-17, porteur : « 10 000 à 10 000 PK ne veut rien dire »).
+          step('img/brand/pk.svg', 'Achats directs', 'Booster, item rare ou ETB, en quantité limitée chaque mois.', '', () => self.ptsShop(), 'PK shop'),
           step('img/grades/grade-' + (t.i + 1) + '.svg', 'Monter en grade', 'Tes PK gagnés te font monter en grade : jeux plus fréquents, plus de scans, classeur plus grand. ' + nextTxt, '', () => self.ptsGo(() => self.push('grade', { gradeIx: t.i })), 'Mon grade')
         ],
-        tips: ['Dépenser tes PK ne te fait jamais descendre de grade : seuls les PK gagnés comptent.', 'Plus ton grade monte, plus les jeux reviennent vite (Booster PK toutes les 24 h à la Recrue, toutes les 4 h au Grand maître).'],
+        tips: ['Dépenser tes PK ne te fait jamais descendre de grade : seuls les PK gagnés comptent.', 'Plus ton grade monte, plus les jeux reviennent vite (Booster PK toutes les 24 h à la Recrue, toutes les 4 h au Grand maître).', 'Tu peux aussi débloquer de nombreux avantages en montant de grade (Radar des boutiques, Ma vitrine…).'],
         isPa: false
       };
     }
@@ -138,7 +139,7 @@
           Object.assign(step(ptsAvatar(self), 'Mon avatar', 'Pokémon, shiny, coiffures, décors et cadres de ton avatar.', '', () => self.ptsGo(() => self.avOpen()), 'Avatar'), { icoCls: 'pkm-pts-ico-av' }),
           step('img/mybox/' + myVis().id + '-base.svg', 'Boîte mystère', '2XP PK ou PA, scans bonus, ou un légendaire, au PK shop.', ptsNum(MY_PRICE) + ' PA', () => self.ptsShop('Boîte mystère'), 'PK shop')
         ],
-        evo: R.evo, tips: ['Les PA se récupèrent à la main : touche ton solde de PA en haut de l’écran (pastille « 1 »).', 'Les PA ne comptent pas comme des PK gagnés : ils font monter en grade par les Pokémon qu’ils débloquent.'],
+        evo: R.evo, tips: ['Les PA se récupèrent à la main : touche ton solde de PA en haut de l’écran (pastille « 1 »).', 'Les PA ne comptent pas comme des PK gagnés, mais ils font monter en grade grâce aux Pokémon qu’ils débloquent.'],
         isPa: true, canRecharge: canRe, recharge: () => self.ptsGo(() => self.paStoreOpen())
       };
     }
@@ -158,7 +159,7 @@
         step('img/brand/coin-ligue.svg', 'Classement de la saison', 'Ta place parmi tous les dresseurs, saison après saison.', '', () => self.ptsGo(() => { self.setState({ pgTab: 'board' }); self.coinGo('lig'); }), 'Ma ligue'),
         step('img/brand/coin-ligue.svg', 'Lots de fin de saison', 'Les mieux classés gagnent des lots (ETB, coffrets, boosters, DropiPass) : la liste est dans « Ma ligue ».', '')
       ],
-      tips: ['Chaque saison repart de zéro ; ton total de PL est gardé.', 'Pas de PL contre une publicité ou un avis sur les stores : seules les missions de « Ma ligue » en donnent.'],
+      tips: ['Chaque saison repart de zéro ; ton total de PL est gardé.'],
       isPa: false
     };
   };
