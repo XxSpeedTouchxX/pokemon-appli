@@ -121,6 +121,21 @@ await page.evaluate(() => window.__pkmEb.memo.clear());
 await open();
 ok('clés pas encore réglées : bloc caché', (await box.count()) === 0);
 
+// 6. Écran du scan (2026-12-17, porteur) : annonces eBay sous « Pas la bonne carte ? », avant l'ajout.
+S.mode = 'ok';
+await page.evaluate(() => { window.__pkmEb.memo.clear(); window.__pkm.fiClose(); });
+await page.evaluate(() => window.__pkm.tab ? null : null);
+await page.goto(E2E + '/?debug&start=scan' + Q, { waitUntil: 'load' }); await page.waitForFunction(() => window.__pkm && window.__pkmEb, null, { timeout: 15000 }); await page.waitForTimeout(1500);
+S.calls = [];
+await page.evaluate(id => window.__pkm.scanPick(id), ID);
+const sr = page.locator('section[aria-label="Résultat du scan"]');
+await page.waitForSelector('section[aria-label="Résultat du scan"] section.pkm-ebl .pkm-ebl-card', { timeout: 10000 }).catch(() => {});
+const sbox = sr.locator('section.pkm-ebl');
+ok('scan : bloc « Annonces eBay » avec 8 annonces, sous « Pas la bonne carte ? »', (await sbox.locator('.pkm-ebl-card').count()) === 8 && S.calls.length === 1 && S.calls[0].kind === 'card'
+  && await page.evaluate(() => { const b = document.querySelector('section[aria-label="Résultat du scan"] section.pkm-ebl'); const w = [...document.querySelectorAll('section[aria-label="Résultat du scan"] button')].find(x => /Pas la bonne carte/.test(x.textContent)); return !!(b && w && (w.compareDocumentPosition(b) & 4)); }));
+await sbox.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+await page.screenshot({ path: shot('ebay-scan.png') });
+
 ok('aucune erreur JavaScript', errors.length === 0);
 if (errors.length) console.log(errors.join('\n'));
 console.log(res.join('\n'));
