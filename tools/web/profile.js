@@ -201,7 +201,11 @@
   // Paliers de PK relevés le 2026-12-09 (porteur) : Dresseur Pokémon 25 000, Maître Pokémon 50 000, Grand maître Pokémon
   // 150 000 PK (Pokémon et méga-évolutions demandés inchangés ; serveur : 051_paliers_grades.sql).
   // Les compagnons débloqués comptent tout le Pokédex (156 Pokémon + 15 méga-évolutions). Aussi sur le serveur (011).
-  const pfCond = g => g.pk === 0 ? 'Dès l’inscription' : [pfNum(g.pk) + ' PK gagnés'].concat(g.all ? ['tout le Pokédex débloqué (' + g.comp + ' Pokémon)'] : g.comp ? [g.comp + ' compagnons débloqués'] : [], g.mega ? [g.mega + (g.mega > 1 ? ' méga-évolutions débloquées' : ' méga-évolution débloquée')] : []).join(' + ');
+  // Grand maître Pokémon (2026-12-17, porteur) : même présentation que Maître Pokémon. Tout le Pokédex = les compagnons
+  // (171 − nombre de méga-évolutions) + toutes les méga-évolutions, sur deux lignes.
+  const pfAllMega = () => (typeof HOME_MEGAS !== 'undefined' ? HOME_MEGAS.length : 15);
+  const pfNeed = g => g.all ? { comp: g.comp - pfAllMega(), mega: pfAllMega() } : { comp: g.comp, mega: g.mega };
+  const pfCond = g => { const n = pfNeed(g); return g.pk === 0 ? 'Dès l’inscription' : [pfNum(g.pk) + ' PK gagnés'].concat(n.comp ? [n.comp + ' compagnons débloqués'] : [], n.mega ? [n.mega + (n.mega > 1 ? ' méga-évolutions débloquées' : ' méga-évolution débloquée')] : []).join(' + '); };
   proto.tiers = function () {
     return PF_GRADES.map((g, i) => Object.assign({}, g, { min: g.pk, sym: 'img/grades/grade-' + (i + 1) + '.svg', cond: pfCond(g) }));
   };
@@ -342,7 +346,7 @@
       note: 'Avantages actifs dès que tu atteins ce grade, sur cet appareil.',
       // PK gagnés au total depuis l'inscription, achats non déduits (2026-11-07, porteur), et progression vers ce grade.
       pkTotal: pfNum(pk) + ' PK', pkNote: 'Tous les PK gagnés depuis ton inscription, même ceux déjà dépensés au PK shop.',
-      prog: [['Objectif du grade', pk, g.pk, ' PK']].concat(g.comp ? [['Compagnons débloqués', comp, g.comp, '']] : [], g.mega ? [['Méga-évolutions', mega, g.mega, '']] : [])
+      prog: [['Objectif du grade', pk, g.pk, ' PK']].concat(pfNeed(g).comp ? [['Compagnons débloqués', g.all ? comp - mega : comp, pfNeed(g).comp, '']] : [], pfNeed(g).mega ? [['Méga-évolutions', mega, pfNeed(g).mega, '']] : [])
         .filter(r => r[2] > 0).map(([label, have, need, unit]) => ({ label: label, val: pfNum(Math.min(have, need)) + ' / ' + pfNum(need) + unit + (have >= need ? ' ✓' : ''),
           cls: have >= need ? 'pkm-gr-ok' : '', w: 'width: ' + Math.round(Math.min(1, have / need) * 100) + '%' })),
       // Glissement d'une page entre les grades (2026-11-08, porteur) : le précédent revient de la gauche, le suivant

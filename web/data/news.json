@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17T11:53:38Z",
+ "updated": "2026-12-17T20:45:18Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -12,6 +12,34 @@
  ],
  "items": [
   {
+   "title": "Journée Communauté de janvier : Charbambin à l'affiche !",
+   "url": "https://www.pokebip.com/news/7689/journee-communaute-de-janvier-charbambin-a-laffiche",
+   "date": "2026-12-17T19:40:02Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon GO : Marathon hivernal : On s'échauffe !",
+   "url": "https://www.pokebip.com/news/7690/pokemon-go-marathon-hivernal-on-sechauffe",
+   "date": "2026-12-17T19:40:02Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon GO : Programme du mois de janvier !",
+   "url": "https://www.pokebip.com/news/7688/pokemon-go-programme-du-mois-de-janvier",
+   "date": "2026-12-17T19:40:01Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon GO : Journée de Super Méga-Raids Momartik !",
+   "url": "https://www.pokebip.com/news/7693/pokemon-go-journee-de-super-mega-raids-momartik",
+   "date": "2026-12-17T19:24:03Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
    "title": "Pokémon Sleep : Nouvel An 2027 !",
    "url": "https://www.pokebip.com/news/7692/pokemon-sleep-nouvel-an-2027",
    "date": "2026-12-16T09:23:45Z",
@@ -22,27 +50,6 @@
    "title": "Pokémon Pocket : Nouvelle extension et nouveautés en boutique !",
    "url": "https://www.pokebip.com/news/7691/pokemon-pocket-nouvelle-extension-et-nouveautes-en-boutique",
    "date": "2026-12-16T08:53:18Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Marathon hivernal : On s'échauffe !",
-   "url": "https://www.pokebip.com/news/7690/pokemon-go-marathon-hivernal-on-sechauffe",
-   "date": "2026-12-15T21:04:01Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Journée Communauté de janvier : Charbambin à l'affiche !",
-   "url": "https://www.pokebip.com/news/7689/journee-communaute-de-janvier-charbambin-a-laffiche",
-   "date": "2026-12-15T19:24:01Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Programme du mois de janvier !",
-   "url": "https://www.pokebip.com/news/7688/pokemon-go-programme-du-mois-de-janvier",
-   "date": "2026-12-14T21:03:53Z",
    "source": "Pokébip",
    "tcg": false
   },
@@ -134,13 +141,6 @@
    "title": "Pokémon Pokopia : Starmilly et nouvelles fonctionnalités pour le 2ème DLC !",
    "url": "https://www.pokebip.com/news/7678/pokemon-pokopia-starmilly-et-nouvelles-fonctionnalites-pour-le-2eme-dlc",
    "date": "2026-12-02T15:50:00Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Pokopia : Nouvel évènement annoncé !",
-   "url": "https://www.pokebip.com/news/7677/pokemon-pokopia-nouvel-evenement-annonce",
-   "date": "2026-12-02T15:18:18Z",
    "source": "Pokébip",
    "tcg": false
   },
