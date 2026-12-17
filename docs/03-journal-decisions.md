@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-17 — Annonces eBay toujours ouvertes sous l'historique du prix** (porteur : « oui bloc toujours ouvert ») : bloc sorti du « Prix du marché », placé sous « Historique du prix », sans flèche ; caché tant que la fonction `ebay` n'est pas installée (`install-ebay.sh`, à faire par le porteur) ; cache v398.
 ## 2026-12-16 (suite) — Face ID dans l'app iPhone
 
 - **Constat** : serveur vérifié par le porteur (`tools/server/check-faceid.sh`), tout « OK ». Le refus vient de l'app : il lui manque les « domaines associés ».

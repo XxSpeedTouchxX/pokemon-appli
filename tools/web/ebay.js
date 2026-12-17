@@ -105,7 +105,7 @@
     const more = (m && m.more) || 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q + (/pok[eé]mon/i.test(q) ? '' : ' pokemon'));
     const nb = m && m.items ? Math.min(m.items.length, EB.MAX) : -1;
     return {
-      show: true, open: !!open, items: items,
+      show: true, open: !!open, items: items, hasCount: nb > 0, count: nb + (nb > 1 ? ' annonces' : ' annonce'),
       togLabel: open ? 'Masquer les annonces eBay' : 'Voir les annonces eBay' + (nb > 0 ? ' (' + nb + ')' : ''),
       togCls: 'pkm-fm-tog pkm-fm-tog-eb' + (open ? ' pkm-fm-tog-on' : ''), hasItems: items.length > 0, loading: loading, isEmpty: !!empty, empty: empty,
       retry: !!(m && m.err), doRetry: () => { EB.memo.delete(key); try { app.setState({ ebTick: Date.now() }); } catch (e) { /* fiche fermée */ } },
