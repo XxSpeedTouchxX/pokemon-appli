@@ -612,7 +612,7 @@ patch(FRAG['market-browse'], `<sc-if value="{{ mk.releasesEntry.show }}" hint-pl
 // named : nom et type en tête (fiche du Radar) ; l'écran boutique les a déjà dans son en-tête.
 // Fiche du scan (2026-10-25, porteur) : la carte reconnue en grand, sa valeur Cardmarket selon l'état et la langue, les
 // six états illustrés, la quantité et « Ajouter à ma collection » (dans le classeur) ; sans prix payé ni effet sur la
-// collection. « Pas la bonne carte ? » revient aux propositions.
+// collection. « Pas la bonne carte ? » revient aux propositions. Dessous (2026-12-17, porteur) : annonces eBay de la carte.
 {
   const open = '<section aria-label="Résultat du scan"', i = tpl.indexOf(open);
   const hEnd = tpl.indexOf('</div>', tpl.indexOf('width: 40px; height: 5px', i)) + '</div>'.length;
@@ -660,6 +660,18 @@ ${langs}
 </div>
 <button type="button" onClick="{{ sr.save }}" style="flex: none; height: 56px; border: 0; border-radius: 999px; background: var(--pkm-accent); color: var(--pkm-on-accent); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer">{{ sr.saveLabel }}</button>
 <button type="button" onClick="{{ sr.wrong }}" style="flex: none; height: 44px; margin-top: -6px; border: 0; background: transparent; color: #B9C5FF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Pas la bonne carte ?</button>
+<sc-if value="{{ sr.ebl.show }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Annonces eBay" class="pkm-fi-box pkm-ebl pkm-ebl-box pkm-scan-ebl">
+<h3 class="pkm-fi-h3 pkm-ebl-h"><span class="pkm-ebl-logo"><img src="img/market/ebay.svg" alt="eBay" width="36" height="15"></span>Annonces en cours<sc-if value="{{ sr.ebl.hasCount }}" hint-placeholder-val="{{ true }}"><span class="pkm-fi-chip">{{ sr.ebl.count }}</span></sc-if></h3>
+<p class="pkm-ebl-sub">{{ sr.ebl.sub }}</p>
+<sc-if value="{{ sr.ebl.hasItems }}" hint-placeholder-val="{{ true }}"><div class="pkm-ebl-row"><sc-for list="{{ sr.ebl.items }}" as="ebi" hint-placeholder-count="3"><a href="{{ ebi.href }}" target="_blank" rel="noopener sponsored" aria-label="{{ ebi.aria }}" class="pkm-ebl-card"><span class="pkm-ebl-pic"><sc-if value="{{ ebi.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ ebi.img }}" alt="" loading="lazy" referrerpolicy="no-referrer"></sc-if></span><span class="pkm-ebl-t">{{ ebi.title }}</span><span class="pkm-ebl-p">{{ ebi.price }}</span><sc-if value="{{ ebi.hasShip }}" hint-placeholder-val="{{ true }}"><span class="pkm-ebl-s">{{ ebi.ship }}</span></sc-if><sc-if value="{{ ebi.hasCond }}" hint-placeholder-val="{{ false }}"><span class="pkm-ebl-s">{{ ebi.cond }}</span></sc-if></a></sc-for></div></sc-if>
+<sc-if value="{{ sr.ebl.isEmpty }}" hint-placeholder-val="{{ false }}"><p role="status" class="pkm-ebl-empty">{{ sr.ebl.empty }}</p></sc-if>
+<sc-if value="{{ sr.ebl.retry }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ sr.ebl.doRetry }}" class="pkm-ebl-retry">Réessayer</button></sc-if>
+<a href="{{ sr.ebl.moreUrl }}" target="_blank" rel="noopener sponsored" class="pkm-ebl-more">{{ sr.ebl.moreLabel }}<span class="pkm-ebl-ext"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+<p class="pkm-ebl-foot">{{ sr.ebl.foot }}</p>
+<sc-if value="{{ sr.ebl.aff }}" hint-placeholder-val="{{ false }}"><p class="pkm-ebl-foot pkm-ebl-aff">{{ sr.ebl.affNote }}</p></sc-if>
+</section>
+</sc-if>
 ` + tpl.slice(end);
 }
 // Message de la recherche vide : variable (« Pas d’items disponibles » pour les items d'un Pokémon, 2026-10-31, porteur).

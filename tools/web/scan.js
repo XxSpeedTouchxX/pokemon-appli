@@ -718,6 +718,9 @@
     r.bigKey = s.scanPid || '';
     // Première image de la fiche : 0 € (SCAN.cash fait monter le prix juste après, sans éclair de la valeur finale).
     if (raw && s.scanPid !== SCAN.cashK && !cashStill()) r.big = this.eur(0);
+    // Annonces eBay de la carte reconnue (2026-12-17, porteur : « en dessous, avant d'ajouter une carte, les annonces
+    // eBay similaires ») : même bloc que la fiche (EB.view, ebay.js), jamais compté dans la cote.
+    r.ebl = p && typeof EB !== 'undefined' ? EB.view(this, p, sealed, true) : { show: false, items: [] };
     r.saveLabel = q > 1 ? 'Ajouter ' + q + ' exemplaires à ma collection' : 'Ajouter à ma collection';
     return r;
   };
