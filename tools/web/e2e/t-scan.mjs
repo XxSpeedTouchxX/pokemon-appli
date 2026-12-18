@@ -84,6 +84,16 @@ ok('pause de 1,5 s après l’ajout (' + (pz ? Math.round(pz.left) + ' ms restan
 await page.waitForTimeout(Math.max(0, (pz ? pz.left : 0)) + 100);
 ok('pause finie : la caméra relit', await page.evaluate(() => !window.__pkmScan.SCAN.paused()));
 ok('pas de propositions pour la carte qu’on vient d’ajouter', (await page.locator('section[aria-label="Résultat du scan"]').count()) === 0);
+// 2026-12-18 (porteur : « enlève le pop après chaque scan ») : une lecture pas sûre (« ask ») n'ouvre plus « C'est
+// laquelle ? » à la caméra ; la lecture continue. Une photo importée garde ses propositions.
+const askLive = await page.evaluate(() => {
+  const S = window.__pkmScan.SCAN, C = window.__pkmScan.ScanCore, inst = S.inst || window.__pkm, real = C.decide, q = inst.scanQuota();
+  C.decide = () => ({ state: 'ask', ids: S.idx.rows.slice(100, 103).map(r => r[S.idx.F.id]) });
+  S.pauseUntil = 0; S.cool = new Map();
+  let opened; try { opened = S.consider(inst, { num: '', name: '', vis: null }, false); } finally { C.decide = real; }
+  return { opened, pick: window.__pkm.st().scanPhase, left: q.left, msg: window.__pkm.st().scanMsg };
+});
+ok('lecture pas sûre à la caméra : pas de fenêtre « C’est laquelle ? » (' + askLive.pick + ')', askLive.left > 0 && askLive.opened === false && askLive.pick !== 'pick' && /Lecture en cours/.test(askLive.msg) && (await page.locator('section[aria-label="C’est laquelle ?"]').count()) === 0);
 await page.goto(E2E + '/?start=home&today=2026-10-04', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('la carte scannée est dans « Mon classeur »', (await page.locator('section[aria-label="Mon classeur"] button[aria-label^="Zekrom"]').count()) > 0);
 await browser.close();
