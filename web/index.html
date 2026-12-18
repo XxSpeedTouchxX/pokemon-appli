@@ -4752,6 +4752,41 @@ html[data-navsize="5"] nav[aria-label="Navigation principale"] > button[aria-lab
 html[data-navsize="5"] nav[aria-label="Navigation principale"] > button[aria-label="Jeux"] { grid-column: 5; }
 html[data-navsize="5"] nav[aria-label="Navigation principale"] > button[aria-label="PK shop"] { grid-column: 6; }
 
+
+/* ——— 2ᵉ série (2026-12-18, porteur : « très compactes et pas aussi larges ; affiner l'actuelle ; une barre simple
+   avec les 6 rubriques à équidistance ») ———
+   6 · Dôme affiné : l'actuelle, moins large (36 px de marge de chaque côté) et moins haute (56 px), scan 48 px.
+   7 · Mini dôme : très étroite (60 px de marge), 50 px, scan 42 px.
+   8 · Six rubriques : 6 colonnes égales, scan dans la barre comme une rubrique (rond jaune), 56 px.
+   9 · Six rubriques compacte : la même, plus étroite (40 px de marge) et 50 px de haut. */
+html[data-navsize="6"] .pkm-navdeco .pkm-nd-1, html[data-navsize="7"] .pkm-navdeco .pkm-nd-1 { display: none !important; }
+html[data-navsize="6"][data-navvis="1"] .pkm-navdeco .pkm-nd-1a, html[data-navsize="7"][data-navvis="1"] .pkm-navdeco .pkm-nd-1m { display: block; transform: translateX(-50%); }
+.pkm-navdeco .pkm-nd-1a { width: 90px; height: 46px; top: -45px; }
+.pkm-navdeco .pkm-nd-1m { width: 82px; height: 42px; top: -41px; }
+html[data-navsize="6"] { --pkm-ico: 22px; --pkm-ico-top: 12px; --pkm-scan-w: 48px; --pkm-scan-top: -38px; }
+html[data-navsize="6"] nav[aria-label="Navigation principale"] { left: 36px !important; right: 36px !important; height: 56px !important; border-radius: 24px !important; }
+html[data-navsize="7"] { --pkm-ico: 21px; --pkm-ico-top: 10px; --pkm-scan-w: 42px; --pkm-scan-top: -34px; }
+html[data-navsize="7"] nav[aria-label="Navigation principale"] { left: 60px !important; right: 60px !important; height: 50px !important; border-radius: 25px !important; padding: 0 2px !important; }
+html[data-navsize="8"] .pkm-navdeco, html[data-navsize="9"] .pkm-navdeco { display: none !important; }
+html[data-navsize="8"] { --pkm-ico: 23px; --pkm-ico-top: 14px; }
+html[data-navsize="9"] { --pkm-ico: 21px; --pkm-ico-top: 11px; }
+html[data-navsize="8"] nav[aria-label="Navigation principale"] { height: 56px !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+html[data-navsize="9"] nav[aria-label="Navigation principale"] { left: 40px !important; right: 40px !important; height: 50px !important; border-radius: 25px !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; padding: 0 2px !important; }
+html[data-navsize="8"] nav[aria-label="Navigation principale"] > button.pkm-coin-navbtn, html[data-navsize="9"] nav[aria-label="Navigation principale"] > button.pkm-coin-navbtn { grid-column: 3; width: auto; }
+html[data-navsize="8"] nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"],
+html[data-navsize="9"] nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] { grid-column: 4; align-self: center; justify-self: center; margin-top: 0 !important; }
+html[data-navsize="8"] nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] { width: 40px !important; height: 40px !important; }
+html[data-navsize="9"] nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] { width: 36px !important; height: 36px !important; }
+html[data-navsize="8"] nav[aria-label="Navigation principale"] > button[aria-label="Jeux"], html[data-navsize="9"] nav[aria-label="Navigation principale"] > button[aria-label="Jeux"] { grid-column: 5; }
+html[data-navsize="8"] nav[aria-label="Navigation principale"] > button[aria-label="PK shop"], html[data-navsize="9"] nav[aria-label="Navigation principale"] > button[aria-label="PK shop"] { grid-column: 6; }
+/* Pictogramme du scan à la taille du bouton dans les barres proposées (2 à 9). */
+html:is([data-navsize="2"], [data-navsize="3"], [data-navsize="4"], [data-navsize="5"], [data-navsize="6"], [data-navsize="7"]) nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] > svg { width: calc(var(--pkm-scan-w, 46px) * 0.52) !important; height: calc(var(--pkm-scan-w, 46px) * 0.52) !important; }
+html:is([data-navsize="6"], [data-navsize="7"]) nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] { border-width: 3px !important; }
+html[data-navsize="5"] nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] > svg { width: 24px !important; height: 24px !important; }
+html[data-navsize="8"] nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] > svg { width: 21px !important; height: 21px !important; }
+html[data-navsize="9"] nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] > svg { width: 19px !important; height: 19px !important; }
+html:is([data-navsize="8"], [data-navsize="9"]) nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] { border-width: 2px !important; animation: none !important; box-shadow: 0 0 0 0 transparent !important; }
+
 /* ——— Pré-gradation (2026-11-14, docs/40) : rubrique de l'accueil (pkm-pgh-) et écran (pkm-pgd-) ——— */
 .pkm-pgh { flex: none; display: flex; flex-direction: column; gap: 10px; }
 .pkm-pgh-head { display: flex; align-items: center; gap: 10px; min-height: 30px; }
@@ -6135,6 +6170,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=616a6a78"></script>
+<script src="app.js?v=18d6bd23"></script>
 </body>
 </html>
