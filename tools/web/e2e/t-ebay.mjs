@@ -41,9 +41,9 @@ await page.waitForFunction(() => window.__pkm && window.__pkmEb, null, { timeout
 await page.waitForTimeout(2500);
 
 const ID = 'ex8-107';
-// Depuis le 2026-12-17 (porteur) : bloc « Annonces eBay » toujours ouvert, sous l'historique du prix (plus de flèche).
+// Depuis le 2026-12-18 (porteur) : annonces repliées sous la ligne eBay du prix du marché, flèche comme Vinted.
 const openFiche = async () => { await page.evaluate(() => window.__pkm.fiClose()); await page.waitForTimeout(200); await page.evaluate(id => window.__pkm.fiOpen(id), ID); await page.waitForTimeout(1500); };
-const open = async () => { await openFiche(); await page.waitForTimeout(1200); };
+const open = async () => { await openFiche(); await page.waitForTimeout(1200); const b = fi.locator('button.pkm-fm-tog-eb'); if (await b.count()) { await b.click(); await page.waitForTimeout(400); } };
 const fi = page.locator('section.pkm-fi'), box = fi.locator('section.pkm-ebl');
 const coteTxt = async () => N((await fi.locator('section.pkm-fm .pkm-fm-row').allInnerTexts()).join(' | '));
 
@@ -61,13 +61,16 @@ await page.waitForSelector('section.pkm-ebl .pkm-ebl-card', { timeout: 8000 });
 const t = N(await box.innerText());
 ok('recherche = nom imprimé + numéro, type carte', S.calls.length === 1 && S.calls[0].kind === 'card' && /\d+\/\d+/.test(S.calls[0].q));
 ok('règles de tri envoyées : numéro imprimé, nom du Pokémon, français, réimpressions écartées', S.calls[0].num && S.calls[0].q.includes(S.calls[0].num) && S.calls[0].all.length > 2 && S.calls[0].fr === '1' && /celebrations/.test(S.calls[0].none));
-ok('bloc « Annonces eBay » ouvert d’office : titre, « 8 annonces », vendeurs en France, prix demandés', /Annonces en cours 8 annonces/.test(t) && (await box.locator('.pkm-ebl-card').count()) === 8 && /Vendeurs en France · prix demandés/.test(t));
+ok('bloc « Annonces eBay » ouvert par la flèche : titre, « 8 annonces », vendeurs en France, prix demandés', /Annonces en cours 8 annonces/.test(t) && (await box.locator('.pkm-ebl-card').count()) === 8 && /Vendeurs en France · prix demandés/.test(t));
 ok('annonce : titre, prix, livraison gratuite ou payante', /Annonce eBay n° 1 11 € Livraison gratuite/.test(t) && /12 € \+ 2,50 € de livraison/.test(t));
 const a1 = box.locator('.pkm-ebl-card').first();
 ok('annonce : lien eBay, nouvelle page, rel sponsored', (await a1.getAttribute('href')) === 'https://www.ebay.fr/itm/1' && (await a1.getAttribute('target')) === '_blank' && /sponsored/.test(await a1.getAttribute('rel')));
 ok('« Voir toutes les annonces sur eBay » vers ebay.fr', /^https:\/\/www\.ebay\.fr\/sch\//.test(await box.locator('a.pkm-ebl-more').getAttribute('href')));
 ok('mention : jamais comptés dans la cote ; pas de mention d’affiliation sans campagne', /jamais comptés dans la cote/.test(t) && !/Liens affiliés/.test(t));
-ok('annonces juste sous la ligne eBay du prix du marché, ouvertes sans flèche (2026-12-17)', (await coteTxt()) === mkt0 && await page.evaluate(() => { const r = document.querySelector('section.pkm-fm a.pkm-fm-eb'), d = r && r.nextElementSibling; return !!(d && d.querySelector('section.pkm-ebl')) && !document.querySelector('button.pkm-fm-tog-eb'); }));
+ok('annonces juste sous la ligne eBay du prix du marché, flèche « Masquer les annonces eBay » (2026-12-18)', (await coteTxt()) === mkt0 && await page.evaluate(() => { const r = document.querySelector('section.pkm-fm a.pkm-fm-eb'), d = r && r.nextElementSibling; const b = d && d.querySelector('button.pkm-fm-tog-eb'); return !!(d && d.querySelector('section.pkm-ebl') && b && /Masquer les annonces eBay/.test(b.textContent) && b.getAttribute('aria-expanded') === 'true'); }));
+await openFiche(); await page.waitForTimeout(600);
+ok('fiche rouverte : annonces repliées, flèche « Voir les annonces eBay (8) »', (await box.count()) === 0 && /Voir les annonces eBay \(8\)/.test(N(await fi.locator('button.pkm-fm-tog-eb').innerText())));
+await fi.locator('button.pkm-fm-tog-eb').click(); await page.waitForTimeout(400);
 ok('rien d’eBay gardé sur l’appareil', await page.evaluate(() => !Object.keys(localStorage).some(k => /Annonce eBay|ebay\.fr\/itm/.test(localStorage.getItem(k) || ''))));
 await page.screenshot({ path: shot('ebay-1.png') });
 await box.scrollIntoViewIfNeeded(); await page.waitForTimeout(300);

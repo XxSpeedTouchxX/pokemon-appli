@@ -91,7 +91,8 @@
     const kind = sealed ? 'sealed' : 'card', key = kind + '|' + q.toLowerCase() + extra;
     let m = EB.memo.get(key);
     if (m && Date.now() - m.at > (m.err ? EB.ERR_TTL : EB.TTL)) { EB.memo.delete(key); m = null; }
-    if (!m && open) EB.load(app, key, kind, q, extra);
+    // Demandé dès l'ouverture de la fiche, même replié (2026-12-18) : nombre d'annonces sur la flèche, bloc caché si la fonction manque.
+    if (!m) EB.load(app, key, kind, q, extra);
     // Serveur sans la fonction « ebay » (pas encore installée) : bloc caché plutôt qu'une erreur.
     if (m && m.off) return off;
     const items = m && m.items ? m.items.slice(0, EB.MAX).map(it => ({

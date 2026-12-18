@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-18 — Flèche des annonces eBay, épaisseurs de la barre du bas** (porteur : « une flèche déroulante sur les annonces eBay comme celle de Vinted » ; « repose-moi des exemples de barre de menu en bas, elle me paraît trop grosse ») : annonces eBay repliées sous leur ligne du prix du marché ; 5 épaisseurs de barre proposées (`?navsize=1-5`, planche `tools/brand/navbar/planche-epaisseur.png`), choix attendu ; tickets de l'app iPhone remis après la validation de la 1.2 ; cache v402.
 - **2026-12-17 — Attribution Apple Ads** (porteur, prompt « attribution Apple Ads (AdServices) ») : module natif AdAttribution dans l'app iPhone 1.2, fonction `attribution`, `054_attribution_apple_ads.sql`, `requetes_apple_ads.sql`, guide `docs/56` ; pas d'ATT ; fiche « Confidentialité de l'app » : ajouter Données publicitaires (associées, pas de suivi, Analyses) ; cache v400.
 - **2026-12-17 — Annonces eBay au scan** (porteur : « en dessous, avant d'ajouter une carte, les annonces eBay similaires ») : même bloc que la fiche, sous « Pas la bonne carte ? » de l'écran du scan ; cache v399.
 - **2026-12-17 — Annonces eBay toujours ouvertes sous l'historique du prix** (porteur : « oui bloc toujours ouvert ») : bloc sorti du « Prix du marché », placé sous « Historique du prix », sans flèche ; caché tant que la fonction `ebay` n'est pas installée (`install-ebay.sh`, à faire par le porteur) ; cache v398.
