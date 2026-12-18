@@ -86,11 +86,12 @@ await page.evaluate(() => localStorage.setItem('pkm-grade-force', '1'));
 await page.goto(E2E + '/?debug&today=2026-11-23', { waitUntil: 'load' }); await page.waitForTimeout(1300);
 await page.evaluate(() => { window.__pkm.setState({ gradeUp: null }); window.__pkm.ptsOpen('pk'); }); await page.waitForTimeout(600);
 const lockRows = await page.locator('.pkm-pts-today .pkm-pts-lock').evaluateAll(rs => rs.map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-ok('Recrue : pièce « Dès le grade Chasseur », Safari « Dès le grade Collectionneur » (' + lockRows.join(' | ') + ')', lockRows.length === 2 && /Cartes éclair Dès le grade Chasseur/.test(lockRows[0]) && /Safari éclair Dès le grade Collectionneur/.test(lockRows[1]));
+// Échange du 2026-12-18 (porteur) : Safari éclair ouvert dès Recrue, Cartes éclair dès Collectionneur.
+ok('Recrue : Cartes éclair « Dès le grade Collectionneur », Safari ouvert (' + lockRows.join(' | ') + ')', lockRows.length === 1 && /Cartes éclair Dès le grade Collectionneur/.test(lockRows[0]));
 const pkTxt = N(await page.locator('section[aria-label="Mes PK"]').innerText());
-ok('Recrue : panneau PK, pièce et Safari « Se débloque au grade … »', /Se débloque au grade Chasseur/.test(pkTxt) && /Se débloque au grade Collectionneur/.test(pkTxt) && /(Encore .* pour le grade|Prochain grade :) Chasseur/.test(pkTxt));
+ok('Recrue : panneau PK, Cartes éclair « Se débloque au grade Collectionneur », Safari jouable', /Cartes éclair Se débloque au grade Collectionneur/.test(pkTxt) && /Safari éclair Une partie toutes les 24 h/.test(pkTxt) && /(Encore .* pour le grade|Prochain grade :) Chasseur/.test(pkTxt));
 await page.locator('.pkm-pts-today .pkm-pts-lock').last().locator('button').click(); await page.waitForTimeout(900);
-ok('« Voir » sur le Safari fermé : fiche du grade Collectionneur', await page.evaluate(() => { const s = window.__pkm.st(); return s.screen === 'grade' && s.gradeIx === 2; }));
+ok('« Voir » sur Cartes éclair fermé : fiche du grade Collectionneur', await page.evaluate(() => { const s = window.__pkm.st(); return s.screen === 'grade' && s.gradeIx === 2; }));
 await page.evaluate(() => localStorage.removeItem('pkm-grade-force'));
 
 // 8. « Ma ligue › Mes missions » : « Comment marchent les PL ? ».

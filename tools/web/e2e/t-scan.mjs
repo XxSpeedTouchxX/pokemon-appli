@@ -25,7 +25,7 @@ const browser = await launch({ args: ['--use-fake-ui-for-media-stream', '--use-f
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera'] });
 await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|pokemontcg/, r => r.abort());
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
-await page.goto(E2E + '/?start=scan&today=2026-10-04', { waitUntil: 'load' });
+await page.goto(E2E + '/?start=scan&today=2026-10-04&debug', { waitUntil: 'load' });
 // Temps : de la caméra prête (lecture en cours) jusqu'à la fiche de la carte.
 let tLive = 0;
 const t0 = Date.now();
@@ -77,6 +77,13 @@ await page.waitForFunction(n => { const d = JSON.parse(localStorage.getItem('pkm
 const saved = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('pkm-collection-v1')); const l = d.purchases.slice(-1)[0].lines[0]; return { pid: l.pid, cond: l.cond }; });
 ok('ajout enregistré : ' + saved.pid + ' · ' + saved.cond, /tg05/i.test(saved.pid) && saved.cond === 'MT');
 ok('retour à la caméra pour la carte suivante', (await page.locator('section[aria-label="Résultat du scan"]').count()) === 0);
+// 2026-12-18 (porteur) : 1,5 s sans aucune lecture après un scan réussi, puis la caméra relit ; la carte ajoutée et ses
+// voisines n'ouvrent plus les propositions (« Le plus probable »).
+const pz = await page.evaluate(() => { const S = window.__pkmScan && window.__pkmScan.SCAN; return S ? { on: S.paused(), left: S.pauseUntil - Date.now() } : null; });
+ok('pause de 1,5 s après l’ajout (' + (pz ? Math.round(pz.left) + ' ms restantes' : 'SCAN absent') + ')', !!pz && pz.left > 0 && pz.left <= 1500);
+await page.waitForTimeout(Math.max(0, (pz ? pz.left : 0)) + 100);
+ok('pause finie : la caméra relit', await page.evaluate(() => !window.__pkmScan.SCAN.paused()));
+ok('pas de propositions pour la carte qu’on vient d’ajouter', (await page.locator('section[aria-label="Résultat du scan"]').count()) === 0);
 await page.goto(E2E + '/?start=home&today=2026-10-04', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('la carte scannée est dans « Mon classeur »', (await page.locator('section[aria-label="Mon classeur"] button[aria-label^="Zekrom"]').count()) > 0);
 await browser.close();

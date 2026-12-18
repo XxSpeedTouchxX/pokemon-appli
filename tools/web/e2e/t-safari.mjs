@@ -282,37 +282,31 @@ for (const role of ['user', 'admin']) {
   }
   await c6.close();
 }
-// Grades (2026-11-13, porteur) : Safari fermé aux grades Recrue et Chasseur, 24 h Collectionneur, 12 h Dresseur, 6 h Maître, 4 h Grand maître.
+// Grades (échange du 2026-12-18, porteur) : Safari ouvert à tous (24, 24, 12, 8, 6, 4 h) ; Cartes éclair fermé à la Recrue
+// et au Chasseur (fenêtre « Accès verrouillé » qui tremble), puis ouvert au Collectionneur.
 {
   const c4 = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await c4.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg|scrydex/, r => r.abort());
   const p4 = await c4.newPage(); p4.on('pageerror', e => errors.push(e.message));
   await p4.goto(E2E + '/?debug&start=market', { waitUntil: 'load' }); await p4.waitForTimeout(800);
   const res4 = [];
-  for (const [g, want] of [['2', 'lock'], ['3', 24], ['4', 12], ['5', 6], ['6', 4]]) {
+  for (const [g, want] of [['1', 24], ['2', 24], ['3', 12], ['4', 8], ['5', 6], ['6', 4]]) {
     await p4.evaluate(v => localStorage.setItem('pkm-grade-force', v), g);
     await p4.reload({ waitUntil: 'load' }); await p4.waitForTimeout(1200);
     await p4.evaluate(() => window.__pkm.setState({ gradeUp: null }));
     const sc = p4.locator('section[aria-label="Safari éclair"]'); await sc.scrollIntoViewIfNeeded();
     const t = N(await sc.innerText());
-    res4.push(g + ':' + (want === 'lock' ? (/🔒 Dès le grade Collectionneur/.test(t) && /se débloque au grade Collectionneur/.test(t)) : new RegExp('toutes les ' + want + ' h').test(t) && /GO/.test(t)));
-    if (want === 'lock') {
-      await sc.locator('button.pkm-gm-go').click(); await p4.waitForTimeout(400);
-      res4.push('fermé:' + ((await p4.locator('.pkm-sf').count()) === 0));
-      // Même blocage que les autres icônes verrouillées (2026-11-13, porteur) : fenêtre « Accès verrouillé » qui tremble.
-      const lw = p4.locator('section[aria-label="Accès verrouillé"]');
-      res4.push('fenêtre:' + ((await lw.count()) === 1 && /Accès verrouillé/.test(await lw.innerText()) && /Safari éclair/.test(await lw.innerText()) && /Collectionneur/.test(await lw.innerText()) && (await lw.evaluate(e => getComputedStyle(e).animationName)) === 'pkmLockShake'));
-      await p4.screenshot({ path: shot('safari-lock.png') });
-      await lw.locator('button:has-text("Compris")').click(); await p4.waitForTimeout(400);
-      // La pièce, fermée au grade Recrue, ouvre la même fenêtre.
-      await p4.evaluate(() => localStorage.setItem('pkm-grade-force', '1')); await p4.reload({ waitUntil: 'load' }); await p4.waitForTimeout(1200);
-      await p4.evaluate(() => window.__pkm.setState({ gradeUp: null }));
+    res4.push(g + ':' + (new RegExp('toutes les ' + want + ' h').test(t) && /GO/.test(t)));
+    if (g === '2') {
+      // Cartes éclair, fermé au grade Chasseur : même fenêtre « Accès verrouillé » que les autres jeux fermés.
       await p4.locator('section[aria-label="Cartes éclair"] button.pkm-gm-go').click(); await p4.waitForTimeout(400);
-      res4.push('pièce:' + ((await lw.count()) === 1 && /Cartes éclair/.test(await lw.innerText()) && /Chasseur/.test(await lw.innerText())));
+      const lw = p4.locator('section[aria-label="Accès verrouillé"]');
+      res4.push('cartes:' + ((await lw.count()) === 1 && /Cartes éclair/.test(await lw.innerText()) && /Collectionneur/.test(await lw.innerText()) && (await lw.evaluate(e => getComputedStyle(e).animationName)) === 'pkmLockShake'));
+      await p4.screenshot({ path: shot('safari-lock.png') });
       await lw.locator('button:has-text("Compris")').click(); await p4.waitForTimeout(400);
     }
   }
-  ok('Safari selon le grade (Chasseur fermé, puis 24, 12, 6, 4 h) : ' + res4.join(' '), res4.every(x => /:true$/.test(x)));
+  ok('Safari selon le grade (24, 24, 12, 8, 6, 4 h), Cartes éclair fermé au Chasseur : ' + res4.join(' '), res4.every(x => /:true$/.test(x)));
   await c4.close();
 }
 ok('aucune erreur JS', errors.length === 0);
