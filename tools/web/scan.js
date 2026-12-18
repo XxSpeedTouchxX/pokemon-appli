@@ -394,11 +394,18 @@
     if (SCAN.frames.length > 12) SCAN.frames.shift();
     // Lecture fine (photo prise ou importée) : fiche directe si la lecture est sûre, sinon les propositions.
     const d = fine ? (ScanCore.decide([cands]).state === 'auto' ? { state: 'auto', ids: cands.map(c => c.id) } : { state: cands.length ? 'ask' : 'wait', ids: cands.map(c => c.id) }) : ScanCore.decide(SCAN.frames);
+    // Plus de fenêtre « C'est laquelle ? » au scan par la caméra (2026-12-18, porteur : « enlève le pop après chaque
+    // scan ») : tant que la carte n'est pas reconnue à coup sûr, la lecture continue. Les propositions restent pour une
+    // photo prise ou importée (une seule lecture), et derrière « Pas la bonne carte ? » sur la fiche.
+    if (d.state === 'ask' && !fine) {
+      SCAN.say(inst, now - SCAN.since > 12000 ? 'Toujours rien : rapproche la carte, bien à plat et sans reflet' : 'Lecture en cours…');
+      return false;
+    }
     if (d.state !== 'wait' && d.ids.length) {
       const ids = d.ids.concat(cands.map(c => c.id).filter(id => d.ids.indexOf(id) < 0)).slice(0, 3);
       SCAN.frames = []; SCAN.visFrames = [];
       SCAN.lastMs = SCAN.seen ? Date.now() - SCAN.seen : 0; SCAN.seen = 0;
-      SCAN.open(inst, ids, d.state === 'auto');
+      SCAN.open(inst, ids, d.state === 'auto', fine);
       return true;
     }
 
@@ -408,10 +415,12 @@
   };
   // Carte reconnue sans doute possible (2026-10-25) : sa fiche s'ouvre tout de suite (carte, cote, état, ajout) ;
   // les 3 propositions restent derrière « Pas la bonne carte ? ». Sinon, on propose les 3.
-  SCAN.open = function (inst, ids, auto) {
-    // Carte qui existe aussi en réimpression des 30 ans (même dessin, même numéro) : les deux proposées, au choix.
+  SCAN.open = function (inst, ids, auto, fine) {
+    // Carte qui existe aussi en réimpression des 30 ans (même dessin, même numéro) : les deux, dans l'ordre donné par le
+    // bord. Caméra : fiche de la 1re ouverte, l'autre derrière « Pas la bonne carte ? » (2026-12-18, porteur : plus de
+    // fenêtre de propositions) ; photo : les propositions, au choix.
     const tw = ScanCore.twinOrder(ids, SCAN_TWIN, SCAN.lastBorder);
-    if (tw) { ids = tw.ids; auto = false; }
+    if (tw) { ids = tw.ids; auto = !fine; }
     SCAN.lastBorder = null;
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) { /* pas de vibreur */ }
     SCAN.seen = 0;

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T11:35:30Z",
+ "updated": "2026-12-18T20:47:11Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,27 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon Pokopia : Distributions de meubles, objets et matériaux !",
+   "url": "https://www.pokebip.com/news/7695/pokemon-pokopia-distributions-de-meubles-objets-et-materiaux",
+   "date": "2026-12-18T20:21:18Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon GO : Journée de Raids : Méga-Momartik !",
+   "url": "https://www.pokebip.com/news/7693/pokemon-go-journee-de-raids-mega-momartik",
+   "date": "2026-12-18T19:45:01Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon GO : Passe GO de janvier 2027 !",
+   "url": "https://www.pokebip.com/news/7694/pokemon-go-passe-go-de-janvier-2027",
+   "date": "2026-12-18T19:43:15Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Journée Communauté de janvier : Charbambin à l'affiche !",
    "url": "https://www.pokebip.com/news/7689/journee-communaute-de-janvier-charbambin-a-laffiche",
@@ -29,13 +50,6 @@
    "title": "Pokémon GO : Programme du mois de janvier !",
    "url": "https://www.pokebip.com/news/7688/pokemon-go-programme-du-mois-de-janvier",
    "date": "2026-12-17T19:40:01Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Journée de Raids : Méga-Momartik !",
-   "url": "https://www.pokebip.com/news/7693/pokemon-go-journee-de-raids-mega-momartik",
-   "date": "2026-12-17T19:24:03Z",
    "source": "Pokébip",
    "tcg": false
   },
@@ -127,20 +141,6 @@
    "title": "Pokémon GO : Fêtes d'hiver 2026 !",
    "url": "https://www.pokebip.com/news/7679/pokemon-go-fetes-dhiver-2026",
    "date": "2026-12-04T08:15:01Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Journée Éclosion de Korillon !",
-   "url": "https://www.pokebip.com/news/7648/pokemon-go-journee-eclosion-de-korillon",
-   "date": "2026-12-04T07:55:01Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Pokopia : Starmilly et nouvelles fonctionnalités pour le 2ème DLC !",
-   "url": "https://www.pokebip.com/news/7678/pokemon-pokopia-starmilly-et-nouvelles-fonctionnalites-pour-le-2eme-dlc",
-   "date": "2026-12-02T15:50:00Z",
    "source": "Pokébip",
    "tcg": false
   },
