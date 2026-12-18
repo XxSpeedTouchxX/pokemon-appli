@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-18 — Barre « Fine » choisie** (porteur : « ok pour la barre 2 fine ») : `?navsize=2` par défaut ; courbe orangée retirée de l'historique du prix verrouillé ; cache v405.
 - **2026-12-18 — Barres du bas compactes** (porteur) : 4 propositions de plus (6 Dôme affiné, 7 Mini dôme, 8 et 9 Six rubriques à égale distance), `?navsize=6-9`, planche `tools/brand/navbar/planche-compacte.png` ; choix attendu ; cache v403.
 - **2026-12-18 — Flèche des annonces eBay, épaisseurs de la barre du bas** (porteur : « une flèche déroulante sur les annonces eBay comme celle de Vinted » ; « repose-moi des exemples de barre de menu en bas, elle me paraît trop grosse ») : annonces eBay repliées sous leur ligne du prix du marché ; 5 épaisseurs de barre proposées (`?navsize=1-5`, planche `tools/brand/navbar/planche-epaisseur.png`), choix attendu ; tickets de l'app iPhone remis après la validation de la 1.2 ; cache v402.
 - **2026-12-17 — Attribution Apple Ads** (porteur, prompt « attribution Apple Ads (AdServices) ») : module natif AdAttribution dans l'app iPhone 1.2, fonction `attribution`, `054_attribution_apple_ads.sql`, `requetes_apple_ads.sql`, guide `docs/56` ; pas d'ATT ; fiche « Confidentialité de l'app » : ajouter Données publicitaires (associées, pas de suivi, Analyses) ; cache v400.

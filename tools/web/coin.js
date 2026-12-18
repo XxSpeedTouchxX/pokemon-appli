@@ -46,8 +46,8 @@
   const NAV_VIS = (() => { try { const v = Number(new URLSearchParams(location.search).get('navvis')); return v >= 1 && v <= 4 ? v : 1; } catch (e) { return 1; } })();
   if (typeof document !== 'undefined' && document.documentElement) document.documentElement.setAttribute('data-navvis', String(NAV_VIS));
   // Épaisseur de la barre (2026-12-18, porteur : « elle me paraît trop grosse ») : 5 propositions (?navsize=1 à 5, navbar.css),
-  // 1 = barre actuelle par défaut, en attendant le choix du porteur.
-  const NAV_SIZE = (() => { try { const v = Number(new URLSearchParams(location.search).get('navsize')); return v >= 1 && v <= 9 ? v : 1; } catch (e) { return 1; } })();
+  // 2 « Fine » par défaut (choix du porteur, 2026-12-18) ; ?navsize=1 rend l'ancienne barre.
+  const NAV_SIZE = (() => { try { const v = Number(new URLSearchParams(location.search).get('navsize')); return v >= 1 && v <= 9 ? v : 2; } catch (e) { return 2; } })();
   if (typeof document !== 'undefined' && document.documentElement) document.documentElement.setAttribute('data-navsize', String(NAV_SIZE));
 
   // ——— Onglet et en-tête ———
