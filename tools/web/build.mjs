@@ -256,7 +256,9 @@ const navShape = (() => {
   const svg = (cls, W, H, d) => `<i class="pkm-ndf ${cls}" style="clip-path: path('${d.fill}')"></i><svg class="pkm-nds ${cls}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" focusable="false"><path d="${d.top}"></path></svg>`;
   const tab = 'M0 30 C9 30 11 28 11 22 L11 14 Q11 4 21 4 L99 4 Q109 4 109 14 L109 22 C109 28 111 30 120 30';
   const wave = 'M0 30 C40 30 60 8 110 8 C160 8 180 30 220 30';
-  return svg('pkm-nd-1', 132, 52, dome(132, 50, 40, 9, 13)) + svg('pkm-nd-3', 120, 32, { top: tab, fill: tab + ' L120 31 L0 31 Z' }) + svg('pkm-nd-4', 220, 32, { top: wave, fill: wave + ' L220 31 L0 31 Z' });
+  // Dômes des barres plus fines proposées le 2026-12-18 (?navsize=2 à 4, navbar.css) : même dessin, cercle à la taille du scan.
+  const domeFor = (cls, R, dy, f) => { const fx = Math.sqrt((R + f) * (R + f) - (dy - f) * (dy - f)), W = 2 * Math.ceil(fx) + 16, B = dy + R + 2; return svg(cls, W, B + 2, dome(W, B, R, dy, f)); };
+  return svg('pkm-nd-1', 132, 52, dome(132, 50, 40, 9, 13)) + domeFor('pkm-nd-1f', 31, 13, 11) + domeFor('pkm-nd-1c', 30, 14, 10) + domeFor('pkm-nd-1p', 28, 12, 9) + svg('pkm-nd-3', 120, 32, { top: tab, fill: tab + ' L120 31 L0 31 Z' }) + svg('pkm-nd-4', 220, 32, { top: wave, fill: wave + ' L220 31 L0 31 Z' });
 })();
 patch('<button type="button" onClick="{{ tabHome }}" aria-label="Accueil"', `<span class="pkm-navdeco" aria-hidden="true">${navShape}</span>
 <button type="button" onClick="{{ tabHome }}" aria-label="Accueil"`);

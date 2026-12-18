@@ -4719,6 +4719,39 @@ html[data-navvis="4"] { --pkm-scan-top: -36px; --pkm-scan-w: 60px; }
   html[data-navvis="4"] { --pkm-scan-w: 56px; }
 }
 
+
+/* ——— Barres plus fines proposées (2026-12-18, porteur : « elle me paraît trop grosse, pas optimisée ») ———
+   ?navsize=1 : barre actuelle (74 px, ≈ 122 px occupés en bas de l'écran). Le Dôme garde sa forme, à la taille du scan.
+   2 · Fine : flottante, 60 px, scan 52 px. 3 · Collée au bord : pleine largeur, collée en bas (zone de l'iPhone comprise),
+   58 px, scan 50 px. 4 · Pilule : flottante et étroite, 56 px, scan 46 px. 5 · Plate : 58 px, scan dans la barre (sans
+   bosse), « Le coin des dresseurs » rangé à gauche du scan (3 icônes à gauche, 2 à droite, scan au centre). */
+html[data-navsize="2"] .pkm-navdeco .pkm-nd-1, html[data-navsize="3"] .pkm-navdeco .pkm-nd-1, html[data-navsize="4"] .pkm-navdeco .pkm-nd-1, html[data-navsize="5"] .pkm-navdeco .pkm-nd-1 { display: none !important; }
+html[data-navsize="2"][data-navvis="1"] .pkm-navdeco .pkm-nd-1f,
+html[data-navsize="3"][data-navvis="1"] .pkm-navdeco .pkm-nd-1c,
+html[data-navsize="4"][data-navvis="1"] .pkm-navdeco .pkm-nd-1p { display: block; transform: translateX(-50%); }
+.pkm-navdeco .pkm-nd-1f { width: 100px; height: 48px; top: -47px; }
+.pkm-navdeco .pkm-nd-1c { width: 96px; height: 48px; top: -47px; }
+.pkm-navdeco .pkm-nd-1p { width: 90px; height: 44px; top: -43px; }
+
+/* 2 · Fine */
+html[data-navsize="2"] { --pkm-ico: 24px; --pkm-ico-top: 15px; --pkm-scan-w: 52px; --pkm-scan-top: -39px; }
+html[data-navsize="2"] nav[aria-label="Navigation principale"] { height: 60px !important; }
+/* 3 · Collée au bord */
+html[data-navsize="3"] { --pkm-ico: 24px; --pkm-ico-top: 13px; --pkm-scan-w: 50px; --pkm-scan-top: -39px; }
+html[data-navsize="3"] nav[aria-label="Navigation principale"] { left: 0 !important; right: 0 !important; bottom: 0 !important; height: calc(58px + env(safe-area-inset-bottom)) !important; padding-bottom: env(safe-area-inset-bottom) !important; border-radius: 22px 22px 0 0 !important; border-bottom: 0 !important; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28) !important; align-content: start; }
+html[data-navsize="3"] nav[aria-label="Navigation principale"] > button:not([aria-label^="Scanner"]) { height: 58px !important; }
+/* 4 · Pilule */
+html[data-navsize="4"] { --pkm-ico: 23px; --pkm-ico-top: 13px; --pkm-scan-w: 46px; --pkm-scan-top: -35px; }
+html[data-navsize="4"] nav[aria-label="Navigation principale"] { left: 30px !important; right: 30px !important; bottom: 10px !important; height: 56px !important; border-radius: 28px !important; }
+/* 5 · Plate : 6 colonnes, scan au centre exact (3 × 1fr à gauche = 2 × 1,5fr à droite). */
+html[data-navsize="5"] { --pkm-ico: 24px; --pkm-ico-top: 15px; }
+html[data-navsize="5"] .pkm-navdeco { display: none !important; }
+html[data-navsize="5"] nav[aria-label="Navigation principale"] { height: 58px !important; grid-template-columns: 1fr 1fr 1fr 62px 1.5fr 1.5fr !important; }
+html[data-navsize="5"] nav[aria-label="Navigation principale"] > button.pkm-coin-navbtn { grid-column: 3; width: auto; }
+html[data-navsize="5"] nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] { grid-column: 4; align-self: center; justify-self: center; width: 46px !important; height: 46px !important; margin-top: 0 !important; border-radius: 16px !important; }
+html[data-navsize="5"] nav[aria-label="Navigation principale"] > button[aria-label="Jeux"] { grid-column: 5; }
+html[data-navsize="5"] nav[aria-label="Navigation principale"] > button[aria-label="PK shop"] { grid-column: 6; }
+
 /* ——— Pré-gradation (2026-11-14, docs/40) : rubrique de l'accueil (pkm-pgh-) et écran (pkm-pgd-) ——— */
 .pkm-pgh { flex: none; display: flex; flex-direction: column; gap: 10px; }
 .pkm-pgh-head { display: flex; align-items: center; gap: 10px; min-height: 30px; }
@@ -6102,6 +6135,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=3d173c60"></script>
+<script src="app.js?v=616a6a78"></script>
 </body>
 </html>

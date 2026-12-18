@@ -45,6 +45,10 @@
   // Dessin de la barre du bas (2026-11-19, porteur) : 4 propositions (?navvis=1 à 4, navbar.css), « Dôme » par défaut.
   const NAV_VIS = (() => { try { const v = Number(new URLSearchParams(location.search).get('navvis')); return v >= 1 && v <= 4 ? v : 1; } catch (e) { return 1; } })();
   if (typeof document !== 'undefined' && document.documentElement) document.documentElement.setAttribute('data-navvis', String(NAV_VIS));
+  // Épaisseur de la barre (2026-12-18, porteur : « elle me paraît trop grosse ») : 5 propositions (?navsize=1 à 5, navbar.css),
+  // 1 = barre actuelle par défaut, en attendant le choix du porteur.
+  const NAV_SIZE = (() => { try { const v = Number(new URLSearchParams(location.search).get('navsize')); return v >= 1 && v <= 5 ? v : 1; } catch (e) { return 1; } })();
+  if (typeof document !== 'undefined' && document.documentElement) document.documentElement.setAttribute('data-navsize', String(NAV_SIZE));
 
   // ——— Onglet et en-tête ———
   // Haut de la page (2026-11-21, porteur : « la mission de parrainage renvoie directement sur l'onglet Parrainer un ami,

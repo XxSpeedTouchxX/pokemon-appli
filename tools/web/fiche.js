@@ -780,7 +780,7 @@
       // Depuis le 2026-12-17 (porteur) : bloc toujours ouvert, sous l'historique du prix.
       // Depuis le 2026-12-14 (porteur) : rangé sous la ligne eBay du prix du marché, ouvert par une petite flèche ;
       // les annonces ne sont demandées au serveur qu'à l'ouverture.
-      ebl: EB.view(this, p, sealed, true),
+      ebl: Object.assign(EB.view(this, p, sealed, !!s.fiEbOpen), { toggle: () => this.setState({ fiEbOpen: !s.fiEbOpen }) }),
       // Annonces Vinted (2026-12-14, ebay.js) : vignettes au visuel Dropicards, chacune un lien de recherche exacte.
       // Rangé sous la ligne Vinted du prix du marché, ouvert par une petite flèche (2026-12-14, porteur).
       vtl: Object.assign(VT.view(p, sealed, it.img, !!s.fiVtOpen), { toggle: () => this.setState({ fiVtOpen: !s.fiVtOpen }) }),
