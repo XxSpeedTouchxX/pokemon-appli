@@ -3,7 +3,8 @@
   // - 20 s : 36 Pokémon traversent une prairie ; le joueur touche ceux du type demandé (« Attrape les Pokémon Eau ! ») :
   //   +2 PK par bon Pokémon, −1 PK par erreur, jamais moins de 0 ; 18 bons Pokémon par partie, donc 36 PK au plus
   //   (doublés pendant un 2XP PK). Défauts de docs/37, retenus avec le « go ».
-  // - Ouvert à partir du grade Collectionneur (2026-11-13, porteur) : une partie toutes les 24 h (Collectionneur), 12 h
+  // - Ouvert à tous les grades depuis le 2026-12-18 (porteur, échange avec Cartes éclair : 24, 24, 12, 8, 6, 4 h).
+  //   Avant : ouvert à partir du grade Collectionneur (2026-11-13, porteur) : une partie toutes les 24 h (Collectionneur), 12 h
   //   (Dresseur Pokémon), 6 h (Maître Pokémon), 4 h (Grand maître Pokémon) ; PF_GRADES[].safariH (profile.js).
   // - Avec le serveur (tools/supabase/024_safari.sql) : le serveur tire le type et les Pokémon (safari_start), puis compte
   //   lui-même les bons et les erreurs à partir des Pokémon touchés et crédite les PK (safari_finish) ; sans serveur
@@ -349,7 +350,7 @@
     const grade = this.perkGrade('safariH') || 'Collectionneur';
     r.sf = {
       every: locked ? 'Dès le grade ' + grade : '1 partie toutes les ' + h + ' h', ready: w === 0 && !busy && !locked, off: !!s.sfOff, locked: locked,
-      lockText: 'Le Safari éclair se débloque au grade ' + grade + ' (7 500 PK gagnés et 30 compagnons).',
+      lockText: 'Le Safari éclair se débloque au grade ' + grade + '.',
       // « GO » (2026-11-13, porteur) : à la place de « Jouer au safari » et de « Essayer (aperçu admin) ».
       button: locked ? '🔒 Dès le grade ' + grade : s.sfOff && !adminTry ? 'Bientôt disponible' : busy ? 'Safari en cours…' : w > 0 ? 'Tu dois attendre ' + gmLeft(w) + ' pour rejouer' : 'GO',
       btnCls: 'pkm-gm-go' + (w > 0 && !busy && !locked ? ' pkm-gm-go-no' + (s.gmNoWhich === 's' ? ' pkm-gm-go-shake' : '') : '') + ((s.sfOff && !adminTry) || locked ? ' pkm-gm-go-lock' : '') + (!locked && !(s.sfOff && !adminTry) && !busy && w === 0 ? ' pkm-sf-gobtn' : ''), noIco: w > 0 && !busy && !locked,

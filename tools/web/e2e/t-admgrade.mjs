@@ -9,7 +9,7 @@ const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const 
 const N = t => String(t || '').replace(/[\s  ]+/g, ' ').trim();
 const FAKE = 'http://127.0.0.1:59993', Q = '&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test';
 const UID = 'u-admgrade', EMAIL = 'admin@exemple.fr', TOKEN = 'h.' + Buffer.from(JSON.stringify({ sub: UID, email: EMAIL })).toString('base64url') + '.s';
-const COIN = [0, 24, 12, 8, 6, 4], SAFARI = [0, 0, 24, 12, 6, 4];
+const COIN = [0, 0, 24, 12, 6, 4], SAFARI = [24, 24, 12, 8, 6, 4];
 // Serveur imité : vrai grade Recrue (0) ; grade choisi suivi seulement si 045 est « installé ».
 const S = { natural: 0, forced: null, installed: true, sent: [], flips: 0, refused: 0 };
 const grade = () => S.forced != null ? S.forced : S.natural;
@@ -31,7 +31,7 @@ await ctx.route(FAKE + '/**', route => {
   if (fn === 'safari_state') { const h = SAFARI[grade()]; return send(200, { last: null, hours: h, locked: h === 0, free: false, next: new Date().toISOString(), server_now: new Date().toISOString() }); }
   // Cartes éclair à la place de la pièce (050, 2026-12-09) : même grade, même délai.
   if (fn === 'memo_start') {
-    if (!COIN[grade()]) { S.refused++; return send(400, { code: 'P0001', message: 'Cartes éclair s’ouvre au grade Chasseur' }); }
+    if (!COIN[grade()]) { S.refused++; return send(400, { code: 'P0001', message: 'Cartes éclair s’ouvre au grade Collectionneur' }); }
     S.flips++; return send(200, { round: 'r1', seed: 12345, n: 5, server_now: new Date().toISOString() });
   }
   if (fn === 'skill_state') return send(200, { super_boosters: 0, memo_last: null, memo_h: 4, quiz_last: null, quiz_h: COIN[grade()], run: 0, today: new Date().toISOString().slice(0, 10) });
@@ -51,8 +51,8 @@ const pick = async g => { await page.evaluate(t => window.__pkm.setAdmin({ on: t
 
 // 1. Avant : mode Admin ouvert, grade « Auto » (Recrue) : pièce et Safari fermés.
 await pick(-1);
-ok('Auto (Recrue) : pièce « Dès le grade Chasseur », Safari « Dès le grade Collectionneur »',
-  /🔒 Dès le grade Chasseur/.test(await card('Cartes éclair')) && /🔒 Dès le grade Collectionneur/.test(await card('Safari éclair')));
+ok('Auto (Recrue) : Cartes éclair « Dès le grade Collectionneur », Safari ouvert 24 h',
+  /🔒 Dès le grade Collectionneur/.test(await card('Cartes éclair')) && /toutes les 24 h/.test(await card('Safari éclair')) && /GO/.test(await card('Safari éclair')));
 
 // 2. Grand maître Pokémon choisi (le cas du porteur) : envoyé au serveur, pièce et Safari ouverts, 4 h.
 await pick(5);
@@ -74,7 +74,7 @@ for (const [g, name] of [[2, 'Collectionneur'], [3, 'Dresseur Pokémon'], [4, 'M
 }
 // 4. Chasseur : pièce ouverte, Safari fermé.
 await pick(1);
-ok('Chasseur : pièce 24 h, Safari « Dès le grade Collectionneur »', /toutes les 24 h/.test(await card('Cartes éclair')) && /🔒 Dès le grade Collectionneur/.test(await card('Safari éclair')));
+ok('Chasseur : Cartes éclair « Dès le grade Collectionneur », Safari 24 h', /🔒 Dès le grade Collectionneur/.test(await card('Cartes éclair')) && /toutes les 24 h/.test(await card('Safari éclair')));
 // 5. « Auto » : grade choisi effacé sur le serveur.
 await pick(-1);
 ok('Auto : effacé sur le serveur (null)', S.sent[S.sent.length - 1] === null && S.forced === null);

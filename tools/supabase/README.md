@@ -211,3 +211,4 @@ Tests : `tools/web/e2e/t-cloud.mjs` (serveur imité : inscription, mauvais code,
 ### Sauvegardes (à faire juste après, avant les vrais utilisateurs)
 
 Coolify › service Supabase › Backups : sauvegarde chaque nuit de la base (`supabase-db`), gardée sur le serveur et envoyée hors du serveur (Coolify › S3 Storages ; par exemple OVH Object Storage, quelques centimes par mois pour cette taille) ; puis un essai de restauration sur une base de test.
+- `055_jeux_echange.sql` (2026-12-18, porteur : Safari éclair dès le début, Cartes éclair au grade Collectionneur, **à installer par le porteur**, après 050) : délais de chaque grade dans `game_grades` (Safari éclair 24, 24, 12, 8, 6, 4 h ; Cartes éclair fermé, fermé, 24, 12, 6, 4 h ; Booster PK inchangé) ; `memo_start` refuse avec « Cartes éclair s’ouvre au grade Collectionneur ». Repérable par `000_verifier.sql` (commentaire « 055 » sur `memo_start`). Tests `tests/test_055.sql` (9). Rejouable.

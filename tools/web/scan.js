@@ -235,6 +235,7 @@
       if (gen !== SCAN.gen) return;
       const s = inst.st();
       if (s.screen !== 'scan' || s.scanPhase !== 'live' || s.scanSheet || s.sheet || document.hidden || SCAN.fine || !SCAN.pidx || s.scanMulti) { SCAN.visTimer = setTimeout(step, 300); return; }
+      if (SCAN.paused()) { SCAN.visFrames = []; SCAN.lastVis = null; SCAN.visTimer = setTimeout(step, 120); return; }
       const shot = SCAN.grab('cvVis');
       if (shot) {
         const look = SCAN.look(shot.canvas, shot.rect, 'Vis');
@@ -331,12 +332,17 @@
   };
   // Lecture continue : une lecture à la fois, enchaînées presque sans pause (objectif 1,5 s, 2026-10-25) ; en pause
   // sous les propositions et la fiche.
+  // Pause de 1,5 s après chaque carte ajoutée (2026-12-18, porteur : « entre chaque scan réussi d'une carte, 1,5 s avant
+  // de scanner la prochaine carte ») : ni lecture du dessin ni lecture du texte, le temps de retirer la carte.
+  SCAN.PAUSE_MS = 1500;
+  SCAN.paused = function () { return Date.now() < (SCAN.pauseUntil || 0); };
   SCAN.loop = function (inst, gen) {
     clearTimeout(SCAN.timer);
     const step = () => {
       if (gen !== SCAN.gen) return;
       const s = inst.st();
       if (s.screen !== 'scan' || s.scanPhase !== 'live' || s.scanSheet || s.sheet || document.hidden || SCAN.fine || s.scanMulti) { SCAN.timer = setTimeout(step, 400); return; }
+      if (SCAN.paused()) { SCAN.frames = []; SCAN.say(inst, SCAN.coolMsg); SCAN.timer = setTimeout(step, 150); return; }
       // Dernière image de la reconnaissance du dessin, si elle a moins de 250 ms (2026-11-26) : sa carte trouvée et ses
       // dessins proches servent aussi à la lecture du texte (deux fois moins de calcul sur le téléphone pendant le scan).
       // La lecture copie ses bandes tout de suite (avant la prochaine image du dessin) : l'image peut ensuite changer.
@@ -376,7 +382,9 @@
     if (!fine) { SCAN.inv = read.inverted; SCAN.miss = m.ev.num ? 0 : SCAN.miss + 1; }
     // La carte vue en tête vient d'être ajoutée (ou écartée) : rien à proposer tant qu'elle reste devant la caméra,
     // pendant quelques secondes (ses voisines du même numéro ne prennent pas sa place).
-    if (!fine && m.cands.length && SCAN.cool.get(m.cands[0].id) > now) { SCAN.frames = []; SCAN.say(inst, SCAN.coolMsg); return false; }
+    // Aussi quand elle est 2ᵉ ou 3ᵉ (2026-12-18, porteur : plus de propositions « Le plus probable » qui ressortent
+    // juste après un scan réussi ; avant, ses voisines prenaient sa place et ouvraient les propositions).
+    if (!fine && m.cands.slice(0, 3).some(c => SCAN.cool.get(c.id) > now)) { SCAN.frames = []; SCAN.say(inst, SCAN.coolMsg); return false; }
     const cands = fine ? m.cands : m.cands.filter(c => !(SCAN.cool.get(c.id) > now));
     ['num', 'name', 'lang'].forEach(k => { if (m.ev[k]) SCAN.ev[k] = m.ev[k]; });
     if (SCAN.debug) SCAN.showDebug(read, m);
@@ -732,6 +740,7 @@
     baseSaveScan.call(this);
     if (!pid || this.__binderBlocked) return;
     SCAN.cool.set(pid, Date.now() + 8000);
+    SCAN.pauseUntil = Date.now() + SCAN.PAUSE_MS; SCAN.visFrames = []; SCAN.lastVis = null;
     SCAN.coolMsg = 'Carte ajoutée : place la suivante dans le cadre';
     SCAN.frames = []; SCAN.ev = {}; SCAN.since = Date.now();
     this.setState({ scanPid: null, scanCands: [], scanEv: null, scanMsg: '', scanAdded: (s.scanAdded || 0) + 1,
