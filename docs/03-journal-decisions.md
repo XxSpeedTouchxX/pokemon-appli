@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-18 — Première campagne Apple Ads lancée** (porteur : « on commence maintenant à 5 € par jour ») : « FR - Recherche - Cartes Pokémon », Search Results, France, Manage Bids, 5 €/jour, départ le 18 décembre ; groupe « Mots-clés exacts » à 0,70 € (10 mots-clés en Exact : cote, scanner, valeur, prix, estimation, scan, collection, classeur, carte pokemon, pokemon tcg), Search Match coupé ; exclus de la campagne : pokemon go, pokemon unite, pokemon tcg pocket (Broad conseillé), jeu pokemon (Exact) ; audience large, annonce par défaut. Installations d'avant la 1.2 sans origine dans la base (comptées par Apple Ads seulement), choix assumé par le porteur. Bilan conseillé après 5 à 7 jours.
 - **2026-12-18 — App iPhone 1.2 envoyée à Apple** (porteur, avec un Claude sur son PC) : 054 et fonction `attribution` installés, fabrication 3 traitée par Apple, fiche TestFlight remplie, 1.2 « En attente de vérification » en publication automatique, confidentialité « Données publicitaires » publiée.
 - **2026-12-18 — Barre « Fine » choisie** (porteur : « ok pour la barre 2 fine ») : `?navsize=2` par défaut ; courbe orangée retirée de l'historique du prix verrouillé ; cache v405.
 - **2026-12-18 — Barres du bas compactes** (porteur) : 4 propositions de plus (6 Dôme affiné, 7 Mini dôme, 8 et 9 Six rubriques à égale distance), `?navsize=6-9`, planche `tools/brand/navbar/planche-compacte.png` ; choix attendu ; cache v403.
