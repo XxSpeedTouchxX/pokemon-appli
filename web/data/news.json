@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T20:47:11Z",
+ "updated": "2026-12-19T10:58:53Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,13 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon GO : À la pêche !",
+   "url": "https://www.pokebip.com/news/7696/pokemon-go-a-la-peche",
+   "date": "2026-12-18T21:04:33Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Pokémon Pokopia : Distributions de meubles, objets et matériaux !",
    "url": "https://www.pokebip.com/news/7695/pokemon-pokopia-distributions-de-meubles-objets-et-materiaux",
@@ -134,13 +141,6 @@
    "title": "Pokémon Pocket : Semaine communauté !",
    "url": "https://www.pokebip.com/news/7680/pokemon-pocket-semaine-communaute",
    "date": "2026-12-06T06:21:54Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Fêtes d'hiver 2026 !",
-   "url": "https://www.pokebip.com/news/7679/pokemon-go-fetes-dhiver-2026",
-   "date": "2026-12-04T08:15:01Z",
    "source": "Pokébip",
    "tcg": false
   },
