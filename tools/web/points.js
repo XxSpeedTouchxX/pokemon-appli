@@ -112,7 +112,7 @@
         ],
         use: [
           // Pas de tirage dans l'app iPhone (iap.js, 2026-12-04).
-          ...(typeof storeIap !== 'undefined' && storeIap ? [] : [step('img/brand/pk.svg', 'Tickets du tirage', 'Un ticket Bronze, Argent ou Or pour le tirage au sort du mois, au PK shop.', range(shopT), () => self.ptsShop(), 'PK shop')]),
+          ...((typeof storeIap !== 'undefined' && storeIap) || (typeof storeApp !== 'undefined' && storeApp) ? [] : [step('img/brand/pk.svg', 'Tickets du tirage', 'Un ticket Bronze, Argent ou Or pour le tirage au sort du mois, au PK shop.', range(shopT), () => self.ptsShop(), 'PK shop')]),
           // Sans bulle de prix (2026-12-17, porteur : « 10 000 à 10 000 PK ne veut rien dire »).
           step('img/brand/pk.svg', 'Achats directs', 'Booster, item rare ou ETB, en quantité limitée chaque mois.', '', () => self.ptsShop(), 'PK shop'),
           step('img/grades/grade-' + (t.i + 1) + '.svg', 'Monter en grade', 'Tes PK gagnés te font monter en grade : jeux plus fréquents, plus de scans, classeur plus grand. ' + nextTxt, '', () => self.ptsGo(() => self.push('grade', { gradeIx: t.i })), 'Mon grade')

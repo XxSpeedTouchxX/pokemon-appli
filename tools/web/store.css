@@ -26,4 +26,7 @@
 /* App iPhone (iap.js, 2026-12-04) : pas de tirage au sort de lots physiques. */
 .pkm-store-ios .pkm-shop-tks,
 .pkm-store-ios .pkm-tks-wrap,
-.pkm-store-ios .pkm-rules-draw { display: none !important; }
+.pkm-store-ios .pkm-rules-draw,
+.pkm-store .pkm-shop-tks,
+.pkm-store .pkm-tks-wrap,
+.pkm-store .pkm-rules-draw { display: none !important; }
