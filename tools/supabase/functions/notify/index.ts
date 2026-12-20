@@ -13,6 +13,8 @@
 //   BREVO_API_KEY   clé d'API Brevo (xkeysib-…), créée dans Brevo › SMTP et API › Clés API
 //   NOTIFY_TO       adresse qui reçoit les achats (contact@dropicards.fr par défaut)
 //   NOTIFY_FROM     expéditeur vérifié dans Brevo (noreply@dropicards.fr par défaut)
+// POST /notify/signup-attempt (2026-12-20, 056) : e-mail de sécurité au titulaire d'une adresse déjà inscrite quand
+// quelqu'un essaie d'y créer un compte (au plus un par 24 h, 5 par heure pour une connexion ; la base décide).
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY : déjà fournis par Supabase au service.
 // Testée sous Node (tools/supabase/functions/notify/test.mjs) avec un faux Brevo et la base locale.
 
@@ -138,6 +140,25 @@ export function buildMail(list) {
   return { subject, html, text };
 }
 
+// ——— E-mail de sécurité (056, 2026-12-20) : quelqu'un a essayé de créer un compte avec une adresse déjà inscrite ———
+export function buildSecurityMail(p) {
+  const who = p.pseudo || 'dresseur';
+  const subject = 'Dropicards : quelqu’un a essayé de créer un compte avec ton adresse';
+  const btn = (href, label) => '<a href="' + href + '" style="display:inline-block;margin:0 8px 8px 0;padding:12px 18px;background:#FFD60A;color:#0B1120;border:2px solid #0B1120;border-radius:12px;font-size:15px;font-weight:700;text-decoration:none;">' + label + '</a>';
+  const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#0B1120;max-width:560px">'
+    + '<p style="margin:0 0 14px;">Bonjour ' + esc(who) + ',</p>'
+    + '<p style="margin:0 0 14px;">Quelqu’un vient d’essayer de <b>créer un compte Dropicards</b> avec ton adresse e-mail. Ton compte existe déjà : aucun nouveau compte n’a été créé et rien n’a changé.</p>'
+    + '<p style="margin:0 0 8px;"><b>C’était toi ?</b> Connecte-toi simplement. Mot de passe oublié ? Choisis-en un nouveau depuis la page de connexion de l’app.</p>'
+    + '<p style="margin:0 0 16px;">' + btn(SITE + '/?connexion=1', 'Me connecter') + '</p>'
+    + '<p style="margin:0 0 14px;"><b>Ce n’était pas toi ?</b> Tu n’as rien à faire : ton compte reste protégé par ton mot de passe. Si tu as un doute, change-le.</p>'
+    + '<p style="margin:0;color:#5A6B8C;font-size:12px">E-mail de sécurité automatique, envoyé au plus une fois par jour. Dropicards ne te demandera jamais ton mot de passe par e-mail. Dropicards est une application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p></div>';
+  const text = 'Bonjour ' + who + ',\n\nQuelqu’un vient d’essayer de créer un compte Dropicards avec ton adresse e-mail. Ton compte existe déjà : aucun nouveau compte n’a été créé et rien n’a changé.\n\n'
+    + 'C’était toi ? Connecte-toi simplement : ' + SITE + '/?connexion=1 (mot de passe oublié ? choisis-en un nouveau depuis la page de connexion).\n\n'
+    + 'Ce n’était pas toi ? Tu n’as rien à faire : ton compte reste protégé par ton mot de passe. Si tu as un doute, change-le.\n\n'
+    + 'E-mail de sécurité automatique, envoyé au plus une fois par jour. Dropicards ne te demandera jamais ton mot de passe par e-mail.';
+  return { subject, html, text };
+}
+
 export function makeHandler(env, fetchImpl = fetch) {
   const E = k => (env(k) || '').trim();
   const SB = E('SUPABASE_URL').replace(/\/+$/, '');
@@ -190,11 +211,28 @@ export function makeHandler(env, fetchImpl = fetch) {
     if (failed) return fail(502, 'E-mail non envoyé : il repartira au prochain achat.');
     return json(200, { sent: list.length, marked: n, players });
   }
+  // POST /notify/signup-attempt { email } (sans compte : l'inscription vient d'échouer, adresse déjà inscrite). Réponse
+  // toujours { ok: true } : elle ne dit jamais si l'adresse existe. La base (056) décide s'il faut prévenir le titulaire.
+  async function signupAttempt(req) {
+    const b = await req.json().catch(() => ({}));
+    const email = String((b && b.email) || '').trim().toLowerCase().slice(0, 254);
+    const key = E('BREVO_API_KEY');
+    if (!key || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json(200, { ok: true });
+    const ip = String(req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '').split(',')[0].trim();
+    const d = await rpc('signup_attempt_due', { p_email: email, p_ip: ip || null }, true);
+    if (!d || !d.due || !d.email) return json(200, { ok: true });
+    const m = buildSecurityMail(d);
+    const res = await fetchImpl(BREVO, { method: 'POST', headers: { 'api-key': key, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ sender: { name: 'Dropicards', email: E('NOTIFY_FROM') || 'noreply@dropicards.fr' }, to: [{ email: d.email }], subject: m.subject, htmlContent: m.html, textContent: m.text, tags: ['securite-inscription'] }) });
+    if (!res.ok) console.error('Brevo', res.status, await res.text().catch(() => ''));
+    return json(200, { ok: true });
+  }
   return async req => {
     try {
       const path = new URL(req.url).pathname.replace(/\/+$/, '');
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' } });
       if (req.method === 'POST' && /\/notify\/shop$/.test(path)) return await shop(req);
+      if (req.method === 'POST' && /\/notify\/signup-attempt$/.test(path)) return await signupAttempt(req);
       return fail(404, 'Chemin inconnu');
     } catch (e) {
       return fail(e && e.status ? e.status : 500, (e && e.message) || 'Erreur du serveur.');

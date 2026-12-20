@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFD60A">
+<title>Adresse validée · Dropicards</title>
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<!-- Page du bouton « Valider mon adresse e-mail » (2026-12-20, porteur : la page de l'e-mail ouvrait l'app sur « Créer un
+     compte » après l'animation du booster). L'index (build.mjs, LINK_EARLY) envoie ici les liens de validation ; la page
+     dit si l'adresse est validée, propose de retourner dans l'app (dropicards://, app iPhone et Android à partir de leur
+     prochaine version) ou de continuer sur le site, et peut être fermée. Les jetons du lien ne sont ni affichés ni gardés
+     dans l'adresse ; « Continuer sur le site » les rend à l'app web (cloud.js fromLink), qui reprend le compte. -->
+<style>
+:root{color-scheme:light;--bg:#FFD60A;--card:#FFFFFF;--fg:#0B1120;--mute:#4A5470;--ok:#1F7A3D;--warn:#9A5B00}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+main{width:100%;max-width:420px;background:var(--card);border:2px solid var(--fg);border-radius:24px;padding:28px 22px 22px;text-align:center;box-shadow:0 6px 0 var(--fg)}
+.logo{display:block;margin:0 auto 14px;width:64px;height:64px;border-radius:16px}
+.badge{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#E3F7EA;border:3px solid var(--ok)}
+.badge svg{width:44px;height:44px;stroke:var(--ok);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .55s .25s ease-out forwards}
+.bad .badge{background:#FFF3DA;border-color:var(--warn)}.bad .badge svg{stroke:var(--warn)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+.badge{animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both}
+@media (prefers-reduced-motion:reduce){.badge,.badge svg{animation:none;stroke-dashoffset:0}}
+h1{font-size:23px;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 12px;color:var(--mute)}p b{color:var(--fg)}
+.btns{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 18px;border-radius:14px;border:2px solid var(--fg);font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
+.go{background:var(--bg);color:var(--fg)}.alt{background:#fff;color:var(--fg)}
+.link{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;min-height:44px;cursor:pointer}
+.hint{font-size:14px;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#F2F4F8;color:var(--fg)}
+.foot{margin:16px 0 0;font-size:12px;color:var(--mute)}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="m" aria-live="polite">
+<img class="logo" src="icons/icon-192.png" alt="Dropicards" width="64" height="64">
+<div class="badge" aria-hidden="true"><svg viewBox="0 0 48 48"><path id="ic" d="M12 25l8 8 16-17"/></svg></div>
+<h1 id="t">Adresse e-mail validée !</h1>
+<p id="d">Ton compte Dropicards est actif. Tu peux retourner sur l’application.</p>
+<div class="btns">
+<a class="btn go" id="app" href="dropicards://adresse-validee">Retourner sur l’application</a>
+<a class="btn alt" id="site" href="./">Continuer sur le site</a>
+<button class="link" id="close" type="button">Fermer cette page</button>
+</div>
+<p class="hint" id="h" hidden></p>
+<p class="foot">Dropicards est une application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
+</main>
+<script>
+(function () {
+  var h = location.hash || '', q = new URLSearchParams(h.replace(/^#/, '')), tok = q.get('access_token');
+  // Les jetons ne restent pas dans l'adresse affichée (historique, capture d'écran).
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent || '', mobile = /iPhone|iPad|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var inApp = /DropicardsApp\//.test(ua);
+  var mail = '';
+  if (tok) { try { mail = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || ''; } catch (e) {} }
+  if (tok) {
+    $('d').innerHTML = '';
+    $('d').appendChild(document.createTextNode('Ton compte Dropicards est actif' + (mail ? ' (' + mail + ')' : '') + '. '));
+    var b = document.createElement('b'); b.textContent = 'Tu peux retourner sur l’application'; $('d').appendChild(b);
+    $('d').appendChild(document.createTextNode(' : tout est prêt.'));
+    // L'app web reprend le compte (cloud.js fromLink) ; « pkmgo » évite de revenir sur cette page.
+    $('site').href = './#' + h.replace(/^#/, '') + '&pkmgo=1';
+  } else {
+    document.body.classList.add('bad');
+    $('ic').setAttribute('d', 'M24 13v14M24 35v.5');
+    $('t').textContent = 'Ce lien a déjà servi ou n’est plus valable';
+    $('d').textContent = 'Si tu as déjà validé ton adresse (avec ce bouton ou avec le code à 6 chiffres), tout est bon : il n’y a rien d’autre à faire. Sinon, demande un nouveau code depuis l’application (« Renvoyer le code »).';
+  }
+  if (!mobile || inApp) { $('app').hidden = true; $('site').className = 'btn go'; $('site').textContent = inApp ? 'Continuer' : 'Ouvrir Dropicards'; }
+  $('app').addEventListener('click', function () {
+    setTimeout(function () {
+      if (document.visibilityState === 'visible') { $('h').hidden = false; $('h').textContent = 'L’application ne s’ouvre pas ? Ouvre Dropicards depuis l’écran d’accueil de ton téléphone : ton adresse y est déjà validée.'; }
+    }, 1600);
+  });
+  $('close').addEventListener('click', function () {
+    try { window.close(); } catch (e) {}
+    setTimeout(function () { $('h').hidden = false; $('h').textContent = 'Tu peux fermer cet onglet : ton adresse reste validée.'; }, 300);
+  });
+})();
+</script>
+</body></html>

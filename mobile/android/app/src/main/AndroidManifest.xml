@@ -23,6 +23,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Bouton « Retourner sur l'application » de la page « Adresse validée » (2026-12-20) : dropicards://… rouvre
+                 l'app, sans rien changer à la page affichée. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="dropicards" />
+            </intent-filter>
+
         </activity>
 
         <provider

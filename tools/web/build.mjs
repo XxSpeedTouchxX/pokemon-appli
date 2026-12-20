@@ -1226,6 +1226,11 @@ const VUE_CDN = 'https://cdn.jsdelivr.net/npm/vue@3.5.43/dist/vue.runtime.global
 // une bande d'environ 20 px sous la barre d'état, par-dessus la page (Safari comme l'app posée sur l'écran d'accueil) ;
 // la classe pkm-ios descend un peu l'en-tête pour que le badge 2XP et les soldes restent nets. ?iosgap=1 pour l'essayer.
 const IOS_EARLY = '<script>try { var ua = navigator.userAgent || \'\'; if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || /[?&]iosgap=1(&|$)/.test(location.search)) document.documentElement.classList.add(\'pkm-ios\'); } catch (e) {}</script>';
+// Lien « Valider mon adresse e-mail » (2026-12-20, porteur) : la validation arrive sur dropicards.fr/#access_token=…&type=signup
+// (ou #error_description=… pour un lien déjà servi). Avant, l'app s'ouvrait sur « Créer un compte » après l'animation du
+// booster ; ces liens vont maintenant sur la page « Adresse validée » (adresse-validee.html), qui rend la main à l'app
+// web avec « pkmgo=1 ». Liens de connexion et de mot de passe (type=magiclink, recovery) : inchangés.
+const LINK_EARLY = '<script>try { var lh = location.hash || \'\'; if (!/[#&]pkmgo=1(&|$)/.test(lh) && (/[#&]access_token=/.test(lh) ? /[#&]type=(signup|email|invite|email_change)(&|$)/.test(lh) : /[#&](error_description|error_code)=/.test(lh))) location.replace(\'adresse-validee.html\' + lh); } catch (e) {}</script>';
 const THEME_SWITCH = '<script>try { if (/[?&]theme=classic(&|$)/.test(location.search)) { document.documentElement.classList.add(\'pkm-classic\'); var m = document.querySelector(\'meta[name="theme-color"]\'); if (m) m.content = \'#0B1120\'; } } catch (e) {}</script>';
 // Apparence (Réglages › Apparence) : posée avant le premier affichage pour éviter un éclair d'une autre couleur au
 // démarrage (sauf avec un compagnon à thème, qui garde son fond) ; home.js reprend ensuite la main. 3 modes depuis le
@@ -1257,6 +1262,7 @@ const index = `<!doctype html>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+${LINK_EARLY}
 ${THEME_SWITCH}
 ${IOS_EARLY}
 ${NIGHT_EARLY}
@@ -1371,6 +1377,8 @@ ${body}
 `);
   }
 }
+// Page « Adresse validée » (bouton de l'e-mail de validation, 2026-12-20) : copiée telle quelle.
+copyFileSync(fileURLToPath(new URL('./adresse-validee.html', import.meta.url)), OUT + 'adresse-validee.html');
 const imgs = readdirSync(IMG_SRC).filter(f => f.endsWith('.webp'));
 imgs.forEach(f => copyFileSync(IMG_SRC + f, OUT + 'img/' + f));
 console.log('Démo générée : web/index.html, web/app.js (' + app.length + ' caractères, ' + appMin.length + ' minifié), ' + imgs.length + ' images, ' + brokenMarks + ' photos et logos avec repli, thème : '

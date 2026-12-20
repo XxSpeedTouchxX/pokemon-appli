@@ -200,6 +200,16 @@
     // Fonction du serveur ouverte aux visiteurs non connectés (rôle « anon ») : invitation d'un lien de parrainage
     // (pl_invite, 037_parrainage.sql), lue avant l'inscription.
     rpcPublic(fn, args) { return this.req('/rest/v1/rpc/' + fn, { method: 'POST', body: args || {} }); },
+    // Adresse déjà inscrite (056_compte_existant.sql, 2026-12-20) : true, false, ou null si le serveur ne sait pas
+    // répondre (056 pas installé, réseau, trop de questions) ; l'inscription continue alors comme avant.
+    async emailTaken(email) {
+      try { const v = await this.rpcPublic('email_taken', { p_email: String(email || '').trim().toLowerCase() }); return v === true ? true : v === false ? false : null; } catch (e) { return null; }
+    },
+    // Inscription refusée (adresse déjà inscrite) : le titulaire reçoit un e-mail de sécurité (fonction notify, 056).
+    // Sans réponse attendue : rien n'est montré au joueur.
+    signupAttempt(email) {
+      try { return this.req('/functions/v1/notify/signup-attempt', { method: 'POST', body: { email: String(email || '').trim().toLowerCase() } }).catch(() => null); } catch (e) { return Promise.resolve(null); }
+    },
     reqId() {
       try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* ancien navigateur */ }
       const b = new Uint8Array(16); crypto.getRandomValues(b); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
