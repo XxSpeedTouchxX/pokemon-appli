@@ -21,11 +21,11 @@ const lockText = async page => (await page.locator(LW).isVisible()) ? (await pag
 const close = async page => { await page.locator(LW + ' button:has-text("Compris")').click(); await page.waitForTimeout(300); };
 {
   const [ctx, page] = await open(false);
-  // 1. Scans : les 5 scans du jour de la Recrue utilisés, sans scans bonus.
-  await page.evaluate(() => { for (let i = 0; i < 5; i++) window.__pkm.scanCount(); window.__pkm.setState({ scanBonus: 0 }); });
+  // 1. Scans : les 10 scans du jour de la Recrue utilisés, sans scans bonus.
+  await page.evaluate(() => { for (let i = 0; i < 10; i++) window.__pkm.scanCount(); window.__pkm.setState({ scanBonus: 0 }); });
   await page.evaluate(() => window.__pkm.openScan()); await page.waitForTimeout(600);
   let t = await lockText(page);
-  ok('scans épuisés : fenêtre au lieu du scanner (« ' + t.slice(0, 150) + ' »)', /Tes 5 scans du jour sont utilisés\. Atteins le grade « Chasseur » pour avoir 10 scans par jour\./.test(t)
+  ok('scans épuisés : fenêtre au lieu du scanner (« ' + t.slice(0, 150) + ' »)', /Tes 10 scans du jour sont utilisés\. Atteins le grade « Chasseur » pour avoir 20 scans par jour\./.test(t)
     && /Avec le DropiPass, tes scans sont illimités/.test(t) && /Découvrir le DropiPass/.test(t) && /Voir le grade Chasseur/.test(t)
     && (await page.evaluate(() => window.__pkm.st().screen)) !== 'scan');
   await page.screenshot({ path: shot('dplock-scan.png') });
@@ -81,7 +81,7 @@ const close = async page => { await page.locator(LW + ' button:has-text("Compris
 {
   // 5. Avec le DropiPass : scanner ouvert malgré 5 scans, pré-gradation lancée, classeur sans limite, Radar ouvert.
   const [ctx, page] = await open(true);
-  await page.evaluate(() => { for (let i = 0; i < 5; i++) window.__pkm.scanCount(); window.__pkm.setState({ scanBonus: 0, pgLast: Date.now() - 3600e3 }); });
+  await page.evaluate(() => { for (let i = 0; i < 10; i++) window.__pkm.scanCount(); window.__pkm.setState({ scanBonus: 0, pgLast: Date.now() - 3600e3 }); });
   await page.evaluate(() => window.__pkm.openScan()); await page.waitForTimeout(600);
   ok('DropiPass : scanner ouvert (scans illimités)', (await page.evaluate(() => window.__pkm.st().screen)) === 'scan' && !(await page.locator(LW).isVisible()));
   await page.evaluate(() => window.__pkm.pop()); await page.waitForTimeout(600);
