@@ -10,6 +10,17 @@
 <title>Dropicards — L'app des collectionneurs de cartes Pokémon</title>
 <meta name="description" content="Dropicards, l'app des collectionneurs de cartes Pokémon : scan, cote du marché chaque jour, classeur, pré-gradation et radar des boutiques.">
 <meta name="theme-color" content="#0a0b0c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dropicards">
+<meta property="og:title" content="Dropicards — L'app des collectionneurs de cartes Pokémon">
+<meta property="og:description" content="Scanne, estime et collectionne tes cartes : cote du marché chaque jour, classeur, pré-gradation et radar des boutiques.">
+<meta property="og:url" content="https://dropicards.fr/decouvrir/">
+<meta property="og:image" content="https://dropicards.fr/decouvrir/assets/img/og-dropicards.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dropicards.fr/decouvrir/assets/img/og-dropicards.jpg">
 <link rel="icon" href="assets/img/icon-512.png" type="image/png">
 <link rel="preload" href="assets/fonts/archivo-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -158,6 +169,17 @@
 </section>
 
 <!-- ===================== COMMENT ÇA MARCHE ===================== -->
+<section class="sec grades" id="grades" aria-labelledby="t-grades">
+  <div class="wrap">
+    <div class="head head--c">
+      <span class="tag lab"><span>Grades</span></span>
+      <h2 class="d2" id="t-grades" data-lines><span class="ln"><span>Joue, gagne des points,</span></span><span class="ln"><span class="hl">monte en grade.</span></span></h2>
+    </div>
+    <ol class="grades__l"><li class="gr" data-gr><img src="assets/img/grades3d/grade-1.webp" width="320" height="320" alt="" loading="lazy" decoding="async"><b>Recrue</b><span>Dès l’inscription</span></li><li class="gr" data-gr><img src="assets/img/grades3d/grade-2.webp" width="320" height="320" alt="" loading="lazy" decoding="async"><b>Chasseur</b><span>1 500 PK</span></li><li class="gr" data-gr><img src="assets/img/grades3d/grade-3.webp" width="320" height="320" alt="" loading="lazy" decoding="async"><b>Collectionneur</b><span>7 500 PK</span></li><li class="gr" data-gr><img src="assets/img/grades3d/grade-4.webp" width="320" height="320" alt="" loading="lazy" decoding="async"><b>Dresseur Pokémon</b><span>25 000 PK</span></li><li class="gr" data-gr><img src="assets/img/grades3d/grade-5.webp" width="320" height="320" alt="" loading="lazy" decoding="async"><b>Maître Pokémon</b><span>50 000 PK</span></li><li class="gr" data-gr><img src="assets/img/grades3d/grade-6.webp" width="320" height="320" alt="" loading="lazy" decoding="async"><b>Grand maître</b><span>150 000 PK</span></li></ol>
+    <div class="pts"><div class="pt"><img src="assets/img/ico3d/pk.webp" width="256" height="256" alt="" loading="lazy" decoding="async"><div><b>PK</b><span>Gagnés aux jeux, ils font monter ton grade et s’échangent au PK shop.</span></div></div><div class="pt"><img src="assets/img/ico3d/pa.webp" width="256" height="256" alt="" loading="lazy" decoding="async"><div><b>PA</b><span>Les points d’Aura du jour débloquent les Pokémon de ton Pokédex.</span></div></div><div class="pt"><img src="assets/img/ico3d/pl.webp" width="256" height="256" alt="" loading="lazy" decoding="async"><div><b>PL</b><span>Les points de loyauté te classent dans ta ligue, saison après saison.</span></div></div></div>
+  </div>
+</section>
+
 <section class="sec method" id="comment" aria-labelledby="t-method">
   <div class="wrap">
     <div class="head head--c">
@@ -241,6 +263,7 @@
 <section class="sec insc" id="inscription" aria-labelledby="t-insc" data-inscription>
   <div class="insc__in">
     <div class="insc__txt">
+      <img class="dropi dropi--insc" src="assets/img/dropi-salut.webp" width="560" height="560" alt="Dropi, la mascotte de Dropicards, te fait coucou" loading="lazy" decoding="async">
       <span class="lab">S'inscrire</span>
       <h2 class="d1" id="t-insc">Crée ton compte<br><span class="hl">dès maintenant.</span></h2>
       <p class="p p--l">Inscris-toi ici, puis connecte-toi dans l'app avec la même adresse : ton pseudo est déjà prêt et ta collection t'attend. Ton compagnon se choisit à la première ouverture.</p>
@@ -269,7 +292,7 @@
 <!-- ===================== FAQ ===================== -->
 <section class="sec faqs" id="faq" aria-labelledby="t-faq">
   <div class="wrap faq">
-    <div class="faq__head"><span class="tag lab"><span>Questions</span></span><h2 class="d2" id="t-faq" data-lines><span class="ln"><span>Les questions</span></span><span class="ln"><span class="hl">fréquentes.</span></span></h2><p class="p" data-fade>Une autre question ? Écris-nous à <a class="lnk" href="mailto:contact@dropicards.fr">contact@dropicards.fr</a></p></div>
+    <div class="faq__head"><img class="dropi dropi--faq" src="assets/img/dropi-scan.webp" width="560" height="560" alt="Dropi scanne une carte avec son téléphone" loading="lazy" decoding="async"><span class="tag lab"><span>Questions</span></span><h2 class="d2" id="t-faq" data-lines><span class="ln"><span>Les questions</span></span><span class="ln"><span class="hl">fréquentes.</span></span></h2><p class="p" data-fade>Une autre question ? Écris-nous à <a class="lnk" href="mailto:contact@dropicards.fr">contact@dropicards.fr</a></p></div>
     <div class="faq__list">
       <div class="qa" data-open><button type="button" aria-expanded="true"><span>L'app est-elle gratuite ?</span><span class="pm" aria-hidden="true"></span></button><div class="qa__a"><div><p class="p">Oui. Tu télécharges Dropicards gratuitement et tu peux scanner, coter et ranger tes cartes sans payer. Le DropiPass, facultatif, te permet d'ajouter plein de fonctionnalités à l'application : scans illimités, radar, pré-gradation, historique complet des prix, vitrine… À partir de 5,83 € par mois, en formule annuelle.</p></div></div></div>
       <div class="qa"><button type="button" aria-expanded="false"><span>D'où vient la cote des cartes ?</span><span class="pm" aria-hidden="true"></span></button><div class="qa__a"><div><p class="p">La cote Dropicards est recalculée chaque jour à partir des prix Cardmarket, avec des repères eBay et Vinted. Tu vois aussi l'historique du prix de chaque carte.</p></div></div></div>
@@ -285,6 +308,7 @@
   <div class="dl__bg" aria-hidden="true"><img src="assets/img/montagne.jpg" alt="" loading="lazy" data-par-img></div>
   <div class="dl__in">
     <div class="dl__cards" aria-hidden="true"><div class="tcg tcg--a"><img src="https://assets.tcgdex.net/fr/me/30th/155/high.webp" width="346" height="476" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('.webp','.png')"><i class="tcg__holo" aria-hidden="true"></i></div><div class="tcg tcg--b"><img src="https://assets.tcgdex.net/fr/me/me02.5/281/high.webp" width="346" height="476" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('.webp','.png')"><i class="tcg__holo" aria-hidden="true"></i></div><div class="tcg tcg--c"><img src="https://assets.tcgdex.net/fr/me/30th/150/high.webp" width="346" height="476" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.src.replace('.webp','.png')"><i class="tcg__holo" aria-hidden="true"></i></div></div>
+    <img class="dropi dropi--dl" src="assets/img/dropi-booster.webp" width="560" height="560" alt="Dropi brandit un booster" loading="lazy" decoding="async">
     <h2 class="d1" id="t-dl" data-lines><span class="ln"><span>Ta collection</span></span><span class="ln"><span class="hl">t'attend.</span></span></h2>
     <p class="p p--l" data-fade>Télécharge Dropicards gratuitement sur iPhone. La version Android arrive fin décembre.</p>
     <div class="stores stores--c">

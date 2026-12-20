@@ -404,3 +404,27 @@
 /* Logo de l'en-tête = logo actuel de l'app (gemme PK dans la carte du O). */
 .hdr .brand img { height: 32px; width: auto; }
 @media (max-width: 640px) { .hdr .brand img { height: 26px; } }
+
+/* Grades et points 3D (20 déc.) */
+.grades .head{margin-bottom:clamp(28px,4vw,48px)}
+.grades__l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(8px,1.4vw,20px);align-items:end}
+.gr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.gr img{width:100%;max-width:170px;height:auto;filter:drop-shadow(0 10px 22px rgba(0,0,0,.55));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.gr:nth-child(1) img{max-width:120px}.gr:nth-child(2) img{max-width:130px}.gr:nth-child(3) img{max-width:140px}.gr:nth-child(4) img{max-width:150px}.gr:nth-child(5) img{max-width:160px}
+.gr:hover img{transform:translateY(-6px) scale(1.04)}
+.gr b{font-family:var(--f-d,inherit);font-size:clamp(13px,1.1vw,16px);color:#fff;margin-top:8px}
+.gr span{font-size:13px;color:rgba(255,255,255,.6)}
+.gr:last-child b{color:#FFD60A}
+.pts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:clamp(32px,5vw,56px)}
+.pt{display:flex;gap:14px;align-items:center;padding:16px 18px;border:1px solid rgba(255,255,255,.08);border-radius:18px;background:rgba(255,255,255,.03)}
+.pt img{width:64px;height:64px;flex:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.pt b{display:block;color:#FFD60A;font-size:18px;margin-bottom:2px}
+.pt span{font-size:14px;line-height:1.45;color:rgba(255,255,255,.72)}
+@media (max-width:900px){.grades__l{grid-template-columns:repeat(3,1fr);row-gap:28px}.pts{grid-template-columns:1fr}}
+/* Dropi la mascotte */
+.dropi{display:block;height:auto;filter:drop-shadow(0 14px 28px rgba(0,0,0,.5));animation:dropiF 5s ease-in-out infinite}
+.dropi--insc{width:clamp(120px,12vw,170px);margin:0 0 6px -10px}
+.faq__head .dropi--faq{width:clamp(150px,15vw,220px);margin:0 0 10px -12px}
+.dropi--dl{width:clamp(130px,13vw,190px);margin:0 auto 6px;position:relative;z-index:2}
+@keyframes dropiF{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@media (prefers-reduced-motion:reduce){.dropi{animation:none}.gr img{transition:none}}
