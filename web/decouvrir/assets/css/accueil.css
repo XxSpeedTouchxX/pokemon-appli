@@ -401,3 +401,6 @@
   .feat__vis .booster--float { width: 96px; right: 2%; }
 }
 @media (prefers-reduced-motion: reduce) { .bind-card, .radar-ico .sw, .bigradar .sw, .bigradar .pt, .feat__vis .bigradar, .feat__vis .booster--float { animation: none; } .bigradar .pt { opacity: 1; } }
+/* Logo de l'en-tête = logo actuel de l'app (gemme PK dans la carte du O). */
+.hdr .brand img { height: 32px; width: auto; }
+@media (max-width: 640px) { .hdr .brand img { height: 26px; } }
