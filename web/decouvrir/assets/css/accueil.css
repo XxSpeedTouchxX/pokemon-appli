@@ -467,3 +467,30 @@ html.grd-open{overflow:hidden}
 .booster--open video { display: block; width: 100%; height: 100%; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
 @media (max-width: 760px) { .feat__vis .booster--open { width: 150px; right: -6%; } }
 .dl__bg video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* — Défilement fluide (Lenis) — */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: clip; }
+/* — Cartes holo sur les côtés : derrière les sections, visibles dans les marges — */
+.sec { background: transparent; }
+.sides { position: fixed; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; opacity: 0; perspective: 1100px; }
+.side-card { position: absolute; top: 0; width: calc(var(--s) * clamp(110px, 10vw, 170px)); aspect-ratio: 400 / 550; will-change: transform; }
+.side-card--l { left: calc(var(--x) - 5.5vw); }
+.side-card--r { right: calc(var(--x) - 5.5vw); }
+.side-card__in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; will-change: transform; }
+.side-card__f, .side-card__b { position: absolute; inset: 0; border-radius: 5%/3.6%; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 214, 10, .3), 0 0 36px rgba(255, 214, 10, .1); }
+.side-card__f { background: #1a1a1a; filter: brightness(.78) saturate(1.05); }
+.side-card__f img { width: 100%; height: 100%; object-fit: cover; }
+.side-card__b { transform: rotateY(180deg); background: radial-gradient(80% 60% at 50% 45%, #2a2410 0%, #121212 70%); box-shadow: inset 0 0 0 3px rgba(255,214,10,.8), 0 24px 60px rgba(0, 0, 0, .55); }
+.side-card__b::after { content: ""; position: absolute; left: 28%; right: 28%; top: 38%; bottom: 38%; background: #ffd60a;
+  -webkit-mask: url('../img/marque-symbole.svg') center/contain no-repeat; mask: url('../img/marque-symbole.svg') center/contain no-repeat; opacity: .6; }
+.side-card__holo { position: absolute; inset: 0; mix-blend-mode: color-dodge; opacity: calc(var(--g, .5) * .55);
+  background: linear-gradient(115deg, #ff3d7f 0%, #ffd60a 18%, #3dffb5 34%, #3db8ff 50%, #b03dff 66%, #ff3d7f 82%, #ffd60a 100%);
+  background-size: 300% 300%; background-position: var(--h, 50%) 50%; }
+.side-card__shine { position: absolute; inset: 0; mix-blend-mode: overlay;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .75) 46%, transparent 60%);
+  background-size: 260% 100%; background-position: calc(100% - var(--h, 50%)) 0; }
+@media (max-width: 1100px) { .side-card { opacity: .55; } .side-card--l { left: calc(var(--x) - 8vw); } .side-card--r { right: calc(var(--x) - 8vw); } }
+@media (max-width: 760px) { .side-card { width: calc(var(--s) * 92px); opacity: .35; } .side-card--l { left: -46px; } .side-card--r { right: -46px; } .side-card:nth-child(n+7) { display: none; } }
+.top { z-index: 2; }

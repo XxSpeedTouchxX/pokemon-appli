@@ -62,6 +62,7 @@
 
 <main id="contenu">
 <!-- ===================== HÉROS (façon fiche App Store : promesse, stores, chiffres, cartes en 3D) ===================== -->
+<div class="sides" data-sides aria-hidden="true"></div>
 <section class="top" id="accueil" aria-labelledby="t-top">
   <div class="wrap top__in">
     <div class="top__txt">
@@ -358,6 +359,8 @@ document.querySelectorAll('[data-shots]').forEach((b) => b.addEventListener('cli
 <script src="assets/js/inscription.js"></script>
 <script src="assets/js/grades.js"></script>
 <script src="assets/js/videos.js"></script>
+<script src="assets/js/vendor/lenis.min.js"></script>
+<script src="assets/js/sides.js"></script>
 <script>
 /* L'app web dans le téléphone : chargée seulement au clic (elle est lourde), même adresse que dropicards.fr */
 document.querySelectorAll('[data-essai]').forEach((b) => b.addEventListener('click', () => {
