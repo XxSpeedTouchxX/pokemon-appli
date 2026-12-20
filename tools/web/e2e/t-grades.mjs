@@ -50,11 +50,11 @@ ok('collection gardée telle quelle', (await page.evaluate(k => JSON.parse(local
 await go('debug&start=home');
 await page.evaluate(() => window.__pkm.push('grade', { gradeIx: 4 })); await page.waitForTimeout(700);
 const gs = await text('main');
-ok('fiche du grade : conditions et avantages du porteur (classeur illimité, Radar)', /50[   ]000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(gs) && /100 scans disponibles par jour/.test(gs) && /« Booster PK » toutes les 6 h/.test(gs) && /Accès illimité à ton classeur/.test(gs) && /Radar de boutiques disponible/.test(gs));
+ok('fiche du grade : conditions et avantages du porteur (classeur illimité, Radar)', /50[   ]000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(gs) && /200 scans disponibles par jour/.test(gs) && /« Booster PK » toutes les 6 h/.test(gs) && /Accès illimité à ton classeur/.test(gs) && /Radar de boutiques disponible/.test(gs));
 await page.screenshot({ path: shot('grades-fiche-maitre.png'), fullPage: true });
-await seed({ scanDay: DAY, scanN: 5 });
+await seed({ scanDay: DAY, scanN: 10 });
 await go('start=scan');
-ok('Recrue : 5 scans par jour, épuisés', /Tes 5 scans du jour sont utilisés\. Reviens demain, ou passe Chasseur pour 10 par jour/.test(await text('body')));
+ok('Recrue : 10 scans par jour, épuisés', /Tes 10 scans du jour sont utilisés\. Reviens demain, ou passe Chasseur pour 20 par jour/.test(await text('body')));
 
 // 2. Collectionneur : 7 500 PK gagnés et 30 compagnons (4 offerts + 26 débloqués ; conditions du 2026-11-07)
 await seed({ pkEarned: 7500, pk: 2500, pkOwn: PAID.slice(0, 26), scanN: 0 });

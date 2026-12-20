@@ -1230,6 +1230,11 @@ const IOS_EARLY = '<script>try { var ua = navigator.userAgent || \'\'; if (/iPho
 // (ou #error_description=… pour un lien déjà servi). Avant, l'app s'ouvrait sur « Créer un compte » après l'animation du
 // booster ; ces liens vont maintenant sur la page « Adresse validée » (adresse-validee.html), qui rend la main à l'app
 // web avec « pkmgo=1 ». Liens de connexion et de mot de passe (type=magiclink, recovery) : inchangés.
+// Site vitrine (2026-12-20, porteur : « vitrine à l'accueil, app derrière ») : un nouveau visiteur qui ouvre dropicards.fr
+// dans un navigateur arrive sur /decouvrir/. Restent sur l'app : les apps iPhone et Android (« DropicardsApp/ » dans
+// l'agent, Capacitor), l'app ajoutée à l'écran d'accueil, une page dans un cadre, une adresse avec ?, # ou un chemin,
+// ?app=1 (bouton « Version web » de la vitrine, retenu pour l'onglet) et tout appareil qui a déjà une collection ou un compte.
+const VITRINE_EARLY = '<script>try { var vs = location.search || \'\', vua = navigator.userAgent || \'\'; if (/[?&]app=1(&|$)/.test(vs)) sessionStorage.setItem(\'dpc-app\', \'1\'); else if (location.pathname === \'/\' && !vs && !location.hash && !/DropicardsApp\\//.test(vua) && !window.Capacitor && !(window.matchMedia && matchMedia(\'(display-mode: standalone)\').matches) && !navigator.standalone && window.top === window.self && !sessionStorage.getItem(\'dpc-app\') && !localStorage.getItem(\'pkm-collection-v1\') && !localStorage.getItem(\'pkm-cloud-session\')) location.replace(\'/decouvrir/\'); } catch (e) {}</script>';
 const LINK_EARLY = '<script>try { var lh = location.hash || \'\'; if (!/[#&]pkmgo=1(&|$)/.test(lh) && (/[#&]access_token=/.test(lh) ? /[#&]type=(signup|email|invite|email_change)(&|$)/.test(lh) : /[#&](error_description|error_code)=/.test(lh))) location.replace(\'adresse-validee.html\' + lh); } catch (e) {}</script>';
 const THEME_SWITCH = '<script>try { if (/[?&]theme=classic(&|$)/.test(location.search)) { document.documentElement.classList.add(\'pkm-classic\'); var m = document.querySelector(\'meta[name="theme-color"]\'); if (m) m.content = \'#0B1120\'; } } catch (e) {}</script>';
 // Apparence (Réglages › Apparence) : posée avant le premier affichage pour éviter un éclair d'une autre couleur au
@@ -1263,6 +1268,7 @@ const index = `<!doctype html>
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 ${LINK_EARLY}
+${VITRINE_EARLY}
 ${THEME_SWITCH}
 ${IOS_EARLY}
 ${NIGHT_EARLY}

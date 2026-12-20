@@ -10,7 +10,7 @@ const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.messag
 await page.addInitScript(() => { try { localStorage.setItem('pkm-grade-force', '0'); } catch (e) { /* stockage */ } });
 await page.goto(E2E + '/?debug&start=scan', { waitUntil: 'load' }); await page.waitForTimeout(2500);
 const pill = page.locator('.pkm-scan-left');
-ok('bulle du haut : « ' + N(await pill.innerText().catch(() => '')) + ' » avec le logo du scan', /^5 scans disponibles$/.test(N(await pill.innerText().catch(() => ''))) && (await pill.locator('svg').count()) === 1);
+ok('bulle du haut : « ' + N(await pill.innerText().catch(() => '')) + ' » avec le logo du scan', /^10 scans disponibles$/.test(N(await pill.innerText().catch(() => ''))) && (await pill.locator('svg').count()) === 1);
 ok('plus de bouton « Carte » ni d’onglet Scellé', (await page.locator('button:text-is("Carte")').count()) === 0 && (await page.locator('button:has-text("Scellé")').count()) === 0);
 const hint = await page.locator('.pkm-scan-hint').boundingBox(), frame = await page.locator('#pkm-scan-frame').boundingBox(), pb = await pill.boundingBox();
 ok('consigne « bien à plat » sous le cadre, la bulle du haut dégagée', !!(hint && frame && pb) && hint.y >= frame.y + frame.height - 1 && pb.y + pb.height <= frame.y);
