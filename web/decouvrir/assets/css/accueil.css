@@ -428,3 +428,42 @@
 .dropi--dl{width:clamp(130px,13vw,190px);margin:0 auto 6px;position:relative;z-index:2}
 @keyframes dropiF{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
 @media (prefers-reduced-motion:reduce){.dropi{animation:none}.gr img{transition:none}}
+/* Fiche d'un grade (clic sur un emblème) */
+.gr__btn{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;cursor:pointer;border-radius:16px;padding:6px 4px}
+.gr__btn:focus-visible{outline:2px solid #FFD60A;outline-offset:4px}
+.gr__btn:hover img{transform:translateY(-6px) scale(1.04)}
+.grades__hint{text-align:center;margin:22px 0 0;font-size:14px;color:rgba(255,255,255,.55)}
+.grd{border:0;padding:0;margin:auto;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border-radius:24px;background:#141517;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,214,10,.25);overflow:auto;overscroll-behavior:contain}
+.grd::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
+.grd[open]{animation:grdIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes grdIn{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+.grd__in{position:relative;padding:28px clamp(18px,4vw,34px) 24px}
+.grd__x{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.grd__x:hover{background:rgba(255,255,255,.16)}
+.grd__top{text-align:center;background:radial-gradient(55% 60% at 50% 40%,rgba(255,214,10,.18),transparent 70%);margin:-10px -10px 8px;padding-top:6px}
+.grd__img{display:block;margin:0 auto;width:min(240px,58vw);height:auto;filter:drop-shadow(0 18px 34px rgba(0,0,0,.6))}
+.is-swap .grd__img{animation:grdPop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes grdPop{from{opacity:0;transform:scale(.8) rotate(-6deg)}to{opacity:1;transform:none}}
+.grd__n{margin:4px 0 2px;color:#FFD60A;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.grd h2{margin:0 0 6px;font-size:clamp(24px,4vw,32px)}
+.grd__blk{margin-top:18px;padding:16px 18px;border-radius:16px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.grd__blk h3{margin:0 0 10px;font-size:15px;color:#FFD60A}
+.grd__blk ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.grd__blk li{position:relative;padding-left:22px;font-size:15px;line-height:1.4;color:#e6e8eb}
+.grd__blk li::before{content:"";position:absolute;left:4px;top:.5em;width:8px;height:8px;border-radius:50%;background:#FFD60A}
+.grd__cond li::before{background:#34d27b}
+.grd__blk li em{font-style:normal;margin-left:8px;padding:2px 8px;border-radius:99px;background:rgba(52,210,123,.16);color:#5be08f;font-size:11.5px;font-weight:700;vertical-align:1px}
+.grd__nav{display:flex;gap:10px;justify-content:space-between;margin-top:18px}
+.grd__nav .btn{flex:1;justify-content:center;min-height:46px;font-size:14px}
+.grd__nav .btn:disabled{opacity:.35;pointer-events:none}
+html.grd-open{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.grd[open],.is-swap .grd__img{animation:none}}
+/* Vidéos Kling (éventail holo, booster qui s'ouvre, fond du bas de page) */
+.top__vis--vid .fan .tcg { display: none; }
+.fan__vid { position: absolute; left: 50%; top: 50%; width: min(118%, 680px); height: auto; aspect-ratio: 1; transform: translate(-50%, -52%); pointer-events: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent); mask-image: radial-gradient(closest-side, #000 80%, transparent); }
+.top:has(.top__vis--vid) { background: var(--bg); }
+.feat__vis .booster--open { position: absolute; right: -4%; bottom: -2%; width: clamp(180px, 19vw, 280px); aspect-ratio: 1; z-index: 2; cursor: pointer; mix-blend-mode: lighten; }
+.booster--open video { display: block; width: 100%; height: 100%; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }
+@media (max-width: 760px) { .feat__vis .booster--open { width: 150px; right: -6%; } }
+.dl__bg video { width: 100%; height: 100%; object-fit: cover; display: block; }
