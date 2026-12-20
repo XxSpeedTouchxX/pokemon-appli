@@ -24,13 +24,11 @@
   /* 2. Cartes holo sur les côtés. */
   const layer = document.querySelector('[data-sides]');
   if (!layer) return;
-  const names = ['dracaufeu', 'mewtwo', 'tortank', 'florizarre', 'electhor', 'alakazam', 'feunard', 'mackogneur'];
-  /* côté, place horizontale (vw depuis le bord), départ vertical (0-1), vitesse de glisse, taille, sens */
+  const names = ['dracaufeu', 'mewtwo', 'tortank', 'florizarre'];
+  /* 4 cartes, 2 par côté, à mi-distance l'une de l'autre et à la même vitesse : jamais l'une sur l'autre. */
   const spec = [
-    ['l', 1.5, 0.05, 0.55, 1.00, 1], ['r', 2.5, 0.22, 0.70, 0.92, -1],
-    ['l', 4.5, 0.48, 0.40, 0.78, -1], ['r', 0.5, 0.62, 0.50, 1.05, 1],
-    ['l', 0.0, 0.86, 0.65, 0.88, 1], ['r', 4.0, 0.98, 0.45, 0.80, -1],
-    ['l', 3.0, 1.25, 0.58, 0.95, -1], ['r', 1.5, 1.40, 0.62, 0.86, 1],
+    ['l', 0, 0.00, 0.50, 1, 1], ['l', 0, 0.50, 0.50, 1, -1],
+    ['r', 0, 0.25, 0.50, 1, -1], ['r', 0, 0.75, 0.50, 1, 1],
   ];
   const cards = spec.map(([side, x, y0, sp, sz, dir], i) => {
     const el = document.createElement('div');
@@ -56,15 +54,15 @@
     const fade = vis();
     layer.style.opacity = fade.toFixed(3);
     if (fade > 0) {
-      const span = vh + 520;
+      const span = vh + 320;
       for (const c of cards) {
-        const ty = ((((c.y0 * span) - y * c.sp) % span) + span) % span - 260;
-        const ry = Math.sin((y * 0.0045 * c.sp) + c.phase) * 72 * c.dir;   /* pivote en descendant, face toujours visible */
+        const ty = ((((c.y0 * span) - y * c.sp) % span) + span) % span - 160;
+        const ry = Math.sin((y * 0.0045 * c.sp) + c.phase) * 50 * c.dir;   /* pivote en descendant, face toujours visible */
         const rz = Math.sin((y * 0.0012 + c.phase) ) * 10 * c.dir;
         c.el.style.transform = 'translate3d(0,' + ty.toFixed(1) + 'px,0)';
         c.inn.style.transform = 'rotateX(' + (-tilt * 0.6).toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) rotateZ(' + rz.toFixed(2) + 'deg)';
-        c.inn.style.setProperty('--h', (50 + ry / 72 * 50).toFixed(1) + '%');
-        c.inn.style.setProperty('--g', (0.3 + 0.7 * Math.abs(ry) / 72).toFixed(2));
+        c.inn.style.setProperty('--h', (50 + ry / 50 * 50).toFixed(1) + '%');
+        c.inn.style.setProperty('--g', (0.3 + 0.7 * Math.abs(ry) / 50).toFixed(2));
       }
     }
     requestAnimationFrame(frame);
