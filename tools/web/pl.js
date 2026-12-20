@@ -175,7 +175,10 @@
   // « first » : message déjà prévu (bienvenue d'un filleul), mis devant pour ne pas être effacé.
   // Accueil (création du compte) ou didacticiel en cours : l'animation attend qu'ils soient finis.
   let plLater = null, plLaterT = null;
-  const plBusyUi = s => s.onb > 0 || s.tutoStep >= -1;
+  // Aussi pendant le remerciement du starter (calque .pkm-ty, entre la création du compte et la visite) et tant que le
+  // didacticiel de départ n'est pas fini ou refusé (tuto « ask ») : avant, les 50 PL de bienvenue d'un filleul
+  // s'affichaient juste après le choix du compagnon (2026-12-20, porteur : « une fois tout le tutoriel terminé »).
+  const plBusyUi = s => s.onb > 0 || s.tutoStep >= -1 || s.tuto === 'ask' || (typeof document !== 'undefined' && !!document.querySelector('.pkm-ty'));
   plProto.plCelebrate = function (list, first) {
     if (plBusyUi(this.st())) {
       plLater = plLater ? { list: plLater.list.concat(list), first: plLater.first || first } : { list: list.slice(), first: first };
