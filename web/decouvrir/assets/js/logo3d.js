@@ -59,15 +59,20 @@ async function start(host) {
 
   const size = () => { const r = host.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix(); };
   size(); addEventListener('resize', size);
-  // animation unique : rotation lente et régulière sur lui-même (pas de souris, pas de glisser)
-  let visible = true, yaw = -.4, last = performance.now();
+  // rotation pilotée par le défilement (2026-12-20, porteur) : le logo tourne seulement quand on fait défiler la page
+  // (molette, doigt), jamais tout seul ; il s'arrête dès que le défilement s'arrête.
+  let visible = true, yaw = -.4, last = performance.now(), drawn = NaN;
+  const target = () => -.4 + (reduce ? 0 : scrollY * .0045);   // ~ un tour pour 1 400 px de défilement
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(host);
   host.classList.add('is-on');
+  yaw = target();
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (!visible) return;
-    if (!reduce) yaw += dt * .55;   // un tour en ~11 s
+    yaw += (target() - yaw) * Math.min(1, dt * 9);
+    if (Math.abs(yaw - drawn) < 1e-4) return;
+    drawn = yaw;
     logo.rotation.y = yaw;
     renderer.render(scene, camera);
   }

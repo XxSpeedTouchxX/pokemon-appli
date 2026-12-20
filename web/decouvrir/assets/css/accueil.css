@@ -258,3 +258,70 @@
   .essai__in { grid-template-columns: 1fr; }
   .essai__vis { display: none; }   /* sur téléphone : le bouton ouvre l'app en plein écran */
 }
+
+/* ===== Retouches du 20 décembre (porteur) ===== */
+/* point vert « en direct » : onde qui s'élargit, comme un logo en direct */
+.top__dot { position: relative; box-shadow: none; }
+.top__dot::before, .top__dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #34d27b; animation: onde 2s cubic-bezier(.2, .6, .3, 1) infinite; }
+.top__dot::after { animation-delay: 1s; }
+@keyframes onde { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(4.2); opacity: 0; } }
+/* badge « Version Proto » */
+.proto { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 3px 8px 2px; border-radius: 999px; font: 700 10px/1.2 var(--fd); letter-spacing: .06em; text-transform: uppercase; color: #111; background: linear-gradient(90deg, #FF9AD5, #9CC8FF, #9BFFD0, #FFF19A); white-space: nowrap; }
+/* fiche « Le vrai prix » (Pikachu-ex et son historique) dans le téléphone */
+.pfiche { aspect-ratio: 645 / 1398; border-radius: 12.5% / 5.8%; overflow: hidden; background: #0d0e10; color: #fff; display: flex; flex-direction: column; padding: 13% 6% 6%; gap: 3.2%; font-family: var(--fd); }
+.pfiche__top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(255,255,255,.7); }
+.pfiche__top b { font-weight: 700; color: #fff; }
+.pfiche__card { width: 56%; margin: 0 auto; aspect-ratio: 600 / 825; border-radius: 4.6% / 3.4%; overflow: hidden; box-shadow: 0 14px 30px -8px rgba(255, 214, 10, .35); background: #222; }
+.pfiche__card img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.pfiche__name { margin: 0; text-align: center; font-weight: 800; font-size: 14px; line-height: 1.1; }
+.pfiche__name small { display: block; font-weight: 500; font-size: 10px; color: rgba(255,255,255,.6); margin-top: 2px; }
+.pfiche__price { display: flex; align-items: flex-end; justify-content: space-between; padding: 8px 10px; border-radius: 10px; background: #18191c; }
+.pfiche__price span { display: block; font-size: 9px; color: rgba(255,255,255,.6); }
+.pfiche__price b { font-size: 18px; color: var(--jaune); font-variant-numeric: tabular-nums; }
+.pfiche__price em { font-style: normal; font-weight: 700; font-size: 10px; padding: 3px 6px; border-radius: 6px; }
+.pfiche__price em.up { color: #34d27b; background: rgba(52,210,123,.12); }
+.pfiche__price em.down { color: #ff6b5b; background: rgba(255,107,91,.12); }
+.pfiche__chart { padding: 8px 10px 6px; border-radius: 10px; background: #18191c; }
+.pfiche__chart p { margin: 0 0 4px; font-size: 10px; font-weight: 700; }
+.pfiche__chart svg { display: block; width: 100%; height: 62px; }
+.pfiche__ax { display: flex; justify-content: space-between; font-size: 8px; color: rgba(255,255,255,.5); margin-top: 2px; }
+.pfiche__maj { margin: 0; text-align: center; font-size: 9px; color: rgba(255,255,255,.6); }
+/* étape 03 : quatre vraies cartes qui montent */
+.step__img--cartes { overflow: hidden; }
+.step__img--cartes .tcg { position: absolute; width: 17%; bottom: auto; transform: none; animation: none; filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); }
+.step__img--cartes .tcg img { width: 100%; height: 100%; object-fit: cover; border-radius: 4.6% / 3.4%; }
+.s3c--1 { left: 13%; top: 40%; transform: rotate(-6deg) !important; }
+.s3c--2 { left: 32%; top: 30%; transform: rotate(-2deg) !important; }
+.s3c--3 { left: 51%; top: 20%; transform: rotate(2deg) !important; }
+.s3c--4 { left: 70%; top: 10%; transform: rotate(6deg) !important; }
+.step:hover .step__img--cartes .tcg img { transform: none; }
+/* offre gratuite : le PK shop mis en avant */
+.tarif__shop { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 14px; background: rgba(255, 214, 10, .1); box-shadow: inset 0 0 0 1.5px var(--jaune); }
+.tarif__shop img { flex: 0 0 40px; }
+.tarif__shop b { display: block; font: 800 16px/1.2 var(--fd); color: var(--jaune); }
+.tarif__shop span { display: block; font-size: 14px; line-height: 1.35; margin-top: 2px; }
+/* DropiPass : ses couleurs (carte holo arc-en-ciel, or) */
+.tarif--pass { background: linear-gradient(#141416, #141416) padding-box, linear-gradient(135deg, #FF9AD5, #9CC8FF 28%, #9BFFD0 52%, #FFF19A 76%, #FFB592) border-box; border: 2px solid transparent; color: #fff; box-shadow: 0 30px 80px -30px rgba(156, 200, 255, .45); }
+.tarif--pass .lab, .tarif--pass .p, .tarif--pass .tarif__p span { color: rgba(255,255,255,.72); }
+.tarif--pass .ticks li { color: #fff; }
+.tarif--pass .ticks svg { background: linear-gradient(135deg, #FF9AD5, #9CC8FF, #9BFFD0, #FFF19A); color: #111; }
+.tarif--pass .tarif__p b { background: linear-gradient(90deg, #FFF3A6, #FFD60A, #F2A900); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tarif--pass .tarif__best { background: linear-gradient(90deg, #FF9AD5, #9CC8FF, #9BFFD0, #FFF19A); color: #111; }
+.tarif__brand { display: flex; align-items: center; gap: 12px; }
+.tarif__brand img { width: 56px; height: 56px; filter: drop-shadow(0 6px 16px rgba(156, 200, 255, .5)); }
+.tarif__brand .lab { font-size: 15px; color: #fff !important; }
+.tarif__brand .lab b { color: var(--jaune); }
+.ticks--pass { grid-template-columns: 1fr; gap: 9px; }
+.ticks--pass li { font-size: 15px; }
+.tarif--pass .tarif__alt span { color: rgba(255,255,255,.8); }
+.tarif--pass .btn--noir::before { background: var(--jaune); }
+.tarif--pass .btn--noir { color: #111; }
+@media (prefers-reduced-motion: reduce) { .top__dot::before, .top__dot::after { animation: none; opacity: 0; } }
+.tarif--pass .tarif__alt span { background: rgba(255,255,255,.08); }
+
+/* Logos de l'app en 3D (Higgsfield, 20 décembre) */
+.ico3d { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+.feat__ico--3d { background: none; width: 52px; height: 52px; }
+.mini .svc-i__ico--3d { width: 64px; height: 64px; box-shadow: none; background: none; border-radius: 0; }
+.av__ico--3d { background: none; width: 72px; height: 72px; }
+@media (max-width: 640px) { .av__ico--3d { width: 58px; height: 58px; } .mini .svc-i__ico--3d { width: 56px; height: 56px; } }
