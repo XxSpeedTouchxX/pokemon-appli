@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T20:47:11Z",
+ "updated": "2026-12-20T11:06:07Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,20 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon Pocket : Évènement insigne Légende des Océans d'Argent",
+   "url": "https://www.pokebip.com/news/7697/pokemon-pocket-evenement-insigne-legende-des-oceans-dargent",
+   "date": "2026-12-20T06:08:44Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon GO : À la pêche !",
+   "url": "https://www.pokebip.com/news/7696/pokemon-go-a-la-peche",
+   "date": "2026-12-19T19:50:01Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Pokémon Pokopia : Distributions de meubles, objets et matériaux !",
    "url": "https://www.pokebip.com/news/7695/pokemon-pokopia-distributions-de-meubles-objets-et-materiaux",
@@ -131,20 +145,6 @@
    "tcg": false
   },
   {
-   "title": "Pokémon Pocket : Semaine communauté !",
-   "url": "https://www.pokebip.com/news/7680/pokemon-pocket-semaine-communaute",
-   "date": "2026-12-06T06:21:54Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon GO : Fêtes d'hiver 2026 !",
-   "url": "https://www.pokebip.com/news/7679/pokemon-go-fetes-dhiver-2026",
-   "date": "2026-12-04T08:15:01Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
    "title": "Pokémon JCC : L’extension Poings Fluides se dévoile",
    "url": "https://www.margxt.fr/pokemon-jcc-lextension-poings-fluides-se-devoile/",
    "date": "2026-11-28T10:27:32Z",
@@ -192,13 +192,6 @@
    "date": "2026-11-07T22:38:41Z",
    "source": "Margxt",
    "tcg": true
-  },
-  {
-   "title": "[EDIT : Listes envoyées] Secret Santa 12 (Noël 2026) : Offrez un dessin !",
-   "url": "https://www.pokebip.com/news/7627/edit-listes-envoyees-secret-santa-12-noel-2026-offrez-un-dessin",
-   "date": "2026-11-04T20:10:02Z",
-   "source": "Pokébip",
-   "tcg": false
   }
  ]
 }

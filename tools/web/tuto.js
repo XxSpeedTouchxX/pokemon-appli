@@ -40,7 +40,9 @@
     // Textes du porteur (2026-11-22), orthographe revue ; une ligne par rubrique.
     { tab: 'coin', sel: '.pkm-coin-tabs-4', pad: 6, list: true, text: 'Voici le coin des dresseurs et ses 4 rubriques :\n• Ma ligue : un classement général pour te confronter à tous les utilisateurs de Dropicards et tenter de gagner des lots.\n• Ma vitrine : échange ou vends tes cartes avec d’autres dresseurs.\n• Parrainer un ami : gagne des PL (points de loyauté) en parrainant tes amis et grimpe dans le classement général.\n• Calendrier JCC : ne rate pas les prochaines sorties Pokémon.' },
     // Jeux à PK (2026-11-22, porteur) : le cadre prend le titre « Jeux » (« also »), les onglets et tout le booster.
-    { tab: 'market', sel: 'section[aria-label="Booster PK"]', also: 'h1.pkm-hb-title', kids: 2, under: true, small: true, whole: true, text: 'Ici, tu retrouveras les jeux à PK : ils te permettent de gagner des PK chaque jour. Par exemple ici, le Booster PK à ouvrir, mais d’autres jeux t’attendent plus bas dans la page !' },
+    // Safari éclair en tête de la page des jeux (2026-12-20, porteur : Safari, puis Cartes éclair, puis Booster PK) :
+    // c'est lui que le cadre prend ; son aperçu animé (3ᵉ enfant) rétrécit sur un petit écran.
+    { tab: 'market', sel: 'section[aria-label="Safari éclair"]', also: 'h1.pkm-hb-title', kids: 3, under: true, small: true, whole: true, text: 'Ici, tu retrouveras les jeux à PK : ils te permettent de gagner des PK chaque jour. Par exemple ici, le Safari éclair, ouvert à tous, mais d’autres jeux t’attendent plus bas dans la page !' },
     // Pokédex (2026-11-23, porteur) : bulle en bas, onglets « Jeux à PK » / « Pokédex » visibles en haut (« tabs »).
     { tab: 'market', dex: true, sel: '.pkm-dex-device', under: true, small: true, tabs: true, text: 'Voici ton Pokédex : tu pourras y voir ton compagnon.' },
     // PA (2026-11-23, porteur : « les PA ne sont pas bien encadrés ») : l'appareil entier sous les onglets (« place »), cadre

@@ -1,7 +1,7 @@
 {"v":1,"note":"Contrôle des données publiées (tools/check_data.py) : une source par ligne.",
 
-"cards":{"checked":"2026-12-18T11:07:22Z","ok":true,"upstream":"2026-12-18","count":21545,"previous":21545,"delta":0,"warnings":[],"errors":[],"details":{"cardsCm":21156,"cardsPriced":21395,"cardsEn":1211,"imgNone":55,"cardsDoubt":1955,"sets":209}},
+"cards":{"checked":"2026-12-20T11:03:24Z","ok":true,"upstream":"2026-12-20","count":21545,"previous":21545,"delta":0,"warnings":[],"errors":[],"details":{"cardsCm":21156,"cardsPriced":21396,"cardsEn":1211,"imgNone":55,"cardsDoubt":1884,"sets":209}},
 
-"sealed":{"checked":"2026-12-18T10:31:29Z","ok":true,"upstream":"2026-12-18T02:42:29+0100","count":96,"previous":96,"delta":0,"warnings":[],"errors":[],"details":{"priced":85,"pricedBefore":85,"days":31}},
+"sealed":{"checked":"2026-12-20T10:07:00Z","ok":true,"upstream":"2026-12-20T02:41:23+0100","count":96,"previous":96,"delta":0,"warnings":[],"errors":[],"details":{"priced":85,"pricedBefore":85,"days":31}},
 
 "stores":{"checked":"2026-12-14T20:21:07Z","ok":true,"upstream":"2026-12-14","count":4257,"previous":4269,"delta":-12,"warnings":[],"errors":[],"details":{"regions":{"11":610,"24":175,"27":217,"28":249,"32":350,"44":370,"52":265,"53":278,"75":444,"76":413,"84":524,"93":325,"94":37}}}}
