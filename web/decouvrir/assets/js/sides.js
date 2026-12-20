@@ -42,19 +42,18 @@
     return { el, inn: el.firstChild, y0, sp, dir, phase: i * 47 };
   });
 
-  const start = document.querySelector('.top');
-  const end = document.querySelector('#telecharger');
+  const zone = document.querySelector('#avantages');   /* seulement dans « Quatre outils, une seule app » */
   let vh = innerHeight, vel = 0, last = scrollY, tilt = 0;
   addEventListener('resize', () => { vh = innerHeight; }, { passive: true });
 
+  const vis = () => { if (!zone) return 0; const r = zone.getBoundingClientRect();
+    return Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (vh * 0.35), (r.bottom - vh * 0.15) / (vh * 0.35))); };
   const frame = () => {
     const y = lenis ? lenis.scroll : scrollY;
     vel = vel * 0.86 + (y - last) * 0.14; last = y;
     tilt += (Math.max(-28, Math.min(28, vel * 1.6)) - tilt) * 0.12;
     /* Les cartes n'apparaissent qu'entre le haut de page et le bas de page. */
-    const a = start ? start.offsetTop + start.offsetHeight - vh * 0.5 : 0;
-    const b = end ? end.offsetTop - vh * 0.6 : Infinity;
-    const fade = Math.max(0, Math.min(1, (y - a) / (vh * 0.4), (b - y) / (vh * 0.4)));
+    const fade = vis();
     layer.style.opacity = fade.toFixed(3);
     if (fade > 0) {
       const span = vh + 520;
@@ -72,8 +71,7 @@
   };
   if (reduce) {
     layer.classList.add('is-still');
-    const place = () => { const y = scrollY, a = start ? start.offsetTop + start.offsetHeight - vh * 0.5 : 0, b = end ? end.offsetTop - vh * 0.6 : Infinity;
-      layer.style.opacity = (y > a && y < b) ? 1 : 0; };
+    const place = () => { layer.style.opacity = vis() > 0.5 ? 1 : 0; };
     cards.forEach((c, i) => { c.el.style.transform = 'translate3d(0,' + (c.y0 % 1) * (vh - 200) + 'px,0)'; c.inn.style.transform = 'rotateZ(' + (i % 2 ? 8 : -8) + 'deg)'; });
     addEventListener('scroll', place, { passive: true }); place();
   } else requestAnimationFrame(frame);
