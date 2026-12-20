@@ -1,0 +1,116 @@
+/* Dropicards — direction B « Charte » (validation 1, 20 déc.)
+   Bricolage Grotesque en capitales grasses pour les titres, jaune Dropicards #FFD60A sur les actions et les mots clés,
+   en-tête jaune plein, boutons arrondis. Le film et les fonds restent sombres. */
+@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 200 800; font-stretch: 75% 100%; font-display: swap;
+  src: url(../fonts/bricolage-grotesque-latin-ext-standard-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Bricolage Grotesque'; font-style: normal; font-weight: 200 800; font-stretch: 75% 100%; font-display: swap;
+  src: url(../fonts/bricolage-grotesque-latin-standard-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root { --jaune: #FFD60A; --noir: #111111; --act: #FFD60A; --fd: 'Bricolage Grotesque', 'Archivo', Arial, sans-serif; }
+::selection { background: var(--jaune); color: var(--noir); }
+:focus-visible { outline-color: var(--jaune); }
+
+/* Titres : capitales grasses */
+.d1, .d2, .d3 { font-family: var(--fd); font-stretch: 88%; font-weight: 800; text-transform: uppercase; letter-spacing: -.02em; }
+.d1 { line-height: .92; }
+.d2 { line-height: .95; font-size: clamp(34px, 4.1vw, 60px); }
+.d3 { line-height: 1.02; }
+.d4 { font-family: var(--fd); font-stretch: 92%; font-weight: 700; letter-spacing: -.01em; }
+.hl { color: var(--jaune); }
+.hero .d1 { font-size: clamp(42px, 5.6vw, 84px); }
+.cap .d2 { font-size: clamp(32px, 3.9vw, 56px); }
+
+/* Boutons arrondis, jaune plein */
+.btn { color: var(--noir); font-weight: 600; }
+.btn::before { border-radius: 999px; background: var(--jaune); }
+.btn:hover::before { background: #ffe34d; }
+.btn--ghost { color: var(--tx); }
+.btn--ghost::before { background: rgba(255, 255, 255, .08); }
+.btn--noir { color: #fff; }
+.btn--noir::before { background: var(--noir); }
+.btn--noir:hover::before { background: #2a2a2a; }
+
+/* Étiquette jaune (« Nouveau sur iPhone ») */
+.pill { display: inline-flex; align-items: center; height: 28px; padding: 0 13px; border-radius: 999px; background: var(--jaune); color: var(--noir);
+  font-family: var(--fd); font-weight: 800; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.hero__bl .pill { margin-bottom: 22px; }
+
+/* En-tête jaune plein (le logo noir de l'app à gauche) */
+.hdr { background: var(--jaune); color: var(--noir); }
+.hdr.is-solid { background: var(--jaune); }
+.hdr::after { background: rgba(17, 17, 17, .14); }
+.brand img { height: 26px; width: auto; }
+.chap button { color: rgba(17, 17, 17, .55); font-family: var(--fd); font-weight: 800; font-stretch: 90%; letter-spacing: .1em; }
+.chap button[aria-current], .chap button:hover { color: var(--noir); }
+.chap button::after { background: var(--noir); height: 2px; }
+.hdr .lnk { color: var(--noir); font-weight: 600; }
+.hdr .lnk::after { background: rgba(17, 17, 17, .3); }
+.hdr .btn { color: #fff; }
+.hdr .btn::before { background: var(--noir); }
+.hdr .btn:hover::before { background: #2a2a2a; }
+.hdr .btn--ghost { color: var(--noir); }
+.hdr .btn--ghost::before { background: rgba(17, 17, 17, .08); }
+.prog { top: var(--hdr); height: 2px; background: var(--noir); }
+
+/* Chapitres du film : icône dans un cadre jaune, chiffre en jaune */
+.cap__k::before { background: var(--jaune); }
+.cap__ico { color: var(--jaune); }
+.cap__data .n { font-family: var(--fd); font-weight: 800; font-stretch: 90%; color: var(--jaune); letter-spacing: -.02em; }
+.svc-i__ico { color: var(--jaune); }
+
+/* L'app en images : bandeau des vraies captures App Store */
+.shots { overflow: hidden; }
+.shots__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 40px; align-items: end; margin-bottom: 48px; }
+.shots__rail { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--pad) 18px; scrollbar-width: thin;
+  scrollbar-color: rgba(255, 214, 10, .5) transparent; -webkit-overflow-scrolling: touch; }
+.shots__rail figure { flex: 0 0 auto; width: clamp(210px, 21vw, 290px); margin: 0; scroll-snap-align: start; }
+.shots__rail img { width: 100%; height: auto; aspect-ratio: 1206 / 2622; border-radius: 18px; background: var(--jaune); }
+.shots__rail figcaption { margin-top: 12px; }
+.shots__nav { display: flex; gap: 10px; }
+.shots__nav .btn { width: 46px; padding: 0; justify-content: center; }
+
+/* DropiPass */
+.pass { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+.pass__card { position: relative; padding: clamp(26px, 3vw, 40px); border-radius: 22px; background: var(--jaune); color: var(--noir); }
+.pass__card .lab { color: rgba(17, 17, 17, .65); }
+.pass__card .d3 { margin: 10px 0 22px; }
+.pass__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 26px; }
+.pass__list li { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+.pass__list svg { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; }
+.pass__dur { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; padding-top: 20px; border-top: 1px solid rgba(17, 17, 17, .18); }
+.pass__dur span { padding: 7px 13px; border-radius: 999px; background: rgba(17, 17, 17, .09); font-weight: 700; font-size: 14px; }
+.pass__note { font-size: 13px; color: rgba(17, 17, 17, .7); margin: 14px 0 0; max-width: none; }
+
+/* Télécharger · contact (sur le décor) */
+.dl { position: relative; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; text-align: center; overflow: hidden; padding: 140px var(--pad); }
+.dl__bg { position: absolute; inset: -10% 0; z-index: 0; }
+.dl__bg img { width: 100%; height: 100%; object-fit: cover; }
+.dl__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--bg) 0%, rgba(10, 11, 12, .35) 30%, rgba(10, 11, 12, .55) 100%); }
+.dl__in { position: relative; z-index: 1; display: grid; justify-items: center; gap: 22px; max-width: 900px; }
+.dl .p { color: #d6d9dd; max-width: 38em; }
+.stores { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 8px; }
+.store { display: inline-flex; align-items: center; gap: 12px; height: 60px; padding: 0 24px 0 18px; border-radius: 14px; background: var(--noir);
+  color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); transition: background .25s; text-align: left; }
+.store:hover { background: #222; }
+.store svg { width: 26px; height: 26px; }
+.store small { display: block; font-size: 11px; opacity: .75; line-height: 1.1; }
+.store b { display: block; font-family: var(--fd); font-weight: 700; font-size: 19px; line-height: 1.1; }
+.store[aria-disabled="true"] { opacity: .72; cursor: default; }
+.dl__c { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin-top: 18px; }
+.dl__c a { font-weight: 600; color: #fff; border-bottom: 1px solid rgba(255, 214, 10, .6); padding-bottom: 2px; }
+
+@media (max-width: 860px) {
+  .shots__top { grid-template-columns: 1fr; gap: 18px; }
+  .pass { grid-template-columns: 1fr; }
+  .pass__list { grid-template-columns: 1fr; }
+  .brand img { height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .shots__rail { scroll-behavior: auto; } }
+
+/* Corrections après captures v4 : capitales non rognées par le masque des lignes, logos dans leurs vraies couleurs */
+.d1 .ln, .d2 .ln, .d3 .ln { padding-top: .1em; margin-top: -.1em; }
+.d1 { line-height: .98; }
+.pill { position: relative; z-index: 1; margin-bottom: 6px; }
+.brand img, .ft__logo, body.past-film .hdr .brand img { filter: none !important; }
