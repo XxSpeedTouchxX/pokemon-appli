@@ -841,6 +841,12 @@ html.pkm-calm .pkm-zh-anim { display: none; } html.pkm-calm .pkm-zh-static { dis
 .pkm-acc-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--pkm-t2); }
 .pkm-tr-in[aria-invalid="true"] { border-color: #C21807; }
 /* Comptes sur le serveur (2026-11-06, cloud.js) : code reçu par e-mail, connexion, mot de passe oublié. */
+/* Adresse déjà inscrite (056, 2026-12-20) : repérée dès la saisie, connexion ou mot de passe oublié. */
+.pkm-acc-taken { margin: -4px 0 0; padding: 12px; border-radius: 12px; background: #FFF6D6; border: 1px solid #B07800; color: #4A3300; font-size: 13.5px; line-height: 1.45; }
+.pkm-acc-taken p { margin: 0 0 10px; }
+.pkm-acc-taken-b { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.pkm-acc-taken-go { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 2px solid #0B1120; background: #FFD60A; color: #0B1120; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.pkm-acc-taken .pkm-acc-link { color: #4A3300; }
 .pkm-acc-ok { margin: 0; padding: 10px 12px; border-radius: 12px; background: #E3F7EA; border: 1px solid #1F7A3D; color: #145A2C; font-size: 13.5px; font-weight: 600; }
 .pkm-acc-go[aria-busy="true"] { opacity: 0.7; cursor: progress; }
 .pkm-acc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }

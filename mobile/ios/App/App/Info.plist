@@ -4,6 +4,18 @@
 <dict>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
+	<!-- Bouton « Retourner sur l'application » de la page « Adresse validée » (2026-12-20) : dropicards://… rouvre l'app. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>fr.dropicards.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>dropicards</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>fr</string>
 	<key>CFBundleDisplayName</key>

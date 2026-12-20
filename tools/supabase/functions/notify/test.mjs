@@ -3,7 +3,7 @@
 // vrai serveur ni le vrai Brevo.
 //   node tools/supabase/functions/notify/test.mjs        (PGPORT=5499, PGDB=t7, PGHOST=/tmp par défaut)
 import { execFileSync } from 'node:child_process';
-import { makeHandler, buildMail, buildPlayerMail, refOf } from './index.ts';
+import { makeHandler, buildMail, buildPlayerMail, buildSecurityMail, refOf } from './index.ts';
 
 const PORT = process.env.PGPORT || '5499', DB = process.env.PGDB || 't7', HOST = process.env.PGHOST || '/tmp';
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l);
@@ -102,6 +102,25 @@ ok('clé Brevo absente : 503, rien perdu', r.status === 503);
 env.BREVO_API_KEY = 'xkeysib-faux';
 ok('plusieurs achats : un seul e-mail récapitulatif', buildMail([{ item: 'ticket-or', cost_pk: 5000, pseudo: 'A', id: '1' }, { item: 'achat-booster', cost_pk: 7500, pseudo: 'B', id: '2' }]).subject === '[Dropicards] 2 nouveaux achats au PK shop');
 ok('caractères spéciaux échappés dans l’e-mail', /&lt;b&gt;/.test(buildMail([{ item: 'ticket-or', pseudo: '<b>', id: '1' }]).html));
+// E-mail de sécurité (056) : adresse déjà inscrite, inscription tentée.
+const HAS056 = sql("select to_regprocedure('public.signup_attempt_due(text,text)') is not null") === 't';
+if (HAS056) {
+  sql('delete from public.signup_attempt_notices; delete from public.email_checks');
+  const att = (mail, ip) => handle(new Request('http://x/notify/signup-attempt', { method: 'POST', headers: { 'x-forwarded-for': ip || '9.9.9.9' }, body: JSON.stringify({ email: mail }) }));
+  const n0 = B.mails.length;
+  r = await att(email.toUpperCase()); j = await r.json();
+  const ms = B.mails[n0] || {};
+  ok('inscription avec une adresse inscrite : e-mail de sécurité au titulaire', r.status === 200 && j.ok === true && ms.to && ms.to[0].email === email && (ms.tags || []).includes('securite-inscription'));
+  ok('e-mail de sécurité : pseudo, « Me connecter », rien n’a changé', /Bonjour Ondine/.test(ms.textContent || '') && /\/\?connexion=1/.test(ms.htmlContent || '') && /aucun nouveau compte/.test(ms.textContent || ''));
+  r = await att(email); j = await r.json();
+  ok('deuxième essai le même jour : pas de second e-mail, même réponse', j.ok === true && B.mails.length === n0 + 1);
+  r = await att('inconnu-' + process.pid + '@test.fr'); j = await r.json();
+  ok('adresse inconnue : même réponse, aucun e-mail (rien ne fuit)', j.ok === true && B.mails.length === n0 + 1);
+  r = await att('pas-une-adresse'); j = await r.json();
+  ok('adresse mal écrite : rien envoyé', j.ok === true && B.mails.length === n0 + 1);
+  sql('delete from public.signup_attempt_notices; delete from public.email_checks');
+}
+ok('modèle de sécurité : pseudo échappé', /Bonjour &lt;i&gt;/.test(buildSecurityMail({ pseudo: '<i>' }).html));
 r = await handle(new Request('http://x/notify/autre', { method: 'POST' }));
 ok('chemin inconnu : 404', r.status === 404);
 console.log(res.join('\n'));

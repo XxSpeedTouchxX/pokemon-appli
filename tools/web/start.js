@@ -119,6 +119,13 @@
     };
     // Compte déjà créé (accueil revu depuis Mon profil, 2026-10-30, porteur) : les trois pages restent accessibles,
     // préremplies ; « Passer » ramène à l'app à tout moment.
+    if (stLinkResume && cloud && signed) {
+      stLinkResume = false;
+      if (!acc) { this.setState({ obBusy: true }); Cloud.profile().then(pr => { this.setState({ obBusy: false }); fromProfile(pr); }, () => this.setState({ obBusy: false, onb: 2, obMode: 'login' })); }
+    } else if (stWantLogin && cloud && !signed && page === 1) {
+      stWantLogin = false;
+      setTimeout(() => this.setState({ onb: 2, obMode: 'login', obErr: '', obNote: '' }), 0);
+    }
     r.cta = acc ? 'Continuer' : 'Créer mon compte';
     // Lien de parrainage (2026-11-21, pl.js) : « Sacha t'invite » sur le premier écran, tant que le compte n'existe pas.
     const inv = cloud && !signed && typeof this.plInvite === 'function' ? this.plInvite() : null;
@@ -152,7 +159,28 @@
       this._pkyAuto = true;
       setTimeout(() => { const t = this.st(); if (t.onb === 2 && t.obMode === 'login' && !t.obBusy && this._obAcc) this._obAcc.pkyLogin(true); }, 500);
     }
+    // Adresse déjà inscrite repérée dès la saisie (056, 2026-12-20, porteur : « éviter de laisser l'utilisateur faire toute
+    // l'inscription et choisir son compagnon avant de lui dire que son compte existe »). Pendant la frappe (0,7 s sans
+    // toucher) et en quittant le champ ; le serveur limite les questions par connexion. Sans réponse : rien ne change.
+    const takenCheck = raw => {
+      const email = String(raw || '').trim().toLowerCase(), t = this.st();
+      if (!cloud || Cloud.signedIn() || (t.obMode || 'signup') !== 'signup' || !ST_MAIL.test(email) || this._obChk === email) return;
+      this._obChk = email;
+      Cloud.emailTaken(email).then(v => {
+        const t2 = this.st(), inp = document.querySelector('form.pkm-acc input[name=email]');
+        const cur = String(inp ? inp.value : t2.obEmail || '').trim().toLowerCase();
+        if (cur !== email || t2.onb !== 2) return;
+        if (v === true && t2.obTaken !== email) this.setState({ obTaken: email, obErr: '' });
+        else if (v === false && t2.obTaken) this.setState({ obTaken: '' });
+      });
+    };
+    const curMail = String(s.obEmail !== undefined ? s.obEmail : '').trim().toLowerCase();
+    const taken = cloud && !signed && mode === 'signup' && page === 2 && !!s.obTaken && s.obTaken === curMail;
     r.acc = this._obAcc = {
+      taken: taken,
+      takenLogin: () => this.setState({ obMode: 'login', obEmail: this.st().obTaken || s.obEmail, obTaken: '', obErr: '', obNote: '', obPwd: '' }),
+      takenReset: () => this.setState({ obMode: 'reset', obEmail: this.st().obTaken || s.obEmail, obTaken: '', obErr: '', obNote: '', obResetSent: false, obCode: '' }),
+      onEmailOut: e => { clearTimeout(this._obChkT); takenCheck(e && e.target ? e.target.value : this.st().obEmail); },
       email: s.obEmail !== undefined ? s.obEmail : (tr.email || (acc && acc.email) || ''), pwd: s.obPwd || '',
       askNick: cloud && !signed && mode === 'signup', nick: s.obNick !== undefined ? s.obNick : (tr.name || ''), onNick: e => this.setState({ obNick: String(e.target.value || '').slice(0, 24) }),
       // Code de parrainage (facultatif) : prérempli avec celui du lien, à taper sinon (lien ouvert dans une autre app).
@@ -188,7 +216,13 @@
       links: cloud && !busy, toLogin: () => this.setState({ obMode: 'login', obErr: '', obNote: '' }),
       toSignup: () => this.setState({ obMode: 'signup', obErr: '', obNote: '', obResetSent: false }),
       toReset: () => this.setState({ obMode: 'reset', obErr: '', obNote: '', obResetSent: false, obCode: '' }),
-      onEmail: e => this.setState({ obEmail: String(e.target.value || '').trim() }),
+      // Chaque frappe (onChange = « input » sur un champ) : la vérification part après 0,7 s sans toucher.
+      onEmail: e => {
+        const v = String(e.target.value || '').trim(), t = this.st();
+        this.setState(Object.assign({ obEmail: v }, t.obTaken && v.toLowerCase() !== t.obTaken ? { obTaken: '' } : {}));
+        clearTimeout(this._obChkT);
+        this._obChkT = setTimeout(() => takenCheck(v), 700);
+      },
       onPwd: e => this.setState({ obPwd: String(e.target.value || '') }),
       onNews: e => this.setState({ obNews: !!e.target.checked }),
       toggle: () => this.setState({ obShow: !this.st().obShow }),
@@ -241,10 +275,12 @@
         // avant la première connexion, le code à 6 chiffres est demandé d'abord (page 4), puis la suite.
         if (cloud && !signed) {
           this.setState({ obEmail: email, obNews: news, obNick: nick0, obBusy: true, obErr: '', obNote: '' });
+          const taken0 = s.obTaken === email ? true : await Cloud.emailTaken(email);
+          if (taken0 === true) { stTakenStop(this, email, { obMode: 'login' }); return; }
           try {
             if (ref0 && typeof this.plRemember === 'function') this.plRemember(ref0);
             const res = await Cloud.signUp(email, pwd, Object.assign({ pseudo: nick0, news_optin: news }, ref0 ? { parrain: ref0 } : {}));
-            if (res.exists) { this.setState({ obBusy: false, obMode: 'login', obPwd: '', obErr: 'Un compte existe déjà avec cette adresse e-mail : connecte-toi.' }); return; }
+            if (res.exists) { stTakenStop(this, email, { obMode: 'login' }); return; }
             let ok = !!res.session;
             if (!ok) { try { await Cloud.signIn(email, pwd); ok = true; } catch (e3) { if (e3.code !== 'email_not_confirmed') throw e3; } }
             if (!ok) { this.setState({ obBusy: false, obPwd: pwd, onb: 4, obCode: '', obAfter: 'p3', obNote: 'Code envoyé à ' + email + ' (regarde aussi dans les spams ou le courrier indésirable).' }); return; }
@@ -252,7 +288,7 @@
             this.pkyOfferNow();
           } catch (e2) {
             // Adresse déjà utilisée : on passe directement à « Connecte-toi », adresse gardée.
-            if (e2 && e2.code === 'user_already_exists') { this.setState({ obBusy: false, obMode: 'login', obPwd: '', obErr: e2.message }); return; }
+            if (e2 && e2.code === 'user_already_exists') { stTakenStop(this, email, { obMode: 'login' }); return; }
             fail(e2);
           }
           return;
@@ -278,7 +314,20 @@
       // PK, PA et Pokédex du compte relus sur le serveur (game-cloud.js).
       if (server) setTimeout(() => this.gcSync(), 400);
     };
+    // Adresse validée (code, ou bouton de l'e-mail touché ailleurs) : la suite de l'inscription ou de la connexion.
+    const afterVerified = async t => {
+      if (t.obAfter === 'p3') { this.setState({ obBusy: false, obPwd: '', onb: 3, obErr: '', obNote: '', obCode: '', obAfter: '', obNickSet: true }); this.pkyOfferNow(); return; }
+      if (t.obAfter === 'login' || !t.obPending) { fromProfile(await Cloud.profile()); return; }
+      const P = t.obPending;
+      done(t, P.nick, P.age, P.line, true);
+      this.setState({ toast: 'Bienvenue ' + P.nick + ' : ton compte Dropicards est créé' });
+    };
+    this._p4After = afterVerified;
     // Page 4 : le code à 6 chiffres reçu par e-mail (lien de l'e-mail aussi accepté, cloud.js fromLink).
+    // Lien et code synchronisés (2026-12-20, porteur : « Code invalide » alors que l'adresse était déjà validée par le
+    // lien) : un code refusé fait d'abord vérifier si l'adresse est déjà validée ; et tant que la page est ouverte, l'app
+    // le vérifie seule (retour dans l'app, puis toutes les 8 s) pour passer à la suite sans rien taper.
+    if (page === 4 && cloud) stP4Watch(this);
     r.p4 = {
       email: s.obEmail || '', code: s.obCode || '', busy: busy ? 'true' : 'false', go: busy ? 'Un instant…' : 'Valider mon code',
       err: err, hasErr: !!err && page === 4, notice: note, hasNotice: !!note && !err && page === 4,
@@ -299,12 +348,17 @@
         this.setState({ obBusy: true, obErr: '', obCode: code });
         try {
           await Cloud.verify(t.obEmail, code, 'signup');
-          if (t.obAfter === 'p3') { this.setState({ obBusy: false, obPwd: '', onb: 3, obErr: '', obNote: '', obCode: '', obAfter: '', obNickSet: true }); this.pkyOfferNow(); return; }
-          if (t.obAfter === 'login' || !t.obPending) { fromProfile(await Cloud.profile()); return; }
-          const P = t.obPending;
-          done(t, P.nick, P.age, P.line, true);
-          this.setState({ toast: 'Bienvenue ' + P.nick + ' : ton compte Dropicards est créé' });
-        } catch (e2) { fail(e2); }
+          await afterVerified(t);
+        } catch (e2) {
+          if (e2 && (e2.code === 'otp_expired' || e2.code === 'other')) {
+            let already = false;
+            try { already = await stAlreadyConfirmed(t); } catch (e3) { already = false; }
+            if (already) { this.setState({ toast: 'Ton adresse est déjà validée : c’est parti !' }); try { await afterVerified(this.st()); } catch (e4) { fail(e4); } return; }
+            fail(null, { obErr: t.obPwd || Cloud.signedIn() ? CLOUD_ERR.otp_expired : 'Ce code n’est plus valable. Si tu as déjà touché le bouton « Valider mon adresse e-mail » de l’e-mail, ton adresse est validée : connecte-toi.' });
+            return;
+          }
+          fail(e2);
+        }
       }
     };
     const still = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e2) { return false; } })();
@@ -366,7 +420,7 @@
           const email = t.obEmail || (acc && acc.email) || '', pwd = t.obPwd || '';
           if (!ST_MAIL.test(email) || pwd.length < ST_PWD) { this.setState({ obBusy: false, onb: 2, obMode: 'signup', obErr: 'Choisis ton mot de passe (' + ST_PWD + ' caractères au moins) pour créer ton compte.' }); return; }
           const res = await Cloud.signUp(email, pwd, { pseudo: nick, age_range: obAge, starter: num, news_optin: news });
-          if (res.exists) { this.setState({ obBusy: false, onb: 2, obMode: 'login', obPwd: '', obErr: 'Un compte existe déjà avec cette adresse : connecte-toi.' }); return; }
+          if (res.exists) { stTakenStop(this, email, { onb: 2, obMode: 'login' }); return; }
           if (res.session) { done(t, nick, obAge, line, true); return; }
           this.setState({ obBusy: false, onb: 4, obCode: '', obAfter: '', obPending: { nick: nick, age: obAge, line: line }, obNote: 'Code envoyé à ' + email + ' (regarde aussi dans les spams ou le courrier indésirable).' });
         } catch (e2) {
@@ -405,6 +459,40 @@
     };
     return r;
   };
+  // Adresse déjà inscrite (056) : l'inscription s'arrête, la connexion est proposée (adresse gardée) et le titulaire reçoit
+  // un e-mail de sécurité (au plus un par jour, décidé par le serveur).
+  const stTakenStop = (self, email, more) => {
+    Cloud.signupAttempt(email);
+    self.setState(Object.assign({ obBusy: false, obPwd: '', obTaken: '', obEmail: email,
+      obErr: 'Un compte existe déjà avec cette adresse e-mail : connecte-toi, ou touche « Mot de passe oublié ? ».' }, more || {}));
+  };
+  // L'adresse est-elle déjà validée (bouton de l'e-mail touché dans un autre navigateur) ? Avec une session : relue sur
+  // le serveur ; sinon, connexion avec le mot de passe gardé en mémoire le temps des pages (jamais enregistré).
+  const stAlreadyConfirmed = async t => {
+    if (Cloud.signedIn()) { const ses = Cloud.session(); return !!(ses && ses.confirmed !== false) || await Cloud.checkConfirmed(); }
+    if (!t.obPwd || !t.obEmail) return false;
+    try { await Cloud.signIn(t.obEmail, t.obPwd); return true; } catch (e) { return false; }
+  };
+  let stP4Timer = 0, stP4Since = 0, stP4Vis = false;
+  const stP4Watch = self => {
+    if (stP4Timer) return;
+    stP4Since = Date.now();
+    const tick = async () => {
+      const t = self.st();
+      if (t.onb !== 4 || Date.now() - stP4Since > 15 * 60000) { clearInterval(stP4Timer); stP4Timer = 0; return; }
+      if (t.obBusy || document.visibilityState === 'hidden' || self._p4Busy) return;
+      self._p4Busy = true;
+      try {
+        if (await stAlreadyConfirmed(t) && self.st().onb === 4) {
+          self.setState({ obNote: '', obErr: '', toast: 'Adresse validée ✓ : on continue !' });
+          await self._p4After(self.st());
+        }
+      } catch (e) { /* on réessaiera */ } finally { self._p4Busy = false; }
+    };
+    stP4Timer = setInterval(tick, 8000);
+    if (!stP4Vis) { stP4Vis = true; try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && stP4Timer) tick(); }); } catch (e) { /* rien */ } }
+  };
+
   // Gestes de l'accueil : un glissement horizontal net (au moins 60 px, plus horizontal que vertical, en moins de
   // 0,8 s) sur les pages ; jamais depuis un champ de saisie. Doigt (tactile) ou souris (ordinateur, tests).
   let stSwipeOn = false;
@@ -554,6 +642,11 @@
 
   // Lien d'un e-mail de Dropicards ouvert dans le navigateur (cloud.js) : session gardée, message à la première page.
   let stLinked = Cloud.on() ? Cloud.fromLink() : null;
+  // « Continuer sur le site » de la page « Adresse validée » (2026-12-20) : le compte du lien est repris tout de suite
+  // (profil complet → entrée dans l'app, sinon la page du profil de dresseur), au lieu de « Créer mon compte ».
+  let stLinkResume = !!(stLinked && stLinked.session);
+  // « Me connecter » de l'e-mail de sécurité (056) : la page de connexion s'ouvre directement.
+  let stWantLogin = (() => { try { return /[?&]connexion=1(&|$)/.test(location.search); } catch (e) { return false; } })();
   // Rôle du compte relu à chaque ouverture (un admin retiré perd aussitôt le mode Admin, admAllowed).
   let stRoleChecked = false;
   const stBaseHome = proto.vHome;

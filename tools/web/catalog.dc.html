@@ -2568,8 +2568,9 @@ PKCOUNTER
 <h1 class="pkm-acc-h">{{ ob.acc.title }}</h1>
 <p class="pkm-acc-p">{{ ob.acc.lead }}</p>
 <label class="pkm-acc-l">Adresse e-mail
-<input class="pkm-tr-in" type="email" name="email" autocomplete="{{ ob.acc.emailAuto }}" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Ex. : sacha@exemple.fr" value="{{ ob.acc.email }}" onChange="{{ ob.acc.onEmail }}" aria-invalid="{{ ob.acc.emailBad }}">
+<input class="pkm-tr-in" type="email" name="email" autocomplete="{{ ob.acc.emailAuto }}" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="Ex. : sacha@exemple.fr" value="{{ ob.acc.email }}" onChange="{{ ob.acc.onEmail }}" onBlur="{{ ob.acc.onEmailOut }}" aria-invalid="{{ ob.acc.emailBad }}">
 </label>
+<sc-if value="{{ ob.acc.taken }}" hint-placeholder-val="{{ false }}"><div class="pkm-acc-taken" role="status"><p><b>Un compte existe déjà avec cette adresse.</b> Connecte-toi pour retrouver ta collection et ton compagnon.</p><div class="pkm-acc-taken-b"><button type="button" class="pkm-acc-taken-go" onClick="{{ ob.acc.takenLogin }}">Me connecter</button><button type="button" class="pkm-acc-link" onClick="{{ ob.acc.takenReset }}">Mot de passe oublié ?</button></div></div></sc-if>
 <sc-if value="{{ ob.acc.askNick }}" hint-placeholder-val="{{ false }}"><label class="pkm-acc-l">Pseudo de dresseur
 <input class="pkm-tr-in" type="text" name="nickname" autocomplete="nickname" maxlength="24" placeholder="Ex. : Sacha du Bourg" value="{{ ob.acc.nick }}" onChange="{{ ob.acc.onNick }}" aria-invalid="{{ ob.acc.nickBad }}">
 </label></sc-if>

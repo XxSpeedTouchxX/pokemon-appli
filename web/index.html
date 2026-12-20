@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=94c19921">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=cc0ec01c">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=ee75798b">
+<script>try { var lh = location.hash || ''; if (!/[#&]pkmgo=1(&|$)/.test(lh) && (/[#&]access_token=/.test(lh) ? /[#&]type=(signup|email|invite|email_change)(&|$)/.test(lh) : /[#&](error_description|error_code)=/.test(lh))) location.replace('adresse-validee.html' + lh); } catch (e) {}</script>
 <script>try { if (/[?&]theme=classic(&|$)/.test(location.search)) { document.documentElement.classList.add('pkm-classic'); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = '#0B1120'; } } catch (e) {}</script>
 <script>try { var ua = navigator.userAgent || ''; if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || /[?&]iosgap=1(&|$)/.test(location.search)) document.documentElement.classList.add('pkm-ios'); } catch (e) {}</script>
 <script>try { var q = (location.search.match(/[?&]look=(dark|day|original|light)(&|$)/) || [])[1], d = JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}'), lk = q || d.look || 'dark', h = document.documentElement, k = lk === 'day' ? 'day' : lk === 'light' || lk === 'original' ? '' : 'night'; if (k && [382,383,384].indexOf(d.buddy) < 0 && !h.classList.contains('pkm-classic')) { h.classList.add('pkm-theme-' + k); var mm = document.querySelector('meta[name="theme-color"]'); if (mm) mm.content = k === 'day' ? '#EEF3FF' : '#1D1E22'; } } catch (e) {}</script>
@@ -1121,6 +1122,12 @@ html.pkm-calm .pkm-zh-anim { display: none; } html.pkm-calm .pkm-zh-static { dis
 .pkm-acc-note { margin: 0; font-size: 12px; line-height: 1.5; color: var(--pkm-t2); }
 .pkm-tr-in[aria-invalid="true"] { border-color: #C21807; }
 /* Comptes sur le serveur (2026-11-06, cloud.js) : code reçu par e-mail, connexion, mot de passe oublié. */
+/* Adresse déjà inscrite (056, 2026-12-20) : repérée dès la saisie, connexion ou mot de passe oublié. */
+.pkm-acc-taken { margin: -4px 0 0; padding: 12px; border-radius: 12px; background: #FFF6D6; border: 1px solid #B07800; color: #4A3300; font-size: 13.5px; line-height: 1.45; }
+.pkm-acc-taken p { margin: 0 0 10px; }
+.pkm-acc-taken-b { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.pkm-acc-taken-go { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 2px solid #0B1120; background: #FFD60A; color: #0B1120; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.pkm-acc-taken .pkm-acc-link { color: #4A3300; }
 .pkm-acc-ok { margin: 0; padding: 10px 12px; border-radius: 12px; background: #E3F7EA; border: 1px solid #1F7A3D; color: #145A2C; font-size: 13.5px; font-weight: 600; }
 .pkm-acc-go[aria-busy="true"] { opacity: 0.7; cursor: progress; }
 .pkm-acc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; }
@@ -6173,6 +6180,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=1ba87cb7"></script>
+<script src="app.js?v=56a7850a"></script>
 </body>
 </html>

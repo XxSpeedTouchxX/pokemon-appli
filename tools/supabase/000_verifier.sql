@@ -52,6 +52,7 @@ from (values
   ('051_paliers_grades', coalesce(obj_description('public.game_grades'::regclass, 'pg_class'), '') like '051%', 'paliers des grades : Dresseur 25 000, Maître 50 000, Grand maître 150 000 PK'),
   ('052_superbooster_jours', coalesce(obj_description('public.skill_state()'::regprocedure, 'pg_proc'), '') like '052%', 'Superbooster : 300 PK après 5 jours d''affilée avec au moins un Booster PK'),
   ('053_vitrine_verrou', to_regprocedure('public.vitrine_open()') is not null, 'vitrine réservée au DropiPass et au grade Dresseur Pokémon'),
+  ('056_compte_existant', to_regprocedure('public.email_taken(text)') is not null, 'adresse déjà inscrite repérée dès la saisie, e-mail de sécurité'),
   ('055_jeux_echange', coalesce(obj_description(to_regprocedure('public.memo_start(uuid)'), 'pg_proc'), '') like '055%', 'Safari éclair dès Recrue, Cartes éclair dès Collectionneur'),
   ('054_attribution_apple_ads', to_regclass('public.ad_attributions') is not null, 'origine Apple Ads des installations de l''app iPhone (avec la fonction attribution)'),
   ('049_alerte_cherche_tous', to_regprocedure('public._want_text(uuid, text, text)') is not null, 'alerte « Je la cherche » : tous les dresseurs à contacter dans la notification'),
