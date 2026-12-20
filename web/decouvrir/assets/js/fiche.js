@@ -17,6 +17,7 @@
     el.querySelector('[data-area]').setAttribute('d', line + ' L300,110 L0,110 Z');
     const last = v[v.length - 1] || pts[pts.length - 1][1], first = pts[0][1];
     el.querySelector('[data-prix]').textContent = eur(last);
+    document.querySelectorAll('[data-prix-scan]').forEach((n) => { n.textContent = eur(last); });
     const pc = Math.round((last / first - 1) * 100), ve = el.querySelector('[data-var]');
     ve.textContent = (pc >= 0 ? '+' : '−') + Math.abs(pc) + ' %'; ve.className = pc >= 0 ? 'up' : 'down';
     el.querySelector('[data-d0]').textContent = dd(d.days[0]);
