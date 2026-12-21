@@ -108,6 +108,13 @@ await page.evaluate(([tok, uid, email]) => {
 const go = async (start, ms = 2500) => { await page.goto(E2E + '/?start=' + start + '&debug&store=ios' + Q, { waitUntil: 'load' }); await wait(ms); };
 const hideNav = () => page.evaluate(() => { const n = document.querySelector('nav[aria-label="Navigation principale"]'); if (n) n.style.visibility = 'hidden'; });
 
+const pinNav = async () => {
+  { const n = page.locator('nav[aria-label="Navigation principale"]'); const b = await n.boundingBox(); const iso = await page.evaluate(() => { const st = document.createElement('style'); st.textContent = 'body *{visibility:hidden!important}nav[aria-label="Navigation principale"],nav[aria-label="Navigation principale"] *{visibility:visible!important}html,body{background:transparent!important}'; document.head.appendChild(st); st.id = '__iso'; });
+    await wait(300); const png = (await page.screenshot({ clip: { x: 0, y: b.y - 30, width: W, height: H - b.y + 30 }, omitBackground: true })).toString('base64');
+    await page.evaluate(() => document.getElementById('__iso').remove()); await wait(300);
+    await page.evaluate(([png, y]) => { const st = document.createElement('style'); st.textContent = 'nav[aria-label="Navigation principale"]{visibility:hidden!important}'; document.head.appendChild(st);
+      const im = document.createElement('img'); im.src = 'data:image/png;base64,' + png; im.style.cssText = 'position:fixed;left:0;top:' + (y - 30) + 'px;width:100vw;z-index:2147483647;pointer-events:none'; document.body.appendChild(im); }, [png, b.y]); }
+};
 if (ONLY === 'probe') {
   await go('home'); await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.coinGo('lig'); }); await wait(3000);
   const h = await page.evaluate(() => { const e = [...document.querySelectorAll('*')].find(x => x.childElementCount === 0 && x.textContent.trim() === '#24'); if (!e) return 'none'; const out = []; let c = e; for (let i = 0; i < 7 && c; i++) { out.push(c.tagName + '.' + c.className + ' :: ' + c.innerText.replace(/\n/g, ' | ').slice(0, 160)); c = c.parentElement; } const card = e.parentElement.parentElement.parentElement; out.push(card.outerHTML.replace(/<svg[\s\S]*?<\/svg>/g, '<svg/>').slice(0, 5000)); return out.join('\n'); });
@@ -142,12 +149,7 @@ if (ONLY === 'all' || ONLY === 'cal') {
   });
   console.log(JSON.stringify(info));
   // Barre du bas toujours visible pendant le zoom (elle disparaissait puis revenait : « la barre saute »).
-  // Barre du bas : photo fixe posée à sa place (la vraie barre saute pendant le zoom sur l'extension).
-  { const n = page.locator('nav[aria-label="Navigation principale"]'); const b = await n.boundingBox(); const iso = await page.evaluate(() => { const st = document.createElement('style'); st.textContent = 'body *{visibility:hidden!important}nav[aria-label="Navigation principale"],nav[aria-label="Navigation principale"] *{visibility:visible!important}html,body{background:transparent!important}'; document.head.appendChild(st); st.id = '__iso'; });
-    await wait(300); const png = (await page.screenshot({ clip: { x: 0, y: b.y - 30, width: W, height: H - b.y + 30 }, omitBackground: true })).toString('base64');
-    await page.evaluate(() => document.getElementById('__iso').remove()); await wait(300);
-    await page.evaluate(([png, y]) => { const st = document.createElement('style'); st.textContent = 'nav[aria-label="Navigation principale"]{visibility:hidden!important}'; document.head.appendChild(st);
-      const im = document.createElement('img'); im.src = 'data:image/png;base64,' + png; im.style.cssText = 'position:fixed;left:0;top:' + (y - 30) + 'px;width:100vw;z-index:2147483647;pointer-events:none'; document.body.appendChild(im); }, [png, b.y]); }
+  await pinNav(); // barre du bas en image fixe (la vraie saute pendant les animations)
   await wait(1500);
   await film('cal', async () => {
     await frames(30);
@@ -315,6 +317,22 @@ if (ONLY === 'all' || ONLY === 'pg') {
       const to = sc.scrollHeight - sc.clientHeight, T = 24000, t0 = performance.now(), from = sc.scrollTop;
       const f = t => { const k = Math.min(1, (t - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; sc.scrollTop = from + (to - from) * e; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await frames(750);
+  });
+}
+if (ONLY === 'all' || ONLY === 'dex') {
+  // Pokédex à la vitesse réelle de l'app : appareil, Salamèche animé, puis l'arbre d'évolution.
+  await go('home');
+  await page.evaluate(() => { const p = window.__pkm; p.setState({ gameTab: 'dex' }); p.tab('market'); window.scrollTo(0, 0); }); await wait(1500);
+  await page.evaluate(() => { const p = window.__pkm; p.setState({ buddy: 4, pkOwn: [1, 2, 4, 5, 7, 25, 133] }); if (p.paChoose) p.paChoose('sala', true); p.setState({ buddy: 4, dexTips: 2, pkOwn: [1, 2, 4, 5, 7, 25, 133] }); if (p.dexOpen) p.dexOpen(4); }); await wait(2500);
+  await pinNav();
+  await film('dex', async () => {
+    await frames(45);
+    for (const [n, d] of [[5, 'right'], [6, 'right'], [5, 'left'], [4, 'left']]) { await page.evaluate(([n, d]) => window.__pkm.dexPadGo(n, d), [n, d]); await frames(42); }
+    await page.evaluate(() => { const el = [...document.querySelectorAll('h1,h2,h3,h4,b,strong,span,div')].filter(e => /^\s*Arbre de Pok[ée]volution\s*$/i.test(e.textContent)).pop(); if (!el) return;
+      const els = [...document.querySelectorAll('body *')].filter(e => e.scrollHeight > e.clientHeight + 200 && /auto|scroll/.test(getComputedStyle(e).overflowY)); const sc = els.sort((x, y) => y.clientHeight - x.clientHeight)[0] || document.scrollingElement;
+      const from = sc.scrollTop, to = from + el.getBoundingClientRect().top - 150, T = 2600, t0 = performance.now();
+      const f = t => { const k = Math.min(1, (t - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; sc.scrollTop = from + (to - from) * e; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    await frames(150);
   });
 }
 if (ONLY === 'series') {
