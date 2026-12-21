@@ -498,3 +498,21 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 1100px) { .side-card { opacity: .6; } }
 @media (max-width: 760px) { .side-card { width: 64px; opacity: .45; } .side-card--l { left: 6px; } .side-card--r { right: 6px; } }
 .top { z-index: 2; }
+
+/* — Héros : les 5 cartes du premier écran de l'app, en éventail symétrique (Pikachu-ex, Dracaufeu, Lugia, Mewtwo-ex, Mew-ex) — */
+.top:has(.top__vis--app) { background: radial-gradient(60% 70% at 76% 48%, rgba(255, 214, 10, .14) 0%, rgba(255, 214, 10, 0) 62%), var(--bg); }
+.fan--app .tcg { width: clamp(128px, 12.5vw, 196px); }
+.fan--app .tcg--a1 { transform: translate3d(-128%, 14%, -130px) rotate(-16deg); z-index: 1; }
+.fan--app .tcg--a5 { transform: translate3d(128%, 14%, -130px) rotate(16deg); z-index: 1; }
+.fan--app .tcg--a2 { transform: translate3d(-66%, 2%, -65px) rotate(-8deg); z-index: 2; }
+.fan--app .tcg--a4 { transform: translate3d(66%, 2%, -65px) rotate(8deg); z-index: 2; }
+.fan--app .tcg--a3 { transform: translate3d(0, -6%, 40px); z-index: 3; width: clamp(146px, 14.5vw, 228px); }
+.fan--app .tcg__shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: overlay;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .8) 47%, transparent 60%); background-size: 280% 100%; animation: tcgShine 5.5s ease-in-out infinite; }
+.fan--app .tcg--a2 .tcg__shine { animation-delay: .5s; } .fan--app .tcg--a3 .tcg__shine { animation-delay: 1s; }
+.fan--app .tcg--a4 .tcg__shine { animation-delay: 1.5s; } .fan--app .tcg--a5 .tcg__shine { animation-delay: 2s; }
+@keyframes tcgShine { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
+.fan--app .fan__tag { left: 50%; bottom: 2%; transform: translate3d(-50%, 0, 200px); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .fan--app .tcg__shine { animation: none; } }
+@media (max-width: 760px) { .fan--app .tcg { width: 92px; } .fan--app .tcg--a3 { width: 112px; } }
+.fan--app { --ry: -4deg; --rx: 4deg; }
