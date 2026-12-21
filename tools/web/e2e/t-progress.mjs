@@ -94,6 +94,7 @@ ok('7ᵉ en PL : zone des récompenses, cœur enflammé, contour turquoise, éti
 await page.locator('section.pkm-pg-card').scrollIntoViewIfNeeded(); await page.waitForTimeout(150); await page.screenshot({ path: shot('progress-zone.png') });
 await page.evaluate(() => { window.__sp = 0; window.__pkm.setState({ pgNow: Date.now() }); });
 await page.waitForTimeout(400);
+ok('carte : plus de texte « PL de la saison » au-dessus du logo, seulement le logo et le nombre (2026-12-21)', !/de la saison/.test(await page.locator('section.pkm-pg-card .pkm-pg-stats').innerText()) && /43\s000/.test(await page.locator('section.pkm-pg-card .pkm-pg-stats').innerText()));
 ok('déjà dans la zone : pas de nouvelle gerbe', await page.evaluate(() => window.__sp === 0));
 // Aller sur « Ma vitrine » puis revenir sur « Ma ligue ».
 await page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'Ma vitrine' }).click(); await page.waitForTimeout(900);
