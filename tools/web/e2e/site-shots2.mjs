@@ -76,6 +76,10 @@ await page.evaluate(() => { window.__pkm.tab('collection'); window.scrollTo(0, 0
 await snap('series.png', 1500);
 // 1. Ma ligue : classement de la saison, PL et lots.
 await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.coinGo('lig'); }); await page.waitForTimeout(3000);
+await page.evaluate(() => { const ps = document.querySelector('.pkm-pg-pseudo'); if (ps) ps.textContent = 'Sacha'; const st = document.querySelector('.pkm-pg-card .pkm-pg-stats'); const sm = st && st.querySelector('small'); if (sm) sm.remove();
+  const b = st && st.querySelector('b'), im = b && b.querySelector('img');
+  if (b) b.style.cssText = 'display:inline-flex;align-items:center;gap:8px;font-size:30px;line-height:1';
+  if (im) { im.width = 46; im.height = 46; im.style.width = '46px'; im.style.height = '46px'; } });
 await snap('ligue.png');
 await page.evaluate(() => { const el = document.querySelector('section[aria-label="Classement général"]'); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -255); } });
 await snap('ligue-2.png', 1500);

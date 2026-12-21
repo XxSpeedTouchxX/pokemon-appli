@@ -109,8 +109,7 @@
 .ticks svg { flex: 0 0 20px; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--jaune); color: var(--noir); stroke-width: 2.6; }
 .feat__vis { position: relative; display: grid; place-items: center; min-height: 520px; perspective: 1200px;
   background: radial-gradient(50% 50% at 50% 50%, rgba(255, 214, 10, .14), rgba(255, 214, 10, 0) 70%); }
-.feat__vis .phone { width: min(270px, 62%); transform: rotateY(var(--ty, -10deg)) rotateX(var(--tx, 4deg)); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
-.feat--r .feat__vis .phone { --ty: 10deg; }
+.feat__vis .phone { width: min(270px, 62%); }
 .feat__vis .tcg--float { position: absolute; right: 6%; bottom: 8%; width: clamp(120px, 11vw, 160px); transform: rotateY(-18deg) rotateZ(9deg) translateZ(80px); animation: flotte 6s ease-in-out infinite; }
 .feat--r .feat__vis .tcg--float { right: auto; left: 6%; transform: rotateY(18deg) rotateZ(-9deg) translateZ(80px); }
 @keyframes flotte { 50% { translate: 0 -14px; } }
@@ -580,7 +579,7 @@ html.lenis, html.lenis body { height: auto; }
 .mini--duo > .svc-i__ico, .mini--duo > .d4, .mini--duo > .p, .mini--duo > .pl-def { grid-column: 1; }
 .mini--duo > .duo { grid-column: 2; grid-row: 1 / span 6; margin: 10px 0; }
 .mini--duo { grid-template-rows: 1fr auto auto auto auto 1fr; }
-.mini--duo > .svc-i__ico { grid-row: 2; align-self: end; } .mini--duo > .d4 { grid-row: 3; } .mini--duo > .pl-def { grid-row: 4; } .mini--duo > .p { grid-row: 5; align-self: start; }
+.mini--duo > .svc-i__ico { grid-row: 2; align-self: end; } .mini--duo > .d4 { grid-row: 3; } .mini--duo > .p { grid-row: 4; } .mini--duo > .pl-def { grid-row: 5; align-self: start; }
 .mini--duo .duo__ph { width: min(236px, 47%); }
 .scr--lent .scr__long { animation-duration: 12s; }
 @media (max-width: 1080px) { .minis > .mini { flex-basis: calc((100% - 16px) / 2); } .minis > .mini--duo { flex-basis: 100%; } }
@@ -588,3 +587,8 @@ html.lenis, html.lenis body { height: auto; }
 .pl-def { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; padding: 12px 14px; border-radius: 14px; background: rgba(63,224,207,.07); border: 1px solid rgba(63,224,207,.22); font-size: 14px; line-height: 1.4; color: rgba(255,255,255,.82); }
 .pl-def img { flex: none; width: 40px; height: 40px; filter: drop-shadow(0 0 10px rgba(63,224,207,.35)); }
 .pl-def b { color: #fff; }
+
+/* Écrans qui défilent : l'animation part du début quand le téléphone arrive à l'écran (videos.js). */
+.scr:not(.is-on) .scr__long { animation: none; }
+.ticks li.ticks__one { white-space: nowrap; }
+@media (max-width: 420px) { .ticks li.ticks__one { font-size: 14.5px; } }

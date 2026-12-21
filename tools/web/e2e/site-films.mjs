@@ -58,7 +58,7 @@ await ctx.addInitScript(() => {
 // Caméra imitée par un canvas : une carte (window.__camSrc) posée sur une table, qui bouge à peine. Image changée en
 // cours de film (recto puis verso de la pré-gradation).
 await ctx.addInitScript(() => {
-  window.__camSrc = null; window.__camH = 0.62;
+  window.__camSrc = null; window.__camH = 0.62; window.__camY = 0.5;
   const md = navigator.mediaDevices; if (!md) return;
   md.getUserMedia = async () => {
     const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const g = c.getContext('2d');
@@ -69,7 +69,7 @@ await ctx.addInitScript(() => {
       const bg = g.createLinearGradient(0, 0, 720, 1280); bg.addColorStop(0, '#4a3c30'); bg.addColorStop(1, '#2a221b'); g.fillStyle = bg; g.fillRect(0, 0, 720, 1280);
       g.globalAlpha = .08; for (let x = 0; x < 720; x += 9) { g.fillStyle = x % 18 ? '#000' : '#fff'; g.fillRect(x, 0, 3, 1280); } g.globalAlpha = 1;
       if (img) {
-        const h = 1280 * window.__camH, w = h * 63 / 88, dx = Math.sin(t / 23) * 4, dy = Math.cos(t / 29) * 3, x = (720 - w) / 2 + dx, y = (1280 - h) / 2 + dy;
+        const h = 1280 * window.__camH, w = h * 63 / 88, dx = Math.sin(t / 23) * 4, dy = Math.cos(t / 29) * 3, x = (720 - w) / 2 + dx, y = 1280 * window.__camY - h / 2 + dy;
         g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 28; g.shadowOffsetY = 12; g.beginPath(); g.roundRect(x, y, w, h, w * .045); g.fillStyle = '#111'; g.fill(); g.restore();
         g.save(); g.beginPath(); g.roundRect(x, y, w, h, w * .045); g.clip(); g.drawImage(img, x, y, w, h); g.restore();
       }
@@ -88,6 +88,8 @@ const frames = async n => { for (let i = 0; i < n; i++) {
   await page.evaluate(ms => window.__stepAnims(ms), STEP * SPEED); await page.clock.runFor(STEP * SPEED);
   await page.screenshot({ path: dir + String(nf++).padStart(5, '0') + '.jpg', type: 'jpeg', quality: 90 });
 } };
+const skip = async n => { for (let i = 0; i < n; i++) { await page.evaluate(ms => window.__stepAnims(ms), STEP); await page.clock.runFor(STEP); } };
+const shot = () => page.screenshot({ path: dir + String(nf++).padStart(5, '0') + '.jpg', type: 'jpeg', quality: 90 });
 const film = async (name, fn) => {
   dir = OUT + name + '/'; nf = 0; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
   await page.clock.pauseAt(Date.now() + 2000);
@@ -113,12 +115,6 @@ if (ONLY === 'probe') {
 }
 // Doigt dessiné à l'endroit touché, pour que le visiteur voie le geste.
 const tapAt = async (x, y) => {
-  await page.evaluate(([x, y]) => {
-    const d = document.createElement('div');
-    d.style.cssText = 'position:fixed;z-index:99999;left:' + (x - 22) + 'px;top:' + (y - 22) + 'px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid #fff;box-shadow:0 0 0 6px rgba(255,214,10,.35);pointer-events:none;transform:scale(.6);opacity:0;transition:transform .25s ease-out,opacity .25s';
-    document.body.appendChild(d); requestAnimationFrame(() => { d.style.transform = 'scale(1)'; d.style.opacity = '1'; });
-    setTimeout(() => { d.style.transform = 'scale(1.5)'; d.style.opacity = '0'; }, 420); setTimeout(() => d.remove(), 900);
-  }, [x, y]);
   await frames(11); await page.touchscreen.tap(x, y);
 };
 const tapEl = async loc => { const b = await loc.boundingBox(); await tapAt(b.x + b.width / 2, b.y + b.height / 2); };
@@ -146,7 +142,12 @@ if (ONLY === 'all' || ONLY === 'cal') {
   });
   console.log(JSON.stringify(info));
   // Barre du bas toujours visible pendant le zoom (elle disparaissait puis revenait : « la barre saute »).
-  await page.evaluate(() => { const st = document.createElement('style'); st.textContent = 'nav[aria-label="Navigation principale"]{display:none!important}'; document.head.appendChild(st); });
+  // Barre du bas : photo fixe posée à sa place (la vraie barre saute pendant le zoom sur l'extension).
+  { const n = page.locator('nav[aria-label="Navigation principale"]'); const b = await n.boundingBox(); const iso = await page.evaluate(() => { const st = document.createElement('style'); st.textContent = 'body *{visibility:hidden!important}nav[aria-label="Navigation principale"],nav[aria-label="Navigation principale"] *{visibility:visible!important}html,body{background:transparent!important}'; document.head.appendChild(st); st.id = '__iso'; });
+    await wait(300); const png = (await page.screenshot({ clip: { x: 0, y: b.y - 30, width: W, height: H - b.y + 30 }, omitBackground: true })).toString('base64');
+    await page.evaluate(() => document.getElementById('__iso').remove()); await wait(300);
+    await page.evaluate(([png, y]) => { const st = document.createElement('style'); st.textContent = 'nav[aria-label="Navigation principale"]{visibility:hidden!important}'; document.head.appendChild(st);
+      const im = document.createElement('img'); im.src = 'data:image/png;base64,' + png; im.style.cssText = 'position:fixed;left:0;top:' + (y - 30) + 'px;width:100vw;z-index:2147483647;pointer-events:none'; document.body.appendChild(im); }, [png, b.y]); }
   await wait(1500);
   await film('cal', async () => {
     await frames(30);
@@ -241,7 +242,7 @@ const DRACO_URL = 'data:image/webp;base64,' + readFileSync(ROOT + 'web/img/local
 if (ONLY === 'all' || ONLY === 'scan') {
   // 7 s : la caméra lit Pikachu-ex (Héros Transcendants), puis la fiche et le prix qui monte jusqu'à la cote.
   // La carte arrive devant l'appareil photo après 0,5 s ; la reconnaissance de l'app ouvre la fiche toute seule.
-  await go('home'); await page.evaluate(() => { window.__camSrc = null; window.__camH = 0.43; });
+  await go('home'); await page.evaluate(() => { window.__camSrc = null; window.__camH = 0.46; window.__camY = 0.437; });
   await page.evaluate(() => window.__pkm.openScan()); await wait(2500);
   // La reconnaissance est quasi immédiate : la fiche est retenue jusqu'à 1,9 s pour qu'on voie la carte dans le cadre.
   await page.evaluate(() => { const p = window.__pkm, base = p.scanPick.bind(p); window.__scanHeld = null; p.scanPick = id => { if (window.__scanHold) { window.__scanHeld = id; p.setState({ scanPhase: 'live', scanCands: [], scanMsg: 'Lu : Pikachu-ex · 276/217' }); } else base(id); }; window.__scanBase = base; window.__scanHold = true; });
@@ -289,7 +290,7 @@ if (ONLY === 'all' || ONLY === 'home') {
   await wait(600); await page.evaluate(() => { window.__pkm.tab('home'); window.scrollTo(0, 0); }); await wait(3000);
   await page.evaluate(() => { [...document.querySelectorAll('[aria-label^="Comment gagner des points"]')].forEach(e => { (e.closest('section') && e.closest('section').children.length === 1 ? e.closest('section') : e).style.display = 'none'; }); });
   await wait(800);
-  await film('home', async () => { await frames(180); });
+  await film('home', async () => { SPEED = 0.5; await frames(240); SPEED = 1; });
 }
 if (ONLY === 'all' || ONLY === 'pg') {
   // Pré-gradation de A à Z : photo du recto (Dracaufeu), du verso, analyse, notes PSA, PCA, CCC et rentabilité.
@@ -303,16 +304,17 @@ if (ONLY === 'all' || ONLY === 'pg') {
     const v = page.locator('[aria-label^="Prendre la photo du verso"]');
     await v.waitFor({ timeout: 5000 }).catch(() => {});
     if (await v.count()) await tapEl(v);
-    for (let i = 0; i < 400; i++) { await frames(1); if (i > 60 && (await page.evaluate(() => window.__pkm.st().pgStep)) === 'result') break; }
-    await frames(40);
-    // Carte choisie parmi les propositions (Dracaufeu du Set de Base) : la rentabilité de chaque entreprise s'affiche.
+    // Fin de l'analyse : la fenêtre « C'est laquelle ? » est réglée hors film (Dracaufeu du Set de Base), puis le résultat.
+    for (let i = 0; i < 400; i++) { await skip(1); if (i > 60 && (await page.evaluate(() => window.__pkm.st().pgStep)) === 'result') break; await shot(); }
+    await skip(25);
     const pick = page.locator('button, [role="button"]', { hasText: /Set de Base/ }).first();
-    if (await pick.count()) { await tapEl(pick); await frames(45); } else console.log('pg : proposition introuvable');
+    if (await pick.count()) { const b = await pick.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await skip(45); } else console.log('pg : proposition introuvable');
+    await frames(45);
     // Résultat : défilement doux jusqu'aux 3 entreprises et à la rentabilité.
     await page.evaluate(() => { const els = [...document.querySelectorAll('body *')].filter(e => e.scrollHeight > e.clientHeight + 200 && /auto|scroll/.test(getComputedStyle(e).overflowY)); const sc = els.sort((a, b) => b.clientHeight - a.clientHeight)[0] || document.scrollingElement;
-      const to = sc.scrollHeight - sc.clientHeight, T = 11000, t0 = performance.now(), from = sc.scrollTop;
+      const to = sc.scrollHeight - sc.clientHeight, T = 24000, t0 = performance.now(), from = sc.scrollTop;
       const f = t => { const k = Math.min(1, (t - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; sc.scrollTop = from + (to - from) * e; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
-    await frames(360);
+    await frames(750);
   });
 }
 if (ONLY === 'series') {
