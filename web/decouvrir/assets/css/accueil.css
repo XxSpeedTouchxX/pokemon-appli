@@ -69,7 +69,7 @@
 
 /* Téléphone : iPhone (cadre titane, boutons) autour des vraies captures de l'app ; la barre d'état et la Dynamic Island
    sont dans la capture, au-dessus de l'app : rien n'est caché (2026-12-21). */
-.phone { position: relative; border-radius: 17% / 7.9%; padding: 3.1%; background: #050506;
+.phone { position: relative; border-radius: 15.4% / 7.1%; padding: 1.1%; background: #050506;
   box-shadow: 0 0 0 1.6px #8c8f95, 0 0 0 3.4px #44464b, 0 0 0 4.4px #1c1d20, inset 0 0 0 1px rgba(255, 255, 255, .06), 0 44px 90px -26px rgba(0, 0, 0, .85); }
 .phone::before, .phone::after { content: ""; position: absolute; width: 1.6%; border-radius: 2px; background: linear-gradient(90deg, #5d6066, #a4a7ad 50%, #5d6066); }
 .phone::before { left: -2.6%; top: 22%; height: 7%; }
@@ -78,7 +78,7 @@
 .scr { position: relative; aspect-ratio: 393 / 852; background: #2f3030; }
 .scr__bar { position: absolute; left: 0; top: 0; width: 100%; height: auto; z-index: 2; }
 .scr__view { position: absolute; left: 0; right: 0; top: 6.925%; bottom: 0; overflow: hidden; }
-.scr__long { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; animation: defile 16s ease-in-out infinite alternate; }
+.scr__long { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; animation: defile 7s ease-in-out infinite alternate; }
 .scr__nav { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; z-index: 2; }
 @keyframes defile { 0%, 14% { object-position: 50% 0; } 86%, 100% { object-position: 50% 100%; } }
 .feat__vis .boite { position: absolute; right: -6%; top: 14%; width: clamp(150px, 14vw, 205px); height: auto; border-radius: 16px; z-index: 2;
@@ -543,3 +543,24 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 760px) { .fan--app .tcg { width: 92px; } .fan--app .tcg--a3 { width: 112px; } }
 .fan--app { --ry: -4deg; --rx: 4deg; }
 @media (max-width: 760px) { .feat__vis .tcg--float { display: none; } }
+
+/* Icônes animées du DropiPass de l'app (premium.css) : scanner, historique du prix, PK des jeux (2026-12-21) */
+.feat__ico--dp, .av__ico--dp { background: rgba(255, 214, 10, .14); width: 52px; height: 52px; border-radius: 14px; overflow: visible; }
+.av__ico--dp { width: 64px; height: 64px; border-radius: 18px; }
+.feat__ico--dp svg, .av__ico--dp svg { width: 34px; height: 34px; overflow: visible; }
+.av__ico--dp svg { width: 40px; height: 40px; }
+.dp-scan { fill: none; stroke: #FFD60A; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.dp-scan-card { stroke: #E2D6FF; stroke-width: 1.8; }
+.dp-scan-laser { stroke: #FF5A5A; stroke-width: 2.4; animation: dpLaser 1.8s ease-in-out infinite alternate; }
+@keyframes dpLaser { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+.dp-hist-axis { fill: none; stroke: #8E82B3; stroke-width: 1.6; stroke-linecap: round; }
+.dp-hist-line { fill: none; stroke: #5EE0CF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: dpDraw 3s ease-in-out infinite; }
+@keyframes dpDraw { 0% { stroke-dashoffset: 40; } 45%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -40; } }
+.dp-xp { position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.dp-xp-drop { display: block; width: 34px; height: 34px; filter: drop-shadow(0 0 6px rgba(178, 107, 255, .85)); animation: dpBob 2s ease-in-out infinite; }
+@keyframes dpBob { 0%, 100% { transform: translateY(-2px) scale(1); } 50% { transform: translateY(1px) scale(1.08); } }
+.dp-xp-tag { position: absolute; right: -6px; bottom: -2px; height: 15px; padding: 5px 4px 0; box-sizing: border-box; display: flex; align-items: center; border-radius: 5px; background: linear-gradient(180deg, #FFE46B, #FFB000); color: #2B124C; font-family: 'Luckiest Guy', var(--fd), sans-serif; font-size: 10px; line-height: 1; font-weight: 900; box-shadow: 0 0 0 1.2px #7A4A00; animation: dpTag 2s ease-in-out infinite; }
+@keyframes dpTag { 0%, 70%, 100% { transform: scale(1) rotate(-6deg); } 80% { transform: scale(1.25) rotate(4deg); } 90% { transform: scale(.95) rotate(-8deg); } }
+.dp-xp-spark { position: absolute; left: 4px; top: 3px; width: 8px; height: 8px; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: dpSpark 2s ease-in-out infinite; }
+@keyframes dpSpark { 0%, 40%, 100% { opacity: 0; transform: scale(.4); } 60% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .dp-scan-laser, .dp-hist-line, .dp-xp-drop, .dp-xp-tag, .dp-xp-spark { animation: none; } .dp-hist-line { stroke-dashoffset: 0; } }

@@ -112,20 +112,15 @@ await page.evaluate(() => { const el = document.querySelector('[aria-label="Rout
 await snap('pokedex-2.png', 1500);
 // 5. Pré-gradation : recto puis verso importés, analyse en cours, puis résultat.
 const photo = async (kind, file) => {
-  const src = kind === 'front' ? 'data:image/webp;base64,' + readFileSync(ROOT + 'web/img/local/fr_base_base1_4.webp').toString('base64') : null;
+  const src = kind === 'front' ? 'data:image/webp;base64,' + readFileSync(ROOT + 'web/img/local/fr_base_base1_4.webp').toString('base64')
+    : 'data:image/png;base64,' + readFileSync(ROOT + 'tools/web/e2e/dos-carte.png').toString('base64'); // dos de carte Pokémon (logo, Poké Ball)
   const b64 = await page.evaluate(([kind, src]) => new Promise(async ok => {
     const W = 1200, H = 1600, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
     const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#2b2e35'); bg.addColorStop(1, '#1a1c21'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
     const cw = 760, ch = Math.round(cw * 88 / 63), x = (W - cw) / 2, y = (H - ch) / 2, r = cw * 0.045, b = cw * 0.05;
     g.save(); g.translate(W / 2, H / 2); g.rotate(0.008); g.translate(-W / 2, -H / 2);
     g.beginPath(); g.roundRect(x, y, cw, ch, r); g.clip();
-    if (kind === 'front') { const img = new Image(); img.src = src; await img.decode(); g.drawImage(img, x, y, cw, ch); }
-    else {
-      g.fillStyle = '#1F4FA8'; g.fillRect(x, y, cw, ch);
-      const gr = g.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, cw * 0.55); gr.addColorStop(0, '#7FB2FF'); gr.addColorStop(0.5, '#2C64C9'); gr.addColorStop(1, '#173B80');
-      g.fillStyle = gr; g.fillRect(x + b, y + b, cw - 2 * b, ch - 2 * b);
-      g.fillStyle = '#D33'; g.beginPath(); g.arc(W / 2, H / 2, 90, Math.PI, 0); g.fill(); g.fillStyle = '#E6E6E6'; g.beginPath(); g.arc(W / 2, H / 2, 90, 0, Math.PI); g.fill();
-    }
+    { const img = new Image(); img.src = src; await img.decode(); g.drawImage(img, x, y, cw, ch); }
     g.restore(); ok(c.toDataURL('image/png').split(',')[1]);
   }), [kind, src]);
   writeFileSync(file, Buffer.from(b64, 'base64')); return file;
