@@ -10,7 +10,7 @@ for name in sys.argv[1:]:
     rows = [l.split() for l in open(d + 'times.txt') if l.strip()]
     with open(d + 'concat.txt', 'w') as f:
         for i, (n, t) in enumerate(rows):
-            nxt = float(rows[i + 1][1]) if i + 1 < len(rows) else float(t) + 1.5
+            nxt = float(rows[i + 1][1]) if i + 1 < len(rows) else float(t) + 1 / 30
             f.write("file '%s'\nduration %.4f\n" % (d + n, max(0.001, nxt - float(t))))
         f.write("file '%s'\n" % (d + rows[-1][0]))
     im = Image.open(d + rows[0][0]).convert('RGB'); c = im.resize((1, 1), Image.BOX, box=(0, 0, im.width, 8)).getpixel((0, 0))

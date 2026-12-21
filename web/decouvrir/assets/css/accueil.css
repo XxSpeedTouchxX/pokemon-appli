@@ -577,11 +577,14 @@ html.lenis, html.lenis body { height: auto; }
 .minis { display: flex; flex-wrap: wrap; justify-content: center; }
 .minis > .mini { flex: 0 1 calc((100% - 32px) / 3); min-width: 0; }
 .minis > .mini--duo { flex-basis: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: clamp(20px, 4vw, 56px); align-items: center; }
-.mini--duo > .svc-i__ico, .mini--duo > .d4, .mini--duo > .p { grid-column: 1; }
-.mini--duo > .duo { grid-column: 2; grid-row: 1 / span 5; margin: 10px 0; }
-.mini--duo { grid-template-rows: 1fr auto auto auto 1fr; }
-.mini--duo > .svc-i__ico { grid-row: 2; align-self: end; } .mini--duo > .d4 { grid-row: 3; } .mini--duo > .p { grid-row: 4; align-self: start; }
+.mini--duo > .svc-i__ico, .mini--duo > .d4, .mini--duo > .p, .mini--duo > .pl-def { grid-column: 1; }
+.mini--duo > .duo { grid-column: 2; grid-row: 1 / span 6; margin: 10px 0; }
+.mini--duo { grid-template-rows: 1fr auto auto auto auto 1fr; }
+.mini--duo > .svc-i__ico { grid-row: 2; align-self: end; } .mini--duo > .d4 { grid-row: 3; } .mini--duo > .pl-def { grid-row: 4; } .mini--duo > .p { grid-row: 5; align-self: start; }
 .mini--duo .duo__ph { width: min(236px, 47%); }
-.scr--lent .scr__long { animation-duration: 16s; }
+.scr--lent .scr__long { animation-duration: 12s; }
 @media (max-width: 1080px) { .minis > .mini { flex-basis: calc((100% - 16px) / 2); } .minis > .mini--duo { flex-basis: 100%; } }
 @media (max-width: 760px) { .minis > .mini, .minis > .mini--duo { flex-basis: 100%; } .minis > .mini--duo { display: flex; flex-direction: column; } .duo__ph:first-child, .duo__ph:last-child { transform: none; } .duo__cap { font-size: 12px; } }
+.pl-def { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; padding: 12px 14px; border-radius: 14px; background: rgba(63,224,207,.07); border: 1px solid rgba(63,224,207,.22); font-size: 14px; line-height: 1.4; color: rgba(255,255,255,.82); }
+.pl-def img { flex: none; width: 40px; height: 40px; filter: drop-shadow(0 0 10px rgba(63,224,207,.35)); }
+.pl-def b { color: #fff; }
