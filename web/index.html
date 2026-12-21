@@ -3770,6 +3770,21 @@ button.pkm-pg-row:active, .pkm-pg-podbtn:active { transform: scale(0.98); }
 @keyframes pkmPg100 { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @media (prefers-reduced-motion: reduce) { .pkm-pg-100-n b { animation: none; } }
 
+/* Zone des récompenses (2026-12-21, porteur, comme le film du site) : top 10 des PL. */
+@keyframes pkmPgZoneIn { 0% { opacity: 0; transform: scale(0.4); } 60% { opacity: 1; transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes pkmPgSpark { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3); } }
+@keyframes pkmPgFlame { 0%, 100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.08) rotate(2deg); } }
+.pkm-pg-zone { overflow: visible; margin-top: 14px; outline: 2.5px solid #3FE0CF; outline-offset: 0; box-shadow: 0 0 0 5px rgba(63, 224, 207, 0.18), 0 0 26px rgba(63, 224, 207, 0.45), 0 14px 30px rgba(0, 0, 0, 0.35); }
+.pkm-pg-zone::before { inset: 0; width: auto; height: auto; border-radius: inherit; background: radial-gradient(70% 60% at 85% 0%, rgba(255, 79, 163, 0.22), rgba(255, 79, 163, 0)); }
+.pkm-pg-zonetag { position: absolute; left: 50%; top: -13px; z-index: 6; transform: translateX(-50%); padding: 3px 12px; border-radius: 999px; background: #0E2A2C; border: 1.5px solid #3FE0CF; color: #3FE0CF; font-size: 12px; font-weight: 800; line-height: 1.5; white-space: nowrap; }
+.pkm-pg-zone .pkm-pg-unit { width: 46px; height: 46px; margin: -6px 0; animation: pkmPgFlame 1.8s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(255, 79, 163, 0.55)); }
+.pkm-pg-zone .pkm-pg-prize { background: rgba(63, 224, 207, 0.12); color: #3FE0CF; }
+.pkm-pg-zone-in .pkm-pg-zonetag { animation: pkmPgZoneIn 0.5s ease-out; }
+.pkm-pg-zone-in .pkm-pg-unit { animation: pkmPgZoneIn 0.6s ease-out; }
+.pkm-pg-sparks { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 7; pointer-events: none; }
+.pkm-pg-sparks > i { position: absolute; left: 0; top: 0; border-radius: 50%; animation: pkmPgSpark 1.1s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .pkm-pg-zone .pkm-pg-unit, .pkm-pg-zone-in .pkm-pg-zonetag, .pkm-pg-zone-in .pkm-pg-unit { animation: none; } }
+
 /* Messages rapides entre joueurs de « Ma ligue » (qmsg.js, 2026-11-16, porteur : option B de docs/43, maquette
    docs/43-maquette-messagerie/option-b.png). Fenêtre sombre comme la carte de dresseur, dans les 3 apparences. */
 .pkm-qm-wrap { z-index: 29; }
@@ -6178,6 +6193,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=e9d385a5"></script>
+<script src="app.js?v=a11c1b96"></script>
 </body>
 </html>

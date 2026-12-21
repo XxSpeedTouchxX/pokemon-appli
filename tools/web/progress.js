@@ -104,6 +104,7 @@
     const online = typeof Cloud !== 'undefined' && Cloud.on() && Cloud.signedIn();
     const rankTxt = me ? '#' + progNum(me.rank) : '—';
     const cap = isPl ? 10 : 30;
+    const inZone = !!(me && isPl && me.rank >= 1 && me.rank <= 10);
     const myPrize = me ? (me.rank <= 10 ? 'Dans le top 10 : un lot t’attend si tu y restes' : !isPl && me.rank <= 30 ? 'Dans le top 30 : DropiPass offert si tu y restes' : 'Encore ' + progNum(Math.max(0, me.rank - cap)) + ' place' + (me.rank - cap > 1 ? 's' : '') + ' pour le top ' + cap + (isPl ? ' : gagne des PL avec les défis' : '')) : '';
     const tab = s.pgTab === 'earn' ? 'earn' : 'board'; // « Échanges » retiré le 2026-11-21 (dans Ma vitrine)
     return {
@@ -119,7 +120,9 @@
         avatar: this.img().avatar, pseudo: pseudo, gImg: my.img, gName: my.name, gColor: my.color, gStyle: 'color: ' + my.color,
         // PL de la saison seulement (2026-11-15, porteur : « on s'en fiche des PL gagnés au total »).
         pkSeason: progNum(me ? pts(me) : 0),
-        unitImg: isPl ? 'img/brand/pl.svg' : 'img/brand/pk.svg', seasonLabel: unit + ' de la saison',
+        // Zone des récompenses (2026-12-21, porteur, comme le film du site) : top 10 des PL = cœur enflammé.
+        zone: inZone, cls: 'pkm-pg-card pkm-dark' + (inZone ? ' pkm-pg-zone' : ''),
+        unitImg: isPl ? (inZone ? 'img/brand/pl-feu.svg' : 'img/brand/pl.svg') : 'img/brand/pk.svg', unitSize: inZone ? 48 : 22, seasonLabel: unit + ' de la saison',
         rank: rankTxt, of: players ? 'sur ' + progNum(players) + ' joueur' + (players > 1 ? 's' : '') : '',
         prize: myPrize, hasPrize: !!myPrize,
         unranked: b && !me ? 'Les comptes admin ne sont pas classés.' : !b && !online ? 'Connecte-toi pour voir ta place au classement.' : '', hasUnranked: !!(b && !me) || (!b && !online),
@@ -205,6 +208,35 @@
       note: note, hasNote: !!note
     };
   };
+  // Gerbe d'étincelles roses et orangées autour de la carte quand le joueur entre dans le top 10 des PL.
+  let progZoneMem = null;
+  const progZoneFx = (zone, known) => {
+    if (!known || typeof document === 'undefined') return;
+    if (progZoneMem === null) { try { progZoneMem = localStorage.getItem('pkm-pg-zone') === '1'; } catch (e) { progZoneMem = false; } }
+    if (zone === progZoneMem) return;
+    progZoneMem = zone;
+    try { localStorage.setItem('pkm-pg-zone', zone ? '1' : '0'); } catch (e) { /* stockage bloqué */ }
+    if (!zone) return;
+    setTimeout(() => {
+      const card = document.querySelector('.pkm-pg-zone');
+      if (!card) return;
+      card.classList.add('pkm-pg-zone-in');
+      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        const cols = ['#FF4FA3', '#FF7AC0', '#FF9F43', '#FFD60A', '#FF3D7F'];
+        const box = document.createElement('span'); box.className = 'pkm-pg-sparks'; box.setAttribute('aria-hidden', 'true');
+        for (let i = 0; i < 26; i++) {
+          const a = (i / 26) * Math.PI * 2 + Math.random() * 0.4, d = 70 + Math.random() * 90, sz = 5 + Math.random() * 6;
+          const p = document.createElement('i');
+          p.style.cssText = 'width:' + sz + 'px;height:' + sz + 'px;background:' + cols[i % cols.length] + ';--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d) + 'px;animation-delay:' + Math.round(Math.random() * 120) + 'ms';
+          box.appendChild(p);
+        }
+        card.appendChild(box);
+        setTimeout(() => box.remove(), 1400);
+      }
+      setTimeout(() => card.classList.remove('pkm-pg-zone-in'), 1400);
+      try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) { /* sans vibration */ }
+    }, 60);
+  };
   const progBaseRender = progProto.renderVals;
   progProto.renderVals = function () {
     const s = this.st(), r = progBaseRender.call(this), ui = r.ui;
@@ -213,6 +245,8 @@
     r.tcd = this.vPlayerCard(s); // « pc » est déjà pris par Mon profil (Communauté, contact)
     if (ui.isProgress) {
       r.pg = this.vProgress(s);
+      // Entrée dans la zone des récompenses : gerbe d'étincelles une fois (souvenir gardé sur l'appareil).
+      progZoneFx(!!(r.pg.card && r.pg.card.zone), !!(r.pg.card && r.pg.card.rank && r.pg.card.rank !== '—'));
       r.ple = r.pg.isEarn && this.vPlEarn ? this.vPlEarn(s) : { rows: [], shareNets: [] };
       // Temps restant : nouveau rendu chaque minute tant que la page est ouverte ; classement relu s'il date.
       if (!progTick) progTick = setInterval(() => { if (progIn(this.st())) { this.setState({ pgNow: Date.now() }); this.progLoad(false); } else { clearInterval(progTick); progTick = null; } }, 60000);

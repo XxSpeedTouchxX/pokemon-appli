@@ -410,9 +410,10 @@
   // Étapes d'un filleul (ou les miennes) : adresse validée, jours d'ouverture, date limite.
   const plSteps = p => {
     if (!p || p.verified === undefined) return [];
-    const need = Number(p.need) || 3, d = Math.min(need, Number(p.days) || 0), out = [];
+    // Depuis 057 (2026-12-21, porteur) : seule l'adresse validée compte (need = 0, plus de jours d'ouverture).
+    const need = p.need != null ? Number(p.need) || 0 : 3, d = Math.min(need, Number(p.days) || 0), out = [];
     out.push({ label: p.verified ? 'Adresse e-mail validée' : 'Adresse e-mail à valider', cls: 'pkm-prf-ck' + (p.verified ? ' pkm-prf-ck-ok' : '') });
-    out.push({ label: 'App ouverte ' + d + ' jour' + (d > 1 ? 's' : '') + ' sur ' + need + (p.until && p.open ? ' · jusqu’au ' + plDay(p.until) : ''), cls: 'pkm-prf-ck' + (d >= need ? ' pkm-prf-ck-ok' : '') });
+    if (need > 0) out.push({ label: 'App ouverte ' + d + ' jour' + (d > 1 ? 's' : '') + ' sur ' + need + (p.until && p.open ? ' · jusqu’au ' + plDay(p.until) : ''), cls: 'pkm-prf-ck' + (d >= need ? ' pkm-prf-ck-ok' : '') });
     return out;
   };
   plProto.plVerifyMail = async function () {
@@ -444,7 +445,7 @@
     let meText = '';
     if (me && me.done) meText = 'Merci ! Grâce à toi, ' + pp + ' a gagné ses 200 PL.';
     else if (me && me.missed) meText = 'Les 14 premiers jours sont passés : ' + pp + ' n’a pas reçu ses 200 PL cette fois.';
-    else if (me) meText = 'Aide ' + pp + ' à gagner 200 PL : valide ton adresse e-mail et ouvre l’app 3 jours différents dans tes 14 premiers jours.';
+    else if (me) meText = 'Aide ' + pp + ' à gagner 200 PL : valide ton adresse e-mail.';
     const meSteps = me && !me.done && !me.missed ? plSteps(me) : [];
     const canCode = !!(st && st.can_set_parrain), busy = s.plActBusy || '';
     const total = flRaw ? flRaw.length : Number(ref.all || 0);
