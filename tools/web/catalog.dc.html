@@ -2721,7 +2721,7 @@ PKCOUNTER
 <span class="pkm-pg-rank"><small>Classement</small><b>{{ pg.card.rank }}</b><small>{{ pg.card.of }}</small></span>
 </div>
 <div class="pkm-pg-stats pkm-pg-stats-one">
-<span><small>{{ pg.card.seasonLabel }}</small><b><img src="{{ pg.card.unitImg }}" alt="" width="{{ pg.card.unitSize }}" height="{{ pg.card.unitSize }}" class="pkm-pg-unit">{{ pg.card.pkSeason }}</b></span>
+<span><b><img src="{{ pg.card.unitImg }}" alt="{{ pg.card.seasonLabel }}" width="{{ pg.card.unitSize }}" height="{{ pg.card.unitSize }}" class="pkm-pg-unit">{{ pg.card.pkSeason }}</b></span>
 </div>
 <sc-if value="{{ pg.card.hasPrize }}" hint-placeholder-val="{{ false }}"><p class="pkm-pg-prize">{{ pg.card.prize }}</p></sc-if>
 <sc-if value="{{ pg.card.hasUnranked }}" hint-placeholder-val="{{ false }}"><p class="pkm-pg-note">{{ pg.card.unranked }}</p></sc-if>

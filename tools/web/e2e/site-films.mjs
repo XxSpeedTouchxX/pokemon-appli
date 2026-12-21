@@ -326,13 +326,14 @@ if (ONLY === 'all' || ONLY === 'dex') {
   await page.evaluate(() => { const p = window.__pkm; p.setState({ buddy: 4, pkOwn: [1, 2, 4, 5, 7, 25, 133] }); if (p.paChoose) p.paChoose('sala', true); p.setState({ buddy: 4, dexTips: 2, pkOwn: [1, 2, 4, 5, 7, 25, 133] }); if (p.dexOpen) p.dexOpen(4); }); await wait(2500);
   await pinNav();
   await film('dex', async () => {
+    SPEED = 0.5; // Pokémon animés deux fois plus lentement (demande d'Axi)
     await frames(45);
-    for (const [n, d] of [[5, 'right'], [6, 'right'], [5, 'left'], [4, 'left']]) { await page.evaluate(([n, d]) => window.__pkm.dexPadGo(n, d), [n, d]); await frames(42); }
+    for (const [n, d] of [[5, 'right'], [6, 'right'], [5, 'left'], [4, 'left']]) { await page.evaluate(([n, d]) => window.__pkm.dexPadGo(n, d), [n, d]); await frames(60); }
     await page.evaluate(() => { const el = [...document.querySelectorAll('h1,h2,h3,h4,b,strong,span,div')].filter(e => /^\s*Arbre de Pok[ée]volution\s*$/i.test(e.textContent)).pop(); if (!el) return;
       const els = [...document.querySelectorAll('body *')].filter(e => e.scrollHeight > e.clientHeight + 200 && /auto|scroll/.test(getComputedStyle(e).overflowY)); const sc = els.sort((x, y) => y.clientHeight - x.clientHeight)[0] || document.scrollingElement;
-      const from = sc.scrollTop, to = from + el.getBoundingClientRect().top - 150, T = 2600, t0 = performance.now();
+      const from = sc.scrollTop, to = from + el.getBoundingClientRect().top - 150, T = 1500, t0 = performance.now();
       const f = t => { const k = Math.min(1, (t - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; sc.scrollTop = from + (to - from) * e; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
-    await frames(150);
+    await frames(150); SPEED = 1;
   });
 }
 if (ONLY === 'series') {
