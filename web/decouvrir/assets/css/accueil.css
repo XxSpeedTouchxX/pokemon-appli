@@ -62,11 +62,32 @@
 .js .fan:not(.is-in) .fan__tag { opacity: 0; }
 .fan__tag { transition: opacity .8s ease .5s; }
 
-/* Téléphone : cadre dessiné autour des vraies captures */
-.phone { position: relative; border-radius: 15% / 7%; padding: 3.2%; background: linear-gradient(145deg, #3a3b3f, #151618 40%, #26272b);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 40px 80px -24px rgba(0, 0, 0, .8); }
-.phone img { width: 100%; height: auto; border-radius: 12.5% / 5.8%; display: block; }
-.phone::before { content: ""; position: absolute; left: 50%; top: 4.6%; width: 30%; height: 2.6%; translate: -50% 0; border-radius: 999px; background: #050505; z-index: 1; }
+/* Téléphone : iPhone (cadre titane, boutons) autour des vraies captures de l'app ; la barre d'état et la Dynamic Island
+   sont dans la capture, au-dessus de l'app : rien n'est caché (2026-12-21). */
+.phone { position: relative; border-radius: 17% / 7.9%; padding: 3.1%; background: #050506;
+  box-shadow: 0 0 0 1.6px #8c8f95, 0 0 0 3.4px #44464b, 0 0 0 4.4px #1c1d20, inset 0 0 0 1px rgba(255, 255, 255, .06), 0 44px 90px -26px rgba(0, 0, 0, .85); }
+.phone::before, .phone::after { content: ""; position: absolute; width: 1.6%; border-radius: 2px; background: linear-gradient(90deg, #5d6066, #a4a7ad 50%, #5d6066); }
+.phone::before { left: -2.6%; top: 22%; height: 7%; }
+.phone::after { right: -2.6%; top: 25%; height: 12%; }
+.phone > img, .phone .scr { width: 100%; height: auto; border-radius: 14.4% / 6.65%; display: block; overflow: hidden; }
+.scr { position: relative; aspect-ratio: 393 / 852; background: #2f3030; }
+.scr__bar { position: absolute; left: 0; top: 0; width: 100%; height: auto; z-index: 2; }
+.scr__view { position: absolute; left: 0; right: 0; top: 6.925%; bottom: 0; overflow: hidden; }
+.scr__long { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; animation: defile 16s ease-in-out infinite alternate; }
+.scr__nav { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; z-index: 2; }
+@keyframes defile { 0%, 14% { object-position: 50% 0; } 86%, 100% { object-position: 50% 100%; } }
+.feat__vis .boite { position: absolute; right: -6%; top: 14%; width: clamp(150px, 14vw, 205px); height: auto; border-radius: 16px; z-index: 2;
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, .8); transform: rotateY(-14deg) rotateZ(4deg) translateZ(70px); animation: flotte 6s ease-in-out infinite; }
+.mini--ph { display: flex; flex-direction: column; }
+.mini--ph .p { margin-bottom: 26px; }
+.mini--ph > .phone, .mini__cal { width: min(232px, 80%); margin: auto auto 6px; }
+.mini__cal { position: relative; }
+.mini__cal .phone { width: 100%; }
+.loupe { position: absolute; left: 46%; top: 30%; width: 82%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; z-index: 3;
+  box-shadow: 0 0 0 4px #FFD60A, 0 0 0 7px rgba(17, 17, 17, .85), 0 26px 60px -14px rgba(0, 0, 0, .9); background: #0f1d3a; animation: flotte 6s ease-in-out infinite; }
+.loupe img { position: absolute; left: 50%; top: 50%; width: 150%; height: auto; translate: -50% -50%; }
+@media (prefers-reduced-motion: reduce) { .scr__long, .loupe, .feat__vis .boite { animation: none; } }
+@media (max-width: 760px) { .feat__vis .boite { position: static; width: min(300px, 82%); margin-top: 26px; transform: none; animation: none; } .loupe { left: 40%; width: 70%; } }
 
 /* — Fonctionnalités : une ligne par avantage, texte + écran réel + carte en 3D — */
 .feats .head { margin-bottom: clamp(48px, 7vw, 96px); }
@@ -516,3 +537,4 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) { .fan--app .tcg__shine { animation: none; } }
 @media (max-width: 760px) { .fan--app .tcg { width: 92px; } .fan--app .tcg--a3 { width: 112px; } }
 .fan--app { --ry: -4deg; --rx: 4deg; }
+@media (max-width: 760px) { .feat__vis .tcg--float { display: none; } }
