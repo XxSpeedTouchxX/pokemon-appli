@@ -4,4 +4,4 @@
 
 "sealed":{"checked":"2026-12-20T10:07:00Z","ok":true,"upstream":"2026-12-20T02:41:23+0100","count":96,"previous":96,"delta":0,"warnings":[],"errors":[],"details":{"priced":85,"pricedBefore":85,"days":31}},
 
-"stores":{"checked":"2026-12-14T20:21:07Z","ok":true,"upstream":"2026-12-14","count":4257,"previous":4269,"delta":-12,"warnings":[],"errors":[],"details":{"regions":{"11":610,"24":175,"27":217,"28":249,"32":350,"44":370,"52":265,"53":278,"75":444,"76":413,"84":524,"93":325,"94":37}}}}
+"stores":{"checked":"2026-12-21T11:40:08Z","ok":true,"upstream":"2026-12-14","count":4257,"previous":4257,"delta":0,"warnings":[],"errors":[],"details":{"regions":{"11":610,"24":175,"27":217,"28":249,"32":350,"44":370,"52":265,"53":278,"75":444,"76":413,"84":524,"93":325,"94":37}}}}
