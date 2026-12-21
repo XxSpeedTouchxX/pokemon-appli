@@ -2,11 +2,20 @@
    avantages lisibles en un coup d'œil, cartes en 3D). Se charge après dropicards.css. */
 
 /* En-tête : navigation de page (le film n'ouvre plus la page) */
-.pnav { display: flex; gap: 30px; list-style: none; margin: 0; padding: 0; }
-.pnav a { font-weight: 700; font-size: 14.5px; color: rgba(17, 17, 17, .78); transition: color .2s; }
-.pnav a:hover { color: var(--noir); }
+.pnav { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.pnav a { display: inline-block; white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 14.5px;
+  color: rgba(17, 17, 17, .82); border: 2px solid transparent;
+  transition: background-color .18s, color .18s, border-color .18s, transform .18s; }
+/* Survol bien visible (demande du porteur, 21 déc.) : pilule noire, texte jaune */
+.pnav a:hover, .pnav a:focus-visible { background: var(--noir); color: var(--jaune); transform: translateY(-1px); outline: none; }
+/* Section en cours (nav.js) : contour noir */
+.pnav a.is-cur { border-color: var(--noir); color: var(--noir); background: rgba(255, 255, 255, .35); }
+.pnav a.is-cur:hover { background: var(--noir); color: var(--jaune); }
 .hdr { grid-template-columns: auto 1fr auto; column-gap: 40px; }
 .hdr nav { justify-self: center; }
+@media (max-width: 1320px) { .pnav { gap: 0; } .pnav a { padding: 7px 10px; font-size: 13.5px; } .hdr { column-gap: 20px; } }
+@media (max-width: 1220px) { .pnav a { padding: 6px 8px; font-size: 13px; } .pnav li:last-child, .pnav li:nth-child(3) { display: none; } }
+@media (max-width: 1040px) { .pnav li:nth-child(6) { display: none; } }
 
 /* — Héros — */
 .top { position: relative; padding: calc(var(--hdr) + clamp(36px, 6vh, 72px)) 0 clamp(48px, 8vh, 96px); overflow: hidden;
@@ -147,8 +156,8 @@
 .dl__cards .tcg--c { transform: translateX(78%) rotate(12deg); }
 
 @media (max-width: 1100px) {
-  .pnav { gap: 20px; }
-  .pnav a { font-size: 13.5px; }
+  .pnav { gap: 2px; }
+  .pnav a { font-size: 13.5px; padding: 7px 10px; }
 }
 @media (max-width: 960px) {
   .hdr nav { display: none; }
