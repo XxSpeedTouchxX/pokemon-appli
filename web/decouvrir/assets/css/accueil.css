@@ -58,6 +58,8 @@
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 214, 10, .4), 0 20px 40px -12px rgba(0, 0, 0, .7); display: grid; gap: 2px; }
 .fan__tag b { font-family: var(--fd); font-weight: 800; font-size: 26px; color: var(--jaune); line-height: 1; }
 .fan__tag span { font-size: 12.5px; color: #c9cdd2; }
+.fan__tag--logo { padding: 14px 18px; }
+.fan__tag--logo img { display: block; width: clamp(150px, 15vw, 220px); height: auto; }
 .js .fan:not(.is-in) .tcg { transform: translate3d(-24%, 4%, 0) rotate(0deg); }
 .js .fan:not(.is-in) .fan__tag { opacity: 0; }
 .fan__tag { transition: opacity .8s ease .5s; }
