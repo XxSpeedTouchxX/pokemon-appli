@@ -19,7 +19,7 @@ const plState = () => ({
   v: 37, season: { n: 1, start: '2026-11-07T23:00:00Z', end: '2027-01-06T23:00:00Z' }, pl_season: 450, pl_total: 450, code: 'SACHA7',
   referrals: { season: 1, cap: 20, pending: 1, total: 1, all: 3, premium: 0 },
   filleuls: [
-    { pseudo: 'Pierre', at: iso(today), state: 'wait', premium: false, verified: false, days: 1, need: 3, since: iso(today), until: plus(13), open: true },
+    { pseudo: 'Pierre', at: iso(today), state: 'wait', premium: false, verified: false, days: 3, need: 0, since: iso(today), until: plus(13), open: true },
     { pseudo: 'Ondine', at: plus(-5), state: 'ok', premium: false, verified: true, days: 3, need: 3, since: plus(-5), until: plus(8), open: true },
     { pseudo: 'Tardif', at: plus(-30), state: 'missed', premium: false, verified: true, days: 1, need: 3, since: plus(-30), until: plus(-17), open: false }
   ],
@@ -118,7 +118,7 @@ const tabs = await page.locator('.pkm-coin-tabs button').allInnerTexts();
 ok('coin des dresseurs : 4 onglets « Ma ligue », « Ma vitrine », « Parrainer un ami », « Calendrier JCC »', tabs.length === 4 && /Ma ligue/.test(tabs[0]) && /Ma vitrine/.test(tabs[1]) && /Parrainer un ami/.test(tabs[2]) && /Calendrier JCC/.test(tabs[3]));
 ok('onglet « Parrainer un ami » choisi', /Parrainer un ami/.test(await page.locator('.pkm-coin-tabs button[aria-selected="true"]').innerText()));
 const stp = N(await page.locator('section[aria-label="Comment ça marche"]').innerText());
-ok('« Comment ça marche » en 3 étapes (partage, 50 PL de bienvenue, adresse + 3 jours = 200 PL)', /Partage ton lien ou ton code/.test(stp) && /50 PL de bienvenue/.test(stp) && /3 jours/.test(stp) && /200 PL/.test(stp));
+ok('« Comment ça marche » en 3 étapes (partage, 50 PL de bienvenue, adresse validée = 200 PL, sans jours d’ouverture)', /Partage ton lien ou ton code/.test(stp) && /50 PL de bienvenue/.test(stp) && /valide son adresse e-mail/.test(stp) && !/3 jours/.test(stp) && /200 PL/.test(stp));
 const ref = N(await page.locator('section[aria-label="Mon lien de parrainage"]').innerText());
 ok('mon lien : code SACHA7, lien dropicards.fr/?parrain=SACHA7, 1 / 20 amis comptés, 1 en cours', /SACHA7/.test(ref) && /dropicards\.fr\/\?parrain=SACHA7/.test(ref) && /1 \/ 20 amis comptés cette saison/.test(ref) && /1 en cours/.test(ref));
 const qr = await page.evaluate(() => { const s = document.querySelector('section[aria-label="Mon lien de parrainage"] svg.pkm-ple-qr'); return s ? (s.querySelector('path').getAttribute('d').match(/M/g) || []).length : 0; });
@@ -132,7 +132,7 @@ await page.locator('section[aria-label="Mon lien de parrainage"] button', { hasT
 ok('« Copier le code »', (await page.evaluate(() => navigator.clipboard.readText())) === 'SACHA7');
 const fl = N(await page.locator('section[aria-label="Mes filleuls"]').innerText());
 ok('mes filleuls : 3 amis inscrits ; Ondine « 200 PL reçus ✓ », Tardif « Délai passé »', /3 amis inscrits/.test(fl) && /Ondine 200 PL reçus ✓/.test(fl) && /Tardif Délai passé/.test(fl));
-ok('filleul en cours : Pierre, adresse à valider, 1 jour sur 3 et date limite', /Pierre En cours/.test(fl) && /Adresse e-mail à valider/.test(fl) && /App ouverte 1 jour sur 3 · jusqu’au/.test(fl) && !/@/.test(fl));
+ok('filleul en cours (057) : Pierre, seulement « Adresse e-mail à valider », plus de jours d’ouverture', /Pierre En cours/.test(fl) && /Adresse e-mail à valider/.test(fl) && !/App ouverte/.test(fl) && !/@/.test(fl));
 const me = N(await page.locator('section[aria-label="Mon parrain"]').innerText());
 ok('mon parrain : « parrainé par Sacha », comment l’aider à gagner ses 200 PL, mes étapes', /Tu as été parrainé par Sacha/.test(me) && /Aide Sacha à gagner 200 PL/.test(me) && /Adresse e-mail à valider/.test(me));
 await page.locator('section[aria-label="Parraine tes amis"]').screenshot({ path: shot('parrain-entete.png') });

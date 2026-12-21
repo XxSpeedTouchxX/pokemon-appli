@@ -58,15 +58,41 @@
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 214, 10, .4), 0 20px 40px -12px rgba(0, 0, 0, .7); display: grid; gap: 2px; }
 .fan__tag b { font-family: var(--fd); font-weight: 800; font-size: 26px; color: var(--jaune); line-height: 1; }
 .fan__tag span { font-size: 12.5px; color: #c9cdd2; }
+/* Icône App Store centrée sous les 5 cartes (2026-12-21) */
+.fan__icon { position: absolute; left: 50%; bottom: 4%; width: clamp(74px, 7.6vw, 108px); height: auto; translate: -50% 0; transform: translateZ(200px);
+  border-radius: 22.4%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 18px 40px -10px rgba(0, 0, 0, .75), 0 0 46px -8px rgba(255, 214, 10, .45); transition: opacity .8s ease .5s; }
+.js .fan:not(.is-in) .fan__icon { opacity: 0; }
+@media (max-width: 600px) { .fan__icon { transform: none; z-index: 5; width: 72px; bottom: 0; } }
 .js .fan:not(.is-in) .tcg { transform: translate3d(-24%, 4%, 0) rotate(0deg); }
 .js .fan:not(.is-in) .fan__tag { opacity: 0; }
 .fan__tag { transition: opacity .8s ease .5s; }
 
-/* Téléphone : cadre dessiné autour des vraies captures */
-.phone { position: relative; border-radius: 15% / 7%; padding: 3.2%; background: linear-gradient(145deg, #3a3b3f, #151618 40%, #26272b);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14), 0 40px 80px -24px rgba(0, 0, 0, .8); }
-.phone img { width: 100%; height: auto; border-radius: 12.5% / 5.8%; display: block; }
-.phone::before { content: ""; position: absolute; left: 50%; top: 4.6%; width: 30%; height: 2.6%; translate: -50% 0; border-radius: 999px; background: #050505; z-index: 1; }
+/* Téléphone : iPhone (cadre titane, boutons) autour des vraies captures de l'app ; la barre d'état et la Dynamic Island
+   sont dans la capture, au-dessus de l'app : rien n'est caché (2026-12-21). */
+.phone { position: relative; border-radius: 15.4% / 7.1%; padding: 1.1%; background: #050506;
+  box-shadow: 0 0 0 1.6px #8c8f95, 0 0 0 3.4px #44464b, 0 0 0 4.4px #1c1d20, inset 0 0 0 1px rgba(255, 255, 255, .06), 0 44px 90px -26px rgba(0, 0, 0, .85); }
+.phone::before, .phone::after { content: ""; position: absolute; width: 1.6%; border-radius: 2px; background: linear-gradient(90deg, #5d6066, #a4a7ad 50%, #5d6066); }
+.phone::before { left: -2.6%; top: 22%; height: 7%; }
+.phone::after { right: -2.6%; top: 25%; height: 12%; }
+.phone > img, .phone .scr { width: 100%; height: auto; border-radius: 14.4% / 6.65%; display: block; overflow: hidden; }
+.scr { position: relative; aspect-ratio: 393 / 852; background: #2f3030; }
+.scr__bar { position: absolute; left: 0; top: 0; width: 100%; height: auto; z-index: 2; }
+.scr__view { position: absolute; left: 0; right: 0; top: 6.925%; bottom: 0; overflow: hidden; }
+.scr__long { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; animation: defile 7s ease-in-out infinite alternate; }
+.scr__nav { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; z-index: 2; }
+@keyframes defile { 0%, 14% { object-position: 50% 0; } 86%, 100% { object-position: 50% 100%; } }
+.feat__vis .boite { position: absolute; right: -6%; top: 14%; width: clamp(150px, 14vw, 205px); height: auto; border-radius: 16px; z-index: 2;
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, .8); transform: rotateY(-14deg) rotateZ(4deg) translateZ(70px); animation: flotte 6s ease-in-out infinite; }
+.mini--ph { display: flex; flex-direction: column; }
+.mini--ph .p { margin-bottom: 26px; }
+.mini--ph > .phone, .mini__cal { width: min(232px, 80%); margin: auto auto 6px; }
+.mini__cal { position: relative; }
+.mini__cal .phone { width: 100%; }
+.loupe { position: absolute; left: 46%; top: 30%; width: 82%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; z-index: 3;
+  box-shadow: 0 0 0 4px #FFD60A, 0 0 0 7px rgba(17, 17, 17, .85), 0 26px 60px -14px rgba(0, 0, 0, .9); background: #0f1d3a; animation: flotte 6s ease-in-out infinite; }
+.loupe img { position: absolute; left: 50%; top: 50%; width: 150%; height: auto; translate: -50% -50%; }
+@media (prefers-reduced-motion: reduce) { .scr__long, .loupe, .feat__vis .boite { animation: none; } }
+@media (max-width: 760px) { .feat__vis .boite { position: static; width: min(300px, 82%); margin-top: 26px; transform: none; animation: none; } .loupe { left: 40%; width: 70%; } }
 
 /* — Fonctionnalités : une ligne par avantage, texte + écran réel + carte en 3D — */
 .feats .head { margin-bottom: clamp(48px, 7vw, 96px); }
@@ -83,8 +109,7 @@
 .ticks svg { flex: 0 0 20px; width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: var(--jaune); color: var(--noir); stroke-width: 2.6; }
 .feat__vis { position: relative; display: grid; place-items: center; min-height: 520px; perspective: 1200px;
   background: radial-gradient(50% 50% at 50% 50%, rgba(255, 214, 10, .14), rgba(255, 214, 10, 0) 70%); }
-.feat__vis .phone { width: min(270px, 62%); transform: rotateY(var(--ty, -10deg)) rotateX(var(--tx, 4deg)); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
-.feat--r .feat__vis .phone { --ty: 10deg; }
+.feat__vis .phone { width: min(270px, 62%); }
 .feat__vis .tcg--float { position: absolute; right: 6%; bottom: 8%; width: clamp(120px, 11vw, 160px); transform: rotateY(-18deg) rotateZ(9deg) translateZ(80px); animation: flotte 6s ease-in-out infinite; }
 .feat--r .feat__vis .tcg--float { right: auto; left: 6%; transform: rotateY(18deg) rotateZ(-9deg) translateZ(80px); }
 @keyframes flotte { 50% { translate: 0 -14px; } }
@@ -498,3 +523,72 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 1100px) { .side-card { opacity: .6; } }
 @media (max-width: 760px) { .side-card { width: 64px; opacity: .45; } .side-card--l { left: 6px; } .side-card--r { right: 6px; } }
 .top { z-index: 2; }
+
+/* — Héros : les 5 cartes du premier écran de l'app, en éventail symétrique (Pikachu-ex, Dracaufeu, Lugia, Mewtwo-ex, Mew-ex) — */
+.top:has(.top__vis--app) { background: radial-gradient(60% 70% at 76% 48%, rgba(255, 214, 10, .14) 0%, rgba(255, 214, 10, 0) 62%), var(--bg); }
+.fan--app .tcg { width: clamp(128px, 12.5vw, 196px); }
+.fan--app .tcg--a1 { transform: translate3d(-128%, 14%, -130px) rotate(-16deg); z-index: 1; }
+.fan--app .tcg--a5 { transform: translate3d(128%, 14%, -130px) rotate(16deg); z-index: 1; }
+.fan--app .tcg--a2 { transform: translate3d(-66%, 2%, -65px) rotate(-8deg); z-index: 2; }
+.fan--app .tcg--a4 { transform: translate3d(66%, 2%, -65px) rotate(8deg); z-index: 2; }
+.fan--app .tcg--a3 { transform: translate3d(0, -6%, 0); z-index: 3; width: clamp(146px, 14.5vw, 228px); }
+.fan--app .tcg__shine { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: overlay;
+  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .8) 47%, transparent 60%); background-size: 280% 100%; animation: tcgShine 5.5s ease-in-out infinite; }
+.fan--app .tcg--a2 .tcg__shine { animation-delay: .5s; } .fan--app .tcg--a3 .tcg__shine { animation-delay: 1s; }
+.fan--app .tcg--a4 .tcg__shine { animation-delay: 1.5s; } .fan--app .tcg--a5 .tcg__shine { animation-delay: 2s; }
+@keyframes tcgShine { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
+.fan--app .fan__tag { left: 50%; bottom: 2%; transform: translate3d(-50%, 0, 200px); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .fan--app .tcg__shine { animation: none; } }
+@media (max-width: 760px) { .fan--app .tcg { width: 92px; } .fan--app .tcg--a3 { width: 112px; } }
+.fan--app { --ry: 0deg; --rx: 0deg; } /* immobile au survol (2026-12-21) : seule la surbrillance suit la souris */
+.fan--app .fan__icon { transform: none; z-index: 5; }
+@media (max-width: 760px) { .feat__vis .tcg--float { display: none; } }
+
+/* Icônes animées du DropiPass de l'app (premium.css) : scanner, historique du prix, PK des jeux (2026-12-21) */
+.feat__ico--dp, .av__ico--dp { background: rgba(255, 214, 10, .14); width: 52px; height: 52px; border-radius: 14px; overflow: visible; }
+.av__ico--dp { width: 64px; height: 64px; border-radius: 18px; }
+.feat__ico--dp svg, .av__ico--dp svg { width: 34px; height: 34px; overflow: visible; }
+.av__ico--dp svg { width: 40px; height: 40px; }
+.dp-scan { fill: none; stroke: #FFD60A; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.dp-scan-card { stroke: #E2D6FF; stroke-width: 1.8; }
+.dp-scan-laser { stroke: #FF5A5A; stroke-width: 2.4; animation: dpLaser 1.8s ease-in-out infinite alternate; }
+@keyframes dpLaser { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
+.dp-hist-axis { fill: none; stroke: #8E82B3; stroke-width: 1.6; stroke-linecap: round; }
+.dp-hist-line { fill: none; stroke: #5EE0CF; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; animation: dpDraw 3s ease-in-out infinite; }
+@keyframes dpDraw { 0% { stroke-dashoffset: 40; } 45%, 80% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -40; } }
+.dp-xp { position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.dp-xp-drop { display: block; width: 34px; height: 34px; filter: drop-shadow(0 0 6px rgba(178, 107, 255, .85)); animation: dpBob 2s ease-in-out infinite; }
+@keyframes dpBob { 0%, 100% { transform: translateY(-2px) scale(1); } 50% { transform: translateY(1px) scale(1.08); } }
+.dp-xp-tag { position: absolute; right: -6px; bottom: -2px; height: 15px; padding: 5px 4px 0; box-sizing: border-box; display: flex; align-items: center; border-radius: 5px; background: linear-gradient(180deg, #FFE46B, #FFB000); color: #2B124C; font-family: 'Luckiest Guy', var(--fd), sans-serif; font-size: 10px; line-height: 1; font-weight: 900; box-shadow: 0 0 0 1.2px #7A4A00; animation: dpTag 2s ease-in-out infinite; }
+@keyframes dpTag { 0%, 70%, 100% { transform: scale(1) rotate(-6deg); } 80% { transform: scale(1.25) rotate(4deg); } 90% { transform: scale(.95) rotate(-8deg); } }
+.dp-xp-spark { position: absolute; left: 4px; top: 3px; width: 8px; height: 8px; background: #fff; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: dpSpark 2s ease-in-out infinite; }
+@keyframes dpSpark { 0%, 40%, 100% { opacity: 0; transform: scale(.4); } 60% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+@media (prefers-reduced-motion: reduce) { .dp-scan-laser, .dp-hist-line, .dp-xp-drop, .dp-xp-tag, .dp-xp-spark { animation: none; } .dp-hist-line { stroke-dashoffset: 0; } }
+/* Films de l'app dans les téléphones et paires de téléphones (2026-12-21, porteur) */
+.phone > video { width: 100%; height: auto; aspect-ratio: 644 / 1396; border-radius: 14.4% / 6.65%; display: block; background: #0d0f16; object-fit: cover; }
+.duo { display: flex; justify-content: center; align-items: flex-start; gap: clamp(12px, 2.4vw, 26px); width: 100%; }
+.duo__ph { margin: 0; flex: 0 1 auto; width: min(236px, 47%); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.feat__vis .duo .phone, .mini--duo .duo .phone { width: 100%; transform: none; }
+.duo__ph:first-child { transform: translateY(-14px); }
+.duo__ph:last-child { transform: translateY(14px); }
+.duo__cap { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; line-height: 1.25; color: rgba(255, 255, 255, .78); text-align: left; }
+.duo__cap .num { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #FFD60A; color: #111; font-size: 12px; font-weight: 800; }
+.minis { display: flex; flex-wrap: wrap; justify-content: center; }
+.minis > .mini { flex: 0 1 calc((100% - 32px) / 3); min-width: 0; }
+.minis > .mini--duo { flex-basis: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); column-gap: clamp(20px, 4vw, 56px); align-items: center; }
+.mini--duo > .svc-i__ico, .mini--duo > .d4, .mini--duo > .p, .mini--duo > .pl-def { grid-column: 1; }
+.mini--duo > .duo { grid-column: 2; grid-row: 1 / span 6; margin: 10px 0; }
+.mini--duo { grid-template-rows: 1fr auto auto auto auto 1fr; }
+.mini--duo > .svc-i__ico { grid-row: 2; align-self: end; } .mini--duo > .d4 { grid-row: 3; } .mini--duo > .p { grid-row: 4; } .mini--duo > .pl-def { grid-row: 5; align-self: start; }
+.mini--duo .duo__ph { width: min(236px, 47%); }
+.scr--lent .scr__long { animation-duration: 12s; }
+@media (max-width: 1080px) { .minis > .mini { flex-basis: calc((100% - 16px) / 2); } .minis > .mini--duo { flex-basis: 100%; } }
+@media (max-width: 760px) { .minis > .mini, .minis > .mini--duo { flex-basis: 100%; } .minis > .mini--duo { display: flex; flex-direction: column; } .duo__ph:first-child, .duo__ph:last-child { transform: none; } .duo__cap { font-size: 12px; } }
+.pl-def { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; padding: 12px 14px; border-radius: 14px; background: rgba(63,224,207,.07); border: 1px solid rgba(63,224,207,.22); font-size: 14px; line-height: 1.4; color: rgba(255,255,255,.82); }
+.pl-def img { flex: none; width: 40px; height: 40px; filter: drop-shadow(0 0 10px rgba(63,224,207,.35)); }
+.pl-def b { color: #fff; }
+
+/* Écrans qui défilent : l'animation part du début quand le téléphone arrive à l'écran (videos.js). */
+.scr:not(.is-on) .scr__long { animation: none; }
+.ticks li.ticks__one { white-space: nowrap; }
+@media (max-width: 420px) { .ticks li.ticks__one { font-size: 14.5px; } }

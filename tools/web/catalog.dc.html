@@ -2713,14 +2713,15 @@ PKCOUNTER
 <p class="pkm-pg-100-s">Invite plein d’amis pour lancer la saison plus vite et gagner des PL à chaque ami inscrit !</p>
 <button type="button" onClick="{{ pg.invite }}" class="pkm-pg-100-go"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"></circle><path d="M2.8 19.5c.7-3.3 3.2-5.2 6.2-5.2s5.5 1.9 6.2 5.2"></path><path d="M18.5 8v6M15.5 11h6"></path></svg>Inviter mes amis</button>
 </section></sc-if>
-<section aria-label="{{ pg.card.aria }}" class="pkm-pg-card pkm-dark">
+<section aria-label="{{ pg.card.aria }}" class="{{ pg.card.cls }}">
+<sc-if value="{{ pg.card.zone }}" hint-placeholder-val="{{ false }}"><span class="pkm-pg-zonetag">Zone des récompenses</span></sc-if>
 <div class="pkm-pg-card-top">
 <span class="pkm-pg-ava"><img src="{{ pg.card.avatar }}" alt="" width="84" height="84"><img src="{{ pg.card.gImg }}" alt="" width="40" height="40" class="pkm-pg-ava-g"></span>
 <span class="pkm-pg-id"><b class="pkm-pg-pseudo">{{ pg.card.pseudo }}</b><span class="pkm-pg-grade" style="{{ pg.card.gStyle }}"><img src="{{ pg.card.gImg }}" alt="" width="22" height="22">{{ pg.card.gName }}</span></span>
 <span class="pkm-pg-rank"><small>Classement</small><b>{{ pg.card.rank }}</b><small>{{ pg.card.of }}</small></span>
 </div>
 <div class="pkm-pg-stats pkm-pg-stats-one">
-<span><small>{{ pg.card.seasonLabel }}</small><b><img src="{{ pg.card.unitImg }}" alt="" width="22" height="22">{{ pg.card.pkSeason }}</b></span>
+<span><small>{{ pg.card.seasonLabel }}</small><b><img src="{{ pg.card.unitImg }}" alt="" width="{{ pg.card.unitSize }}" height="{{ pg.card.unitSize }}" class="pkm-pg-unit">{{ pg.card.pkSeason }}</b></span>
 </div>
 <sc-if value="{{ pg.card.hasPrize }}" hint-placeholder-val="{{ false }}"><p class="pkm-pg-prize">{{ pg.card.prize }}</p></sc-if>
 <sc-if value="{{ pg.card.hasUnranked }}" hint-placeholder-val="{{ false }}"><p class="pkm-pg-note">{{ pg.card.unranked }}</p></sc-if>
@@ -3281,7 +3282,7 @@ PKCOUNTER
 <ol>
 <li><i aria-hidden="true">1</i><span><b>Partage ton lien ou ton code</b><small>Par message, sur tes réseaux, ou montre ton QR code à un ami.</small></span></li>
 <li><i aria-hidden="true">2</i><span><b>Ton ami crée son compte avec</b><small>Il reçoit 50 PL de bienvenue tout de suite.</small></span></li>
-<li><i aria-hidden="true">3</i><span><b>Il valide son adresse e-mail et revient 3 jours</b><small>Dans ses 14 premiers jours : tu reçois 200 PL. Et 400 PL de plus s’il garde le DropiPass plus de 14 jours.</small></span></li>
+<li><i aria-hidden="true">3</i><span><b>Il valide son adresse e-mail</b><small>Tu reçois 200 PL aussitôt. Et 400 PL de plus s’il garde le DropiPass plus de 14 jours.</small></span></li>
 </ol>
 </section>
 <sc-if value="{{ prf.ready }}" hint-placeholder-val="{{ true }}">

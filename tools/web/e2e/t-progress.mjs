@@ -82,6 +82,19 @@ await page.locator('section[aria-label="Lots de la saison"]').scrollIntoViewIfNe
 await page.evaluate(() => { const b = window.__pkm.st().progBoard; b.top[6].me = true; b.me = { rank: 7, pk: b.top[6].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });
 await page.waitForTimeout(300);
 ok('7ᵉ : « Dans le top 10 », ligne surlignée dans la liste, pas de ligne en plus', /Dans le top 10/.test(await page.locator('section.pkm-pg-card').innerText()) && (await page.locator('ol.pkm-pg-list > li > .pkm-pg-me').count()) === 1 && (await page.locator('section[aria-label="Classement général"] > .pkm-pg-me').count()) === 0);
+// Zone des récompenses en PL (2026-12-21, porteur) : contour, étiquette, cœur enflammé, étincelles à l'entrée.
+await page.evaluate(() => { try { localStorage.setItem('pkm-pg-zone', '0'); } catch (e) {} const b = window.__pkm.st().progBoard; b.top.forEach(e => { e.pl = e.pk; }); b.unit = 'pl'; b.top[6].me = false; b.top[14].me = true; b.me = { rank: 15, pl: b.top[14].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });
+await page.waitForTimeout(300);
+ok('15ᵉ en PL : pas de zone, logo PL normal', (await page.locator('section.pkm-pg-zone').count()) === 0 && (await page.locator('section.pkm-pg-card img.pkm-pg-unit[src="img/brand/pl.svg"]').count()) === 1);
+await page.evaluate(() => { window.__sp = 0; new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => { if (n.classList && n.classList.contains('pkm-pg-sparks')) window.__sp = n.children.length; }))).observe(document.body, { childList: true, subtree: true });
+  const b = window.__pkm.st().progBoard; b.top[14].me = false; b.top[6].me = true; b.me = { rank: 7, pl: b.top[6].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });
+await page.waitForTimeout(500);
+const zone = await page.evaluate(() => { const c = document.querySelector('section.pkm-pg-zone'); return c ? { tag: (c.querySelector('.pkm-pg-zonetag') || {}).textContent, img: c.querySelector('img.pkm-pg-unit').getAttribute('src'), outline: getComputedStyle(c).outlineColor, sp: window.__sp, mem: localStorage.getItem('pkm-pg-zone'), prize: c.querySelector('.pkm-pg-prize').textContent } : null; });
+ok('7ᵉ en PL : zone des récompenses, cœur enflammé, contour turquoise, étincelles (' + JSON.stringify(zone) + ')', !!zone && zone.tag === 'Zone des récompenses' && zone.img === 'img/brand/pl-feu.svg' && /63, 224, 207/.test(zone.outline) && zone.sp === 26 && zone.mem === '1' && /un lot t’attend/.test(zone.prize));
+await page.locator('section.pkm-pg-card').scrollIntoViewIfNeeded(); await page.waitForTimeout(150); await page.screenshot({ path: shot('progress-zone.png') });
+await page.evaluate(() => { window.__sp = 0; window.__pkm.setState({ pgNow: Date.now() }); });
+await page.waitForTimeout(400);
+ok('déjà dans la zone : pas de nouvelle gerbe', await page.evaluate(() => window.__sp === 0));
 // Aller sur « Ma vitrine » puis revenir sur « Ma ligue ».
 await page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'Ma vitrine' }).click(); await page.waitForTimeout(900);
 ok('« Ma vitrine » : la ligue disparaît', (await page.locator('section.pkm-pg-card').count()) === 0 && (await page.locator('section[aria-label="Rechercher une carte ou un dresseur"]').count()) === 1);

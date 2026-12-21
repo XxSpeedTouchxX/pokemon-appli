@@ -150,7 +150,7 @@
       title: 'Mes PL', ico: 'img/brand/pl.svg',
       what: 'Les PL sont tes Points de loyauté. Ce n’est pas une monnaie : ils ne s’achètent pas et ne se dépensent pas. Ils te classent dans la saison de « Ma ligue » (60 jours) : plus tu en as, plus tu montes.',
       earn: [
-        step('img/brand/coin-parrain.svg', 'Parrainer un ami', 'Quand ton ami s’inscrit avec ton lien, valide son adresse et ouvre l’app 3 jours dans ses 14 premiers jours. Lui reçoit 50 PL de bienvenue.', '+200 PL', () => self.ptsGo(() => self.coinGo('par')), 'Parrainer'),
+        step('img/brand/coin-parrain.svg', 'Parrainer un ami', 'Quand ton ami s’inscrit avec ton lien et valide son adresse e-mail. Lui reçoit 50 PL de bienvenue.', '+200 PL', () => self.ptsGo(() => self.coinGo('par')), 'Parrainer'),
         step('img/brand/coin-parrain.svg', 'Ton filleul prend le DropiPass', 'Après 14 jours de DropiPass payé par ton filleul.', '+400 PL')
       ].concat(PL_NETS.map(x => step(x.icon, x.title.replace('Suivre Dropicards', 'Suivre').replace('Rejoindre le Discord Dropicards', 'Rejoindre le Discord'), 'Une seule fois, sur l’honneur' + doneTxt(!!soc[x.id]) + '.', '+100 PL', () => self.ptsGo(() => { self.setState({ pgTab: 'earn' }); self.coinGo('lig'); }), 'Mission')),
         PL_STREAKS.map(k => step('img/brand/pa.svg', k.n + ' jours d’affilée', 'Ouvre l’app chaque jour ; les PL arrivent tout seuls, une fois par saison' + doneTxt(done.includes(k.n)) + '.', '+' + k.pl + ' PL')),

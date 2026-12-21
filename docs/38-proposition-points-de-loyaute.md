@@ -139,7 +139,7 @@ Je peux le rédiger, mais un relecteur (juriste) reste conseillé.
 |---|---|---|
 | L1 | Pubs | Retirées de cette 1ʳᵉ étape ; plus tard, **vidéo récompensée** dans l'app Android (10 PL, 3 par jour), jamais de clic récompensé |
 | L2 | Avis sur les stores | Bouton « Noter Dropicards » **sans PL** |
-| L3 | Parrainage | 200 PL quand le filleul a vérifié son adresse et s'est connecté 3 jours différents en 14 jours ; 400 PL après 14 jours de Premium payé ; 20 filleuls comptés par saison au plus ; 50 PL de bienvenue au filleul |
+| L3 | Parrainage | 200 PL quand le filleul a vérifié son adresse (depuis le 2026-12-21, porteur : plus de condition de 3 jours de connexion, `057`) ; 400 PL après 14 jours de Premium payé ; 20 filleuls comptés par saison au plus ; 50 PL de bienvenue au filleul |
 | L4 | TikTok, Instagram, Discord | Sur l'honneur, 100 PL une seule fois par réseau |
 | L5 | Remise à zéro | Compteur de saison remis à 0 à chaque saison, total à vie affiché en petit |
 | L6 | Quand passer aux PL | **Dès l'installation, pour la saison 1 en cours** (tout le monde repart à 0 PL, il y a encore peu de joueurs), plutôt que d'attendre la saison 2 (7 janvier 2027) |
