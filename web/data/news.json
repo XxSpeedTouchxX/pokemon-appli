@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T13:29:41Z",
+ "updated": "2026-12-21T23:14:33Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,34 @@
   }
  ],
  "items": [
+  {
+   "title": "JCC Pokémon : Trois nouvelles Pokébox Charges Héroïques avec Pikachu-ex, Évoli-ex et Rayquaza-ex",
+   "url": "https://www.margxt.fr/jcc-pokemon-trois-nouvelles-pokebox-charges-heroiques-avec-pikachu-ex-evoli-ex-et-rayquaza-ex/",
+   "date": "2026-12-21T20:05:27Z",
+   "source": "Margxt",
+   "tcg": true
+  },
+  {
+   "title": "JCC Pokémon : Collection Premium Méga-Lucario Z-ex",
+   "url": "https://www.margxt.fr/jcc-pokemon-collection-premium-mega-lucario-z-ex/",
+   "date": "2026-12-21T19:57:38Z",
+   "source": "Margxt",
+   "tcg": true
+  },
+  {
+   "title": "Pokémon JCC : Duopack dragon en mars 2027",
+   "url": "https://www.margxt.fr/pokemon-jcc-duopack-dragon-en-mars-2027/",
+   "date": "2026-12-21T19:48:26Z",
+   "source": "Margxt",
+   "tcg": true
+  },
+  {
+   "title": "Pokémon JCC : Boîtes empilables (Tin Cube) mars 2027",
+   "url": "https://www.margxt.fr/pokemon-jcc-boites-empilables-tin-cube-mars-2027/",
+   "date": "2026-12-21T19:38:27Z",
+   "source": "Margxt",
+   "tcg": true
+  },
   {
    "title": "Pokémon GO : Alola Tour",
    "url": "https://www.pokebip.com/news/7698/pokemon-go-alola-tour",
@@ -96,6 +124,13 @@
    "tcg": false
   },
   {
+   "title": "Les accessoires pour le JCC Pokémon en décembre dans les Pokémon Center et chez Meccha-Japan",
+   "url": "https://www.margxt.fr/les-accessoires-pour-le-jcc-pokemon-en-decembre-dans-les-pokemon-center-et-chez-meccha-japan/",
+   "date": "2026-12-12T16:56:16Z",
+   "source": "Margxt",
+   "tcg": true
+  },
+  {
    "title": "Légendes Pokémon Z-A : Saison Y des combats classés !",
    "url": "https://www.pokebip.com/news/7685/legendes-pokemon-z-a-saison-y-des-combats-classes",
    "date": "2026-12-11T09:00:02Z",
@@ -176,20 +211,6 @@
    "title": "Liste des cartes japonaises Aura Seeker M7 du jeu de cartes Pokémon",
    "url": "https://www.margxt.fr/liste-des-cartes-japonaises-aura-seeker-m7-du-jeu-de-cartes-pokemon/",
    "date": "2026-11-09T22:26:28Z",
-   "source": "Margxt",
-   "tcg": true
-  },
-  {
-   "title": "JCC Pokémon : Collection tournoi premium Méga-Rayquaza début 2027",
-   "url": "https://www.margxt.fr/jcc-pokemon-collection-tournoi-premium-mega-rayquaza-debut-2027/",
-   "date": "2026-11-08T00:04:00Z",
-   "source": "Margxt",
-   "tcg": true
-  },
-  {
-   "title": "Liste des cartes Promo McDonald’s 2026 du jeu de cartes Pokémon",
-   "url": "https://www.margxt.fr/liste-des-cartes-promo-mcdonalds-2026-du-jeu-de-cartes-pokemon/",
-   "date": "2026-11-07T22:38:41Z",
    "source": "Margxt",
    "tcg": true
   }
