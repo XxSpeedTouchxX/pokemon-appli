@@ -3,7 +3,7 @@ import { launch, withFonts, BASE as E2E, shot, ROOT } from './helpers.mjs';
 const browser = await launch();
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const errors = [];
 process.on('uncaughtException', e => { console.log(res.join('\n')); console.log('✗ ERREUR', e.message.split('\n')[0]); process.exit(1); });
-const B = E2E + '/?today=2026-10-09';
+const B = E2E + '/?today=2026-10-09&debug';
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await withFonts(ctx);
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
 await page.goto(B, { waitUntil: 'load' }); await page.waitForTimeout(1500);
@@ -20,7 +20,7 @@ ok('séries à part en fin de liste', names.indexOf('Kits du dresseur') > names.
 const first = groups.first();
 ok('première série ouverte (' + await first.locator('button[aria-expanded]').getAttribute('aria-expanded') + ')', (await first.locator('button[aria-expanded]').getAttribute('aria-expanded')) === 'true');
 const ftxt = await first.innerText();
-ok('Méga-Évolution : extensions, années, progression', /\d+ extensions · 2025 →/.test(ftxt) && /\d+\/[\d\s ]+ · \d+ %/.test(ftxt));
+ok('Méga-Évolution : extensions, années, progression (' + ftxt.slice(0, 80).replace(/\n/g, ' · ') + ')', /\d+ extensions · 2025 →/.test(ftxt) && /\d+\/[\d\s ]+ cartes · \d+ %/.test(ftxt));
 const tiles = first.locator('div.pkm-rise > button');
 const t0 = await tiles.first().innerText();
 // Règne Delta sortie le 6 novembre 2026 ; TCGdex sans logo : celui gardé avec l'app (2026-11-13, porteur : « l'image de la
@@ -30,6 +30,20 @@ ok('Règne Delta en tête, avec son logo (' + t0.replace(/\n/g, ' · ') + ' ; ' 
 const t1 = await tiles.nth(1).innerText();
 ok('extension : cartes et mois de sortie (' + t1.replace(/\n/g, ' · ') + ')', /\d+ cartes/.test(t1) && /(janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)/.test(t1));
 await page.screenshot({ path: shot('series-top.png') });
+// Nombre de cartes à moi sur le total et barre partout, même à 0 (2026-12-24, porteur) : les séries, puis chaque extension.
+{
+  const heads = await groups.evaluateAll(g => g.map(x => /\d\/[\d\s\u202f\u00a0]+ cartes · \d+ %/.test(x.innerText)));
+  let n = 0, zero = 0; const bad = [];
+  for (const nm of names) {
+    await page.evaluate(v => window.__pkm.setState({ serOpen: v }), nm); await page.waitForTimeout(60);
+    for (const t of await page.locator('main section[id^="pkm-ser-"] div.pkm-rise > button').evaluateAll(l => l.map(b => [b.innerText, b.querySelectorAll('.pkm-ser-bar').length]))) {
+      if (/Bientôt/.test(t[0])) continue;
+      n++; if (/(^|\n)0\/\d+ carte/.test(t[0])) zero++; if (!/(^|\n)\d+\/\d+ cartes?(\n|$)/.test(t[0]) || t[1] !== 1) bad.push(t[0].replace(/\n/g, ' · '));
+    }
+  }
+  ok('« n/total cartes » et barre : ' + heads.length + ' séries, ' + n + ' extensions dont ' + zero + ' à 0 ; manquants : ' + (bad.slice(0, 3).join(' | ') || 'aucun'), heads.every(Boolean) && n > 150 && zero > 100 && !bad.length);
+  await page.evaluate(v => window.__pkm.setState({ serOpen: v }), names[0]); await page.waitForTimeout(300);
+}
 // Barre des séries : Épée et Bouclier → ouverte et à l'écran.
 await page.locator('nav[aria-label="Aller à une série"] button[aria-label="Épée et Bouclier"]').click(); await page.waitForTimeout(900);
 const swsh = page.locator('section#pkm-ser-epee-et-bouclier');
@@ -71,14 +85,14 @@ const p2 = await ctx2.newPage(); p2.on('pageerror', e => errors.push(e.message))
 await p2.goto(B + '#series', { waitUntil: 'load' }); await p2.waitForFunction(() => document.querySelector('nav[aria-label="Aller à une série"]'), null, { timeout: 20000 });
 await serGo(p2, 'Écarlate et Violet');
 const t151 = (await p2.locator('main section[id^="pkm-ser-"] div.pkm-rise > button').allInnerTexts()).find(t => /(^|\n)151(\n|$)/.test(t)) || '';
-ok('progression de l’extension 151 : ' + t151.replace(/\n/g, ' · '), /(^|\n)1\/\d+(\n|$)/.test(t151));
+ok('progression de l’extension 151 : ' + t151.replace(/\n/g, ' · '), /(^|\n)1\/\d+ cartes(\n|$)/.test(t151));
 await page.screenshot({ path: shot('series-search.png') });
 // 30ᵉ Anniversaire : la Collection Classique est rattachée (une seule tuile, cartes additionnées), logo de repli.
 await serGo(page, 'Méga-Évolution'); await page.waitForTimeout(1600);
 const annTiles = page.locator('main section[id^="pkm-ser-"] div.pkm-rise > button');
 const annTxt = await annTiles.allInnerTexts(), n30 = DOC.cards.filter(c => c[2] === '30th' || c[2] === '30th-c').length;
 ok('30ᵉ Anniversaire avec sa Collection Classique : ' + annTxt.map(t => t.replace(/\n/g, ' · ')).join(' | '),
-  annTxt.some(t => /30ᵉ Anniversaire/.test(t) && new RegExp('(^|\n)' + n30 + ' cartes').test(t)) && !annTxt.some(t => /Collection Classique 30/.test(t)));
+  annTxt.some(t => /30ᵉ Anniversaire/.test(t) && new RegExp('/' + n30 + ' cartes').test(t)) && !annTxt.some(t => /Collection Classique 30/.test(t)));
 const annImg = await annTiles.filter({ hasText: '30ᵉ Anniversaire' }).first().locator('img').evaluateAll(l => l.map(i => [i.getAttribute('src'), i.complete && i.naturalWidth > 0]));
 ok('logo du 30ᵉ Anniversaire affiché : ' + JSON.stringify(annImg), annImg.length === 1 && annImg[0][1]);
 await annTiles.filter({ hasText: '30ᵉ Anniversaire' }).first().click(); await page.waitForTimeout(1200);

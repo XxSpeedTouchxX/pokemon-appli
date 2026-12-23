@@ -103,7 +103,7 @@
       return {
         key: serKey(g.name), name: g.name, logo: g.logo, hasLogo: hasLogo, noLogo: !hasLogo, initials: g.name.slice(0, 2).toUpperCase(),
         sub: g.sets.length + (g.sets.length > 1 ? ' extensions' : ' extension') + (span ? ' · ' + span : ''),
-        progress: g.own + '/' + g.n.toLocaleString('fr-FR') + ' · ' + pct + ' %', bar: Math.max(g.own ? 2 : 0, pct) + '%',
+        progress: g.own.toLocaleString('fr-FR') + '/' + g.n.toLocaleString('fr-FR') + ' cartes · ' + pct + ' %', bar: Math.max(g.own ? 2 : 0, pct) + '%',
         open: isOpen, turn: isOpen ? '180deg' : '0deg',
         toggle: () => { const opening = !(isOpen && !words.length), keep = serAnchor(g.name); this.setState({ serOpen: opening ? g.name : '', serQ: '' }); keep(); },
         label: g.name + ', ' + g.sets.length + ' extensions, ' + g.own + ' cartes à toi sur ' + g.n + (isOpen ? ', ouverte' : ''),
@@ -111,14 +111,15 @@
           if (e.soon) {
             const img = e.art && I[e.art] && !BROKEN.has(I[e.art]) ? I[e.art] : '';
             return { name: e.name, logo: img, hasLogo: !!img, noLogo: !img, initials: e.name.slice(0, 2).toUpperCase(), soon: true, ready: false,
-              line1: 'Bientôt', line2: 'Sortie le ' + this.d3(e.date), owned: false, progress: '', bar: '0%',
+              line1: 'Bientôt', line2: 'Sortie le ' + this.d3(e.date), owned: false, bar: '0%',
               label: e.name + ', sortie le ' + this.d3(e.date) + ', voir les sorties', open: () => this.openReleases ? this.openReleases() : null };
           }
           const k = own[e.id] || 0, logo = setLogo(e.id, e.logo), ok = !!logo, p = serPct(k, e.n);
           return { name: e.name, logo: logo, hasLogo: ok, noLogo: !ok, initials: e.name.slice(0, 2).toUpperCase(), soon: false, ready: true,
-            line1: e.n + (e.n > 1 ? ' cartes' : ' carte'), line2: serMonth(e.date) + (e.lang === 'EN' ? ' · EN' : ''),
-            owned: k > 0, progress: k + '/' + e.n, bar: Math.max(2, p) + '%',
-            label: e.name + ', ' + e.n + ' cartes' + (k ? ', ' + k + ' à toi' : '') + ', voir toutes les cartes',
+            // Cartes à moi sur le total, et barre, sur toutes les extensions, même à 0 (2026-12-24, porteur).
+            line1: k + '/' + e.n + (e.n > 1 ? ' cartes' : ' carte'), line2: serMonth(e.date) + (e.lang === 'EN' ? ' · EN' : ''),
+            owned: k > 0, bar: Math.max(k ? 4 : 0, p) + '%',
+            label: e.name + ', ' + k + (k > 1 ? ' cartes' : ' carte') + ' à toi sur ' + e.n + ', voir toutes les cartes',
             open: () => this.push('set', { setId: e.id, setFilter: 'all' }) };
         }) : []
       };
