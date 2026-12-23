@@ -42,7 +42,7 @@ MA LIGUE
 Grimpe dans le classement des dresseurs grâce à tes missions, saison après saison, et tente de décrocher des récompenses.
 
 LES GRADES
-De Recrue à Grand maître Pokémon : 6 grades à atteindre. Chaque grade débloque de nouveaux avantages : plus de scans par jour, un classeur plus grand, des jeux plus souvent, le Radar des boutiques…
+De Recrue à Grand maître Pokémon : 6 grades à atteindre. Chaque grade débloque de nouveaux avantages : plus de scans par jour, un classeur plus grand, des jeux plus souvent, le calendrier des sorties…
 
 MON AVATAR
 Personnalise ton dresseur et accompagne-le du Pokémon de ton choix.

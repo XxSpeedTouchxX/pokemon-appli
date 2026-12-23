@@ -1,4 +1,5 @@
 // M2, N1, M3 : vues au choix (Territoire, Marché) ; bulle d'infos accrochée à une boutique ; fiche au toucher.
+process.env.E2E_PASS = '1'; // Radar et vitrine réservés au DropiPass (2026-12-23)
 import { withFonts, launch, BASE as E2E, shot, ROOT } from './helpers.mjs';
 const BASE = E2E + '/?today=2026-10-09';
 const browser = await launch();

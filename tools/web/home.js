@@ -519,7 +519,7 @@
         border: i ? '1px solid #1E2B45' : '0', label: x.st.name + ', ' + city + ', à ' + d + ', chance estimée ' + x.c.pct + ' %'
       };
     });
-    // Liste des 3 boutiques (2026-12-05, porteur) : réservée au grade qui ouvre le Radar ou au DropiPass ; elle sort
+    // Liste des 3 boutiques (2026-12-05, porteur) : réservée au DropiPass, comme le Radar ; elle sort
     // seulement quand on touche la petite flèche dans l'encadré du radar (fermée par défaut) ; les 3 lignes ne sont
     // qu'une information, sans lien : seul l'encadré du radar ouvre le Radar des boutiques.
     const canNear = !r.locked && near.length > 0, open = canNear && !!s.hrOpen;

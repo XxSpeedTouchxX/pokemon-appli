@@ -170,14 +170,14 @@
   const PF_GRADES = [
     { name: 'Recrue', safariH: 24, pk: 0, comp: 0, mega: 0, scans: 10, boosterH: 24, coinH: 0, cards: 36, sealed: 9, color: '#F2A35E', glow: 'rgba(240, 160, 85, 0.28)' },
     { name: 'Chasseur', safariH: 24, pk: 1500, comp: 0, mega: 0, scans: 20, boosterH: 20, coinH: 0, cards: 72, sealed: 27, color: '#C9D1DE', glow: 'rgba(201, 209, 222, 0.24)' },
-    { name: 'Collectionneur', safariH: 12, pk: 7500, comp: 30, mega: 0, scans: 50, boosterH: 12, coinH: 24, cards: 144, sealed: 54, ticket: true, color: '#FFC93C', glow: 'rgba(255, 201, 60, 0.26)' },
-    { name: 'Dresseur Pokémon', safariH: 8, pk: 25000, comp: 50, mega: 0, scans: 100, boosterH: 8, coinH: 12, cards: 288, sealed: 108, ticket: true, shopBooster: true, vitrine: true, color: '#5BE08F', glow: 'rgba(47, 211, 122, 0.26)' },
-    { name: 'Maître Pokémon', safariH: 6, pk: 50000, comp: 100, mega: 5, scans: 200, boosterH: 6, coinH: 6, cards: 0, sealed: 0, ticket: true, shopBooster: true, vitrine: true, radar: true, color: '#7CF5FF', glow: 'rgba(124, 245, 255, 0.26)' },
-    { name: 'Grand maître Pokémon', safariH: 4, pk: 150000, comp: 171, all: true, mega: 0, scans: 500, boosterH: 4, coinH: 4, cards: 0, sealed: 0, ticket: true, shopBooster: true, deluxe: true, vitrine: true, radar: true, color: '#FF7E66', glow: 'rgba(227, 53, 13, 0.30)' }
+    { name: 'Collectionneur', safariH: 12, pk: 7500, comp: 30, mega: 0, scans: 50, boosterH: 12, coinH: 24, cards: 144, sealed: 54, ticket: true, calendar: true, color: '#FFC93C', glow: 'rgba(255, 201, 60, 0.26)' },
+    { name: 'Dresseur Pokémon', safariH: 8, pk: 25000, comp: 50, mega: 0, scans: 100, boosterH: 8, coinH: 12, cards: 288, sealed: 108, ticket: true, shopBooster: true, calendar: true, color: '#5BE08F', glow: 'rgba(47, 211, 122, 0.26)' },
+    { name: 'Maître Pokémon', safariH: 6, pk: 50000, comp: 100, mega: 5, scans: 200, boosterH: 6, coinH: 6, cards: 0, sealed: 0, ticket: true, shopBooster: true, calendar: true, color: '#7CF5FF', glow: 'rgba(124, 245, 255, 0.26)' },
+    { name: 'Grand maître Pokémon', safariH: 4, pk: 150000, comp: 171, all: true, mega: 0, scans: 500, boosterH: 4, coinH: 4, cards: 0, sealed: 0, ticket: true, shopBooster: true, deluxe: true, calendar: true, color: '#FF7E66', glow: 'rgba(227, 53, 13, 0.30)' }
   ];
   // Avantages de chaque grade (2026-11-07, listes du porteur, mot pour mot) : classeur limité (cartes et items scellés,
-  // illimité dès Maître Pokémon), scans par jour, délais du Booster PK et de la pièce, PK shop, Radar des boutiques
-  // (dès Maître Pokémon). Délais aussi sur le serveur (009_grades_v3.sql). L'emblème n'est plus un avantage : affiché
+  // illimité dès Maître Pokémon), scans par jour, délais du Booster PK et de la pièce, PK shop, calendrier JCC
+  // (dès Collectionneur). Délais aussi sur le serveur (009_grades_v3.sql). L'emblème n'est plus un avantage : affiché
   // à tous les grades, Recrue compris (2026-11-18, porteur).
   const pfN = n => Number(n).toLocaleString('fr-FR');
   PF_GRADES.forEach((g, i) => {
@@ -191,9 +191,8 @@
       // Safari éclair dès Recrue (24, 24, 12, 8, 6, 4 h) et Cartes éclair dès Collectionneur (24, 12, 6, 4 h) : échange du 2026-12-18 (porteur).
       g.safariH ? ['« Safari éclair » toutes les ' + g.safariH + ' h'] : [],
       [i >= 4 ? 'Ticket Or + achat « ETB » au PK shop' : i >= 2 ? 'Ticket Argent + achat « item rare » au PK shop' : 'Ticket Bronze + achat de « booster » au PK shop'],
-      // Vitrine dès Dresseur Pokémon (2026-12-09, porteur ; aussi avec le DropiPass).
-      g.vitrine ? ['Ta vitrine pour échanger ou vendre tes cartes'] : [],
-      g.radar ? ['Radar de boutiques disponible'] : []);
+      // Calendrier JCC dès Collectionneur ; Radar et vitrine réservés au DropiPass, à tous les grades (2026-12-23, porteur).
+      g.calendar ? ['Le calendrier JCC Pokémon'] : []);
   });
   const pfNum = n => Number(n || 0).toLocaleString('fr-FR');
   // Conditions du 2026-11-07 (porteur) : Collectionneur 7 500 PK + 30 compagnons, Dresseur Pokémon 15 000 + 50, Maître

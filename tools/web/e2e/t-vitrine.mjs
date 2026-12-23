@@ -2,6 +2,7 @@
 // prix choisi par le joueur (après « J'ai 18 ans ou plus »), « Je la cherche », interface des échanges dans Le coin des
 // dresseurs › Ma vitrine (l'onglet « Échanges » de Ma ligue est retiré le 2026-11-21), vitrine
 // sur la carte de dresseur, propositions et accord dans « Mes messages ». Le serveur est imité : jamais le vrai serveur.
+process.env.E2E_PASS = '1'; // Radar et vitrine réservés au DropiPass (2026-12-23)
 const { launch, BASE: E2E, shot } = await import('./helpers.mjs');
 const browser = await launch();
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const errors = [];

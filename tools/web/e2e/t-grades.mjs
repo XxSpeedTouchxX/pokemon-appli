@@ -36,7 +36,7 @@ await page.screenshot({ path: shot('grades-recrue-shop.png'), fullPage: true });
 // Radar dès Maître Pokémon (2026-11-07, avantages des grades du porteur) : en dessous, la fenêtre « Accès verrouillé ».
 await go('debug&start=home');
 await page.evaluate(() => window.__pkm.openRadar()); await page.waitForTimeout(600);
-ok('Recrue : Radar verrouillé, « Tu ne peux pas accéder au Radar tant que tu n’as pas atteint le grade « Maître Pokémon » »', /Tu ne peux pas accéder au Radar tant que tu n’as pas atteint le grade « Maître Pokémon »/.test(await text('section[aria-label="Accès verrouillé"]')) && (await page.locator('#pkm-radar-map').count()) === 0);
+ok('Recrue : Radar verrouillé, « Le Radar des boutiques est réservé au DropiPass »', /Le Radar des boutiques est réservé au DropiPass/.test(await text('section[aria-label="Accès verrouillé"]')) && (await page.locator('#pkm-radar-map').count()) === 0);
 await page.screenshot({ path: shot('grades-radar-verrou.png') });
 await page.locator('section[aria-label="Accès verrouillé"] button:has-text("Compris")').click(); await page.waitForTimeout(300);
 // Classeur limité (2026-11-07) : Recrue 36 cartes et 9 items scellés ; la démo en a 15 : un item de plus est refusé.
@@ -50,7 +50,7 @@ ok('collection gardée telle quelle', (await page.evaluate(k => JSON.parse(local
 await go('debug&start=home');
 await page.evaluate(() => window.__pkm.push('grade', { gradeIx: 4 })); await page.waitForTimeout(700);
 const gs = await text('main');
-ok('fiche du grade : conditions et avantages du porteur (classeur illimité, Radar)', /50[   ]000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(gs) && /200 scans disponibles par jour/.test(gs) && /« Booster PK » toutes les 6 h/.test(gs) && /Accès illimité à ton classeur/.test(gs) && /Radar de boutiques disponible/.test(gs));
+ok('fiche du grade : conditions et avantages du porteur (classeur illimité, calendrier JCC, ni Radar ni vitrine)', /50[   ]000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(gs) && /200 scans disponibles par jour/.test(gs) && /« Booster PK » toutes les 6 h/.test(gs) && /Accès illimité à ton classeur/.test(gs) && /Le calendrier JCC Pokémon/.test(gs) && !/Radar|vitrine/i.test(gs));
 await page.screenshot({ path: shot('grades-fiche-maitre.png'), fullPage: true });
 await seed({ scanDay: DAY, scanN: 10 });
 await go('start=scan');

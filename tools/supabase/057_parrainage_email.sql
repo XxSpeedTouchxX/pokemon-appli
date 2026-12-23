@@ -1,6 +1,6 @@
 -- 057 : parrainage validé par l'adresse e-mail seule (2026-12-21, porteur : « pour gagner le point des parrainages, il
 -- suffit juste de valider son adresse mail, pas besoin d'ouvrir l'app pendant 3 jours »).
--- Après 028 et 037. Rejouable (Studio › SQL Editor › Run). Inclus dans install_055_a_057.sql.
+-- Après 028 et 037. Rejouable (Studio › SQL Editor › Run). Inclus dans install_055_a_058.sql.
 -- Ce qui change :
 --   1. _pl_qualify : 200 PL au parrain dès que le filleul a validé son adresse e-mail (compte actif). Plus de condition
 --      « app ouverte 3 jours dans les 14 premiers jours ». Le reste ne bouge pas : 20 filleuls comptés par saison et par

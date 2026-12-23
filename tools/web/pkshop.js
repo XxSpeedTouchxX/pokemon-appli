@@ -120,17 +120,17 @@
   };
   // Avantages du DropiPass fermés sans abonnement (2026-11-15, porteur : « tout ce qui est compris dans le DropiPass ne
   // doit pas être dispo pour les gens qui ne l'ont pas pris », avec le même message que le Radar : atteindre tel grade,
-  // ou prendre le DropiPass). Même fenêtre « Accès verrouillé » pour chacun : Radar (grade Maître Pokémon), scans du
+  // ou prendre le DropiPass). Même fenêtre « Accès verrouillé » pour chacun : Radar et vitrine (DropiPass seulement, 2026-12-23), calendrier JCC (grade Collectionneur ou DropiPass), scans du
   // jour épuisés (grade suivant), classeur plein (grade suivant), pré-gradation gratuite déjà utilisée et historique
   // complet du prix (DropiPass seulement, sans grade). Texte du DropiPass (avec le bouton « Découvrir le DropiPass ») :
   const SHOP_DP = {
-    radar: 'Tu peux aussi l’avoir tout de suite avec le DropiPass, qui inclut le Radar des boutiques.',
+    radar: 'Avec le DropiPass, tu ouvres le Radar autant de fois que tu veux.',
     scan: 'Avec le DropiPass, tes scans sont illimités, tous les jours.',
     binder: 'Avec le DropiPass, ton classeur devient illimité.',
     pg: 'Avec le DropiPass, tu as 60 pré-gradations par mois.',
-    cal: 'Avec le DropiPass, tu as tout le calendrier JCC et ses rappels.',
+    cal: 'Tu peux aussi l’avoir tout de suite avec le DropiPass, qui inclut le calendrier JCC.',
     hist: 'Avec le DropiPass, tu vois toute l’évolution du prix de chaque carte.',
-    vit: 'Tu peux aussi l’avoir tout de suite avec le DropiPass, qui débloque ta vitrine.'
+    vit: 'Avec le DropiPass, ta vitrine peut montrer 30 cartes.'
   };
   // Achats fermés aux joueurs (store.js, NOBUY_ON) : pas de bouton, mais la même information.
   const SHOP_DP_SOON = {
@@ -145,6 +145,8 @@
   // Typographie française (2026-12-04, porteur : « des ":" en début de ligne ») : espace insécable avant « : ; ! ? »
   // et à l'intérieur des guillemets, pour qu'un signe ne commence jamais une ligne.
   const shopNb = t => String(t || '').replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+  // Avantage du DropiPass ouvert : abonné, ou admin en mode Admin.
+  shopProto.dpOpen = function () { const s = this.st(); return !!(this.premOn && this.premOn()) || !!(typeof admOf === 'function' && admOf(s).on) || !!(s.cloudGame && s.cloudGame.unlimited && Cloud.on()); };
   shopProto.dpLock = function (kind, extra) { this.setState({ shopLock: Object.assign({ g: -1, kind: kind }, extra || {}), toast: null }); };
   // Fenêtre « Accès verrouillé », pour tout l'app (PK shop, Radar, classeur plein ; 2026-11-07).
   const shopLockText = lk => {
@@ -152,12 +154,13 @@
     if (lk.kind === 'scan') return 'Tes ' + lk.n + ' scans du jour sont utilisés.' + (lk.g >= 0 ? ' Atteins le grade « ' + g + ' » pour avoir ' + lk.next + ' scans par jour.' : ' Reviens demain.');
     if (lk.kind === 'pg') return store ? 'La pré-gradation n’est pas encore disponible dans cette version.'
       : 'La pré-gradation est réservée au DropiPass. Elle analyse le centrage, les coins, les bords et la surface de ta carte, puis estime la note qu’elle pourrait obtenir chez PSA, PCA et CCC.';
-    if (lk.kind === 'cal') return store ? 'Le calendrier JCC n’est pas encore disponible dans cette version.'
-      : 'Le calendrier JCC est réservé au DropiPass. Tu y retrouves toutes les sorties, de l’Édition 1 aux prochaines extensions, avec les rappels « Préviens-moi ».';
+    if (lk.kind === 'cal') return 'Le calendrier JCC se débloque au grade « ' + g + ' »' + (store ? '' : ' ou avec le DropiPass') + '. Tu y retrouves toutes les sorties, de l’Édition 1 aux prochaines extensions, avec les rappels « Préviens-moi ».';
     if (lk.kind === 'hist') return store ? 'L’historique du prix n’est pas encore disponible dans cette version.'
       : 'L’historique du prix est réservé au DropiPass. Tu y vois l’évolution de la cote sur 1 semaine, 1 mois et depuis le début.';
-    if (lk.kind === 'vit') return 'Ta vitrine se débloque au grade « ' + g + ' » ou avec le DropiPass. Tu pourras y mettre tes cartes pour les échanger ou les vendre avec d’autres dresseurs de l’app.';
-    if (lk.kind === 'radar') return 'Tu ne peux pas accéder au Radar tant que tu n’as pas atteint le grade « ' + g + ' ».';
+    if (lk.kind === 'vit') return store ? 'Ta vitrine n’est pas encore disponible dans cette version.'
+      : 'Ta vitrine est réservée au DropiPass. Tu pourras y mettre tes cartes pour les échanger ou les vendre avec d’autres dresseurs de l’app.';
+    if (lk.kind === 'radar') return store ? 'Le Radar des boutiques n’est pas encore disponible dans cette version.'
+      : 'Le Radar des boutiques est réservé au DropiPass. Il te montre les boutiques autour de toi et leurs chances d’arrivage.';
     if (lk.kind === 'safari') return 'Tu ne peux pas jouer au Safari éclair tant que tu n’as pas atteint le grade « ' + g + ' ». Il reste ensuite ouvert à tous les grades au-dessus.';
     if (lk.kind === 'coin') return 'Tu ne peux pas jouer à « Cartes éclair » tant que tu n’as pas atteint le grade « ' + g + ' ». Le jeu reste ensuite ouvert à tous les grades au-dessus.';
     if (lk.kind === 'binder') return 'Ton classeur est plein. Au grade ' + shopGradeName(lk.cur) + ', il contient ' + lk.lim + ' ' + lk.what + ' au maximum. Tu dois d’abord déverrouiller le grade ' + g + ' pour en ajouter plus.';
@@ -682,7 +685,7 @@
     r.tkz = tz ? { open: true, img: tz.img || '', name: tz.name || '', info: tz.info || '', close: () => this.setState({ tkZoom: null }) } : { open: false };
     const lk = s.shopLock;
     if (typeof window !== 'undefined' && window.__pkmLockGuardSet) window.__pkmLockGuardSet(!!lk);
-    const hasG = !!lk && lk.g >= 0, dpOnly = { pg: 'img/brand/pregrade.svg', hist: 'img/brand/historique.svg', cal: 'img/brand/calendrier.svg' };
+    const hasG = !!lk && lk.g >= 0, dpOnly = { pg: 'img/brand/pregrade.svg', hist: 'img/brand/historique.svg', cal: 'img/brand/calendrier.svg', radar: 'img/brand/radar.svg', vit: 'img/brand/vitrine.svg' };
     r.lockw = lk ? {
       open: true, hasGrade: hasG, grade: hasG ? shopGradeName(lk.g) : '', text: shopNb(shopLockText(lk)),
       img: hasG ? 'img/grades/grade-' + (lk.g + 1) + '.svg' : lk.icon || dpOnly[lk.kind] || 'img/grades/grade-' + (this.shopGrade() + 1) + '.svg',
