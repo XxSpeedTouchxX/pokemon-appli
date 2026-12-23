@@ -13,16 +13,16 @@ await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg/, r =
 await ctx.addInitScript(() => { const g = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => { if (a instanceof Uint32Array && a.length === 1 && window.__hiRand) { a[0] = 4294967000; return a; } return g(a); }; });
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
 await page.goto(E2E + '/?debug', { waitUntil: 'load' }); await page.waitForTimeout(1500);
-// 1. Radar verrouillé au grade Recrue.
+// 1. Radar réservé au DropiPass (2026-12-23).
 const card = page.locator('section[aria-label="Boutiques près de toi"] button').first();
-ok('accueil : badge « Déverrouillé au grade Maître Pokémon » avec cadenas', /Déverrouillé au grade Maître Pokémon/.test(await card.innerText()) && (await card.locator('.pkm-lock-pad').count()) === 1);
+ok('accueil : badge « Réservé au DropiPass » avec cadenas', /Réservé au DropiPass/.test(await card.innerText()) && (await card.locator('.pkm-lock-pad').count()) === 1);
 await card.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('locks-radar-badge.png') });
 await page.evaluate(() => window.__pkm.openRadar()); await page.waitForTimeout(500);
 const lw = page.locator('section[aria-label="Accès verrouillé"]');
 const lwt = await lw.innerText().catch(() => '');
-ok('fenêtre : « Tu ne peux pas accéder au Radar tant que tu n’as pas atteint le grade « Maître Pokémon » »', /Tu ne peux pas accéder au Radar tant que tu n’as pas atteint le grade «\sMaître Pokémon\s»/.test(lwt));
-ok('fenêtre : Premium proposé, bouton « Découvrir le DropiPass »', /avec le DropiPass, qui inclut le Radar des boutiques/.test(lwt) && (await lw.locator('button:has-text("Découvrir le DropiPass")').count()) === 1);
-ok('fenêtre : condition 50 000 PK + 100 compagnons + 5 méga-évolutions', /50\s000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(lwt.replace(/[  ]/g, ' ')));
+ok('fenêtre : « Le Radar des boutiques est réservé au DropiPass »', /Le Radar des boutiques est réservé au DropiPass/.test(lwt));
+ok('fenêtre : Premium proposé, bouton « Découvrir le DropiPass »', /Avec le DropiPass, tu ouvres le Radar/.test(lwt) && (await lw.locator('button:has-text("Découvrir le DropiPass")').count()) === 1);
+ok('fenêtre : aucun grade ne débloque le Radar', !/grade|Condition/.test(lwt));
 await page.screenshot({ path: shot('locks-radar-fenetre.png') });
 // Fenêtre bloquante (2026-11-08) : le fond ne la ferme pas, la page derrière ne défile pas.
 const y0 = await page.evaluate(() => { const m = document.scrollingElement; return m.scrollTop; });
@@ -33,7 +33,7 @@ await lw.locator('button:has-text("Découvrir le DropiPass")').click(); await pa
 ok('« Découvrir le DropiPass » ouvre l’offre Premium', (await page.locator('section[aria-label="DropiPass"]').count()) === 1 && (await lw.count()) === 0);
 // 2. Grades.
 const tiers = await page.evaluate(() => window.__pkm.tiers().map(t => t.cond));
-ok('conditions des grades : ' + tiers.slice(2).join(' | '), /7.500 PK gagnés \+ 30 compagnons/.test(tiers[2]) && /25.000 PK gagnés \+ 50 compagnons/.test(tiers[3]) && /50.000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(tiers[4]) && /150.000 PK gagnés \+ tout le Pokédex débloqué \(171 Pokémon\)/.test(tiers[5]));
+ok('conditions des grades : ' + tiers.slice(2).join(' | '), /7.500 PK gagnés \+ 30 compagnons/.test(tiers[2]) && /25.000 PK gagnés \+ 50 compagnons/.test(tiers[3]) && /50.000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(tiers[4]) && /150.000 PK gagnés \+ 156 compagnons débloqués \+ 15 méga-évolutions débloquées/.test(tiers[5]));
 // 3. Barre du bas : scanner animé.
 ok('bouton du scan : scanner animé (laser) à la place de l’appareil photo', (await page.locator('button[aria-label="Scanner une carte ou un produit"] svg.pkm-navscan .pkm-prem-scan-laser').count()) === 1);
 // 4. Pokédex : 171, liste qui monte, Nouveau thème sous le prix, fermeture glissée.
@@ -122,7 +122,7 @@ await page.evaluate(() => { const c = window.__pkm; c.setState({ pkEarned: 5000,
 const gtxt = (await page.locator('main').innerText()).replace(/[\u202f\u00a0]/g, ' ');
 ok('fiche du grade : « PK gagnés au total 5 000 PK » (1 200 PK en poche) et 5 000 / 7 500 PK', /PK gagnés au total\s*5 000 PK/.test(gtxt) && /5 000 \/ 7 500 PK/.test(gtxt) && /même ceux déjà dépensés/.test(gtxt));
 const news = await page.locator('section[aria-label="Avantages du grade"] li').evaluateAll(l => l.filter(x => x.querySelector('.pkm-gr-new')).map(x => x.textContent.replace('Nouveau', '').trim()));
-ok('Collectionneur : « Nouveau » sur ' + news.length + ' avantages (' + news.slice(0, 3).join(' | ') + '…)', news.length >= 4 && news.some(t => /20 scans/.test(t)) && !news.some(t => /valeur de toute ta collection/.test(t)));
+ok('Collectionneur : « Nouveau » sur ' + news.length + ' avantages (' + news.slice(0, 3).join(' | ') + '…)', news.length >= 4 && news.some(t => /50 scans/.test(t)) && !news.some(t => /valeur de toute ta collection/.test(t)));
 await page.locator('.pkm-gu button:has-text("Continuer")').click({ timeout: 6000 }).catch(() => {});
 await page.waitForSelector('.pkm-gu', { state: 'detached', timeout: 6000 }).catch(() => {});
 await page.screenshot({ path: shot('locks-grade-fiche.png'), fullPage: true });

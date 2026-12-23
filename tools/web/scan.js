@@ -59,10 +59,11 @@
       try {
         const caps = track && track.getCapabilities ? track.getCapabilities() : {};
         SCAN.hasTorch = !!caps.torch;
-        // Lampe allumée d'office à l'ouverture du scan (2026-11-08, porteur), sauf si on l'a éteinte pendant cette
-        // visite de l'app. iPhone : Safari ne donne pas accès à la lampe aux sites web (pas de bouton).
-        if (SCAN.hasTorch && !SCAN.torchOff) track.applyConstraints({ advanced: [{ torch: true }] }).then(() => { if (gen === SCAN.gen) inst.setState({ scanTorch: true }); }).catch(() => {});
-        if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+        // Lampe éteinte à l'ouverture du scan ; allumée seulement par son bouton, jusqu'à un nouvel appui (2026-12-23,
+        // porteur). Caméra relancée pendant le même scan (retour dans l'app, multi-scan) : la lampe voulue revient.
+        // iPhone : Safari ne donne pas accès à la lampe aux sites web (pas de bouton).
+        SCAN.hasFocus = !!(caps.focusMode && caps.focusMode.indexOf('continuous') >= 0);
+        if (SCAN.hasFocus || (SCAN.hasTorch && SCAN.torchWant)) SCAN.trackSet(track).then(() => { if (gen === SCAN.gen && SCAN.hasTorch && SCAN.torchWant) inst.setState({ scanTorch: true }); }).catch(() => {});
       } catch (e) { SCAN.hasTorch = false; }
       if (track) track.addEventListener('ended', () => { if (gen === SCAN.gen) { SCAN.stopCam(); SCAN.sync(inst); } });
       SCAN.ready(inst, gen);
@@ -163,7 +164,7 @@
       // prise pour une bande et à moitié effacée). Chaque fois pour le rectangle retenu et les 2
       // meilleurs rectangles de rechange ; le reflet est mesuré une seule fois, sur le plus grand (celui du plastique, qui
       // contient la carte). La lecture du texte garde l'image d'origine. glare : bande ou tache vue (l'écran demande
-      // d'incliner la carte) ; spot : tache de la lampe vue (scan.js l'éteint si elle gêne).
+      // d'incliner la carte) ; spot : tache de la lampe vue (conseil d'incliner la carte).
       if (SCAN.deglare !== false && vis && vis[0] && vis[0].d > 12) {
         try {
           const o = best, cands = [o].concat(alts.filter(t => t !== o && t.src === o.src).slice(0, 2));
@@ -332,11 +333,11 @@
   };
 
   // Reflet rond de la lampe du téléphone sur la protection, 3 images de suite, carte pas encore reconnue (2026-11-28) :
-  // la lampe s'éteint (Android ; son bouton la rallume), et son reflet avec elle. Vrai si la lampe vient d'être éteinte.
+  // conseil d'incliner la carte. La lampe reste allumée (2026-12-23, porteur : elle ne s'éteint que par son bouton).
   SCAN.spotCheck = function (inst, look, now) {
     SCAN.spotN = look && look.spot ? (SCAN.spotN || 0) + 1 : 0;
     if (SCAN.spotN < 3 || !inst.st().scanTorch) return false;
-    SCAN.spotN = 0; SCAN.setTorch(inst, false); SCAN.spotAt = now; SCAN.say(inst, SCAN.SPOT);
+    SCAN.spotN = 0; SCAN.spotAt = now; SCAN.say(inst, SCAN.SPOT);
     return true;
   };
 
@@ -492,7 +493,7 @@
   };
   SCAN.say = function (inst, msg) { if (inst.st().scanMsg !== msg) inst.setState({ scanMsg: msg }); };
   SCAN.GLARE = 'Reflet sur la carte : incline-la un peu';
-  SCAN.SPOT = 'Lampe éteinte : elle se reflétait sur la protection';
+  SCAN.SPOT = 'La lampe se reflète : incline un peu la carte';
   // Déclencheur : lecture fine de l'image en cours (deux polarités pour le numéro), propositions même si la carte
   // ne domine pas encore.
   // Déclencheur retiré (2026-11-09, porteur) : la lecture se fait toute seule quand la carte reste dans le cadre ; un
@@ -524,11 +525,16 @@
     };
     img.src = url;
   };
+  // Mise au point et lampe toujours envoyées ensemble (2026-12-23) : un nouvel applyConstraints remplace le précédent, et
+  // le réglage de la mise au point éteignait la lampe juste après son allumage (elle apparaissait puis disparaissait).
+  SCAN.trackSet = function (t) {
+    return t.applyConstraints({ advanced: (SCAN.hasFocus ? [{ focusMode: 'continuous' }] : []).concat(SCAN.hasTorch ? [{ torch: !!SCAN.torchWant }] : []) });
+  };
   SCAN.setTorch = function (inst, on) {
     const t = SCAN.stream && SCAN.stream.getVideoTracks()[0];
     if (!t || !SCAN.hasTorch) return;
-    SCAN.torchOff = !on;
-    t.applyConstraints({ advanced: [{ torch: on }] }).then(() => inst.setState({ scanTorch: on })).catch(() => {});
+    SCAN.torchWant = on;
+    SCAN.trackSet(t).then(() => inst.setState({ scanTorch: on })).catch(() => {});
   };
   // Mode diagnostic (?debug=scan) : bandes lues, texte reconnu, temps, cartes proposées.
   SCAN.showDebug = function (read, m) {
@@ -568,7 +574,7 @@
     // Fiche refermée autrement (bouton Retour, glissement) : jamais de choix resté ouvert derrière, retour à la caméra.
     if (s.scanPhase === 'pick' && !s.scanSheet && !s.scanAsk) { SCAN.resume(inst, s.scanPid ? [s.scanPid] : [], 5000, 'Place la carte suivante dans le cadre'); return; }
     if (!SCAN.on) {
-      SCAN.on = true; clearTimeout(SCAN.stopWorker);
+      SCAN.on = true; SCAN.torchWant = false; clearTimeout(SCAN.stopWorker);
       // Moteur et index du catalogue lancés tout de suite, pendant que la caméra s'allume (2026-11-08, porteur).
       if (s.scanMode !== 'sealed') { ScanOcr.start().catch(() => {}); SCAN.catalog().catch(() => {}); SCAN.prints(); }
     }

@@ -117,7 +117,7 @@
           step('img/brand/pk.svg', 'Achats directs', 'Booster, item rare ou ETB, en quantité limitée chaque mois.', '', () => self.ptsShop(), 'PK shop'),
           step('img/grades/grade-' + (t.i + 1) + '.svg', 'Monter en grade', 'Tes PK gagnés te font monter en grade : jeux plus fréquents, plus de scans, classeur plus grand. ' + nextTxt, '', () => self.ptsGo(() => self.push('grade', { gradeIx: t.i })), 'Mon grade')
         ],
-        tips: ['Dépenser tes PK ne te fait jamais descendre de grade : seuls les PK gagnés comptent.', 'Plus ton grade monte, plus les jeux reviennent vite (Booster PK toutes les 24 h à la Recrue, toutes les 4 h au Grand maître).', 'Tu peux aussi débloquer de nombreux avantages en montant de grade (Radar des boutiques, Ma vitrine…).'],
+        tips: ['Dépenser tes PK ne te fait jamais descendre de grade : seuls les PK gagnés comptent.', 'Plus ton grade monte, plus les jeux reviennent vite (Booster PK toutes les 24 h à la Recrue, toutes les 4 h au Grand maître).', 'Tu peux aussi débloquer de nombreux avantages en montant de grade (calendrier JCC, plus de scans, classeur plus grand…).'],
         isPa: false
       };
     }

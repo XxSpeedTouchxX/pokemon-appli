@@ -1,6 +1,7 @@
 // Position refusée puis radar touché de nouveau (2026-12-04, porteur) : chaque appui redemande la position ; quand le
 // téléphone a gardé le refus (réponse immédiate), fenêtre « Autoriser la position » avec le chemin le plus court ;
 // recherche relancée dès l'autorisation. La position du téléphone est imitée (aucune vraie position).
+process.env.E2E_PASS = '1'; // Radar et vitrine réservés au DropiPass (2026-12-23)
 const { launch, BASE: E2E } = await import('./helpers.mjs');
 const browser = await launch();
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const errors = [];

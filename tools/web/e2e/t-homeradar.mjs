@@ -33,8 +33,9 @@ await page.waitForSelector(SEC + ' .pkm-hr-pin', { timeout: 15000 }).catch(() =>
 ok('arrivé au radar : position demandée sans appui (' + await page.evaluate(() => window.__geoAsks) + ' fois), repères affichés (' + await page.locator(SEC + ' .pkm-hr-pin').count() + ')',
   (await page.evaluate(() => window.__geoAsks)) === 1 && (await page.locator(SEC + ' .pkm-hr-pin').count()) > 0);
 await page.screenshot({ path: shot('homeradar-1b-auto.png') });
-// 2. Position accordée (Paris).
+// 2. Position accordée (Paris), avec le DropiPass (seul moyen d'ouvrir le Radar depuis le 2026-12-23).
 page = await mk({ geolocation: { latitude: 48.8566, longitude: 2.3522 }, permissions: ['geolocation'] });
+await page.addInitScript(() => { try { localStorage.setItem('pkm-premium-force', '1'); } catch (e) { /* rien */ } });
 await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(2000);
 await page.locator(SEC + ' button[aria-label^="Radar des boutiques"]').click().catch(() => {});
 await page.waitForSelector(SEC + ' button[aria-label="Ouvrir le Radar des boutiques"]', { timeout: 15000 }).catch(() => {});
@@ -65,15 +66,15 @@ await fold.click(); await page.waitForTimeout(500);
 ok('nouvel appui sur la flèche : la liste rentre', (await shown()) === 'true');
 await page.click(SEC + ' button[aria-label="Ouvrir le Radar des boutiques"]'); await page.waitForTimeout(1600);
 ok('le bandeau ouvre le Radar plein écran', (await page.locator('[aria-label*="Radar"]').count()) > 0 && (await page.locator(SEC).count()) === 0);
-// Sans le grade du Radar ni DropiPass : ni flèche ni liste.
+// Sans DropiPass, même au grade Grand maître : ni flèche ni liste.
 page = await mk({ geolocation: { latitude: 48.8566, longitude: 2.3522 }, permissions: ['geolocation'] });
-await page.addInitScript(() => { try { localStorage.setItem('pkm-grade-force', '1'); } catch (e) { /* rien */ } });
+await page.addInitScript(() => { try { localStorage.setItem('pkm-grade-force', '6'); } catch (e) { /* rien */ } });
 await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(2000);
 await page.locator(SEC + ' button[aria-label^="Radar des boutiques"]').click().catch(() => {});
 await page.waitForSelector(SEC + ' button[aria-label="Ouvrir le Radar des boutiques"]', { timeout: 15000 }).catch(() => {});
 await page.waitForTimeout(1200);
-ok('grade insuffisant : badge « Déverrouillé au grade … », ni flèche ni liste (' + await page.locator(SEC + ' [role="listitem"]').count() + ')',
-  /Déverrouillé au grade/.test(await page.locator(SEC).innerText()) && (await page.locator(SEC + ' button.pkm-hr-fold').count()) === 0 && (await page.locator(SEC + ' [role="listitem"]').count()) === 0);
+ok('Grand maître sans DropiPass : badge « Réservé au DropiPass », ni flèche ni liste (' + await page.locator(SEC + ' [role="listitem"]').count() + ')',
+  /Réservé au DropiPass/.test(await page.locator(SEC).innerText()) && (await page.locator(SEC + ' button.pkm-hr-fold').count()) === 0 && (await page.locator(SEC + ' [role="listitem"]').count()) === 0);
 await page.locator(SEC).scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('homeradar-3-verrou.png') });
 ok('aucune erreur JS', errors.length === 0);
 console.log(res.join('\n')); if (errors.length) console.log('Erreurs :', errors);

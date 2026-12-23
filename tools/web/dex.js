@@ -549,10 +549,11 @@
     } catch (e) { /* son indisponible */ }
   };
 
-  // « Mon Pokédex » au clavier : focus sur la recherche, Tab reste dans la fenêtre, Échap la ferme, le focus revient
+  // « Mon Pokédex » au clavier : focus sur la croix, jamais sur la recherche (2026-12-23, porteur : le clavier du
+  // téléphone s'ouvrait tout seul ; il ne vient que si on touche la recherche), Tab reste dans la fenêtre, Échap la ferme, le focus revient
   // au bouton « Tous les Pokémon ».
   const dexListKeys = comp => {
-    setTimeout(() => { const q = document.querySelector('input[aria-label="Chercher un Pokémon"]'); if (q) q.focus({ preventScroll: true }); }, 60);
+    setTimeout(() => { const x = document.querySelector('section[aria-label="Mon Pokédex"] .pkm-dexl-x'); if (x) x.focus({ preventScroll: true }); }, 60);
     const back = () => setTimeout(() => { const b = document.querySelector('.pkm-dex-all'); if (b) b.focus({ preventScroll: true }); }, 60);
     const key = ev => {
       if (!comp.st().dexList) { document.removeEventListener('keydown', key); return; }

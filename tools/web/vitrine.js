@@ -223,29 +223,22 @@
 
   // ——— Actions de la fiche ———
   vtProto.vtSet = function (vit) { this.setState({ vit: vit, vtEver: true }); this.vtSync(); };
-  // Vitrine réservée (2026-12-09, porteur : « tu bloques la Vitrine pour tous ceux qui n'ont pas DropiPass ou alors
-  // atteint le niveau Dresseur Pokémon ; il ne pourra même pas voir l'interface des boutons à cocher ») : grade qui
-  // l'ouvre si celui du joueur ne suffit pas, sinon -1 (DropiPass, grade Dresseur Pokémon ou plus, admin déverrouillé).
-  // Serveur : 053_vitrine_verrou.sql (showcase_set refuse les ajouts).
-  vtProto.vtLockMin = function () {
-    if (this.premOn && this.premOn()) return -1;
-    const i = this.shopGrade ? this.shopGrade() : 5, min = PF_GRADES.findIndex(g => g.vitrine);
-    return min < 0 || i >= min ? -1 : min;
-  };
-  vtProto.vtLockOpen = function () { const min = this.vtLockMin(); if (min >= 0) this.setState({ shopLock: { g: min, kind: 'vit' }, toast: null }); };
+  // Vitrine réservée au DropiPass (2026-12-23, porteur : « enlève-moi le grade, il sera dispo que avec DropiPass » ;
+  // ouverte aussi au grade Dresseur Pokémon du 2026-12-09 au 2026-12-23). Serveur : 058_vitrine_dropipass.sql
+  // (showcase_set refuse les ajouts).
+  vtProto.vtShut = function () { return !this.dpOpen(); };
+  vtProto.vtLockOpen = function () { if (this.vtShut()) this.dpLock('vit'); };
   vtProto.vtLockView = function () {
-    const min = this.vtLockMin();
-    // Même voile que le calendrier JCC et l'historique du prix (2026-12-11, porteur) : contenu flouté, cadenas jaune,
-    // « Débloquer » qui ouvre « Accès verrouillé » (grade et DropiPass).
-    const store = typeof storeApp !== 'undefined' && storeApp, g = PF_GRADES[min] ? PF_GRADES[min].name : '';
-    return min < 0 ? { lockShow: false } : { lockShow: true, lockTitle: 'Ma vitrine',
-      lockSub: store || min < 0 ? 'Débloquée au grade ' + g : 'Réservé au DropiPass ou au grade ' + g, lockBtn: 'Débloquer',
-      // Logos à la suite du texte (2026-12-12, porteur) : DropiPass, puis l'emblème du grade quand le grade débloque aussi.
-      lockDp: !store, lockGrade: true, lockGradeImg: 'img/grades/grade-' + (min + 1) + '.svg',
-      lockAria: 'Ma vitrine verrouillée : débloquée au grade ' + g + (store ? '' : ' ou avec le DropiPass'), lockOpen: () => this.vtLockOpen() };
+    if (!this.vtShut()) return { lockShow: false };
+    // Même voile que l'historique du prix (2026-12-11, porteur) : contenu flouté, cadenas jaune, « Débloquer ».
+    const store = typeof storeApp !== 'undefined' && storeApp;
+    return { lockShow: true, lockTitle: 'Ma vitrine',
+      lockSub: store ? 'Bientôt disponible dans cette version' : 'Réservé au DropiPass', lockBtn: store ? 'En savoir plus' : 'Débloquer',
+      lockDp: !store, lockGrade: false, lockGradeImg: '',
+      lockAria: store ? 'Ma vitrine : bientôt disponible' : 'Ma vitrine réservée au DropiPass : en savoir plus', lockOpen: () => this.vtLockOpen() };
   };
   vtProto.vtToggle = function (ref, what) {
-    if (this.vtLockMin() >= 0) { this.vtLockOpen(); return; }
+    if (this.vtShut()) { this.vtLockOpen(); return; }
     const s = this.st(), vit = Object.assign({}, s.vit || {}), v = vit[ref] ? Object.assign({}, vit[ref]) : null;
     const full = !v && Object.keys(vit).length >= VT_MAX;
     if (full) { this.setState({ toast: 'Ta vitrine peut montrer 30 cartes au plus : retire une carte avant d’en ajouter une.' }); this.flash(); return; }
@@ -453,7 +446,7 @@
     // Ma propre carte de dresseur sans accès (2026-12-10, porteur : « la personne qui n'a plus les droits ne peut plus
     // accéder à sa vitrine tant qu'elle ne l'a pas débloquée ») : ses cartes restent visibles chez les autres, mais pas
     // pour elle ; la ligne verrouillée les remplace.
-    if (me && this.vtLockMin() >= 0) return Object.assign({ show: true, isMe: true, title: 'Ma vitrine', count: '', items: [], hasItems: false, empty: false, emptyText: '',
+    if (me && this.vtShut()) return Object.assign({ show: true, isMe: true, title: 'Ma vitrine', count: '', items: [], hasItems: false, empty: false, emptyText: '',
       wants: wants, hasWants: wants.length > 0, wantsTitle: 'Je cherche', wantsCount: (Array.isArray(d.wants) ? d.wants.length : 0) + ' carte' + ((Array.isArray(d.wants) ? d.wants.length : 0) > 1 ? 's' : ''),
       match: '', hasMatch: false, note: '', hasNote: false }, this.vtLockView());
     return { show: true, isMe: me, title: me ? 'Ma vitrine' : 'Sa vitrine', count: items.length ? items.length + ' carte' + (items.length > 1 ? 's' : '') : '',

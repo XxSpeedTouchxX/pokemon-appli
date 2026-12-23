@@ -592,15 +592,14 @@
       if (tab === 'vit' && typeof this.vTradeTab === 'function') r.tdx = this.vTradeTab(s);
       r.cal = tab === 'cal' ? this.vCal(s) : { months: [], blocs: [], sel: [] };
       r.prf = tab === 'par' && typeof this.vPlRef === 'function' ? this.vPlRef(s) : { fl: [], meSteps: [] };
-      // Calendrier réservé au DropiPass (2026-11-20, porteur : « bloque-le comme l'historique du prix, pour que
-      // l'utilisateur ne puisse pas l'utiliser sans avoir pris le DropiPass ») : frise floutée sous un voile, un appui
-      // ouvre « Accès verrouillé ». Ouvert aux admins.
+      // Calendrier ouvert au grade Collectionneur ou avec le DropiPass (2026-12-23, porteur ; DropiPass seulement depuis
+      // le 2026-11-20) : sinon frise floutée sous un voile, un appui ouvre « Accès verrouillé ». Ouvert aux admins.
       if (tab === 'cal') {
-        const store = typeof storeApp !== 'undefined' && !!storeApp;
-        const locked = !(typeof this.premOn === 'function' && this.premOn()) && !(typeof admOf === 'function' && admOf(s).on);
-        Object.assign(r.cal, { locked: locked, heroCls: 'pkm-cal-hero pkm-dark' + (locked ? ' pkm-cal-locked' : ''), unlock: () => this.dpLock('cal'),
-          lockSub: store ? 'Bientôt disponible dans cette version' : 'Réservé au DropiPass', lockDp: !store, lockGrade: false, lockBtn: store ? 'En savoir plus' : 'Débloquer',
-          lockAria: store ? 'Calendrier JCC : bientôt disponible' : 'Calendrier JCC réservé au DropiPass : en savoir plus' });
+        const store = typeof storeApp !== 'undefined' && !!storeApp, min = PF_GRADES.findIndex(g => g.calendar), gn = PF_GRADES[min].name;
+        const locked = !this.dpOpen() && this.shopGrade() < min;
+        Object.assign(r.cal, { locked: locked, heroCls: 'pkm-cal-hero pkm-dark' + (locked ? ' pkm-cal-locked' : ''), unlock: () => this.dpLock('cal', { g: min }),
+          lockSub: store ? 'Débloqué au grade ' + gn : 'Réservé au DropiPass ou au grade ' + gn, lockDp: !store, lockGrade: true, lockGradeImg: 'img/grades/grade-' + (min + 1) + '.svg', lockBtn: 'Débloquer',
+          lockAria: 'Calendrier JCC débloqué au grade ' + gn + (store ? '' : ' ou avec le DropiPass') + ' : en savoir plus' });
         if (locked) r.cal.hasSel = false;
       }
     } else {

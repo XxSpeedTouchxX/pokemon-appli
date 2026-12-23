@@ -537,27 +537,18 @@
 
   // ——— Logique de l'écran ———
   const radarProto = proto;
-  // Radar ouvert à tous (2026-11-01, porteur : « le radar ne marche plus, quand on appuie dessus on retombe sur le
-  // grade, refais-le fonctionner exactement comme avant ») : il n'est plus réservé au grade Maître Pokémon (verrou du
-  // 2026-10-28 retiré). Puis (2026-11-07, nouveaux avantages des grades du porteur) : « Radar de boutiques disponible »
-  // dès Maître Pokémon. Plus bas, un appui ouvre la fenêtre « Accès verrouillé » (pas la fiche du grade, qui avait fait
-  // croire à une panne le 2026-11-01). Le petit radar de l'accueil et la liste des boutiques restent ouverts à tous.
-  // Grade qui ouvre le Radar si celui du joueur ne suffit pas (Premium : toujours ouvert), sinon -1. Sans effet.
-  radarProto.radarLockMin = function () {
-    if (this.premOn && this.premOn()) return -1;
-    const i = this.shopGrade ? this.shopGrade() : 5, min = PF_GRADES.findIndex(g => g.radar);
-    return min < 0 || i >= min ? -1 : min;
-  };
-  // Badge « Déverrouillé au grade … » des entrées du Radar (accueil, Territoire), comme au PK shop (2026-11-07, porteur).
+  // Radar réservé au DropiPass (2026-12-23, porteur : « ce radar sera uniquement accessible via DropiPass ») : aucun
+  // grade ne l'ouvre plus (il l'était dès Maître Pokémon depuis le 2026-11-07). Un appui ouvre « Accès verrouillé ».
+  radarProto.radarShut = function () { return !this.dpOpen(); };
+  // Badge « Réservé au DropiPass » des entrées du Radar (accueil, Territoire). Android : pas d'offre, « Bientôt disponible ».
   radarProto.radarLockView = function () {
-    const min = this.radarLockMin();
-    return min < 0 ? { locked: false, lockLabel: '', lockImg: '' }
-      : { locked: true, lockLabel: 'Déverrouillé au grade ' + PF_GRADES[min].name, lockImg: 'img/grades/grade-' + (min + 1) + '.svg' };
+    if (!this.radarShut()) return { locked: false, lockLabel: '', lockImg: '' };
+    const store = typeof storeApp !== 'undefined' && storeApp;
+    return { locked: true, lockLabel: store ? 'Bientôt disponible' : 'Réservé au DropiPass', lockImg: store ? 'img/brand/radar.svg' : 'img/brand/dropipass-2b.svg' };
   };
   radarProto.radarLocked = function () {
-    const min = this.radarLockMin();
-    if (min < 0) return false;
-    this.setState({ shopLock: { g: min, kind: 'radar' } });
+    if (!this.radarShut()) return false;
+    this.dpLock('radar');
     return true;
   };
   radarProto.openRadar = function () {

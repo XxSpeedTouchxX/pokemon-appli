@@ -33,7 +33,7 @@
     { kind: 'xppk', ico: '', title: '1er mois : 2XP PK offert', text: 'Tes PK des jeux (Booster PK, Cartes éclair, Safari) doublés pendant 30 jours.' },
     { kind: 'hist', ico: '', title: 'Historique des prix complet', text: 'Toute l’évolution de la cote de chaque carte.' },
     // Vitrine (2026-12-09, porteur : « Ta vitrine débloquée », logo de la vitrine, entre l'historique et le calendrier) :
-    // ouverte avec le DropiPass ou dès le grade Dresseur Pokémon (vitrine.js, serveur 053_vitrine_verrou.sql).
+    // ouverte avec le DropiPass seulement (2026-12-23, porteur ; vitrine.js, serveur 058_vitrine_dropipass.sql).
     { kind: 'vit', ico: '', title: 'Ta vitrine débloquée', text: 'Pour pouvoir échanger ou vendre tes cartes avec d’autres dresseurs de l’app.' },
     // Calendrier JCC (2026-11-20, porteur : « Le calendrier JCC Pokémon mis à jour régulièrement avec les toutes dernières
     // sorties », juste sous l'historique des prix, avec un calendrier aux dates cochées).

@@ -18,6 +18,7 @@ export const launch = async (opts = {}) => {
   b.newContext = async (o) => {
     const c = await newContext(o);
     if (grade !== '0') await c.addInitScript(g => { try { if (localStorage.getItem('pkm-grade-force') === null) localStorage.setItem('pkm-grade-force', g); } catch (e) { /* stockage indisponible */ } }, grade);
+    if (process.env.E2E_PASS === '1') await c.addInitScript(() => { try { localStorage.setItem('pkm-premium-force', '1'); } catch (e) { /* stockage indisponible */ } }); // DropiPass : Radar et vitrine (2026-12-23)
     return c;
   };
   b.newPage = async (o) => (await b.newContext(o)).newPage();

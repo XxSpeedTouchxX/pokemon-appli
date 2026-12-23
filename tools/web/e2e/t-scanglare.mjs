@@ -6,7 +6,7 @@
 // 3. carte sans reflet : aucune tache inventée ;
 // 4. SCAN.look sur une carte dans un toploader (bord intérieur du plastique pris pour la carte) avec la tache de la lampe :
 //    bonne carte en tête, tache signalée ;
-// 5. règle de la lampe (SCAN.spotCheck) : éteinte après 3 images de suite avec la tache, jamais si elle est déjà éteinte.
+// 5. règle de la lampe (SCAN.spotCheck) : conseil après 3 images de suite avec la tache, lampe jamais éteinte toute seule (2026-12-23).
 import { launch, BASE as E2E } from './helpers.mjs';
 import fs from 'node:fs';
 const BENCH = new URL('./files/bench/', import.meta.url);
@@ -112,9 +112,9 @@ const torch = await page.evaluate(() => {
   return { r: r, after: after, calls: calls, msgs: msgs, SPOT: SCAN.SPOT };
 });
 ok('lampe : rien avant 3 images de suite avec la tache (une image sans tache remet à zéro)', torch.r.slice(0, 5).every(v => !v));
-ok('lampe : éteinte à la 3e image de suite', torch.r[5] === true && torch.calls.length === 1 && torch.calls[0] === false);
+ok('lampe : conseil à la 3e image de suite, sans jamais l’éteindre', torch.r[5] === true && torch.calls.length === 0);
 ok('lampe : message « ' + torch.SPOT + ' »', torch.msgs.indexOf(torch.SPOT) >= 0);
-ok('lampe déjà éteinte : rien de plus', torch.after.every(v => !v) && torch.calls.length === 1);
+ok('lampe : toujours allumée ensuite', torch.calls.length === 0);
 
 ok('aucune erreur JS', errors.length === 0);
 if (errors.length) console.log(errors.join('\n'));
