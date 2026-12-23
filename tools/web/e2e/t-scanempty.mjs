@@ -75,7 +75,7 @@ for (const [name, code] of Object.entries(SCENES)) {
   const { b, page } = await open(OUT + 'scan-empty-table-en-bois.mjpeg');
   await page.waitForFunction(() => /En attente d’une carte/.test(document.body.innerText), null, { timeout: 60000 });
   // 3 propositions posées à la main (cartes du catalogue du scan).
-  await page.evaluate(() => { const I = window.__pkmScan.SCAN.idx; window.__pkm.setState({ scanPhase: 'pick', scanCands: I.rows.slice(100, 103).map(r => r[I.F.id]) }); });
+  await page.evaluate(() => { const I = window.__pkmScan.SCAN.idx; window.__pkm.setState({ scanPhase: 'pick', scanAsk: true, scanCands: I.rows.slice(100, 103).map(r => r[I.F.id]) }); });
   await page.waitForTimeout(600);
   const pick = page.locator('section[aria-label="C’est laquelle ?"]');
   const btns = await pick.locator('button').allInnerTexts();

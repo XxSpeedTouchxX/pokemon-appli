@@ -235,9 +235,10 @@
       if (gen !== SCAN.gen) return;
       const s = inst.st();
       if (s.screen !== 'scan' || s.scanPhase !== 'live' || s.scanSheet || s.sheet || document.hidden || SCAN.fine || !SCAN.pidx || s.scanMulti) { SCAN.visTimer = setTimeout(step, 300); return; }
-      if (SCAN.paused()) { SCAN.visFrames = []; SCAN.lastVis = null; SCAN.visTimer = setTimeout(step, 120); return; }
+      if (SCAN.paused()) { SCAN.unhold(); SCAN.visFrames = []; SCAN.lastVis = null; SCAN.visTimer = setTimeout(step, 120); return; }
       const shot = SCAN.grab('cvVis');
       if (shot) {
+        SCAN.steady(shot);
         const look = SCAN.look(shot.canvas, shot.rect, 'Vis');
         // Image et carte trouvée gardées pour la lecture du texte (SCAN.loop), qui n'a pas à refaire ce calcul.
         SCAN.lastVis = { t: Date.now(), shot: shot, look: look };
@@ -248,7 +249,9 @@
           SCAN.visFrames.push(look.vis);
           if (SCAN.visFrames.length > 4) SCAN.visFrames.shift();
           const id = ScanCore.visSure(SCAN.visFrames), now = Date.now();
-          if (id && !(SCAN.cool.get(id) > now) && SCAN.visOpen(inst, id, look.vis)) return SCAN.visLoop(inst, gen);
+          // Fiche seulement quand le téléphone est arrêté sur la carte (2026-12-23, SCAN.steady).
+          if (SCAN.pendOpen(inst)) return SCAN.visLoop(inst, gen);
+          if (SCAN.heldOn(look.vis, id) && !(SCAN.cool.get(id) > now) && SCAN.visOpen(inst, id, look.vis)) return SCAN.visLoop(inst, gen);
           // Bande de reflet sur 3 images de suite et carte pas reconnue (2026-11-26) : on demande d'incliner la carte
           // (sous toploader, la carte sans reflet est reconnue presque comme sans plastique).
           // Seulement avec une carte devant la caméra (2026-11-29) : un reflet sur une table vide ne demande rien.
@@ -262,6 +265,45 @@
       SCAN.visTimer = setTimeout(step, lv && lv[0] && lv[0].d <= 22 ? 30 : 110);
     };
     SCAN.visTimer = setTimeout(step, 0);
+  };
+  // Arrêt sur la carte (2026-12-23, porteur : « lorsque je passe sur des cartes d'un classeur il me met une carte alors que
+  // j'ai juste effleuré ces cartes ») : une fiche ne s'ouvre que si l'image est restée la même pendant HOLD_MS. Chaque
+  // image, réduite à 16 × 22 points, est comparée à la première de l'arrêt (corrélation, insensible à la lumière) : un
+  // tremblement de la main (2 à 4 % de la carte) passe, un balayage (12 % et plus) fait repartir le compte à zéro.
+  SCAN.HOLD_MS = 600; SCAN.STILL = 0.55;
+  SCAN.unhold = function () { SCAN.anchor = null; SCAN.stillAt = 0; SCAN.same = null; SCAN.pend = null; };
+  SCAN.held = function () { return !!SCAN.stillAt && Date.now() - SCAN.stillAt >= SCAN.HOLD_MS; };
+  SCAN.steady = function (shot) {
+    const N = 352, t = SCAN.cvStill || (SCAN.cvStill = document.createElement('canvas')), r = shot.rect, a = new Float32Array(N);
+    t.width = 16; t.height = 22;
+    const g = t.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(shot.canvas, r.sx, r.sy, r.sw, r.sh, 0, 0, 16, 22);
+    const d = g.getImageData(0, 0, 16, 22).data;
+    let m = 0, v = 0, c = 0;
+    for (let i = 0; i < N; i++) m += a[i] = (299 * d[i * 4] + 587 * d[i * 4 + 1] + 114 * d[i * 4 + 2]) / 1000;
+    m /= N;
+    for (let i = 0; i < N; i++) { a[i] -= m; v += a[i] * a[i]; }
+    v = Math.sqrt(v) || 1;
+    for (let i = 0; i < N; i++) { a[i] /= v; if (SCAN.anchor) c += a[i] * SCAN.anchor[i]; }
+    if (!SCAN.anchor || c < SCAN.STILL) { SCAN.anchor = a; SCAN.stillAt = Date.now(); SCAN.same = null; SCAN.pend = null; }
+  };
+  // Dessin sûr (id) et resté en tête pendant tout l'arrêt (une image isolée différente est tolérée : reflet, flou).
+  SCAN.heldOn = function (vis, id) {
+    const top = vis[0] && vis[0].d <= 22 ? vis[0].id : null, now = Date.now(), sm = SCAN.same;
+    if (sm && sm.id === top) sm.miss = 0;
+    else if (sm && !sm.miss) sm.miss = 1;
+    else SCAN.same = top ? { id: top, t: now, miss: 0 } : null;
+    return !!id && SCAN.held() && !!SCAN.same && SCAN.same.id === id && now - SCAN.same.t >= SCAN.HOLD_MS;
+  };
+  // Carte lue à coup sûr par son texte avant la fin de l'arrêt : gardée, ouverte si le téléphone reste arrêté.
+  SCAN.pendOpen = function (inst) {
+    const p = SCAN.pend;
+    if (!p || !SCAN.held()) return false;
+    SCAN.unhold(); SCAN.frames = []; SCAN.visFrames = [];
+    SCAN.lastMs = SCAN.seen ? Date.now() - SCAN.seen : 0; SCAN.seen = 0;
+    SCAN.open(inst, p.ids, true);
+    return true;
   };
   // Carte reconnue par son dessin : sa fiche s'ouvre (même parcours qu'une lecture sûre).
   SCAN.visOpen = function (inst, id, vis) {
@@ -342,12 +384,15 @@
       if (gen !== SCAN.gen) return;
       const s = inst.st();
       if (s.screen !== 'scan' || s.scanPhase !== 'live' || s.scanSheet || s.sheet || document.hidden || SCAN.fine || s.scanMulti) { SCAN.timer = setTimeout(step, 400); return; }
-      if (SCAN.paused()) { SCAN.frames = []; SCAN.say(inst, SCAN.coolMsg); SCAN.timer = setTimeout(step, 150); return; }
+      // Pause invisible (2026-12-23, porteur) : aucun message ne l'annonce.
+      if (SCAN.paused()) { SCAN.frames = []; SCAN.say(inst, ''); SCAN.timer = setTimeout(step, 150); return; }
       // Dernière image de la reconnaissance du dessin, si elle a moins de 250 ms (2026-11-26) : sa carte trouvée et ses
       // dessins proches servent aussi à la lecture du texte (deux fois moins de calcul sur le téléphone pendant le scan).
       // La lecture copie ses bandes tout de suite (avant la prochaine image du dessin) : l'image peut ensuite changer.
       const t0 = Date.now(), lv = SCAN.lastVis && t0 - SCAN.lastVis.t < 250 ? SCAN.lastVis : null, shot = lv ? lv.shot : SCAN.grab('cvLoop');
       if (!shot) { SCAN.timer = setTimeout(step, 300); return; }
+      // Sans empreintes (la boucle du dessin ne tourne pas), l'arrêt sur la carte est suivi ici.
+      if (!SCAN.pidx) { SCAN.steady(shot); if (SCAN.pendOpen(inst)) { SCAN.timer = setTimeout(step, 400); return; } }
       const look = lv ? lv.look : SCAN.look(shot.canvas, shot.rect, 'Loop');
       SCAN.lastVis = null;
       // Pas de carte devant la caméra (2026-11-29) : pas de lecture du texte (rien à lire, et le bruit d'une table ou
@@ -360,7 +405,7 @@
       const invert = SCAN.miss % 2 === 1 ? !SCAN.inv : undefined;
       ScanOcr.read(look.src, look.rect, { invert: invert, debug: SCAN.debug }).then(read => {
         if (gen !== SCAN.gen) return;
-        read.vis = look.vis; read.found = look.found; read.prints = look.prints;
+        read.at = t0; read.vis = look.vis; read.found = look.found; read.prints = look.prints;
         if (inst.st().scanPhase === 'live') SCAN.consider(inst, read, false);
         SCAN.timer = setTimeout(step, Math.max(30, 250 - (Date.now() - t0)));
       }).catch(() => { if (gen === SCAN.gen) SCAN.timer = setTimeout(step, 1000); });
@@ -403,6 +448,13 @@
     }
     if (d.state !== 'wait' && d.ids.length) {
       const ids = d.ids.concat(cands.map(c => c.id).filter(id => d.ids.indexOf(id) < 0)).slice(0, 3);
+      // Caméra : le téléphone doit être arrêté sur la carte (2026-12-23). Bougé depuis l'image lue : lecture jetée ; arrêt
+      // encore trop court : carte gardée, ouverte par la boucle du dessin dès que l'arrêt a duré assez longtemps.
+      if (!fine) {
+        if (!SCAN.stillAt || SCAN.stillAt > (read.at || now)) { SCAN.frames = []; return false; }
+        if (!SCAN.held()) { SCAN.pend = { ids: ids }; return false; }
+        SCAN.unhold();
+      }
       SCAN.frames = []; SCAN.visFrames = [];
       SCAN.lastMs = SCAN.seen ? Date.now() - SCAN.seen : 0; SCAN.seen = 0;
       SCAN.open(inst, ids, d.state === 'auto', fine);
@@ -425,8 +477,18 @@
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) { /* pas de vibreur */ }
     SCAN.seen = 0;
     inst.scanCount();
-    inst.setState({ scanPhase: 'pick', scanCands: ids, scanEv: Object.assign({}, SCAN.ev), scanMsg: '', scanMs: SCAN.lastMs });
+    inst.setState({ scanPhase: 'pick', scanCands: ids, scanAsk: !auto, scanEv: Object.assign({}, SCAN.ev), scanMsg: '', scanMs: SCAN.lastMs });
     if (auto) inst.scanPick(ids[0]);
+  };
+  // Retour à la caméra après une fiche ou des propositions refermées (2026-12-23, porteur : « quand je sors de la carte,
+  // qu'il n'y ait pas directement une nouvelle fenêtre « C'est laquelle ? » ») : pause de 1,5 s comme après un ajout,
+  // cartes écartées quelques secondes (la carte encore devant la caméra ne se rouvre pas toute seule).
+  SCAN.resume = function (inst, ids, ms, msg) {
+    const t = Date.now() + ms;
+    ids.forEach(id => SCAN.cool.set(id, t));
+    SCAN.pauseUntil = Date.now() + SCAN.PAUSE_MS; SCAN.coolMsg = msg;
+    SCAN.unhold(); SCAN.frames = []; SCAN.visFrames = []; SCAN.lastVis = null; SCAN.ev = {}; SCAN.since = Date.now();
+    inst.setState({ scanSheet: false, scanPid: null, scanAsk: false, scanCands: [], scanEv: null, scanMsg: '', scanPhase: SCAN_PANELS[SCAN.back] ? SCAN.back : 'live' });
   };
   SCAN.say = function (inst, msg) { if (inst.st().scanMsg !== msg) inst.setState({ scanMsg: msg }); };
   SCAN.GLARE = 'Reflet sur la carte : incline-la un peu';
@@ -503,6 +565,8 @@
       }
       return;
     }
+    // Fiche refermée autrement (bouton Retour, glissement) : jamais de choix resté ouvert derrière, retour à la caméra.
+    if (s.scanPhase === 'pick' && !s.scanSheet && !s.scanAsk) { SCAN.resume(inst, s.scanPid ? [s.scanPid] : [], 5000, 'Place la carte suivante dans le cadre'); return; }
     if (!SCAN.on) {
       SCAN.on = true; clearTimeout(SCAN.stopWorker);
       // Moteur et index du catalogue lancés tout de suite, pendant que la caméra s'allume (2026-11-08, porteur).
@@ -670,18 +734,14 @@
       onFile: e => { const f = e && e.target && e.target.files && e.target.files[0]; if (s.scanMulti) this.msPhoto(f); else SCAN.photo(this, f); },
       search: () => this.scanSearch(),
       // Propositions.
-      picking: ph === 'pick' && !s.scanSheet && (s.scanCands || []).length > 0, cands: [],
+      picking: ph === 'pick' && !!s.scanAsk && !s.scanSheet && (s.scanCands || []).length > 0, cands: [],
       evText: [ev.num ? 'n° ' + ev.num : '', ev.name ? '« ' + ev.name + ' »' : ''].filter(Boolean).length
         ? 'Lu sur la carte : ' + [ev.num ? 'n° ' + ev.num : '', ev.name ? '« ' + ev.name + ' »' : ''].filter(Boolean).join(' · ')
         : 'Touche la bonne carte pour l’ajouter.',
       // « Aucune de ces cartes » (2026-11-29, porteur) : retour à la caméra, ces 3 cartes écartées quelques secondes
       // (avant : la recherche du Marché). Même geste que l'appui à côté des propositions.
       retry: () => {
-        const t = Date.now() + 8000;
-        (s.scanCands || []).forEach(id => SCAN.cool.set(id, t));
-        SCAN.coolMsg = 'Replace la carte dans le cadre, bien à plat, sans reflet';
-        SCAN.frames = []; SCAN.ev = {}; SCAN.since = Date.now();
-        this.setState({ scanPhase: SCAN_PANELS[SCAN.back] ? SCAN.back : 'live', scanCands: [], scanEv: null, scanMsg: '' });
+        SCAN.resume(this, s.scanCands || [], 8000, 'Replace la carte dans le cadre, bien à plat, sans reflet');
       },
       // Onglet Scellé.
       sealedIntro: 'Les produits scellés n’ont pas encore de code-barres dans nos données : cherche le tien, il s’ajoute en deux appuis.',
@@ -720,7 +780,9 @@
     if (!s.scanPid || this.scanTarget(s) !== s.scanPid) return r;
     const p = TCG.item(s.scanPid), ev = s.scanEv || {}, parts = [ev.num ? 'n° ' + ev.num : '', ev.name ? '« ' + ev.name + ' »' : ''].filter(Boolean);
     r.conf = p && p.type === 'sealed' ? 'Choisi dans la liste des produits scellés' : parts.length ? 'Lu sur la carte : ' + parts.join(' · ') + ' · vérifie le nom et le numéro' : 'Choisie dans les propositions';
-    r.wrong = () => this.setState({ scanSheet: false, scanPid: null, scanPhase: (s.scanCands || []).length ? 'pick' : s.scanPhase });
+    // Fiche refermée sans ajouter : retour à la caméra. Les propositions ne s'ouvrent que par « Pas la bonne carte ? ».
+    r.close = () => SCAN.resume(this, [s.scanPid], 5000, 'Place la carte suivante dans le cadre');
+    r.wrong = () => this.setState({ scanSheet: false, scanPid: null, scanAsk: true, scanPhase: (s.scanCands || []).length ? 'pick' : s.scanPhase });
     // Valeur selon l'état et la langue choisis (2026-10-25) : cote Cardmarket × coefficient, comme dans la collection.
     const sf = s.sf || {}, raw = p ? this.rawVal(p, s.valuation) : 0, sealed = p && p.type === 'sealed', lang = sf.lang || 'FR', cond = copyCode(p, sf.cond);
     const coef = this.valOn() ? valCoef(lang, cond) : 1, unit = raw ? raw * coef : 0, q = Math.max(1, sf.qty || 1);
@@ -749,7 +811,7 @@
     baseSaveScan.call(this);
     if (!pid || this.__binderBlocked) return;
     SCAN.cool.set(pid, Date.now() + 8000);
-    SCAN.pauseUntil = Date.now() + SCAN.PAUSE_MS; SCAN.visFrames = []; SCAN.lastVis = null;
+    SCAN.pauseUntil = Date.now() + SCAN.PAUSE_MS; SCAN.unhold(); SCAN.visFrames = []; SCAN.lastVis = null;
     SCAN.coolMsg = 'Carte ajoutée : place la suivante dans le cadre';
     SCAN.frames = []; SCAN.ev = {}; SCAN.since = Date.now();
     this.setState({ scanPid: null, scanCands: [], scanEv: null, scanMsg: '', scanAdded: (s.scanAdded || 0) + 1,
