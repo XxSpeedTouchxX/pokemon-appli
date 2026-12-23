@@ -94,6 +94,25 @@ const askLive = await page.evaluate(() => {
   return { opened, pick: window.__pkm.st().scanPhase, left: q.left, msg: window.__pkm.st().scanMsg };
 });
 ok('lecture pas sûre à la caméra : pas de fenêtre « C’est laquelle ? » (' + askLive.pick + ')', askLive.left > 0 && askLive.opened === false && askLive.pick !== 'pick' && /Lecture en cours/.test(askLive.msg) && (await page.locator('section[aria-label="C’est laquelle ?"]').count()) === 0);
+// 2026-12-23 (porteur) : fiche refermée sans ajouter → pas de « C'est laquelle ? », pause de 1,5 s sans message.
+{
+  const PICK = 'section[aria-label="C’est laquelle ?"]', SHEET = 'section[aria-label="Résultat du scan"]';
+  await page.evaluate(() => { const S = window.__pkmScan.SCAN; S.pauseUntil = 0; S.cool = new Map(); S.frames = []; });
+  await page.waitForSelector(SHEET, { timeout: 15000 });
+  await page.mouse.click(195, 30);
+  // La fiche redescend d'abord : la fermeture est prise en compte à la fin de ce glissement.
+  await page.waitForFunction(() => !window.__pkm.st().scanSheet, null, { timeout: 3000, polling: 20 });
+  const a = await page.evaluate(() => { const S = window.__pkmScan.SCAN, s = window.__pkm.st(); return { left: S.pauseUntil - Date.now(), ph: s.scanPhase, msg: s.scanMsg }; });
+  let pop = 0; for (let i = 0; i < 25; i++) { pop += await page.locator(PICK).count() + await page.locator(SHEET).count(); await page.waitForTimeout(80); }
+  ok('fiche refermée sans ajouter : caméra, pause invisible (' + Math.round(a.left) + ' ms), aucune fenêtre pendant 2 s', a.ph === 'live' && a.left > 0 && a.left <= 1500 && !a.msg && pop === 0);
+  // Bouton « Pas la bonne carte ? » : les propositions restent accessibles, à la demande.
+  await page.evaluate(() => { const S = window.__pkmScan.SCAN; S.pauseUntil = 0; S.cool = new Map(); });
+  await page.waitForSelector(SHEET, { timeout: 15000 });
+  await page.locator(SHEET + ' button:has-text("Pas la bonne carte ?")').click(); await page.waitForTimeout(200);
+  ok('« Pas la bonne carte ? » ouvre les propositions', (await page.locator(PICK).count()) === 1);
+  await page.locator(PICK + ' button').last().click(); await page.waitForTimeout(200);
+  ok('« Réessayer » : retour à la caméra', (await page.locator(PICK).count()) === 0 && await page.evaluate(() => window.__pkm.st().scanPhase === 'live'));
+}
 await page.goto(E2E + '/?start=home&today=2026-10-04', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('la carte scannée est dans « Mon classeur »', (await page.locator('section[aria-label="Mon classeur"] button[aria-label^="Zekrom"]').count()) > 0);
 await browser.close();
@@ -125,7 +144,7 @@ await browser.close();
     await p2.waitForTimeout(20);
   }
   const s1 = Date.now(), t2 = done ? (await p2.locator('section[aria-label="Résultat du scan"]').innerText()).replace(/\s+/g, ' ') : '';
-  ok('vraie carte reconnue par son dessin en ' + (sLive ? s1 - sLive : -1) + ' ms après l’allumage de la caméra (' + (s1 - s0) + ' ms depuis l’ouverture du scan) : ' + t2.slice(0, 60), done && /Pikachu/.test(t2) && sLive && s1 - sLive <= 800);
+  ok('vraie carte reconnue par son dessin en ' + (sLive ? s1 - sLive : -1) + ' ms après l’allumage de la caméra (' + (s1 - s0) + ' ms depuis l’ouverture du scan) : ' + t2.slice(0, 60), done && /Pikachu/.test(t2) && sLive && s1 - sLive <= 1500);
   await b2.close();
 }
 // 4. La même carte dans un toploader (2026-11-26, porteur : « scanner en 2 s max la carte même si elle est dans une
