@@ -601,3 +601,8 @@ html.lenis, html.lenis body { height: auto; }
 .scr:not(.is-on) .scr__long { animation: none; }
 .ticks li.ticks__one { white-space: nowrap; }
 @media (max-width: 420px) { .ticks li.ticks__one { font-size: 14.5px; } }
+
+/* Radar flouté (demande du porteur, 21 déc.) : on devine l'écran sans le voir en détail */
+.flou { filter: blur(3px); }
+figure:has(> img.flou) { overflow: hidden; }
+figure > img.flou { transform: scale(1.04); }
