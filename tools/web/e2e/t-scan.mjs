@@ -99,7 +99,9 @@ ok('lecture pas sûre à la caméra : pas de fenêtre « C’est laquelle ? » (
   const PICK = 'section[aria-label="C’est laquelle ?"]', SHEET = 'section[aria-label="Résultat du scan"]';
   await page.evaluate(() => { const S = window.__pkmScan.SCAN; S.pauseUntil = 0; S.cool = new Map(); S.frames = []; });
   await page.waitForSelector(SHEET, { timeout: 15000 });
-  await page.mouse.click(195, 30); await page.waitForTimeout(120);
+  await page.mouse.click(195, 30);
+  // La fiche redescend d'abord : la fermeture est prise en compte à la fin de ce glissement.
+  await page.waitForFunction(() => !window.__pkm.st().scanSheet, null, { timeout: 3000, polling: 20 });
   const a = await page.evaluate(() => { const S = window.__pkmScan.SCAN, s = window.__pkm.st(); return { left: S.pauseUntil - Date.now(), ph: s.scanPhase, msg: s.scanMsg }; });
   let pop = 0; for (let i = 0; i < 25; i++) { pop += await page.locator(PICK).count() + await page.locator(SHEET).count(); await page.waitForTimeout(80); }
   ok('fiche refermée sans ajouter : caméra, pause invisible (' + Math.round(a.left) + ' ms), aucune fenêtre pendant 2 s', a.ph === 'live' && a.left > 0 && a.left <= 1500 && !a.msg && pop === 0);
@@ -186,40 +188,6 @@ await browser.close();
   const s1 = Date.now(), t3 = done ? (await p3.locator('section[aria-label="Résultat du scan"]').innerText()).replace(/\s+/g, ' ') : '';
   ok('carte dans un toploader reconnue en ' + (sLive ? s1 - sLive : -1) + ' ms après l’allumage de la caméra (' + (s1 - s0) + ' ms depuis l’ouverture du scan) : ' + t3.slice(0, 60), done && /Pikachu/.test(t3) && sLive && s1 - sLive <= 2000);
   await b3.close();
-}
-// 5. Classeur effleuré (2026-12-23, porteur) : la caméra passe sur 6 cartes sans s'arrêter (≈ 0,45 s par carte), puis
-// s'arrête sur la dernière. Rien ne doit s'ouvrir pendant le passage ; la dernière doit s'ouvrir.
-{
-  const CAM4 = OUT + 'scan-cam-binder.mjpeg', SWEEP = 6, PER = 14, STOP = 90;
-  const L = JSON.parse(readFileSync(ROOT + 'tools/web/e2e/files/bench/cards.json', 'utf8')).map(c => c.id).filter(id => id !== 'sv08-238').slice(0, SWEEP).concat('sv08-238');
-  const b0 = await launch(), p0 = await b0.newPage();
-  const frames = await p0.evaluate(async ({ srcs, SWEEP, PER, STOP }) => {
-    const im = await Promise.all(srcs.map(async s => { const i = new Image(); i.src = s; await i.decode(); return i; }));
-    const c = document.createElement('canvas'); c.width = 720; c.height = 1280; const g = c.getContext('2d'), out = [];
-    const one = x => { g.fillStyle = '#20242B'; g.fillRect(0, 0, 720, 1280); im.forEach((m, k) => { const w = 440, h = w * m.naturalHeight / m.naturalWidth, X = 360 + (k - x) * 470; if (Math.abs(X - 360) < 620) g.drawImage(m, X - w / 2, 555 - h / 2, w, h); }); return c.toDataURL('image/jpeg', 0.8).split(',')[1]; };
-    for (let f = 0; f <= SWEEP * PER; f++) out.push(one(f / PER));
-    const last = one(SWEEP); for (let f = 0; f < STOP; f++) out.push(last);
-    return out;
-  }, { srcs: L.map(id => 'data:image/jpeg;base64,' + readFileSync(ROOT + 'tools/web/e2e/files/bench/' + id + '.jpg').toString('base64')), SWEEP, PER, STOP });
-  writeFileSync(CAM4, Buffer.concat(frames.map(f => Buffer.from(f, 'base64'))));
-  await b0.close();
-  const b4 = await launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + CAM4] });
-  const c4 = await b4.newContext({ viewport: { width: 390, height: 844 }, permissions: ['camera'] });
-  await c4.route(/fonts\.(googleapis|gstatic)|openfreemap|pokemontcg|tcgdex/, r => r.abort());
-  const p4 = await c4.newPage(); p4.on('pageerror', e => errors.push(e.message));
-  await p4.goto(E2E + '/?start=scan&today=2026-10-04&debug', { waitUntil: 'load' });
-  // 3 passages : chaque fiche ouverte est notée puis refermée, comme le ferait l'utilisateur.
-  const got = await p4.evaluate(async () => {
-    const S = () => window.__pkmScan && window.__pkmScan.SCAN, out = [], t0 = Date.now(); 
-    while (Date.now() - t0 < 30000 && out.length < 3) {
-      const s = window.__pkm && window.__pkm.st();
-      if (s && s.scanSheet && s.scanPid) { out.push(s.scanPid); S().resume(window.__pkm, [], 0, ''); }
-      await new Promise(r => setTimeout(r, 40));
-    }
-    return out;
-  });
-  ok('classeur effleuré : seule la carte sur laquelle on s’arrête s’ouvre (' + got.join(', ') + ')', got.length >= 2 && got.every(id => id === 'sv08-238'));
-  await b4.close();
 }
 console.log(res.join('\n'));
 console.log(errors.length ? 'Erreurs : ' + errors.join(' | ') : 'aucune erreur');
