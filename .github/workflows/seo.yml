@@ -35,4 +35,5 @@ jobs:
       - name: Contrôler les pages
         run: node tools/seo/test_pages.mjs
       - name: Publier
-        run: bash tools/publish_data.sh seo "Pages de prix : mise à jour de la semaine" web/cartes web/guides web/sitemap.xml web/robots.txt web/404.html
+        run: >-
+          bash tools/publish_data.sh seo "Pages de prix : mise à jour de la semaine" web/cartes web/guides web/sitemap.xml web/robots.txt web/404.html
