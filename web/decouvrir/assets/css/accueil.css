@@ -606,3 +606,11 @@ html.lenis, html.lenis body { height: auto; }
 .flou { filter: blur(3px); }
 figure:has(> img.flou) { overflow: hidden; }
 figure > img.flou { transform: scale(1.04); }
+
+/* DropiPass : tout le gratuit est compris, plus les 11 avantages (2026-12-24, porteur). */
+.tarif__inclus { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28); }
+.tarif__inclus b { display: block; font: 800 16px/1.25 var(--fd); color: #fff; }
+.tarif--pass .tarif__inclus span { display: block; font-size: 14px; line-height: 1.35; margin-top: 2px; color: rgba(255, 255, 255, .8); }
+.tarif__plus { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; font-size: 16px; color: #fff; }
+.tarif__plus i { flex: 0 0 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--jaune); color: #111; font: 800 18px/1 var(--fd); }
+.tarif__plus b { color: var(--jaune); }

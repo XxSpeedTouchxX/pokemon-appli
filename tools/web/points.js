@@ -191,8 +191,9 @@
     clearTimeout(ptsWake);
     const w = ptsNextReady(this, s);
     if (w > 0 && w < 6 * 3600000) ptsWake = setTimeout(() => { if (this.st().screen === 'home') this.setState({ ptsNow: Date.now() }); }, w + 800);
-    // Accueil plié (courbe et haut du classeur repliés) : la valeur reste suivie des cartes, sans le bandeau.
-    return { show: !(s.hvFold && s.hkFold), n: String(n), hasN: n > 0, cls: 'pkm-pts-home pkm-dark' + (seen ? '' : ' pkm-pts-home-new'),
+    // Haut du classeur replié par sa petite flèche (2026-12-24, porteur ; avant : seulement avec la courbe repliée aussi) :
+    // plus de bandeau, la valeur est suivie des cartes.
+    return { show: !s.hkFold, n: String(n), hasN: n > 0, cls: 'pkm-pts-home pkm-dark' + (seen ? '' : ' pkm-pts-home-new'),
       sub: n ? n + ' gain' + (n > 1 ? 's' : '') + ' prêt' + (n > 1 ? 's' : '') + ' aujourd’hui' : 'PK, PA et PL expliqués simplement',
       aria: 'Comment gagner des points ? PK, PA et PL expliqués' + (n ? ', ' + n + ' gain' + (n > 1 ? 's' : '') + ' prêt' + (n > 1 ? 's' : '') : ''),
       open: () => this.ptsOpen(n && (typeof paPending === 'function' && paPending(s)) ? 'pa' : 'pk') };
