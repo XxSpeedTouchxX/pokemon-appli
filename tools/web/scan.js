@@ -24,7 +24,9 @@
 
   // Arrêt de la caméra : pistes coupées (le voyant s'éteint), vidéo retirée, lecture arrêtée.
   SCAN.stopCam = function () {
-    SCAN.gen++;
+    SCAN.gen++; SCAN.lampOp = (SCAN.lampOp || 0) + 1; clearInterval(SCAN.lampTimer); SCAN.lampTimer = 0;
+    // Lampe éteinte avant la caméra : Safari prend l'état de la lampe à l'ouverture suivante comme son état « éteint ».
+    if (SCAN.stream && SCAN.lampSent) { SCAN.lampSent = false; SCAN.lampSend(SCAN.stream.getVideoTracks()[0], false).catch(() => {}); }
     clearTimeout(SCAN.timer); SCAN.timer = 0; clearTimeout(SCAN.visTimer); SCAN.visTimer = 0; SCAN.visFrames = [];
     if (SCAN.stream) SCAN.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) { /* déjà arrêtée */ } });
     SCAN.stream = null; SCAN.starting = false; SCAN.hasTorch = false;
@@ -45,7 +47,8 @@
     md.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: big ? 3840 : 1920 }, height: { ideal: big ? 2160 : 1080 } } }).then(stream => {
       if (gen !== SCAN.gen) { stream.getTracks().forEach(t => t.stop()); return; }
       SCAN.stream = stream; SCAN.starting = false; SCAN.back = null;
-      if (inst.st().scanTorch) inst.setState({ scanTorch: false });
+      SCAN.lampSent = false; SCAN.lampUsed = false;
+      if (!!inst.st().scanTorch !== !!SCAN.torchWant) inst.setState({ scanTorch: !!SCAN.torchWant });
       const v = document.createElement('video');
       v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.setAttribute('autoplay', '');
       v.muted = true; v.playsInline = true;
@@ -63,7 +66,9 @@
         // porteur). Caméra relancée pendant le même scan (retour dans l'app, multi-scan) : la lampe voulue revient.
         // iPhone : Safari ne donne pas accès à la lampe aux sites web (pas de bouton).
         SCAN.hasFocus = !!(caps.focusMode && caps.focusMode.indexOf('continuous') >= 0);
-        if (SCAN.hasFocus || (SCAN.hasTorch && SCAN.torchWant)) SCAN.trackSet(track).then(() => { if (gen === SCAN.gen && SCAN.hasTorch && SCAN.torchWant) inst.setState({ scanTorch: true }); }).catch(() => {});
+        if (SCAN.hasFocus) SCAN.lampSend(track, false).catch(() => {});
+        // La lampe attend que l'image arrive : demandée trop tôt, le démarrage de la caméra l'éteint.
+        if (SCAN.hasTorch && SCAN.torchWant) SCAN.lampReady(v).then(() => { if (gen === SCAN.gen && SCAN.torchWant) SCAN.lampOn(inst, SCAN.lampProbe ? 'probe' : false); });
       } catch (e) { SCAN.hasTorch = false; }
       if (track) track.addEventListener('ended', () => { if (gen === SCAN.gen) { SCAN.stopCam(); SCAN.sync(inst); } });
       SCAN.ready(inst, gen);
@@ -525,16 +530,103 @@
     };
     img.src = url;
   };
-  // Mise au point et lampe toujours envoyées ensemble (2026-12-23) : un nouvel applyConstraints remplace le précédent, et
-  // le réglage de la mise au point éteignait la lampe juste après son allumage (elle apparaissait puis disparaissait).
-  SCAN.trackSet = function (t) {
-    return t.applyConstraints({ advanced: (SCAN.hasFocus ? [{ focusMode: 'continuous' }] : []).concat(SCAN.hasTorch ? [{ torch: !!SCAN.torchWant }] : []) });
+  // ——— Lampe (2026-12-24, porteur : « le flash s'arrête tout seul et ne veut plus se rallumer ») ———
+  // Le téléphone peut couper la lampe sans prévenir la page. Safari garde alors « allumée » et ignore une nouvelle
+  // demande identique (WebKit, RealtimeMediaSource::setTorch : rien si la valeur n'a pas changé). D'où :
+  //   - le bouton suit ce que l'utilisateur veut (torchWant), jamais une réponse du téléphone ;
+  //   - la lumière est contrôlée sur l'image : même scène, soudain bien plus sombre = lampe coupée, on la rallume ;
+  //   - lampe qui ne répond plus : caméra relancée (nouvelle demande au téléphone), puis lampe.
+  // Mise au point et lampe partent ensemble : un nouvel applyConstraints remplace le précédent. Pas de largeur ni de
+  // hauteur : Chrome refuse de les mélanger avec la lampe.
+  const lampWait = ms => new Promise(r => setTimeout(r, ms));
+  SCAN.lampSend = function (t, on) {
+    try { return t.applyConstraints({ advanced: (SCAN.hasFocus ? [{ focusMode: 'continuous' }] : []).concat(SCAN.hasTorch ? [{ torch: on }] : []) }); } catch (e) { return Promise.reject(e); }
+  };
+  SCAN.lampReady = async function (v) {
+    for (let i = 0; i < 40 && !(v.readyState >= 2 && v.videoWidth); i++) await lampWait(100);
+    await lampWait(350);
+  };
+  // Vignette 16 × 12 de l'image : luminosité moyenne, et valeurs centrées pour reconnaître la même scène.
+  SCAN.lampShot = function () {
+    const v = SCAN.video;
+    if (!v || !(v.readyState >= 2) || !v.videoWidth) return null;
+    const c = SCAN.lampCv || (SCAN.lampCv = Object.assign(document.createElement('canvas'), { width: 16, height: 12 })), g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(v, 0, 0, 16, 12);
+    const d = g.getImageData(0, 0, 16, 12).data, a = [];
+    let m = 0;
+    for (let i = 0; i < d.length; i += 4) { const y = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; a.push(y); m += y; }
+    m /= a.length;
+    return { t: Date.now(), m: m, a: a.map(y => y - m) };
+  };
+  // Coupure : en moins de 0,7 s, la même scène (corrélation) perd au moins 30 % de sa lumière.
+  SCAN.lampCut = function (p, q) {
+    if (!p || !q || q.t - p.t > 700 || p.m < 25 || q.m > p.m * 0.7) return false;
+    let pq = 0, pp = 0, qq = 0;
+    for (let i = 0; i < p.a.length; i++) { pq += p.a[i] * q.a[i]; pp += p.a[i] * p.a[i]; qq += q.a[i] * q.a[i]; }
+    return pp > 0 && qq > 0 && pq / Math.sqrt(pp * qq) >= 0.75;
+  };
+  // Allume la lampe de la caméra en cours. again : elle a déjà servi (nouvel appui, coupure) ; si la lumière ne revient
+  // pas à l'image, la caméra est relancée.
+  SCAN.lampOn = async function (inst, again) {
+    const op = SCAN.lampOp = (SCAN.lampOp || 0) + 1, t = SCAN.stream && SCAN.stream.getVideoTracks()[0], live = () => op === SCAN.lampOp && SCAN.torchWant;
+    if (!t || !SCAN.hasTorch) return;
+    clearInterval(SCAN.lampTimer); SCAN.lampTimer = 0;
+    try {
+      if (SCAN.lampSent) { await SCAN.lampSend(t, false); SCAN.lampSent = false; await lampWait(120); if (!live()) return; }
+      const a = SCAN.lampShot();
+      await SCAN.lampSend(t, true); SCAN.lampSent = true; SCAN.lampUsed = true;
+      if (!live()) return;
+      if (again) {
+        let up = !a;
+        for (let i = 0; i < 6 && !up; i++) { await lampWait(120); if (!live()) return; const b = SCAN.lampShot(); up = !!b && b.m > a.m * 1.08 + 1; }
+        if (!up && again === 'probe') { SCAN.lampGiveUp(inst); return; }
+        if (!up) { SCAN.lampRestart(inst, again === 'cut'); return; }
+        SCAN.lampProbe = false;
+      }
+      SCAN.lampWatch(inst);
+    } catch (e) {
+      if (!live()) return;
+      if (again && again !== 'probe') SCAN.lampRestart(inst, again === 'cut'); else { SCAN.torchWant = false; inst.setState({ scanTorch: false }); }
+    }
+  };
+  // cut : coupure vue à l'image (scène assez sombre pour voir la lampe) ; après la relance, sans lumière, on renonce.
+  // Rallumage à la main sans effet visible : peut-être une pièce très claire, le bouton reste allumé.
+  SCAN.lampGiveUp = function (inst) {
+    SCAN.setTorch(inst, false); SCAN.lampCuts = []; SCAN.lampProbe = false;
+    inst.setState({ toast: 'Ton téléphone a coupé la lampe (trop chaud ou batterie faible). Réessaie dans un instant.' }); if (inst.flash) inst.flash();
+  };
+  SCAN.lampRestart = async function (inst, cut) {
+    const gen = SCAN.gen, t = SCAN.stream && SCAN.stream.getVideoTracks()[0];
+    if (t) { await SCAN.lampSend(t, false).catch(() => {}); SCAN.lampSent = false; await lampWait(150); }
+    if (gen !== SCAN.gen || !SCAN.on || document.hidden) return;
+    SCAN.stopCam(); SCAN.hasTorch = true; SCAN.lampProbe = !!cut; SCAN.startCam(inst);
+  };
+  // Surveillance toutes les 0,2 s tant que la lampe est voulue. 3 rallumages en 30 s au plus : au-delà, le téléphone la
+  // refuse (trop chaud, batterie faible) et le bouton redevient « éteinte ».
+  SCAN.lampWatch = function (inst) {
+    clearInterval(SCAN.lampTimer);
+    const from = Date.now() + 600, hist = [];
+    SCAN.lampTimer = setInterval(() => {
+      const t = SCAN.stream && SCAN.stream.getVideoTracks()[0];
+      if (!t || !SCAN.torchWant) { clearInterval(SCAN.lampTimer); SCAN.lampTimer = 0; return; }
+      if (Date.now() < from || document.hidden) return;
+      let off = false;
+      try { off = t.getSettings().torch === false; } catch (e) { /* réglages illisibles */ }
+      const q = SCAN.lampShot();
+      if (q) { off = off || hist.some(p => SCAN.lampCut(p, q)); hist.push(q); if (hist.length > 3) hist.shift(); }
+      if (!off) return;
+      const now = Date.now(); SCAN.lampCuts = (SCAN.lampCuts || []).filter(x => now - x < 30000).concat(now);
+      if (SCAN.lampCuts.length > 3) { SCAN.lampGiveUp(inst); return; }
+      SCAN.lampOn(inst, 'cut');
+    }, 200);
   };
   SCAN.setTorch = function (inst, on) {
+    if (!SCAN.hasTorch) return;
+    SCAN.torchWant = on; SCAN.lampProbe = false; inst.setState({ scanTorch: on });
+    if (on) { SCAN.lampOn(inst, !!SCAN.lampUsed); return; }
+    SCAN.lampOp = (SCAN.lampOp || 0) + 1; clearInterval(SCAN.lampTimer); SCAN.lampTimer = 0;
     const t = SCAN.stream && SCAN.stream.getVideoTracks()[0];
-    if (!t || !SCAN.hasTorch) return;
-    SCAN.torchWant = on;
-    SCAN.trackSet(t).then(() => inst.setState({ scanTorch: on })).catch(() => {});
+    if (t) { SCAN.lampSent = false; SCAN.lampSend(t, false).catch(() => {}); }
   };
   // Mode diagnostic (?debug=scan) : bandes lues, texte reconnu, temps, cartes proposées.
   SCAN.showDebug = function (read, m) {
@@ -725,7 +817,7 @@
       hasTorch: !sealed && SCAN.hasTorch && !panel, noTorch: (sealed || !SCAN.hasTorch || !!panel) && !(quota.left !== Infinity && (Number(s.scanBonus) || 0) > 0), // place libre rendue à la bulle quand le compteur bonus est là (2026-11-13)
       torchOn: !!s.scanTorch, torchLabel: s.scanTorch ? 'Éteindre la lampe' : 'Allumer la lampe',
       torchBg: s.scanTorch ? 'var(--pkm-accent)' : 'rgba(var(--pkm-ink-rgb), 0.66)', torchFg: s.scanTorch ? 'var(--pkm-on-accent)' : 'var(--pkm-white)',
-      torch: () => SCAN.setTorch(this, !s.scanTorch),
+      torch: () => SCAN.setTorch(this, !SCAN.torchWant),
       showFrame: !panel, showCardFrame: !panel && !s.scanMulti, showMsFrame: !panel && !!s.scanMulti, hasPanel: !!panel, panelTitle: panel ? panel[0] : '', panelText: panel ? panel[1] + (sealed ? '' : ' ' + (quota.left > 0 ? quota.text.charAt(0).toUpperCase() + quota.text.slice(1) + '.' : quota.over)) : '', panelRetry: !!(panel && panel[2]),
       retryCam: () => this.setState({ scanPhase: 'idle', scanMsg: '' }),
       hint: quota.left > 0 ? 'Place la carte dans le cadre, bien à plat' : 'Plus de scan aujourd’hui',
