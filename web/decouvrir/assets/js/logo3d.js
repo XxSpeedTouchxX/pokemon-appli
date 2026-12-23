@@ -2,7 +2,13 @@
    et la carte à l'éclair en JAUNE Dropicards (#FFD60A), couleur d'origine du logo (retour du 20 déc.).
    Géométrie exacte : contours de assets/img/marque-symbole_contours.json (forme 0 = le D, forme 1 = la carte), profondeur 170.
    D en verre clair (retour du 20 déc. soir). Tourne seulement sur lui-même, sans interaction. Mouvement réduit : immobile. 0 crédit. */
-document.querySelectorAll('[data-logo3d]').forEach((host) => start(host).catch(() => host.classList.add('is-off')));
+// Chargé à l'approche de l'écran (2026-12-23) : three.js ne ralentit plus le premier affichage.
+const go = (host) => start(host).catch(() => host.classList.add('is-off'));
+document.querySelectorAll('[data-logo3d]').forEach((host) => {
+  if (!('IntersectionObserver' in window)) return go(host);
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(host); } }, { rootMargin: '700px 0px' });
+  io.observe(host);
+});
 async function start(host) {
   const THREE = await import('./vendor/three.module.min.js');
   const C = await (await fetch('assets/img/marque-symbole_contours.json')).json();

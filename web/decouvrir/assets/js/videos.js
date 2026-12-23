@@ -7,6 +7,15 @@
     if (m && window.innerWidth < 760) v.src = m;
     if (calme) { v.removeAttribute('autoplay'); v.pause(); }
   });
+  // Images d'attente chargées à l'approche de l'écran seulement (2026-12-23, vitesse au premier affichage).
+  var poster = function (v) { if (v.dataset.poster) { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); } };
+  if (!('IntersectionObserver' in window)) vids.forEach(poster);
+  else {
+    var po = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { poster(e.target); po.unobserve(e.target); } });
+    }, { rootMargin: '900px 0px' });
+    vids.forEach(function (v) { po.observe(v); });
+  }
   if (calme || !('IntersectionObserver' in window)) return;
   var io = new IntersectionObserver(function (es) {
     es.forEach(function (e) {

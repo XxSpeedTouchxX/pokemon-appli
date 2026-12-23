@@ -1,0 +1,38 @@
+# Pages publiques de prix (2026-12-23) : refait web/cartes/, web/guides/, web/sitemap.xml, web/robots.txt et web/404.html
+# avec les prix du catalogue, chaque lundi après le « Catalogue TCGdex », et à chaque changement du générateur.
+name: Pages de prix (référencement)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 7 * * 1"
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths:
+      - .github/workflows/seo.yml
+      - tools/seo/**
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Refaire les pages
+        run: node tools/seo/build_pages.mjs
+      - name: Contrôler les pages
+        run: node tools/seo/test_pages.mjs
+      - name: Publier
+        run: bash tools/publish_data.sh seo "Pages de prix : mise à jour de la semaine" web/cartes web/guides web/sitemap.xml web/robots.txt web/404.html

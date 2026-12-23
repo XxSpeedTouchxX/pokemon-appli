@@ -1,0 +1,59 @@
+/* Pages publiques de prix (tools/seo) : charte de la vitrine (fond noir, en-tête jaune, titres Bricolage en capitales). */
+@font-face{font-family:'Bricolage Grotesque';font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url(/decouvrir/assets/fonts/bricolage-grotesque-latin-standard-normal.woff2) format('woff2')}
+@font-face{font-family:'Archivo';font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(/decouvrir/assets/fonts/archivo-normal-latin.woff2) format('woff2')}
+:root{--j:#FFD60A;--bg:#0a0b0c;--tx:#f4f5f6;--mu:#a9afb5;--li:#26292d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.6 Archivo,Arial,sans-serif}
+a{color:var(--j);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--j);outline-offset:3px}
+.hd{background:var(--j);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:14px max(18px,calc(50vw - 540px))}
+.hd img{display:block}
+.hd nav{display:flex;flex-wrap:wrap;gap:4px 20px}
+.hd nav a{color:#111;font-weight:600;font-size:15px;text-decoration:none;padding:4px 0}
+.hd nav a:hover{text-decoration:underline}
+.hd :focus-visible{outline-color:#111}
+main{max-width:1116px;margin:0 auto;padding:20px 18px 64px}
+.fil{color:var(--mu);font-size:14px;margin-bottom:28px}
+.fil a{color:var(--mu)}
+h1,h2{font-family:'Bricolage Grotesque',Archivo,Arial,sans-serif;font-stretch:88%;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,64px);line-height:.98;margin:0 0 20px}
+h1 em{font-style:normal;color:var(--j)}
+h2{font-size:clamp(23px,3vw,34px);line-height:1.05;margin:52px 0 16px}
+h2 a{color:inherit}
+p{max-width:72ch}
+.lead{font-size:19px;margin:0 0 8px}
+.mute,small,.note{color:var(--mu)}
+.logo{height:70px;width:auto;max-width:100%;margin-bottom:18px}
+.top{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 18px}
+.top li{display:flex;flex-direction:column;font-size:15px;line-height:1.35}
+.top img{width:100%;height:auto;aspect-ratio:245/337;border-radius:8px;background:#16181b;margin-bottom:10px}
+.top span{color:var(--mu)}
+.top strong{color:var(--j);font-size:19px;margin-top:2px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--li);vertical-align:top}
+th{color:var(--mu);font-weight:600;white-space:nowrap}
+td{font-variant-numeric:tabular-nums}
+th:nth-last-child(-n+2),td:nth-last-child(-n+2){text-align:right;white-space:nowrap}
+.g th:last-child,.g td:last-child,.g th:nth-last-child(2),.g td:nth-last-child(2){text-align:left;white-space:normal}
+abbr{text-decoration:none;color:var(--j)}
+.cta{background:#16181b;border-radius:14px;padding:22px 24px;margin:48px 0}
+.cta p{margin:0}
+.cta p+p{margin-top:16px}
+.btn{display:inline-block;background:var(--j);color:#111;font-weight:600;text-decoration:none;border-radius:999px;padding:11px 20px;margin:0 8px 8px 0}
+.btn:hover{background:#ffe34d}
+.btn--b{background:#2c3035;color:var(--tx)}
+.btn--b:hover{background:#3a3f45}
+.note{font-size:15px;margin-top:40px}
+.note h2{font-size:20px;color:var(--tx)}
+.liens{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px}
+.sets{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:26px 20px}
+.sets a{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;min-height:44px}
+.sets img{height:44px;width:auto;max-width:170px;object-fit:contain;object-position:left}
+.sets span{color:var(--mu);font-size:14px;line-height:1.4;display:block}
+.g{max-width:760px}
+.g h2{margin-top:44px}
+.g h3{margin:28px 0 6px;font-size:19px}
+.ft{border-top:1px solid var(--li);color:var(--mu);font-size:14px;padding:28px max(18px,calc(50vw - 540px)) 48px}
+.ft a{color:var(--tx);margin-right:18px;display:inline-block}
+@media(max-width:640px){.hd nav{gap:4px 15px}.hd nav a{font-size:14px}.sets{grid-template-columns:repeat(2,1fr);gap:22px 14px}.sets img{max-width:100%}body{font-size:16px}.lead{font-size:17px}.top{grid-template-columns:repeat(2,1fr)}table{font-size:14px}th,td{padding-right:10px}}

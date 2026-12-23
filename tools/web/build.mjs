@@ -1256,7 +1256,8 @@ const index = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Dropicards : scanne tes cartes Pokémon, suis leur cote chaque jour et la valeur de ta collection.">
+<link rel="canonical" href="https://dropicards.fr/decouvrir/">
 <meta name="theme-color" content="#FFD60A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
