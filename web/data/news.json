@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T12:39:00Z",
+ "updated": "2026-12-23T21:31:59Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,20 @@
   }
  ],
  "items": [
+  {
+   "title": "Pokémon GO : Vémini chromatique !",
+   "url": "https://www.pokebip.com/news/7699/pokemon-go-vemini-chromatique",
+   "date": "2026-12-23T19:00:02Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Circuit Pokémon GO : Alola détaillé !",
+   "url": "https://www.pokebip.com/news/7698/circuit-pokemon-go-alola-detaille",
+   "date": "2026-12-23T18:55:01Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "JCC Pokémon : Trois nouvelles Pokébox Charges Héroïques avec Pikachu-ex, Évoli-ex et Rayquaza-ex",
    "url": "https://www.margxt.fr/jcc-pokemon-trois-nouvelles-pokebox-charges-heroiques-avec-pikachu-ex-evoli-ex-et-rayquaza-ex/",
@@ -38,13 +52,6 @@
    "date": "2026-12-21T19:38:27Z",
    "source": "Margxt",
    "tcg": true
-  },
-  {
-   "title": "Circuit Pokémon GO : Alola détaillé !",
-   "url": "https://www.pokebip.com/news/7698/circuit-pokemon-go-alola-detaille",
-   "date": "2026-12-20T20:23:12Z",
-   "source": "Pokébip",
-   "tcg": false
   },
   {
    "title": "Pokémon Pocket : Évènement insigne Légende des Océans d'Argent",
@@ -162,13 +169,6 @@
    "title": "Pokémon Sleep : Évènement \"Fêtes 2026 : Fragments de Rêve doublés\" + nouveaux Pokémon !",
    "url": "https://www.pokebip.com/news/7684/pokemon-sleep-evenement-fetes-2026-fragments-de-reve-doubles-nouveaux-pokemon",
    "date": "2026-12-09T08:18:36Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Nouveau trailer pour Pokémon: Wild Card !",
-   "url": "https://www.pokebip.com/news/7683/nouveau-trailer-pour-pokemon-wild-card",
-   "date": "2026-12-08T19:42:36Z",
    "source": "Pokébip",
    "tcg": false
   },
