@@ -351,7 +351,7 @@ ok('admin : ticket Or acheté pour la seule carte du tirage, sans rien débiter 
 ok('achat : la fonction « notify » du serveur est réveillée (e-mail à Dropicards)', calls.some(c => c.startsWith('POST /functions/v1/notify/shop')));
 await page.waitForTimeout(1800);
 await tOr.locator('button:has-text("Fermer")').last().click(); await page.waitForTimeout(700);
-const rare = page.locator('section[aria-label="Item rare au choix"]');
+const rare = page.locator('section[aria-label="Item au choix"]');
 await rare.locator('button:has-text("Acheter")').click(); await page.waitForTimeout(300);
 await rare.locator('button:has-text("Confirmer")').click({ force: true }); await page.waitForTimeout(400);
 ok('item rare : « Confirmer » grisé sans choix, ne fait rien', !calls.some(c => c.includes('achat-rare')));
@@ -359,7 +359,7 @@ await rare.locator('button:has-text("Poster")').click(); await page.waitForTimeo
 await page.screenshot({ path: shot('cloud-shop-rare.png') });
 await rare.locator('button:has-text("Confirmer")').click(); await page.waitForTimeout(900);
 ok('item rare au choix : « Poster » envoyé au serveur', calls.some(c => c.startsWith('RPC buy_item') && c.includes('achat-rare') && c.includes('Poster')));
-ok('item rare acheté : « Bravo ! … un item rare : Poster de la série 30ᵉ anniversaire »', /Tu viens d’acheter un item rare : Poster de la série 30ᵉ anniversaire/.test(await page.locator('.pkm-lotfx').innerText().catch(() => '')));
+ok('item rare acheté : « Bravo ! … un item : Poster de la série 30ᵉ anniversaire »', /Tu viens d’acheter un item : Poster de la série 30ᵉ anniversaire/.test(await page.locator('.pkm-lotfx').innerText().catch(() => '')));
 // Stock (2026-11-25, porteur : « j'en ai acheté un avec mon compte admin et le nombre dispo est toujours de 10 ») :
 // l'achat de l'admin retire un article du stock, tout de suite et après la relecture du serveur.
 ok('admin : item rare acheté, stock de 3 à 2 (« Plus que 2 ce mois-ci »)', /Plus que 2 ce mois-ci/.test(await rare.innerText()) && (await rare.locator('.pkm-stock-dot-on').count()) === 2);
@@ -416,7 +416,7 @@ gs = await page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
 ok('booster : gain tiré par le serveur (+200), animation jouée : ' + gs.pk + ' PK', gs.pk === 300 && calls.some(c => c.startsWith('RPC open_booster')) && /\+200 PK/.test(await boost.innerText()));
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(900);
 const shopTxt = await page.locator('main').innerText();
-ok('PK shop : 3 tickets (500, 1 500, 5 000 PK) ; achats 10 000, 25 000, 50 000 PK', ['Booster de la série du moment', 'Item rare au choix', 'ETB 30 ans'].every(t => shopTxt.includes(t))
+ok('PK shop : 3 tickets (500, 1 500, 5 000 PK) ; achats 10 000, 25 000, 50 000 PK', ['Booster de la série du moment', 'Item au choix', 'ETB 30 ans'].every(t => shopTxt.includes(t))
   && ['500PK', '1500PK', '5000PK', '10000PK', '25000PK', '50000PK'].every(t => shopTxt.replace(/\s/g, '').includes(t)));
 await page.locator('section[aria-label="Tickets du tirage au sort"] .pkm-shop-tk').nth(0).click(); await page.waitForTimeout(400);
 ok('compte à 300 PK : fiche du ticket Bronze, « Il te manque 200 PK », « Le prochain tirage arrive bientôt »', /Il te manque 200/.test(await page.locator('section[aria-label="Ticket Bronze"]').innerText()) && /Le prochain tirage arrive bientôt/.test(await page.locator('section[aria-label="Ticket Bronze"]').innerText()));

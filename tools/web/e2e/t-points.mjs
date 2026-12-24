@@ -59,11 +59,10 @@ ok('« Règles complètes des PK et PA » : la fiche des règles s’ouvre', (aw
 await page.evaluate(() => window.__pkm.setState({ legal: '' })); await page.waitForTimeout(400);
 ok('bandeau : ne brille plus une fois la page vue', !/pkm-pts-home-new/.test(await strip.getAttribute('class')));
 
-// 4 bis. Petite flèche de « Mon classeur » (2026-12-24, porteur) : classeur replié → plus de bandeau ; déplié → il revient.
-const kf = page.locator('main section[aria-label="Mon classeur"] button.pkm-fold-btn');
-await kf.click(); await page.waitForTimeout(600); const offN = await strip.count();
-await kf.click(); await page.waitForTimeout(600);
-ok('flèche de « Mon classeur » : bandeau caché une fois replié, de retour une fois déplié', offN === 0 && (await strip.count()) === 1);
+// 4 bis. Bandeau lié à la flèche de « Valeur de toute ma collection » seulement (2026-12-24, porteur).
+const kf = page.locator('main section[aria-label="Mon classeur"] button.pkm-fold-btn'), vf = page.locator('main section[aria-label="Valeur de ma collection"] button.pkm-fold-btn');
+const seenN = []; for (const b of [vf, kf, kf, vf, kf, kf]) { await b.click(); await page.waitForTimeout(500); seenN.push(await strip.count()); }
+ok('bandeau : caché avec la courbe repliée, de retour avec elle ; flèche de « Mon classeur » sans effet (' + seenN.join('') + ')', seenN.join('') === '000111');
 // 5. Soldes de l'en-tête.
 await page.locator('header button[aria-label^="Mes PK"]').click(); await page.waitForTimeout(600);
 ok('solde de PK de l’en-tête → « Mes points », onglet PK', (await page.locator('section[aria-label="Mes points"] section[aria-label="Mes PK"]').count()) === 1);

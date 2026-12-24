@@ -23,7 +23,7 @@ const boosterCard = page.locator('section.pkm-shop-item[aria-label="Booster de l
 ok('booster : « Plus que 10 ce mois-ci » et 10 points', /Plus que 10 ce mois-ci/.test(N(await boosterCard.innerText())) && (await boosterCard.locator('.pkm-stock-dot-on').count()) === 10);
 // Booster à 10 000 PK ; item rare et ETB « Bientôt disponible » à la place du stock et de « Épuisé » (2026-11-25, porteur).
 ok('booster : 10 000 PK', /10 000\s*PK/.test(N(await boosterCard.innerText())));
-for (const name of ['Item rare au choix', 'ETB 30 ans']) {
+for (const name of ['Item au choix', 'ETB 30 ans']) {
   const card = page.locator('section.pkm-shop-item[aria-label="' + name + '"]'), txt = N(await card.innerText());
   ok(name + ' : « Bientôt disponible », sans stock, sans « Épuisé » ni compte à rebours, sans bouton d’achat', /Bientôt disponible/i.test(txt) && !/Épuisé|disponible jusqu’|Plus que/i.test(txt)
     && (await card.locator('.pkm-lotwait-soon').count()) === 1 && (await card.locator('.pkm-cdx').count()) === 0 && (await card.locator('button:has-text("Acheter")').count()) === 0 && (await card.locator('.pkm-shop-img-out').count()) === 1);

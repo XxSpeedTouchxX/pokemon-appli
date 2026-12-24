@@ -114,7 +114,7 @@
           // Pas de tirage dans l'app iPhone (iap.js, 2026-12-04).
           ...((typeof storeIap !== 'undefined' && storeIap) || (typeof storeApp !== 'undefined' && storeApp) ? [] : [step('img/brand/pk.svg', 'Tickets du tirage', 'Un ticket Bronze, Argent ou Or pour le tirage au sort du mois, au PK shop.', range(shopT), () => self.ptsShop(), 'PK shop')]),
           // Sans bulle de prix (2026-12-17, porteur : « 10 000 à 10 000 PK ne veut rien dire »).
-          step('img/brand/pk.svg', 'Achats directs', 'Booster, item rare ou ETB, en quantité limitée chaque mois.', '', () => self.ptsShop(), 'PK shop'),
+          step('img/brand/pk.svg', 'Achats directs', 'Booster, item au choix ou ETB, en quantité limitée chaque mois.', '', () => self.ptsShop(), 'PK shop'),
           step('img/grades/grade-' + (t.i + 1) + '.svg', 'Monter en grade', 'Tes PK gagnés te font monter en grade : jeux plus fréquents, plus de scans, classeur plus grand. ' + nextTxt, '', () => self.ptsGo(() => self.push('grade', { gradeIx: t.i })), 'Mon grade')
         ],
         tips: ['Dépenser tes PK ne te fait jamais descendre de grade : seuls les PK gagnés comptent.', 'Plus ton grade monte, plus les jeux reviennent vite (Booster PK toutes les 24 h à la Recrue, toutes les 4 h au Grand maître).', 'Tu peux aussi débloquer de nombreux avantages en montant de grade (calendrier JCC, plus de scans, classeur plus grand…).'],
@@ -191,9 +191,9 @@
     clearTimeout(ptsWake);
     const w = ptsNextReady(this, s);
     if (w > 0 && w < 6 * 3600000) ptsWake = setTimeout(() => { if (this.st().screen === 'home') this.setState({ ptsNow: Date.now() }); }, w + 800);
-    // Haut du classeur replié par sa petite flèche (2026-12-24, porteur ; avant : seulement avec la courbe repliée aussi) :
-    // plus de bandeau, la valeur est suivie des cartes.
-    return { show: !s.hkFold, n: String(n), hasN: n > 0, cls: 'pkm-pts-home pkm-dark' + (seen ? '' : ' pkm-pts-home-new'),
+    // Bandeau lié à la seule petite flèche de « Valeur de toute ma collection » (2026-12-24, porteur) : affiché avec la
+    // courbe, caché quand elle est repliée. La flèche de « Mon classeur » n'y change rien.
+    return { show: !s.hvFold, n: String(n), hasN: n > 0, cls: 'pkm-pts-home pkm-dark' + (seen ? '' : ' pkm-pts-home-new'),
       sub: n ? n + ' gain' + (n > 1 ? 's' : '') + ' prêt' + (n > 1 ? 's' : '') + ' aujourd’hui' : 'PK, PA et PL expliqués simplement',
       aria: 'Comment gagner des points ? PK, PA et PL expliqués' + (n ? ', ' + n + ' gain' + (n > 1 ? 's' : '') + ' prêt' + (n > 1 ? 's' : '') : ''),
       open: () => this.ptsOpen(n && (typeof paPending === 'function' && paPending(s)) ? 'pa' : 'pk') };
