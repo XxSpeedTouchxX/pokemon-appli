@@ -116,7 +116,8 @@
           }
           const k = own[e.id] || 0, logo = setLogo(e.id, e.logo), ok = !!logo, p = serPct(k, e.n);
           return { name: e.name, logo: logo, hasLogo: ok, noLogo: !ok, initials: e.name.slice(0, 2).toUpperCase(), soon: false, ready: true,
-            // Cartes à moi sur le total, et barre, sur toutes les extensions, même à 0 (2026-12-24, porteur).
+            // Cartes à moi sur le total, et barre, sur toutes les extensions, même à 0 (2026-12-24, porteur) ;
+            // le nombre juste au-dessus de la barre, la date au-dessus de lui.
             line1: k + '/' + e.n + (e.n > 1 ? ' cartes' : ' carte'), line2: serMonth(e.date) + (e.lang === 'EN' ? ' · EN' : ''),
             owned: k > 0, bar: Math.max(k ? 4 : 0, p) + '%',
             label: e.name + ', ' + k + (k > 1 ? ' cartes' : ' carte') + ' à toi sur ' + e.n + ', voir toutes les cartes',

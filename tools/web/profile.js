@@ -190,7 +190,7 @@
     ].concat(g.coinH ? ['« Cartes éclair » toutes les ' + g.coinH + ' h'] : [],
       // Safari éclair dès Recrue (24, 24, 12, 8, 6, 4 h) et Cartes éclair dès Collectionneur (24, 12, 6, 4 h) : échange du 2026-12-18 (porteur).
       g.safariH ? ['« Safari éclair » toutes les ' + g.safariH + ' h'] : [],
-      [i >= 4 ? 'Ticket Or + achat « ETB » au PK shop' : i >= 2 ? 'Ticket Argent + achat « item rare » au PK shop' : 'Ticket Bronze + achat de « booster » au PK shop'],
+      [i >= 4 ? 'Ticket Or + achat « ETB » au PK shop' : i >= 2 ? 'Ticket Argent + achat « item au choix » au PK shop' : 'Ticket Bronze + achat de « booster » au PK shop'],
       // Calendrier JCC dès Collectionneur ; Radar et vitrine réservés au DropiPass, à tous les grades (2026-12-23, porteur).
       g.calendar ? ['Le calendrier JCC Pokémon'] : []);
   });

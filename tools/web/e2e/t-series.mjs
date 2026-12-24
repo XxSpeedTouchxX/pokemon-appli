@@ -43,6 +43,8 @@ await page.screenshot({ path: shot('series-top.png') });
   }
   ok('« n/total cartes » et barre : ' + heads.length + ' séries, ' + n + ' extensions dont ' + zero + ' à 0 ; manquants : ' + (bad.slice(0, 3).join(' | ') || 'aucun'), heads.every(Boolean) && n > 150 && zero > 100 && !bad.length);
   await page.evaluate(v => window.__pkm.setState({ serOpen: v }), names[0]); await page.waitForTimeout(300);
+  const ord = await page.locator('main section[id^="pkm-ser-"] div.pkm-rise > button').evaluateAll(l => l.filter(b => b.querySelector('.pkm-ser-bar')).map(b => { const t = b.innerText.split('\n').filter(Boolean), bar = b.querySelector('.pkm-ser-bar'), c = bar.previousElementSibling; return /\d+\/\d+ carte/.test(t[t.length - 1]) && /\d{4}/.test(t[t.length - 2]) && bar.getBoundingClientRect().top - c.getBoundingClientRect().bottom < 8; }));
+  ok('dans chaque case : date, puis nombre de cartes juste au-dessus de la barre (' + ord.length + ')', ord.length > 5 && ord.every(Boolean));
 }
 // Barre des séries : Épée et Bouclier → ouverte et à l'écran.
 await page.locator('nav[aria-label="Aller à une série"] button[aria-label="Épée et Bouclier"]').click(); await page.waitForTimeout(900);

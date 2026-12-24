@@ -93,7 +93,7 @@ ok('043 là : le joueur reçoit l’e-mail de son booster', j.sent === 0 && j.pl
 // Modèle seul : achat en mode Admin (0 PK), item rare choisi, caractères spéciaux.
 const pm = buildPlayerMail({ id: '1234abcd-0000-0000-0000-000000000000', item: 'achat-rare', cost_pk: 0, price_pk: 25000, choice: 'Poster', pseudo: '<b>Sacha</b>', email: 'a@b.fr', bought_at: '2026-11-25T20:04:00Z' });
 ok('achat d’admin (0 PK) : prix réel affiché', /Obtenu avec 25 000 PK/.test(pm.html) && /Obtenu avec 25 000 PK/.test(pm.text));
-ok('item rare : choix affiché', /Ton choix&nbsp;: <b>Poster<\/b>/.test(pm.html) && /Item rare au choix \(Poster\)/.test(pm.text));
+ok('item rare : choix affiché', /Ton choix&nbsp;: <b>Poster<\/b>/.test(pm.html) && /Item au choix \(Poster\)/.test(pm.text));
 ok('pseudo échappé, référence DC-1234ABCD, date de Paris', /Félicitations &lt;b&gt;Sacha&lt;\/b&gt;/.test(pm.html) && !/<b>Sacha<\/b>/.test(pm.html) && pm.text.includes('DC-1234ABCD') && /mercredi 25 novembre 2026 à 21:04/.test(pm.text));
 ok('sans pseudo : « Félicitations dresseur »', /^Félicitations dresseur ! /.test(buildPlayerMail({ id: 'x', item: 'achat-booster', cost_pk: 10000 }).subject));
 delete env.BREVO_API_KEY;

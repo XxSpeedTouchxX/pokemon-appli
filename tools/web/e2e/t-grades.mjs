@@ -30,7 +30,7 @@ const shop = await text('main');
 // PK shop par grades (2026-11-06, porteur) : Recrue → ticket Bronze et booster ; Argent et item rare dès Collectionneur ;
 // Or et ETB dès Maître Pokémon.
 ok('Recrue : booster achetable, item rare et ETB « Déverrouillé au grade … »', !/Déverrouillé/.test(await text('section[aria-label="Booster de la série du moment"]'))
-  && /Déverrouillé au grade Collectionneur/.test(await text('section[aria-label="Item rare au choix"]')) && /Déverrouillé au grade Maître Pokémon/.test(await text('section[aria-label="ETB 30 ans"]')));
+  && /Déverrouillé au grade Collectionneur/.test(await text('section[aria-label="Item au choix"]')) && /Déverrouillé au grade Maître Pokémon/.test(await text('section[aria-label="ETB 30 ans"]')));
 ok('item Deluxe retiré du shop (2026-11-06)', (await page.locator('section[aria-label="Item Deluxe"]').count()) === 0);
 await page.screenshot({ path: shot('grades-recrue-shop.png'), fullPage: true });
 // Radar dès Maître Pokémon (2026-11-07, avantages des grades du porteur) : en dessous, la fenêtre « Accès verrouillé ».
@@ -61,7 +61,7 @@ await seed({ pkEarned: 7500, pk: 2500, pkOwn: PAID.slice(0, 26), scanN: 0 });
 await go('start=market');
 ok('Collectionneur : booster toutes les 12 h, Cartes éclair toutes les 24 h', /1 offert toutes les 12 h/.test(await text('section[aria-label="Booster PK"]')) && /1 partie toutes les 24 h/.test(await text('section[aria-label="Cartes éclair"]')));
 await toShop();
-ok('Collectionneur : item rare ouvert, ETB toujours verrouillée', !/Déverrouillé/.test(await text('section[aria-label="Item rare au choix"]')) && /Déverrouillé au grade Maître Pokémon/.test(await text('section[aria-label="ETB 30 ans"]')));
+ok('Collectionneur : item rare ouvert, ETB toujours verrouillée', !/Déverrouillé/.test(await text('section[aria-label="Item au choix"]')) && /Déverrouillé au grade Maître Pokémon/.test(await text('section[aria-label="ETB 30 ans"]')));
 ok('emblème Collectionneur dans l’en-tête', (await page.locator('header img[src="img/grades/grade-3.svg"]').count()) > 0);
 
 // 3. Méga-évolution avec des PA, dans le Pokédex (2026-10-28) : route d'évolution de la famille, méga au bout

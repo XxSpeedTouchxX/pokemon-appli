@@ -28,7 +28,7 @@
       '«\u00a0Booster PK\u00a0» toutes les ' + g.booster + '\u00a0h',
       '«\u00a0Safari éclair\u00a0» toutes les ' + g.safari + '\u00a0h'
     ].concat(g.cartes ? ['«\u00a0Cartes éclair\u00a0» toutes les ' + g.cartes + '\u00a0h'] : [],
-      [i >= 4 ? 'Ticket Or et achat d’un « ETB » au PK shop' : i >= 2 ? 'Ticket Argent et achat d’un « item rare » au PK shop' : 'Ticket Bronze et achat d’un « booster » au PK shop'],
+      [i >= 4 ? 'Ticket Or et achat d’un « ETB » au PK shop' : i >= 2 ? 'Ticket Argent et achat d’un « item au choix » au PK shop' : 'Ticket Bronze et achat d’un « booster » au PK shop'],
       g.calendrier ? ['Le calendrier JCC Pokémon'] : [],
       ['Ton emblème de grade sur ton profil']);
   }
