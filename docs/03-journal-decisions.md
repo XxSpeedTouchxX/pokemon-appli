@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-25 — Vidéo de Noël « Des boosters sous le sapin ? »** (porteur : « fais-moi un contenu aujourd’hui ») : 20,5 s, 5 cartes avec leur cote Dropicards du 24/12, texte du post dans `docs/57-video-noel/`.
 - **2026-12-24 — PK shop : « Item rare au choix » devient « Item au choix »** (porteur). Cache v422.
 - **2026-12-24 — Toutes les séries : cartes possédées sur le total, partout** (porteur) : « n/total cartes » et barre sur toutes les extensions, même à 0 ; nombre juste au-dessus de la barre, date au-dessus (v422). Cache v421.
 - **2026-12-24 — Tarifs du site et accueil replié** (porteur) : carte DropiPass du site : « Tout ce qui est dans l'offre gratuite » + les 11 avantages ci-dessous ; bandeau « Comment gagner des points ? » lié à la seule flèche de « Valeur de toute ma collection » (corrigé le même jour, v422). Cache v420.
