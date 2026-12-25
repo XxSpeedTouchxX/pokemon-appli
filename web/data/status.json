@@ -1,6 +1,6 @@
 {"v":1,"note":"Contrôle des données publiées (tools/check_data.py) : une source par ligne.",
 
-"cards":{"checked":"2026-12-24T12:28:50Z","ok":true,"upstream":"2026-12-24","count":21545,"previous":21545,"delta":0,"warnings":[],"errors":[],"details":{"cardsCm":21156,"cardsPriced":21397,"cardsEn":1211,"imgNone":55,"cardsDoubt":1884,"sets":209}},
+"cards":{"checked":"2026-12-25T12:03:53Z","ok":true,"upstream":"2026-12-25","count":21545,"previous":21545,"delta":0,"warnings":[],"errors":[],"details":{"cardsCm":21156,"cardsPriced":21397,"cardsEn":1211,"imgNone":55,"cardsDoubt":1828,"sets":209}},
 
 "sealed":{"checked":"2026-12-25T11:30:20Z","ok":true,"upstream":"2026-12-25T02:46:47+0100","count":96,"previous":96,"delta":0,"warnings":[],"errors":[],"details":{"priced":85,"pricedBefore":85,"days":31}},
 
