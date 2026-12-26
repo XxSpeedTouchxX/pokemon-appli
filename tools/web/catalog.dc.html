@@ -2608,6 +2608,7 @@ PKCOUNTER
 <span class="pkm-acc-pw"><input class="pkm-tr-in" type="{{ ob.acc.pwType }}" name="password" autocomplete="{{ ob.acc.pwAuto }}" placeholder="{{ ob.acc.pwHold }}" value="{{ ob.acc.pwd }}" onChange="{{ ob.acc.onPwd }}" aria-invalid="{{ ob.acc.pwdBad }}"><button type="button" class="pkm-acc-eye" onClick="{{ ob.acc.toggle }}" aria-pressed="{{ ob.acc.shown }}">{{ ob.acc.eye }}</button></span>
 </label>
 <sc-if value="{{ ob.acc.hasHint }}" hint-placeholder-val="{{ true }}"><span class="pkm-acc-hint">{{ ob.acc.pwHint }}</span></sc-if></sc-if>
+<sc-if value="{{ ob.acc.askAge13 }}" hint-placeholder-val="{{ true }}"><label class="pkm-acc-news"><input type="checkbox" name="age13" required="required" checked="{{ ob.acc.age13 }}" onChange="{{ ob.acc.onAge13 }}" aria-invalid="{{ ob.acc.age13Bad }}"><span>J’ai 13 ans ou plus (obligatoire)</span></label></sc-if>
 <sc-if value="{{ ob.acc.isSignup }}" hint-placeholder-val="{{ true }}"><label class="pkm-acc-news"><input type="checkbox" name="news" checked="{{ ob.acc.news }}" onChange="{{ ob.acc.onNews }}"><span>Recevoir les nouveautés et bons plans Dropicards par e-mail (facultatif)</span></label></sc-if>
 <sc-if value="{{ ob.acc.hasNotice }}" hint-placeholder-val="{{ false }}"><p role="status" class="pkm-acc-ok">{{ ob.acc.notice }}</p></sc-if>
 <sc-if value="{{ ob.acc.hasErr }}" hint-placeholder-val="{{ false }}"><p role="alert" class="pkm-acc-err">{{ ob.acc.err }}</p></sc-if>

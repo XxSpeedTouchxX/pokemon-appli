@@ -24,7 +24,9 @@
   ];
   // Tranches d'âge (en France, avant 15 ans, ce qui repose sur le consentement demande l'accord d'un parent).
   // Quatre tranches (2026-10-30, porteur).
-  const ST_AGES = [['u15', 'Moins de 15 ans'], ['15-25', 'Entre 15 et 25 ans'], ['25-35', 'Entre 25 et 35 ans'], ['35+', '35 ans et plus']];
+  // Âge minimum 13 ans (2026-12-14, audit Google Play : public cible 13 ans et plus déclaré dans la Play Console) :
+  // la case « J'ai 13 ans ou plus » est obligatoire à l'inscription, la tranche 'u15' couvre donc 13 et 14 ans.
+  const ST_AGES = [['u15', 'De 13 à 14 ans'], ['15-25', 'Entre 15 et 25 ans'], ['25-35', 'Entre 25 et 35 ans'], ['35+', '35 ans et plus']];
   const ST_STARTER_TXT = {
     bulbi: 'Calme et fidèle, il porte sur son dos une graine qui grandit avec lui. Parfait pour une aventure tout en douceur.',
     sala: 'Courageux et plein d’énergie : la flamme au bout de sa queue montre sa force et son humeur.',
@@ -183,6 +185,8 @@
       askNick: cloud && !signed && mode === 'signup', nick: s.obNick !== undefined ? s.obNick : (tr.name || ''), onNick: e => this.setState({ obNick: String(e.target.value || '').slice(0, 24) }),
       // Code de parrainage (facultatif) : prérempli avec celui du lien, à taper sinon (lien ouvert dans une autre app).
       askRef: cloud && !signed && mode === 'signup',
+      askAge13: cloud && !signed && mode === 'signup', age13: !!s.obAge13, onAge13: e => this.setState({ obAge13: !!e.target.checked }),
+      age13Bad: /13 ans/.test(s.obErr || '') ? 'true' : 'false',
       ref: s.obRef !== undefined ? s.obRef : (inv && !inv.bad ? inv.code : ''),
       onRef: e => this.setState({ obRef: String(e.target.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) }),
       refWho: inv && !inv.bad && inv.pseudo && (s.obRef === undefined || s.obRef === inv.code) ? 'Code de ' + inv.pseudo + ' : 50 PL de bienvenue pour toi.' : '',
@@ -256,6 +260,9 @@
         if (pwd.length < ST_PWD && !(!needPwd && !pwd)) { this.setState({ obEmail: email, obPwd: '', obErr: 'Ton mot de passe doit faire au moins ' + ST_PWD + ' caractères.' }); return; }
         // Pseudo demandé avec l'adresse (2026-11-08, porteur) : l'e-mail de bienvenue s'adresse au joueur par son pseudo.
         const nick0 = String(f && f.nickname ? f.nickname.value : t.obNick || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+        // Âge minimum (2026-12-14) : rien n'est envoyé au serveur sans la case « J'ai 13 ans ou plus ».
+        const age13 = f && f.age13 ? !!f.age13.checked : !!t.obAge13;
+        if (cloud && !signed && !age13) { this.setState({ obEmail: email, obPwd: pwd, obAge13: false, obErr: 'Dropicards est réservé aux 13 ans et plus : coche « J’ai 13 ans ou plus » pour créer ton compte.' }); return; }
         if (cloud && !signed && nick0.length < 2) { this.setState({ obEmail: email, obPwd: pwd, obNick: nick0, obErr: 'Choisis un pseudo de dresseur de 2 à 24 caractères.' }); return; }
         // Code de parrainage (2026-11-21) : envoyé avec l'inscription (037 relie le filleul et donne ses 50 PL) et gardé
         // pour pl_set_parrain à la première connexion (serveur sans 037).
