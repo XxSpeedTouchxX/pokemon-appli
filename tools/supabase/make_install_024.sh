@@ -79,20 +79,21 @@ H
   printf "\n-- Fin : l'API de Supabase relit la liste des fonctions.\nnotify pgrst, 'reload schema';\n"
 } > install_049_050.sql.new && mv install_049_050.sql.new install_049_050.sql && echo "install_049_050.sql refait"
 
-# 055 à 058 (2026-12-18 au 2026-12-23) : Safari éclair dès Recrue, Cartes éclair dès Collectionneur ; adresse déjà
+# 055 à 059 (2026-12-18 au 2026-12-26) : Safari éclair dès Recrue, Cartes éclair dès Collectionneur ; adresse déjà
 # inscrite repérée dès la saisie et e-mail de sécurité ; parrainage validé par l'adresse e-mail seule ;
-# vitrine réservée au DropiPass.
+# vitrine réservée au DropiPass ; temps passé par page.
 cd "$(dirname "$0")" && {
   cat <<'H'
--- INSTALLATION EN UNE FOIS des scripts 055, 056, 057 et 058 (001 à 054 déjà installés).
+-- INSTALLATION EN UNE FOIS des scripts 055 à 059 (001 à 054 déjà installés).
 -- 055 (2026-12-18) : Safari éclair ouvert dès Recrue, Cartes éclair au grade Collectionneur.
 -- 056 (2026-12-20) : adresse déjà inscrite repérée dès la saisie (inscription), e-mail de sécurité au titulaire.
 -- 057 (2026-12-21) : parrainage : 200 PL au parrain dès que le filleul valide son adresse e-mail (plus de 3 jours).
 -- 058 (2026-12-23) : vitrine réservée au DropiPass (plus ouverte par un grade).
+-- 059 (2026-12-26) : temps passé sur chaque page, par joueur, seulement avec son accord.
 -- Supabase Studio › SQL Editor › New query › colle TOUT ce fichier › Run. Puis colle 000_verifier.sql › Run : les lignes
--- 055, 056, 057 et 058 doivent être « oui ». Rejouable. Fichier fabriqué par tools/supabase/make_install_024.sh : ne pas le
+-- 055, 056, 057, 058 et 059 doivent être « oui ». Rejouable. Fichier fabriqué par tools/supabase/make_install_024.sh : ne pas le
 -- modifier à la main.
 H
-  for f in 055 056 057 058; do printf '\n-- ================= %s =================\n' "$(ls ${f}_*.sql)"; cat ${f}_*.sql; done
+  for f in 055 056 057 058 059; do printf '\n-- ================= %s =================\n' "$(ls ${f}_*.sql)"; cat ${f}_*.sql; done
   printf "\n-- Fin : l'API de Supabase relit la liste des fonctions.\nnotify pgrst, 'reload schema';\n"
-} > install_055_a_058.sql.new && mv install_055_a_058.sql.new install_055_a_058.sql && rm -f install_055_056.sql install_055_a_057.sql && echo "install_055_a_058.sql refait"
+} > install_055_a_059.sql.new && mv install_055_a_059.sql.new install_055_a_059.sql && rm -f install_055_056.sql install_055_a_057.sql install_055_a_058.sql && echo "install_055_a_059.sql refait"

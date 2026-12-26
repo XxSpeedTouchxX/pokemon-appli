@@ -75,7 +75,7 @@ const open = async (who) => {
   const [ctx, page] = await open(who);
   await page.evaluate(() => window.__pkm.setState({ admin: { on: true, hash: 'x', salt: 'y' }, cloudGame: Object.assign({}, window.__pkm.st().cloudGame || {}, { adminUntil: new Date(Date.now() + 864e5).toISOString() }), admSheet: true }));
   await page.waitForTimeout(1500);
-  const sec = page.locator('section.pkm-ply');
+  const sec = page.locator('section.pkm-ply[aria-label="Joueurs"]');
   const t = N(await sec.innerText());
   ok('section « Joueurs » dans le panneau Admin, lue sur le serveur (admin_players)', (await sec.count()) === 1 && /Joueurs/.test(t) && who.S.players >= 1);
   ok('compteurs : 4 comptes, 2 actifs aujourd’hui, 2 réguliers', /4 comptes/.test(t) && /2 actifs aujourd’hui/.test(t) && /2 réguliers/.test(t));

@@ -1170,8 +1170,27 @@
 <div class="pkm-ply-tags"><sc-if value="{{ pyl.now }}" hint-placeholder-val="{{ false }}"><em class="pkm-sig-tag pkm-sig-ok">en ligne</em></sc-if><sc-if value="{{ pyl.regular }}" hint-placeholder-val="{{ false }}"><em class="pkm-sig-tag pkm-ply-tag-reg">régulier</em></sc-if><sc-if value="{{ pyl.premium }}" hint-placeholder-val="{{ false }}"><em class="pkm-sig-tag pkm-ply-tag-prem">DropiPass</em></sc-if><sc-if value="{{ pyl.admin }}" hint-placeholder-val="{{ false }}"><em class="pkm-sig-tag">admin</em></sc-if><sc-if value="{{ pyl.suspended }}" hint-placeholder-val="{{ false }}"><em class="pkm-sig-tag pkm-ply-tag-off">suspendu</em></sc-if><small>Vu {{ pyl.seen }}</small></div>
 <div class="pkm-ply-grid"><span><small>Aujourd’hui</small><b>{{ pyl.tToday }}</b></span><span><small>7 jours</small><b>{{ pyl.t7 }}</b></span><span><small>30 jours</small><b>{{ pyl.t30 }}</b></span><span><small>Total</small><b>{{ pyl.tAll }}</b></span></div>
 <p class="pkm-ply-line">{{ pyl.days }} · {{ pyl.games }} · {{ pyl.sessions }} · {{ pyl.earned }}</p>
+<button type="button" onClick="{{ pyl.pagesGo }}" aria-expanded="{{ pyl.pagesOn }}" class="pkm-ply-chip pkm-ugp-see">{{ pyl.pagesLabel }}</button>
+<sc-if value="{{ pyl.pagesOn }}" hint-placeholder-val="{{ false }}"><div class="pkm-ugp-one"><p role="status">{{ pyl.pagesNote }}</p><sc-for list="{{ pyl.pages }}" as="ypg" hint-placeholder-count="3"><div class="pkm-ugp-mini"><span><b>{{ ypg.name }}</b><small>{{ ypg.n }}</small></span><em>{{ ypg.t }}</em><i aria-hidden="true"><i style="{{ ypg.bar }}"></i></i></div></sc-for></div></sc-if>
 </li></sc-for></ul></sc-if>
 <sc-if value="{{ adm.ply.hasMore }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ adm.ply.showMore }}" class="pkm-admz-chip pkm-ply-more">{{ adm.ply.more }}</button></sc-if>
+</sc-if>
+</section>
+<section aria-label="Temps par page" class="pkm-ply pkm-ugp">
+<div class="pkm-sig-top"><h3>Temps par page</h3><button type="button" onClick="{{ adm.ugp.refresh }}" class="pkm-admz-chip">Actualiser</button></div>
+<sc-if value="{{ adm.ugp.online }}" hint-placeholder-val="{{ true }}">
+<p role="status" class="pkm-sig-live">{{ adm.ugp.live }}</p>
+<sc-if value="{{ adm.ugp.hasErr }}" hint-placeholder-val="{{ false }}"><p role="alert" class="pkm-admz-err">{{ adm.ugp.err }}</p></sc-if>
+<div role="group" aria-label="Période" class="pkm-ply-chips"><sc-for list="{{ adm.ugp.periods }}" as="ugd" hint-placeholder-count="3"><button type="button" onClick="{{ ugd.pick }}" aria-pressed="{{ ugd.on }}" class="{{ ugd.cls }}">{{ ugd.label }}</button></sc-for></div>
+<div class="pkm-sig-stats"><sc-for list="{{ adm.ugp.stats }}" as="ugs" hint-placeholder-count="4"><span><b>{{ ugs.n }}</b><small>{{ ugs.label }}</small></span></sc-for></div>
+<sc-if value="{{ adm.ugp.empty }}" hint-placeholder-val="{{ false }}"><p class="pkm-admz-empty">Rien de mesuré pour l’instant sur cette période.</p></sc-if>
+<sc-if value="{{ adm.ugp.hasList }}" hint-placeholder-val="{{ true }}"><ul aria-label="Pages, de la plus regardée à la moins regardée" class="pkm-ply-list"><sc-for list="{{ adm.ugp.list }}" as="ugl" hint-placeholder-count="3"><li class="pkm-ply-row pkm-ugp-row">
+<div class="pkm-ugp-head"><b>{{ ugl.name }}</b><span><small>Temps typique</small><em>{{ ugl.med }}</em></span><span><small>Temps total</small><em>{{ ugl.total }}</em></span></div>
+<i aria-hidden="true" class="pkm-ugp-bar"><i style="{{ ugl.bar }}"></i></i>
+<p class="pkm-ply-line">{{ ugl.line }}</p>
+<sc-if value="{{ ugl.hasPrev }}" hint-placeholder-val="{{ false }}"><p class="pkm-ply-line"><b>Avant :</b> {{ ugl.prev }}</p></sc-if>
+<sc-if value="{{ ugl.hasNext }}" hint-placeholder-val="{{ false }}"><p class="pkm-ply-line"><b>Après :</b> {{ ugl.next }}</p></sc-if>
+</li></sc-for></ul></sc-if>
 </sc-if>
 </section>
 <section aria-label="{{ adm.plp.head }}" class="pkm-plp">
@@ -1524,6 +1543,13 @@
 </div>
 <span style="font-size: 12.5px; line-height: 1.45; color: #9AA8C3">{{ set.fx.help }}</span>
 </section>
+<sc-if value="{{ set.use.show }}" hint-placeholder-val="{{ false }}"><section aria-label="Mesure d’utilisation" style="flex: none; padding: 16px; border-radius: 22px; border: 1px solid #1E2B45; background: #111A2C; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 600">Mesure d’utilisation</h2>
+<div role="group" aria-label="Mesure d’utilisation" style="display: flex; gap: 8px">
+<sc-for list="{{ set.use.modes }}" as="usm" hint-placeholder-count="2"><button type="button" onClick="{{ usm.pick }}" aria-pressed="{{ usm.on }}" style="flex: 1; min-height: 44px; padding: 0 8px; border-radius: 999px; border: 1px solid {{ usm.bc }}; background: {{ usm.bg }}; color: {{ usm.fg }}; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{ usm.label }}</button></sc-for>
+</div>
+<span style="font-size: 12.5px; line-height: 1.45; color: #9AA8C3">{{ set.use.help }}</span>
+</section></sc-if>
 
 <!-- fragment: series -->
 <div style="flex: none; display: flex; flex-direction: column; gap: 12px">
@@ -2666,6 +2692,19 @@ PKCOUNTER
 <sc-if value="{{ lockw.soon }}" hint-placeholder-val="{{ false }}"><p class="pkm-lockw-soon">{{ lockw.soonText }}</p></sc-if>
 <sc-if value="{{ lockw.hasGrade }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ lockw.grades }}" class="pkm-lockw-go">Voir le grade {{ lockw.grade }}</button></sc-if>
 <button type="button" onClick="{{ lockw.close }}" class="pkm-pas-cancel">Compris</button>
+</section>
+</div>
+</sc-if>
+
+<!-- fragment: usage-ask -->
+<sc-if value="{{ ug.ask }}" hint-placeholder-val="{{ false }}">
+<div class="pkm-lockw-wrap pkm-uga-wrap"><div aria-hidden="true" class="pkm-pas-scrim pkm-lockw-scrim"></div>
+<section aria-label="Mesure d’utilisation" role="dialog" aria-modal="true" class="pkm-dark pkm-lockw pkm-uga">
+<h2>Tu nous aides à améliorer Dropicards ?</h2>
+<p class="pkm-lockw-p">Si tu acceptes, l’app mesure combien de temps tu passes sur chaque page (accueil, scan, jeux…). C’est relié à ton compte et seuls les admins de Dropicards le voient.</p>
+<p class="pkm-lockw-p">Jamais tes cartes, tes recherches ni ta position. Tout est effacé après 90 jours, et tu peux changer d’avis dans les Réglages.</p>
+<div class="pkm-uga-row"><button type="button" onClick="{{ ug.no }}">Non merci</button><button type="button" onClick="{{ ug.yes }}">Oui, j’accepte</button></div>
+<button type="button" onClick="{{ ug.more }}" class="pkm-pas-cancel">Politique de confidentialité</button>
 </section>
 </div>
 </sc-if>

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T21:31:59Z",
+ "updated": "2026-12-25T21:33:31Z",
  "sources": [
   {
    "name": "Pokébip",
@@ -11,6 +11,41 @@
   }
  ],
  "items": [
+  {
+   "title": "[EDIT : Première arrivée de dessins !] Secret Santa 12",
+   "url": "https://www.pokebip.com/news/7704/edit-premiere-arrivee-de-dessins-secret-santa-12",
+   "date": "2026-12-25T12:08:34Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Masters EX : Mise à jour importante pour fin janvier",
+   "url": "https://www.pokebip.com/news/7703/pokemon-masters-ex-mise-a-jour-importante-pour-fin-janvier",
+   "date": "2026-12-25T11:44:03Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Masters EX : 98ème message des développeurs",
+   "url": "https://www.pokebip.com/news/7702/pokemon-masters-ex-98eme-message-des-developpeurs",
+   "date": "2026-12-25T11:03:43Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Sleep : Évènement Journée de la nouvelle lune n°21",
+   "url": "https://www.pokebip.com/news/7701/pokemon-sleep-evenement-journee-de-la-nouvelle-lune-n21",
+   "date": "2026-12-25T10:42:59Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
+  {
+   "title": "Pokémon Pocket : Missions cadeaux du Nouvel An !",
+   "url": "https://www.pokebip.com/news/7700/pokemon-pocket-missions-cadeaux-du-nouvel-an",
+   "date": "2026-12-25T10:38:26Z",
+   "source": "Pokébip",
+   "tcg": false
+  },
   {
    "title": "Pokémon GO : Vémini chromatique !",
    "url": "https://www.pokebip.com/news/7699/pokemon-go-vemini-chromatique",
@@ -152,34 +187,6 @@
    "tcg": false
   },
   {
-   "title": "Distributions d'Yveltal shiny sur Légendes Pokémon : Z-A et de meubles sur Pokémon Pokopia !",
-   "url": "https://www.pokebip.com/news/7637/distributions-dyveltal-shiny-sur-legendes-pokemon-z-a-et-de-meubles-sur-pokemon-pokopia",
-   "date": "2026-12-10T19:49:02Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Pokopia : Nouvelle distribution !",
-   "url": "https://www.pokebip.com/news/7686/pokemon-pokopia-nouvelle-distribution",
-   "date": "2026-12-10T19:48:16Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Pokémon Sleep : Évènement \"Fêtes 2026 : Fragments de Rêve doublés\" + nouveaux Pokémon !",
-   "url": "https://www.pokebip.com/news/7684/pokemon-sleep-evenement-fetes-2026-fragments-de-reve-doubles-nouveaux-pokemon",
-   "date": "2026-12-09T08:18:36Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
-   "title": "Gazette stratégique de novembre-décembre !",
-   "url": "https://www.pokebip.com/news/7681/gazette-strategique-de-novembre-decembre",
-   "date": "2026-12-06T09:30:02Z",
-   "source": "Pokébip",
-   "tcg": false
-  },
-  {
    "title": "Pokémon JCC : L’extension Poings Fluides se dévoile",
    "url": "https://www.margxt.fr/pokemon-jcc-lextension-poings-fluides-se-devoile/",
    "date": "2026-11-28T10:27:32Z",
@@ -204,13 +211,6 @@
    "title": "Liste des cartes Promo McDonald’s 2027 du jeu de cartes Pokémon",
    "url": "https://www.margxt.fr/liste-des-cartes-promo-mcdonalds-2027-du-jeu-de-cartes-pokemon/",
    "date": "2026-11-12T09:00:00Z",
-   "source": "Margxt",
-   "tcg": true
-  },
-  {
-   "title": "Liste des cartes japonaises Aura Seeker M7 du jeu de cartes Pokémon",
-   "url": "https://www.margxt.fr/liste-des-cartes-japonaises-aura-seeker-m7-du-jeu-de-cartes-pokemon/",
-   "date": "2026-11-09T22:26:28Z",
    "source": "Margxt",
    "tcg": true
   }

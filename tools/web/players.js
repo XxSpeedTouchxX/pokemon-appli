@@ -137,7 +137,7 @@
       list: list.slice(0, shown).map(r => {
         const g = Math.max(0, Math.min(5, Number(r.grade) || 0));
         return {
-          who: r.pseudo || 'Sans pseudo', email: r.email || '',
+          id: r.id, who: r.pseudo || 'Sans pseudo', email: r.email || '',
           emblem: 'img/grades/grade-' + (g + 1) + '.svg', grade: (G[g] && G[g].name) || 'Recrue',
           pk: plyNum(r.pk), pa: plyNum(r.pa), earned: plyNum(r.pk_earned) + ' PK gagnés au total',
           seen: plyAgo(seen(r), now), now: isToday(r) && now - seen(r) < 3 * 60000,
