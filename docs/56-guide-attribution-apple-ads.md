@@ -106,3 +106,15 @@ Les autres requêtes du fichier donnent :
 - La **date du clic** est parfois vide. Apple ne la donne qu'à certains utilisateurs. Campagne, groupe et mot-clé, eux, sont toujours là.
 - Un joueur qui supprime son compte : son installation reste comptée, sans aucun lien avec lui.
 - Les chiffres ne voient que l'**app iPhone**. Le site et Android ne sont pas concernés.
+
+## Ajout du 26 décembre 2026 : temps passé sur chaque page
+
+L'app mesure le temps par page des joueurs qui l'acceptent (`059_temps_par_page.sql`). Dans App Store Connect › ton app › **Confidentialité de l'app** › Modifier :
+
+- coche **Données d'utilisation › Interactions avec le produit** ;
+- à quoi ça sert : **Analyses** seulement ;
+- associées à l'identité de l'utilisateur : **Oui** ;
+- utilisées pour le suivi : **Non** ;
+- enregistre, puis **Publier**. Pas besoin de refabriquer l'app.
+
+Google Play, le jour venu (Sécurité des données) : « Activité dans l'application › Interactions avec l'application », collectées, facultatives, finalité « Analyse ».

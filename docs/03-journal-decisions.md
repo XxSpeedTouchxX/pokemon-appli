@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-26 — Temps passé sur chaque page, par joueur** (porteur : « Go version par joueur ») : question d'accord posée une fois (« Oui » / « Non merci » au même niveau), jamais avant 15 ans ; mesure à la seconde près, arrêtée après une minute sans toucher l'écran (5 au scan) ; Admin › « Temps par page » et « Voir ses pages » ; effacé après 90 jours, au refus ou avec le compte ; Réglages › « Mesure d'utilisation ». Inscription et premier didacticiel non mesurés (avant l'accord). `059_temps_par_page.sql` (25 tests) à installer avec `install_055_a_059.sql` ; fiche Apple à compléter (`docs/56`, dernière partie). Cache v423.
 - **2026-12-25 — Vidéo de Noël « Des boosters sous le sapin ? »** (porteur : « fais-moi un contenu aujourd’hui ») : 20,5 s, 5 cartes avec leur cote Dropicards du 24/12, texte du post dans `docs/57-video-noel/`.
 - **2026-12-24 — PK shop : « Item rare au choix » devient « Item au choix »** (porteur). Cache v422.
 - **2026-12-24 — Toutes les séries : cartes possédées sur le total, partout** (porteur) : « n/total cartes » et barre sur toutes les extensions, même à 0 ; nombre juste au-dessus de la barre, date au-dessus (v422). Cache v421.

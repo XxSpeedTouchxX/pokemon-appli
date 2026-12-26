@@ -2311,3 +2311,23 @@ html, body { touch-action: pan-x pan-y; }
 
 /* Carte agrandie zoomée (2026-12-12) : les flèches restent au-dessus de la carte. */
 .pkm-zoom-nav { position: relative; z-index: 2; }
+
+/* ——— Temps par page (usage.js, 2026-12-26) : question d'accord, panneau Admin ——— */
+.pkm-uga { border-color: rgba(255, 214, 10, 0.5); background: #111A2C; }
+.pkm-uga h2 { color: #FFFFFF; text-align: center; line-height: 1.25; }
+.pkm-uga-row { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.pkm-uga-row button { min-height: 48px; padding: 0 8px; border-radius: 999px; border: 1px solid #FFD60A; background: #FFD60A; color: #0B1120; font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+.pkm-ugp-head { display: flex; align-items: center; gap: 12px; }
+.pkm-ugp-head > b { flex: 1; min-width: 0; font-size: 14px; color: #FFFFFF; }
+.pkm-ugp-head > span { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.pkm-ugp-head small, .pkm-ugp-mini small { font-size: 10.5px; color: #9AA8C3; }
+.pkm-ugp-head em, .pkm-ugp-mini em { font: 800 13px/1.1 'Sora', sans-serif; color: #FFD60A; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pkm-ugp-bar, .pkm-ugp-mini > i { display: block; height: 6px; border-radius: 3px; background: #1E2B45; overflow: hidden; }
+.pkm-ugp-bar > i, .pkm-ugp-mini > i > i { display: block; height: 100%; border-radius: 3px; background: #FFD60A; }
+.pkm-ugp-see { align-self: flex-start; }
+.pkm-ugp-one { display: flex; flex-direction: column; gap: 8px; }
+.pkm-ugp-one p { margin: 0; font-size: 12px; color: #9AA8C3; }
+.pkm-ugp-mini { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; }
+.pkm-ugp-mini > span { min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+.pkm-ugp-mini b { font-size: 12.5px; color: #F3F6FC; }
+.pkm-ugp-mini > i { grid-column: 1 / -1; height: 4px; }
