@@ -207,18 +207,6 @@ details[open] > .pkm-gm-sum .pkm-gm-chev { transform: rotate(180deg); }
 .pkm-sv-sizes { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid #1E2B45; background: #111A2C; }
 .pkm-sv-size { height: 40px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: #C9D3EA; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .pkm-sv-size-on { background: #26345A; color: #FFFFFF; box-shadow: inset 0 0 0 1px #3A4A75; }
-.pkm-rar { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #0B1120; font-size: 11px; line-height: 1; letter-spacing: -0.06em; color: #FFFFFF; }
-.pkm-rar-c, .pkm-rar-u { color: #C9D3EA; }
-.pkm-rar-ur { color: #D9E2F2; }
-.pkm-rar-ir, .pkm-rar-sir, .pkm-rar-hr { color: #FFD60A; }
-.pkm-rar-pk { color: #FFE14D; text-shadow: 0 0 4px rgba(255, 90, 60, 0.9); }
-.pkm-rar-cc { color: #0B1120; background: #FFD60A; font-size: 10px; font-weight: 800; letter-spacing: 0; }
-.pkm-rar-p { color: #A8B6FF; font-weight: 800; letter-spacing: 0; }
-.pkm-rar-sh { color: #7CF5FF; }
-.pkm-rar-ace { color: #FF8AD8; }
-.pkm-rar-fu { color: #5BE08F; }
-.pkm-rar-ra { color: #FFB347; }
-.pkm-rar-n { color: #9AA8C3; }
 .pkm-sv-card { position: relative; min-width: 0; }
 .pkm-sv-open { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: center; cursor: pointer; }
 .pkm-sv-pic { position: relative; display: block; width: 100%; aspect-ratio: 600 / 825; border-radius: 5% / 3.6%; overflow: hidden; background: #16213A; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }

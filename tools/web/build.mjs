@@ -1199,6 +1199,7 @@ ${readFileSync(new URL('./qmsg.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./vitrine.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./orient.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./coin.css', import.meta.url), 'utf8')}
+${readFileSync(new URL('./rarity.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./points.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./navbar.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./pregrade.css', import.meta.url), 'utf8')}
