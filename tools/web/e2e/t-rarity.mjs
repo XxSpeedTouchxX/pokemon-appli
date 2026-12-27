@@ -13,10 +13,12 @@ await page.evaluate(() => window.__pkm.setState({ onb: 0, tuto: 'done', tutoStep
 const open = async id => { await page.evaluate(i => { const k = window.__pkm; k.setState({ fiId: null }); k.openSet ? k.openSet(i) : k.push('set', { setId: i }); }, id); await page.locator('main .pkm-sv-card').first().waitFor(); await page.waitForTimeout(700); };
 const cards = () => page.locator('main .pkm-sv-card').evaluateAll(l => l.map(c => ({ label: c.querySelector('.pkm-sv-open').getAttribute('aria-label'), rs: (c.querySelector('.pkm-sv-num .pkm-rs') || {}).className || '', cote: c.querySelector('.pkm-sv-meta').innerText })));
 const pills = () => page.locator('.pkm-rp').evaluateAll(l => l.map(b => ({ label: b.getAttribute('aria-label'), rs: b.querySelector('.pkm-rs').className, n: b.querySelector('.pkm-rp-n').innerText, v: b.querySelector('.pkm-rp-v').innerText })));
+const nums = () => page.locator('main .pkm-sv-num').evaluateAll(l => l.map(e => e.firstChild.textContent));
 const DOC = JSON.parse(readFileSync(ROOT + 'web/data/cards.json', 'utf8'));
 await open('30th');
 ok('Pikachu 023 : pastille « 01/30 » de la carte', (await page.locator('.pkm-sv-num .pkm-rs-pk').first().innerText()) === '01/30');
 let c = await cards(), p = await pills();
+{ const n = await nums(); ok('numéro / total sur chaque carte : ' + n.slice(0, 3).join(', ') + ' … ' + n.slice(155, 163).join(', '), n[0] === '001/128' && n.includes('4/102') && n.includes('R/RGB') && n.every(x => /\//.test(x))); }
 const by = re => c.filter(x => re.test(N(x.label)));
 for (const [name, re, cls, alt] of [['ALT : 2 étoiles dorées', /Illustration spéciale rare/, 'sir'], ['AR : 1 étoile dorée', /, Illustration rare/, 'ir'], ['Mew RGB : 3 disques', /RGB Rare/, 'rgb'], ['Double rare', /Double rare/, 'rr'], ['Commune', /, Commune/, 'c'], ['Futuristic', /Futuristic/, 'fu', 'fu2'], ['Réimpressions : Pikachu 30', /Collection Classique/, 'c30'], ['Pikachu', /Pikachu Rare/, 'pk']])
   ok(name + ' (' + by(re).length + ' cartes)', by(re).length > 0 && by(re).every(x => x.rs.endsWith('pkm-rs-' + cls) || (alt && x.rs.endsWith('pkm-rs-' + alt))));

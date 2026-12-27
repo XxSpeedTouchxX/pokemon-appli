@@ -294,10 +294,19 @@ const newS = o => Object.assign({ calls: {}, left: 10, adult: false, ageOk: true
   const wal = page.locator('.pkm-wal');
   ok('bandeau : « Une carte que tu cherches est dispo ! » avec la carte et tous les dresseurs (049)', (await wal.count()) === 1 && /Une carte que tu cherches est dispo/.test(N(await wal.innerText())) && /dispo chez Ondine, Pierre, Régis et 1 autre\./.test(N(await wal.innerText())) && /Entre en contact/.test(N(await wal.innerText())));
   await page.screenshot({ path: shot('want-alert.png') });
-  const hearts = await page.evaluate(() => [...document.querySelectorAll('.pkm-sv-card')].filter(c => c.querySelector('.pkm-want-heart')).map(c => c.querySelector('.pkm-sv-open').getAttribute('aria-label')));
+  const hearts = await page.evaluate(() => [...document.querySelectorAll('.pkm-sv-card')].filter(c => c.querySelector('.pkm-sv-heart-on')).map(c => c.querySelector('.pkm-sv-open').getAttribute('aria-label')));
   ok('extension : cœur sur la seule carte suivie (' + hearts.join(' | ').slice(0, 60) + ')', hearts.length === 1 && /^Dracaufeu/.test(hearts[0]));
-  await page.evaluate(() => { const c = [...document.querySelectorAll('.pkm-sv-card')].find(x => x.querySelector('.pkm-want-heart')); if (c) c.scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(500);
+  await page.evaluate(() => { const c = [...document.querySelectorAll('.pkm-sv-card')].find(x => x.querySelector('.pkm-sv-heart-on')); if (c) c.scrollIntoView({ block: 'center' }); }); await page.waitForTimeout(500);
   await page.screenshot({ path: shot('want-heart.png') });
+  // Raccourci (2026-12-27, porteur) : cœur en haut à gauche de chaque carte, même fonction et même animation que la fiche.
+  const hb = page.locator('.pkm-sv-card').filter({ has: page.locator('.pkm-sv-heart:not(.pkm-sv-heart-on)') }).nth(2), hid = await hb.locator('.pkm-sv-open').getAttribute('aria-label');
+  await hb.locator('.pkm-sv-heart').click(); await page.waitForTimeout(500);
+  ok('raccourci cœur : même animation, sans ouvrir la fiche', (await page.locator('.pkm-hfx').count()) === 1 && (await page.locator('section.pkm-fi').count()) === 0);
+  await page.screenshot({ path: shot('want-heart-short.png') }); await page.waitForTimeout(2200);
+  const card = page.locator('.pkm-sv-card').filter({ has: page.locator('.pkm-sv-open[aria-label="' + hid + '"]') });
+  ok('raccourci cœur : carte suivie, envoyée au serveur', (await card.locator('.pkm-sv-heart-on[aria-pressed="true"]').count()) === 1 && S.wants.length === 3);
+  await card.locator('.pkm-sv-heart').click(); await page.waitForTimeout(1200);
+  ok('second appui : retirée', (await card.locator('.pkm-sv-heart-on').count()) === 0 && S.wants.length === 2);
   await wal.locator('.pkm-wal-main').click(); await page.waitForTimeout(1500);
   ok('appui : Ma vitrine sur les propositions de la carte', (S.calls.showcase_offers || []).some(b => b.ids.length === 1 && b.ids[0] === want) && /Ondine/.test(N(await page.locator('section.pkm-vt-tab').innerText().catch(() => ''))));
   ok('alertes lues une seule fois', (S.calls.want_alerts_take || []).length === 1);

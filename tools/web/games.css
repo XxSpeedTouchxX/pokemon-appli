@@ -225,6 +225,17 @@ details[open] > .pkm-gm-sum .pkm-gm-chev { transform: rotate(180deg); }
 .pkm-sv-add svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .pkm-sv-add img { flex: none; display: block; width: 19px; height: auto; }
 .pkm-sv-add:active { transform: scale(0.9); }
+/* Cœur « Je la cherche », en haut à gauche (2026-12-27, porteur) : pendant du « + », rose une fois la carte suivie. */
+.pkm-sv-heart { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgba(8, 13, 26, 0.72); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); -webkit-tap-highlight-color: transparent; }
+.pkm-sv-heart::before { content: ''; position: absolute; inset: -6px -5px; }
+.pkm-sv-heart svg { width: 15px; height: 15px; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linejoin: round; }
+.pkm-sv-heart-on { background: #FF4F7A; box-shadow: 0 0 0 1.5px #FFFFFF, 0 3px 8px rgba(0, 0, 0, 0.45); }
+.pkm-sv-heart-on svg { fill: #FFFFFF; }
+.pkm-sv-heart:active { transform: scale(0.88); }
+.pkm-sv-s .pkm-sv-heart { top: 2px; left: 2px; width: 21px; height: 21px; }
+.pkm-sv-s .pkm-sv-heart svg { width: 12px; height: 12px; }
+.pkm-sv-l .pkm-sv-heart { top: 6px; left: 6px; width: 32px; height: 32px; }
+.pkm-sv-l .pkm-sv-heart svg { width: 18px; height: 18px; }
 .pkm-sv-s .pkm-sv-name { font-size: 11px; }
 .pkm-sv-s .pkm-sv-meta { font-size: 10px; gap: 3px; }
 .pkm-sv-s .pkm-sv-flag { width: 11px; height: 8px; }

@@ -192,12 +192,12 @@
 <img src="{{ ca.img }}" srcset="{{ ca.srcset }}" sizes="{{ ca.sizes }}" alt="" loading="{{ ca.loading }}" fetchpriority="{{ ca.prio }}" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover">
 <span class="pkm-sv-num">{{ ca.num }}<sc-if value="{{ ca.hasRar }}" hint-placeholder-val="{{ true }}"><span class="{{ ca.rarCls }}" aria-hidden="true">{{ ca.rarGlyph }}</span></sc-if></span>
 <sc-if value="{{ ca.owned }}" hint-placeholder-val="{{ false }}"><span class="pkm-sv-qty">{{ ca.qty }}</span></sc-if>
-<sc-if value="{{ ca.wanted }}" hint-placeholder-val="{{ false }}"><span class="pkm-want-heart" role="img" aria-label="Dans « Je cherche »"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.8 4.5c2.2 0 3.7 1.2 5.2 3 1.5-1.8 3-3 5.2-3 3.8 0 5.9 3.8 4.4 7.2C19.5 16.4 12 21 12 21z"></path></svg></span></sc-if>
 </span>
 <span class="pkm-sv-name">{{ ca.name }}</span>
 <span class="pkm-sv-meta"><span class="pkm-sv-flag" style="background: {{ ca.flag }}"></span><span>{{ ca.cote }}</span></span>
 </button>
 
+<sc-if value="{{ ca.hasHeart }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ ca.heart }}" aria-pressed="{{ ca.wanted }}" aria-label="{{ ca.heartLabel }}" class="{{ ca.heartCls }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.8 4.5c2.2 0 3.7 1.2 5.2 3 1.5-1.8 3-3 5.2-3 3.8 0 5.9 3.8 4.4 7.2C19.5 16.4 12 21 12 21z"></path></svg></button></sc-if>
 <button type="button" onClick="{{ ca.add }}" aria-label="{{ ca.addLabel }}" class="pkm-sv-add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12 M6 12h12"></path></svg><img src="img/brand/classeur.svg" alt="" width="150" height="122"></button>
 </div>
 </sc-for>

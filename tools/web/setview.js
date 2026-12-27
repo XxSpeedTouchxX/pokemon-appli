@@ -152,7 +152,7 @@
           // le grand visuel reste pour « Grand » (2 par ligne), la fiche et le zoom. Les 12 premières cartes passent en tête.
           img: p.img, srcset: big ? p.srcset : '', sizes: big ? '(max-width: 520px) 46vw, 180px' : '', loading: i < SV_EAGER ? 'eager' : 'lazy', prio: i < SV_EAGER ? 'high' : 'auto',
           fallback: p.fallback || '', name: p.name,
-          num: top ? '#' + (rank.get(p.id) + 1) : p.reprintOf ? p.numShort : p.numShort.split('/')[0], hasRar: !ic.none, rarCls: ic.cls, rarGlyph: ic.glyph, owned: n > 0, many: n > 1, qty: '×' + n,
+          num: top ? '#' + (rank.get(p.id) + 1) : /^[RGB]$/.test(p.numShort) && p.set === '30th' ? p.numShort + '/RGB' : p.numShort, hasRar: !ic.none, rarCls: ic.cls, rarGlyph: ic.glyph, owned: n > 0, many: n > 1, qty: '×' + n,
           cls: 'pkm-sv-card' + (n > 0 ? '' : ' pkm-sv-miss'), flag: this.flag(p.lang === 'EN' ? 'EN' : 'FR'),
           cote: k === null ? '—' : this.coteTxt(k), sub: setName,
           label: p.name + ', ' + (top ? setName + ' ' : '') + p.numLabel + (ic.none ? '' : ', ' + p.rarity) + (k !== null ? ', cote ' + this.eur(k) : ', sans prix') + (n ? ', ' + n + ' dans ta collection' : ', pas encore dans ta collection'),
@@ -160,7 +160,11 @@
           // est retiré, seul le « + » reste pour l'ajout immédiat.
           open: () => this.fiOpen(p.id),
           // Cœur « Je la cherche » (2026-12-04, porteur) : la carte suivie se voit tout de suite.
-          wanted: wants.has(p.id),
+          // 2026-12-27 (porteur) : le cœur est un raccourci, même fonction et même animation que « Je la cherche » dans la
+          // fiche (vtWant), aux mêmes conditions : connecté, carte pas encore dans le classeur (ou déjà suivie, pour la retirer).
+          wanted: wants.has(p.id), hasHeart: vtOnline() && (n === 0 || wants.has(p.id)), heart: () => this.vtWant(p.id),
+          heartCls: 'pkm-sv-heart' + (wants.has(p.id) ? ' pkm-sv-heart-on' : ''),
+          heartLabel: wants.has(p.id) ? 'Retirer ' + p.name + ' de « Je cherche »' : 'Je la cherche : ajouter ' + p.name + ' à mes favoris',
           addLabel: 'Ajouter un exemplaire de ' + p.name + ' à ma collection' + (k !== null ? ', au prix de sa cote, ' + this.eur(k) : ''), add: () => this.svQuickAdd(p)
         };
       })

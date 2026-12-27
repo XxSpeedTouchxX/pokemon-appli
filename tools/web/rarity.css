@@ -46,6 +46,12 @@
 @media (max-width: 350px) { .pkm-rp { gap: 3px; padding: 0 3px; } .pkm-rp-ic { min-width: 28px; height: 30px; padding: 0 4px; font-size: 11.5px; } .pkm-rp-ic small { font-size: 9px; } .pkm-rp-v { font-size: 12px; } .pkm-rps-st .pkm-rp-v { font-size: 11px; } .pkm-rps-st .pkm-rp-n { font-size: 9.5px; } .pkm-rps-st .pkm-rp-t { gap: 2px; } }
 .pkm-sv-num { display: inline-flex; align-items: center; gap: 4px; max-width: 92%; box-sizing: border-box; white-space: nowrap; }
 .pkm-sv-s .pkm-sv-num { gap: 3px; }
-/* Carte possédée : « ×N » passe au-dessus du numéro quand le symbole est large ou la carte étroite. */
-.pkm-sv-num:has(.pkm-rs-pk, .pkm-rs-c30, .pkm-rs-c25, .pkm-rs-promo) ~ .pkm-sv-qty, .pkm-sv-s .pkm-sv-num ~ .pkm-sv-qty { bottom: calc(3.5% + 26px); }
-@media (max-width: 370px) { .pkm-sv-m .pkm-sv-num ~ .pkm-sv-qty { bottom: calc(3.5% + 26px); } }
+/* Numéro complet « 147/128 » (2026-12-27, porteur) : « ×N » d'une carte possédée passe au-dessus ; cartes étroites :
+   pastille des Pikachu réduite à la tête. */
+.pkm-sv-num ~ .pkm-sv-qty { bottom: calc(3.5% + 26px); }
+.pkm-sv-s .pkm-sv-num { left: 3%; padding: 0 3px; max-width: 95%; letter-spacing: -0.02em; }
+.pkm-sv-s .pkm-rs-pk { width: 0; height: 1.35em; padding: 0 0.3em 0 1.75em; overflow: hidden; color: transparent; }
+@media (max-width: 370px) {
+  .pkm-sv-m .pkm-rs-pk { width: 0; height: 1.35em; padding: 0 0.3em 0 1.75em; overflow: hidden; color: transparent; }
+  .pkm-sv-s .pkm-sv-num { font-size: 8px; gap: 2px; }
+}
