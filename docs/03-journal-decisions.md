@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — Cotes d'après eBay : Caninos 106 (9,60 €)** (pages copiées par le porteur). Caninos 106 : 9,60 € (13,20 € avant), 6 ventes de 7,59 à 14,99 € depuis le 13/12, moyenne 10,09 € × 0,95 (2 offres acceptées et 1 lot écartés). Cache v438.
 - **2026-12-27 — Cotes de Groudon 111 (25 €, 23 € avant) et Kecleon 117 (15,70 €, 19,10 € avant) d'après eBay** (pages copiées par le porteur, ventes du 13 au 27/12) : Groudon, 10 ventes de 17,53 à 30,49 €, moyenne 25,92 € × 0,95 (4 offres acceptées, 1 gradée et 2 lots écartés) ; Kecleon, 16 ventes de 10,14 à 21,49 €, moyenne 16,52 € × 0,95 (4 offres acceptées et 1 gradée écartées). Cache v437.
 - **2026-12-27 — Cote d'Évoli 114 (AR) d'après eBay : 20 €** (page copiée par le porteur ; 26 € avant) : 13 ventes du 13 au 24/12 (17,53 à 24,99 €), moyenne 21,06 € × 0,95 ; 4 offres acceptées, 1 gradée CCC et 1 lot écartés. Test `t-ebsold` : cartes ouvertes 3 par 3, une ligne par carte. Cache v436.
 - **2026-12-27 — Cote de Confiance d'Amaryllis 140 d'après eBay : 28 €** (page copiée par le porteur) : 2 ventes valables seulement en 2 semaines, donc les 5 dernières (du 9 au 26/12 ; 21,53 à 33 €), moyenne 29,16 € × 0,95 ; 3 offres acceptées et 1 lot écartés sur la période, ainsi que les autres numéros. Cache v435.
