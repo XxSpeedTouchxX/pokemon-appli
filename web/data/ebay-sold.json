@@ -1,6 +1,7 @@
 {
   "v": 1,
-  "note": "Ventes réussies eBay.fr relevées à la main par le porteur ; « med » arrondi par lui (cartes françaises non gradées ; offres acceptées, cartes gradées, lots et ventes à une enchère très basses écartés). Aucun vendeur gardé. « coef » (décision du porteur, 2026-12-27) : cote Dropicards de la carte = med × coef pendant 30 jours après « seen » ; sans « coef », la vente est seulement affichée.",
+  "note": "Ventes réussies eBay.fr relevées à la main par le porteur ; « med » arrondi par lui (cartes françaises non gradées ; offres acceptées, cartes gradées, lots et ventes à une enchère très basses écartés). Aucun vendeur gardé. « coef » (décision du porteur, 2026-12-27) : cote Dropicards de chaque carte de ce fichier = med × coef, pendant 30 jours après « seen ».",
+  "coef": 0.96,
   "cards": {
     "me06-138": {
       "med": 449.9,
@@ -8,8 +9,7 @@
       "from": "2026-12-13",
       "last": 449.99,
       "lastDay": "2026-12-26",
-      "seen": "2026-12-27",
-      "coef": 0.98
+      "seen": "2026-12-27"
     }
   }
 }

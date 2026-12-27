@@ -20,9 +20,9 @@ const run = async (today, id, w) => {
 };
 const [a, b, c, d] = await Promise.all([run('2026-12-27', 'me06-138'), run('2027-02-10', 'me06-138'), run('2026-12-27', 'me06-136'), run('2026-12-27', 'me06-138', 320)]);
 ok('eBay : « ' + a.t + ' »', /9 ventes réussies Prix du milieu 449,90 € Relevé 27\/12/.test(a.t) && !/Estimation|≈/.test(a.t));
-ok('cote = 449,90 × 0,98 = 440,90 € (« ' + a.head + ' »), puis Cardmarket après 30 jours (« ' + b.head + ' »)', /^440,90 €/.test(a.head) && !/440|449/.test(b.head));
-ok('Dropicards : « ' + a.dp + ' », Cardmarket inchangé : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 440,90 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Toutes langues/.test(a.cm) && !/440|449/.test(a.cm) && /Confiance/.test(b.dp));
-ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 440.90) < 0.02 && a.jump < 1.25);
+ok('cote = 449,90 × 0,96 = 431,90 € (« ' + a.head + ' »), puis Cardmarket après 30 jours (« ' + b.head + ' »)', /^431,90 €/.test(a.head) && !/431|449/.test(b.head));
+ok('Dropicards : « ' + a.dp + ' », Cardmarket inchangé : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 431,90 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Toutes langues/.test(a.cm) && !/431|449/.test(a.cm) && /Confiance/.test(b.dp));
+ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 431.90) < 0.02 && a.jump < 1.25);
 ok('relevé de plus de 30 jours : l’estimation revient (« ' + b.t + ' »)', /≈.*Estimation/.test(b.t) && !/Relevé/.test(b.t));
 ok('autre carte : estimation (« ' + c.t + ' »)', /≈.*Estimation/.test(c.t));
 ok('bulles à la même hauteur, rien ne déborde (390 et 320 px) ' + a.h + ' / ' + d.h, new Set(a.h).size === 1 && new Set(d.h).size === 1 && !a.over && !d.over);
