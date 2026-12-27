@@ -1,0 +1,33 @@
+# Modèles des symboles de rareté (2026-12-27) : bas d'une vraie carte par rareté, pour redessiner les symboles à l'identique.
+name: Modèles des symboles de rareté
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths:
+      - tools/brand/rarity/fetch_ref.sh
+      - .github/workflows/rarity-ref.yml
+
+permissions:
+  contents: write
+
+jobs:
+  ref:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - run: which convert || (sudo apt-get update -q && sudo apt-get install -yq imagemagick)
+      - run: tools/brand/rarity/fetch_ref.sh
+      - name: Publier
+        run: |
+          git add tools/brand/rarity/ref
+          if git diff --cached --quiet; then echo "Aucun changement"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Modèles des symboles de rareté"
+          git pull --rebase origin claude/pokemon-app-mockup-1mxt7p
+          git push origin "HEAD:claude/pokemon-app-mockup-1mxt7p"
