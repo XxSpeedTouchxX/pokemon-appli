@@ -173,10 +173,10 @@
   }
   const coteMed = (cm, a30, a7) => coteBase(cm, a30, a7) * COTE_MULT;
   // Cote arrondie (2026-12-27, porteur) : à l'euro le plus proche dès 20 € (449,40 → 449, 449,50 → 450), au dixième en
-  // dessous (16,76 → 16,80) ; sous 5 centimes, le centime est gardé (sinon 0 €). Cartes seulement, valeurs selon l'état
-  // et la note comprises ; les produits scellés et les vrais prix relevés (Cardmarket, eBay) gardent leurs centimes.
+  // dessous (16,76 → 16,80) ; sous 5 centimes, le centime est gardé (sinon 0 €). Cartes (valeurs selon l'état
+  // et la note comprises) et produits scellés ; les vrais prix relevés (Cardmarket, eBay) gardent leurs centimes.
   function coteRound(v) { const c = Math.round(v * 100) / 100; return c >= 20 ? Math.round(c) : c < 0.05 ? c : Math.round(c * 10 + 1e-9) / 10; }
-  function cardVal(p, v) { return p && p.type !== 'sealed' && typeof v === 'number' && v > 0 ? coteRound(v) : v; }
+  function cardVal(p, v) { return p && typeof v === 'number' && v > 0 ? coteRound(v) : v; }
   const coteSpread = (cm, a30, a7) => { const k = [cm, a30, a7].filter(coteNum); return k.length > 1 ? Math.max(...k) / Math.min(...k) : 1; };
   // Cote « à confirmer » plus de 3 fois au-dessus de TCGplayer (c30 = 1, tools/tcgdex/build_index.py, cap_doubtful ;
   // 2026-11-13, « go » du porteur) : moyenne 30 jours de Cardmarket (Dracaufeu ex : 863 € au lieu de 1 867 €).
