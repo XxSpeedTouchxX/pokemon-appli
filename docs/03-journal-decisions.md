@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — Cote de Méga-Golemastoc-ex 137 d'après eBay : 24 €** (page copiée par le porteur) : 8 ventes du 13 au 25/12 (19,53 à 30 €), moyenne 25,56 € × 0,95 ; 1 offre acceptée écartée. Cache v433.
 - **2026-12-27 — Cote de Méga-Sarmuraï-ex 135 d'après eBay : 25 €** (page copiée par le porteur) : 5 dernières ventes, du 6 au 21/12 (21,14 à 36 €), moyenne 26,57 € × 0,95. Règle des relevés : ventes des 2 dernières semaines ; s'il y en a moins de 5, les 5 dernières (défaut à confirmer). Écartées : offres acceptées, n° 118 et 011, Mew étrangers, lots. Cache v432.
 - **2026-12-27 — Cote de Méga-Rayquaza-ex 141 d'après eBay : 217 €** (page copiée par le porteur) : 5 ventes gardées du 13 au 27/12 (192 à 260,70 €), moyenne 228,24 € × 0,95 ; écartées sur la période : 2 offres acceptées et 2 cartes gradées. Cache v432.
 - **2026-12-27 — Produits scellés arrondis aussi** (porteur), même règle que les cartes. Cache v431.
