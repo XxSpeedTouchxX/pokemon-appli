@@ -2,6 +2,8 @@
 
 *Créé le 2026-11-24 · demande du porteur (« détaille-moi étape par étape comment avoir l'accès à Marketplace Insights ») · complète `docs/42` (étapes 1 à 5 communes).*
 
+> **État au 2026-12-27 : porte fermée par le support.** Le porteur a suivi le nouveau parcours « AI-Assisted Support » d'eBay : « No ticket was created for the Marketplace Insights API. If you start working with an eBay Partnership or Account Manager, you can come back and raise a request then. » L'accès demande donc un contact chez eBay (partenariat ou responsable de compte). Ne pas renvoyer la même demande sans ce contact.
+
 ## Pourquoi cet accès
 
 - **Marketplace Insights** est le service officiel d'eBay qui donne **l'historique des ventes réussies** d'un objet. C'est la seule façon autorisée d'afficher dans Dropicards « Dernière vente eBay : 420 € le 22/11 » au lieu de l'estimation actuelle (cote Cardmarket × 1,10).
@@ -63,19 +65,23 @@ eBay oblige chaque application, avant d'ouvrir ses clés de production, à **rec
 
 **Si l'onglet du formulaire n'apparaît pas** (d'autres développeurs l'ont signalé) : ouvre un ticket depuis **developer.ebay.com/my/support/tickets** avec l'objet « Marketplace Insights API access request – Dropicards » et le même texte, ou pose la question sur le forum « Talk to your fellow developers » de la communauté eBay, où le support d'eBay répond.
 
-### Texte à coller (anglais)
+### Texte à coller (anglais, refait le 2026-12-27)
 
-> **About us.** Dropicards (https://dropicards.fr) is a French web and mobile app that helps Pokémon Trading Card Game collectors know the market value of their cards and sealed products. Dropicards is published by a registered French business (micro-entreprise, trade name Dropicards).
+> Subject: Marketplace Insights API access request - Dropicards
 >
-> **Use case.** We would like to use the Marketplace Insights API to show, on each card page, the price of recent completed eBay sales for that card (for example: "Last eBay sale: €420 on 22/11/2026", and the median of recent sales), with the eBay name, the sale date and a "See on eBay" link. Today we can only show asking prices and an estimate; collectors need the price that buyers actually paid. This is a price-guide (appraisal) use case: we do not sell items, we do not process payments, and we never buy or bid on behalf of users.
+> About us. Dropicards (https://dropicards.fr, also on the App Store) is a French app that helps Pokémon Trading Card Game collectors know the value of their cards. It is published by a registered French business.
 >
-> **Data.** We search by card name and card number, mainly on the EBAY_FR marketplace (EBAY_GB and EBAY_US for English-language cards). We only keep the item price, sale date, condition, currency and item ID needed to display the result, for at most 90 days. We do not store any buyer or seller personal data. We comply with Marketplace Account Deletion notifications.
+> Use case. When a user opens a card page, we would like to show recent completed eBay sales for that card: the last sale price, the median price, the number of sales and the date, clearly labelled as eBay data, with a link to eBay. We have already integrated the Browse API for active listings. Asking prices alone do not tell collectors what buyers actually paid. This is a price guide use case: no card is sold or paid for in Dropicards, we take no commission on cards, and we never buy or bid on behalf of users. Users can show cards they would like to trade or sell to each other, but no transaction takes place in the app.
 >
-> **Volume.** About 3,700 cards are worth more than €10 and would be refreshed once a day; the others once a month. That is about 4,500 calls per day, within the default limit. Results are cached for 24 hours.
+> Data. Searches use the card name and number, mainly on EBAY_FR. Results are fetched on demand and kept only in a temporary server memory cache for up to 24 hours. They are not written to a database. No buyer or seller data is displayed or stored.
 >
-> **Contact.** [ton nom], [ton e-mail], https://dropicards.fr
+> Volume. Under 4,500 calls per day, enforced by a daily cap on our server.
+>
+> API requested: Buy > Marketplace Insights API, scope commerce.marketplace.insights.readonly, Production.
+>
+> Contact: [ton nom], [ton e-mail]
 
-*Traduction pour toi :* on présente Dropicards, on explique qu'on veut afficher la dernière vente eBay et la médiane des ventes récentes de chaque carte, avec le nom d'eBay, la date et un lien vers eBay ; qu'on ne vend rien, n'encaisse rien et n'achète rien pour les joueurs ; qu'on cherche par nom et numéro de carte sur eBay France (Royaume-Uni et États-Unis pour les cartes anglaises) ; qu'on garde seulement le prix, la date, l'état, la devise et le numéro de l'annonce, 90 jours au plus, sans aucune donnée personnelle ; qu'on rafraîchit chaque jour les 3 700 cartes de plus de 10 €, les autres une fois par mois, soit environ 4 500 appels par jour.
+*Traduction pour toi :* on présente Dropicards ; on veut montrer, à l'ouverture d'une fiche, la dernière vente eBay, le prix du milieu, le nombre de ventes et la date, avec un lien vers eBay ; aucune carte n'est vendue ni payée dans l'app (les joueurs peuvent seulement montrer celles qu'ils veulent échanger ou vendre entre eux) ; les résultats restent 24 h au plus en mémoire, rien en base (cohérent avec la déclaration « pas de stockage » déjà faite à eBay) ; aucune donnée d'acheteur ni de vendeur ; moins de 4 500 demandes par jour, plafond tenu par notre serveur.
 
 ## Étape 6 · Réponse d'eBay
 
@@ -98,7 +104,7 @@ Puis redémarre le service des fonctions.
 
 ## Étape 8 · Ce que Claude branche ensuite
 
-- Une fonction du serveur relève chaque jour les ventes réussies des cartes de plus de 10 €, puis les autres une fois par mois.
+- Une fonction du serveur demande les ventes réussies à eBay quand un joueur ouvre la fiche d’une carte, et garde la réponse 24 h au plus en mémoire (rien en base : cohérent avec la déclaration faite à eBay).
 - Ligne eBay du « Prix du marché » : **« Dernière vente eBay : 420 € · 22/11 »** et la médiane des ventes récentes, au lieu de l'estimation ; l'estimation reste pour les cartes sans vente.
 - Cartes gradées et lots écartés quand leur titre le montre ; ventes trop éloignées du reste (3 fois plus ou moins) écartées.
 - Ensuite, proposition (rien sans « go ») : un **indice Dropicards** qui mélange Cardmarket et ventes eBay, avec un niveau de confiance.
