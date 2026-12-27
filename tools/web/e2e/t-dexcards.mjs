@@ -17,7 +17,7 @@ await page.click('button[aria-label^="Compagnon"]'); await page.waitForTimeout(1
 const sec = page.locator('section[aria-label="Ses cartes"]');
 await page.waitForFunction(() => { const s = document.querySelector('section[aria-label="Ses cartes"]'); return s && /Voir ses/.test(s.textContent); }, null, { timeout: 15000 }).catch(() => {});
 const txt = (await sec.innerText()).replace(/\s+/g, ' ');
-ok('mes cartes de Pikachu : ' + txt.slice(0, 70), /Mes cartes de Pikachu \d[\d\s ]*,\d\d € 2 exemplaires/.test(txt) && (await sec.locator('.pkm-dex-mine-card').count()) === 2);
+ok('mes cartes de Pikachu : ' + txt.slice(0, 70), /Mes cartes de Pikachu \d[\d\s ]*(?:,\d\d)? € 2 exemplaires/.test(txt) && (await sec.locator('.pkm-dex-mine-card').count()) === 2);
 const cotes = (await sec.locator('.pkm-dex-top strong').allInnerTexts()).map(t => Number(t.replace(/[^\d,]/g, '').replace(',', '.')));
 ok('ses 3 cartes les plus chères, de la plus chère à la moins chère (' + cotes.join(' ; ') + ')', cotes.length === 3 && cotes[0] >= cotes[1] && cotes[1] >= cotes[2] && cotes[2] > 0);
 const all = await sec.locator('.pkm-dex-tcg-all').innerText(), n = Number(all.replace(/\D/g, ''));

@@ -79,7 +79,7 @@ const icons = await condBtns.evaluateAll(bs => bs.map(b => { const i = b.querySe
 const rows = await condBtns.evaluateAll(bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
 ok('états illustrés : ' + icons.map(x => x.replace('img/conds/', '')).join(', ') + ' · ' + rows + ' lignes', icons.join(',') === ['mt', 'nm', 'ex', 'gd', 'pl', 'po'].map(k => 'img/conds/' + k + '.svg').join(',') && rows === 2
   && /115 %/.test(await condBtns.nth(0).innerText()) && /30 %/.test(await condBtns.nth(5).innerText()));
-const unitOf = async () => Number((await page.locator(SH).innerText()).match(/Valeur à l’unité[^\n]*\n?\s*([\d\s ]+,\d\d)/)[1].replace(/\D/g, '')) / 100;
+const unitOf = async () => Number((await page.locator(SH).innerText()).match(/Valeur à l’unité[^\n]*\n?\s*([\d\s ]+(?:,\d\d)?)\s?€/)[1].replace(/[^\d,]/g, '').replace(',', '.'));
 const uNM = await unitOf();
 await condBtns.nth(0).click(); await page.waitForTimeout(150);
 const uMT = await unitOf();

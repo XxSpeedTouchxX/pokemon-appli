@@ -32,7 +32,7 @@ const panelText = async page => (await page.locator(PANEL + ' .pkm-hk-head > div
   const tabs = page.locator(SEC + ' [role="tablist"] [role="tab"]');
   ok('2 onglets : ' + (await tabs.allInnerTexts()).join(' | '), (await tabs.allInnerTexts()).join('|') === 'Mes cartes|Mes produits scellés' && (await tabs.first().getAttribute('aria-selected')) === 'true');
   // Mes cartes
-  ok('valeur des cartes en haut : ' + await panelText(page), /^Valeur de mes cartes \| [\d ]+,\d\d € \| 6 cartes · 1 gradée$/.test(await panelText(page)));
+  ok('valeur des cartes en haut : ' + await panelText(page), /^Valeur de mes cartes \| [\d ]+(?:,\d\d)? € \| 6 cartes · 1 gradée$/.test(await panelText(page)));
   const headFont = await page.locator(PANEL + ' .pkm-hk-head .pkm-strict-text').evaluate(e => [getComputedStyle(e).fontFamily, getComputedStyle(e).fontWeight].join(' '));
   ok('valeur écrite comme « Valeur de toute ma collection » (Sora 700, contour) : ' + headFont, /Sora/.test(headFont) && /700/.test(headFont));
   // Le « i » est remplacé par un bouton de tri Prix / Nom (2026-11-15, porteur), fermé par défaut, sur « Prix ».
@@ -43,7 +43,7 @@ const panelText = async page => (await page.locator(PANEL + ' .pkm-hk-head > div
   ok('6 cartes, de la plus chère à la moins chère : ' + cards.map(c => c.split(',')[0]).join(', '), cards.length === 6 && /^Mewtwo ex, gradée PCA 9,5/.test(cards[0]));
   const vals = await page.$$eval(TILE, bs => bs.map(b => b.querySelector('span[style*="bottom: 6%"] .pkm-pill2-p').innerText.trim()));
   const num = t => parseFloat(t.replace(/[^\d,]/g, '').replace(',', '.'));
-  ok('pastilles : ' + vals.join(' | '), vals.every((v, i) => !i || num(vals[i - 1]) >= num(v)) && /^447,50 €$/.test(vals[0].replace(/\s/g, ' ').replace(/ +/g, ' ').replace(/ /g, ' ')));
+  ok('pastilles : ' + vals.join(' | '), vals.every((v, i) => !i || num(vals[i - 1]) >= num(v)) && /^448 €$/.test(vals[0].replace(/\s/g, ' ').replace(/ +/g, ' ').replace(/ /g, ' ')));
   // Bulle illustrée de l'état à droite du prix (2026-10-31, porteur), au lieu du point de couleur.
   // Sigle blanc de l'état à côté de sa bulle, tout sur une seule ligne (2026-10-31, porteur) ; la cote n'est jamais coupée,
   // même « 12 345 € » sur un écran de 320 px (la taille suit la largeur de la carte).
@@ -73,7 +73,7 @@ const panelText = async page => (await page.locator(PANEL + ' .pkm-hk-head > div
   // Mes produits scellés
   await tabs.nth(1).click(); await page.waitForTimeout(600);
   ok('onglet scellé choisi', (await tabs.nth(1).getAttribute('aria-selected')) === 'true' && (await page.locator(PANEL).getAttribute('aria-label')) === 'Mes produits scellés');
-  ok('valeur du scellé en haut : ' + await panelText(page), /^Valeur de mes produits scellés \| [\d ]+,\d\d € \| 15 produits$/.test(await panelText(page)));
+  ok('valeur du scellé en haut : ' + await panelText(page), /^Valeur de mes produits scellés \| [\d ]+(?:,\d\d)? € \| 15 produits$/.test(await panelText(page)));
   const vit = page.locator(PANEL + ' .pkm-vit');
   const cols = await vit.evaluate(e => getComputedStyle(e).gridTemplateColumns.split(' ').length);
   ok('vitrine en verre, 3 par tablette : ' + await page.locator(TILE).count() + ' produits', cols === 3 && (await page.locator(TILE).count()) === 6 && (await page.locator(SEC + ' button[aria-label="Page suivante"]').count()) === 0);
@@ -103,7 +103,7 @@ const panelText = async page => (await page.locator(PANEL + ' .pkm-hk-head > div
   const FI = 'section.pkm-fi[role="dialog"]';
   ok('un appui ouvre la fiche en panneau : ' + await page.locator(FI).getAttribute('aria-label'), (await page.locator(FI).getAttribute('aria-label')) === 'Pikachu ex' && (await page.locator(SEC).count()) === 1);
   const fiText = (await page.locator(FI).innerText()).replace(/[\u202f\u00a0]/g, ' ');
-  ok('fiche : cote, ajout, retirer, prix du marché, Cardmarket, eBay, historique, prix gradés', /99,00 €/.test(fiText) && /Ajouter un exemplaire/.test(fiText)
+  ok('fiche : cote, ajout, retirer, prix du marché, Cardmarket, eBay, historique, prix gradés', /99 €/.test(fiText) && /Ajouter un exemplaire/.test(fiText)
     && /Retirer de ma collection/.test(fiText) && /Prix du marché/.test(fiText) && /Toutes langues/.test(fiText) && /Voir sur Cardmarket/.test(fiText) && /eBay/.test(fiText) && /Historique du prix/.test(fiText) && /Prix gradés/.test(fiText));
   // Retirés le 2026-10-31 (porteur) : « Investi », « Mes exemplaires », « Marquer comme vendu », « Voir la fiche complète ».
   ok('fiche : sans Investi, Mes exemplaires, Marquer comme vendu, Voir la fiche complète', !/Investi|Mes exemplaires|Marquer comme vendu|Voir la fiche complète/.test(fiText));
@@ -111,7 +111,7 @@ const panelText = async page => (await page.locator(PANEL + ' .pkm-hk-head > div
   await page.locator(FI + ' button[aria-expanded]', { hasText: 'Prix par état' }).click(); await page.waitForTimeout(300);
   // Pourcentages retirés de « Prix par état » (2026-11-01, porteur) : nom de l'état et valeur seulement.
   const pe = await page.locator(FI + ' section[aria-label="Prix par état"]').innerText();
-  ok('prix par état : Near Mint, Excellent, Played, sans pourcentage', /Near Mint[\s\S]*99,00[\s\S]*Excellent[\s\S]*84,15[\s\S]*Played[\s\S]*54,45/.test(pe) && !/\d\s?%/.test(pe));
+  ok('prix par état : Near Mint, Excellent, Played, sans pourcentage', /Near Mint[\s\S]*99[\s\S]*Excellent[\s\S]*84[\s\S]*Played[\s\S]*54/.test(pe) && !/\d\s?%/.test(pe));
   ok('prix par état : bulle de couleur de chaque état', (await page.locator(FI + ' section[aria-label="Prix par état"] img.pkm-fi-cico').evaluateAll(im => im.map(i => i.getAttribute('src').split('/').pop()))).join(',') === 'mt.svg,nm.svg,ex.svg,gd.svg,pl.svg,po.svg');
   await page.locator(FI).evaluate(e => e.scrollTo(0, 0)); await page.waitForTimeout(200);
   await page.screenshot({ path: shot('binder-fiche.png') });

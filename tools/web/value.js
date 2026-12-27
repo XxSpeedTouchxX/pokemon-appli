@@ -40,9 +40,10 @@
     if (valMemo.p !== s.purchases || valMemo.s !== s.sales) valMemo = { p: s.purchases, s: s.sales, left: valLeftAll(s.purchases || [], s.sales || []) };
     return valMemo.left;
   };
-  const valFactor = (s, pid) => {
-    const list = (valLeft(s)[pid] || []).filter(g => g.left > 0), n = list.reduce((t, g) => t + g.left, 0);
-    return n ? list.reduce((t, g) => t + g.left * valCoefG(g.lang, g.cond, g.gr), 0) / n : 1; // note d'une carte gradée : graded.js
+  // Valeur moyenne d'un exemplaire : chaque exemplaire d'une carte est arrondi comme la cote (cardVal, catalog.js).
+  const valUnit = (s, p, u) => {
+    const list = (valLeft(s)[p.id] || []).filter(g => g.left > 0), n = list.reduce((t, g) => t + g.left, 0);
+    return n ? list.reduce((t, g) => t + g.left * cardVal(p, u * valCoefG(g.lang, g.cond, g.gr)), 0) / n : u; // note d'une carte gradée : graded.js
   };
   valProto.valOn = function () { return !this.state || this.state.valAdj !== false; };
 
@@ -51,7 +52,7 @@
   const valBaseUnit = valProto.unitVal;
   valProto.unitVal = function (p, valuation) {
     const u = valBaseUnit.call(this, p, valuation), s = this.__valS || this.state;
-    return u && s && this.valOn() ? u * valFactor(s, p.id) : u;
+    return u && s && this.valOn() ? valUnit(s, p, u) : u;
   };
   const valBaseSnap = valProto.snap;
   valProto.snap = function (s, patch) {
@@ -74,7 +75,7 @@
     it.hasValNote = !!(raw && n && adj);
     it.valNote = it.hasValNote
       ? 'Valeur de tes exemplaires : ' + [...groups.entries()].map(([k, q]) => { const [l, c] = k.split('|'); return q + ' × ' + l + ' ' + copyLabel(p, c) + ' (' + valPct(valCoef(l, c)) + ')'; }).join(', ')
-        + (this.valOn() ? ' = ' + x.mask(this.eur(raw * valFactor(s, p.id) * n)) + ' au lieu de ' + x.mask(this.eur(raw * n)) + ' en Near Mint.' : '. Non compté : Réglages › « Selon l’état et la langue ».')
+        + (this.valOn() ? ' = ' + x.mask(this.eur(valUnit(s, p, raw) * n)) + ' au lieu de ' + x.mask(this.eur(raw * n)) + ' en Near Mint.' : '. Non compté : Réglages › « Selon l’état et la langue ».')
       : '';
     return it;
   };

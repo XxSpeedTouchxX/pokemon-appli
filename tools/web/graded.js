@@ -30,10 +30,10 @@
     list.forEach(g => {
       const G = gradeOf(g.gr), k = G ? G.key : '', e = m.get(k) || { p: p, gr: G, q: 0, w: 0 };
       e.q += g.left;
-      e.w += g.left * (on ? valCoefG(g.lang, g.cond, g.gr) : 1);
+      e.w += g.left * cardVal(p, raw * (on ? valCoefG(g.lang, g.cond, g.gr) : 1));
       m.set(k, e);
     });
-    return [...m.values()].map(e => ({ p: p, gr: e.gr, q: e.q, v: raw * e.w / e.q }));
+    return [...m.values()].map(e => ({ p: p, gr: e.gr, q: e.q, v: e.w / e.q }));
   };
   // Pastille de la note sur une carte : logo de l'entreprise et note, nuance de la note (comme « Prix gradés »).
   gradeProto.gradeBadge = function (G) {
@@ -58,9 +58,9 @@
       showGrade: true, gradeOn: on, gradeYN: yn,
       gradeCos: FI_GRADERS.map(([name, mark]) => ({ name: name, mark: mark, on: co === name, cls: 'pkm-gr-co pkm-gr-co-' + name.toLowerCase() + (co === name ? ' pkm-gr-on' : ''), pick: () => pickCo(name) })),
       gradeNotes: GRADE_LIST.filter(z => z.co === co).map(z => ({ g: z.g, label: z.lab, hasLabel: !!z.lab, on: G && G.key === z.key,
-        cls: 'pkm-fg-pill pkm-fg-' + z.tone + ' pkm-gr-pill' + (G && G.key === z.key ? ' pkm-gr-on' : ''), aria: gradeName(z) + (raw ? ', environ ' + this.eur(raw * z.coef) : ''),
+        cls: 'pkm-fg-pill pkm-fg-' + z.tone + ' pkm-gr-pill' + (G && G.key === z.key ? ' pkm-gr-on' : ''), aria: gradeName(z) + (raw ? ', environ ' + this.eur(cardVal(p, raw * z.coef)) : ''),
         pick: () => this.setF({ grCo: co, gr: z.key }) })),
-      gradeNote: on && G ? gradeName(G) + ' : ' + (raw ? 'environ ' + this.eur(raw * (this.valOn() ? valCoefG(lang, 'NM', G.key) : 1)) + ', ' : '')
+      gradeNote: on && G ? gradeName(G) + ' : ' + (raw ? 'environ ' + this.eur(cardVal(p, raw * (this.valOn() ? valCoefG(lang, 'NM', G.key) : 1))) + ', ' : '')
         + 'cote Cardmarket (Near Mint) × ' + String(G.coef).replace('.', ',') + '. Estimation Dropicards : aucune vente gradée réelle enregistrée.' : ''
     });
     // Carte gradée : la note remplace l'état.
@@ -109,7 +109,7 @@
     // dans une sorte d'étui de gradation »).
     if (G) {
       const raw = this.rawVal(p, s.valuation) || 0, on = this.valOn();
-      this.gradeSlabFx(p, G, raw ? raw * (on ? valCoefG(lang, cond, from || '') : 1) : 0, raw ? raw * (on ? valCoefG(lang, cond, G.key) : 1) : 0, !!from);
+      this.gradeSlabFx(p, G, raw ? cardVal(p, raw * (on ? valCoefG(lang, cond, from || '') : 1)) : 0, raw ? cardVal(p, raw * (on ? valCoefG(lang, cond, G.key) : 1)) : 0, !!from);
     }
     if (this._tt) clearTimeout(this._tt);
     this._tt = setTimeout(() => { this._tt = null; this.setState({ toast: null, edUndo: null }); }, ED_UNDO_MS);
@@ -137,7 +137,7 @@
         const raw = this.rawVal(p, s.valuation) || 0, on = this.valOn(), rec = (s2.purchases || []).slice(-1)[0], ln = (rec && rec.lines || []).find(x => x.pid === f.pid) || {};
         const lang = ln.lang || f.lang || 'FR', cond = ln.cond || copyDef(p);
         const next = hold.length ? () => { const a = hold[0].slice(); a[6] = gr; this.addFx.apply(this, a); } : null;
-        this.gradeSlabFx(p, G, raw ? raw * (on ? valCoefG(lang, cond, '') : 1) : 0, raw ? raw * (on ? valCoefG(lang, cond, G.key) : 1) : 0, false, '', next);
+        this.gradeSlabFx(p, G, raw ? cardVal(p, raw * (on ? valCoefG(lang, cond, '') : 1)) : 0, raw ? cardVal(p, raw * (on ? valCoefG(lang, cond, G.key) : 1)) : 0, false, '', next);
       }
     } else if (hold && hold.length) hold.forEach(a => this.addFx.apply(this, a));
     return r;
@@ -201,10 +201,10 @@
     // Ouverte depuis la carte gradée du classeur : le grand prix est celui de cet exemplaire (pas la moyenne avec les autres).
     // Ouverte depuis les exemplaires non gradés d'une carte qui en a aussi de gradés : leur valeur seule (comme la pastille).
     const fromBinder = s.fiFrom === 'binder', sel = fromBinder && s.fiGrSel && groups.length > 1 && graded.find(g => g.gr === s.fiGrSel);
-    if (sel && raw && this.valOn()) Object.assign(v, { cote: this.coteTxt(raw * valCoefG(sel.lang, sel.cond, sel.gr)), coteSrc: 'Moyenne sur le prix du marché · selon la note' });
+    if (sel && raw && this.valOn()) Object.assign(v, { cote: this.coteTxt(cardVal(p, raw * valCoefG(sel.lang, sel.cond, sel.gr))), coteSrc: 'Moyenne sur le prix du marché · selon la note' });
     else if (fromBinder && !s.fiGrSel && plain.length && graded.length && raw && this.valOn()) {
-      const n = plain.reduce((t, g) => t + g.qty, 0), w = plain.reduce((t, g) => t + g.qty * valCoef(g.lang, g.cond), 0);
-      Object.assign(v, { cote: this.coteTxt(raw * w / n), coteSrc: 'Moyenne sur le prix du marché · selon l’état' });
+      const n = plain.reduce((t, g) => t + g.qty, 0), w = plain.reduce((t, g) => t + g.qty * cardVal(p, raw * valCoef(g.lang, g.cond)), 0);
+      Object.assign(v, { cote: this.coteTxt(cardVal(p, w / n)), coteSrc: 'Moyenne sur le prix du marché · selon l’état' });
     }
     // Lignes gradées de « État de ma carte » : un appui ouvre le changement de note.
     v.etats.forEach((e, i) => {
@@ -223,9 +223,9 @@
       cos: FI_GRADERS.map(([name, mark]) => ({ name: name, mark: mark, on: co === name, cls: 'pkm-gr-co pkm-gr-co-' + name.toLowerCase() + (co === name ? ' pkm-gr-on' : ''),
         pick: () => { const first = GRADE_LIST.find(z => z.co === name); this.setState({ fiGr: Object.assign({}, gp, { co: name, gr: G && G.co === name ? G.key : first.key }) }); } })),
       notes: GRADE_LIST.filter(z => z.co === co).map(z => ({ g: z.g, label: z.lab, hasLabel: !!z.lab, on: !!(G && G.key === z.key),
-        cls: 'pkm-fg-pill pkm-fg-' + z.tone + ' pkm-gr-pill' + (G && G.key === z.key ? ' pkm-gr-on' : ''), aria: gradeName(z) + (raw ? ', environ ' + this.eur(raw * z.coef) : ''),
+        cls: 'pkm-fg-pill pkm-fg-' + z.tone + ' pkm-gr-pill' + (G && G.key === z.key ? ' pkm-gr-on' : ''), aria: gradeName(z) + (raw ? ', environ ' + this.eur(cardVal(p, raw * z.coef)) : ''),
         pick: () => this.setState({ fiGr: Object.assign({}, gp, { co: co, gr: z.key }) }) })),
-      note: G ? gradeName(G) + (raw ? ' : environ ' + this.eur(raw * (this.valOn() ? valCoefG(grp.lang, grp.cond, G.key) : 1)) : '') + ' (cote Cardmarket × ' + String(G.coef).replace('.', ',') + ', estimation).' : '',
+      note: G ? gradeName(G) + (raw ? ' : environ ' + this.eur(cardVal(p, raw * (this.valOn() ? valCoefG(grp.lang, grp.cond, G.key) : 1))) : '') + ' (cote Cardmarket × ' + String(G.coef).replace('.', ',') + ', estimation).' : '',
       save: () => this.fiSetGrade(p.id, grp.key, G ? G.key : ''), saveLabel: G ? 'Enregistrer · ' + gradeName(G) : 'Enregistrer',
       canRemove: !!was, remove: () => this.fiSetGrade(p.id, grp.key, ''), cancel: () => this.setState({ fiGr: null })
     };

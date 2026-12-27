@@ -28,7 +28,7 @@ await page.screenshot({ path: shot('edit-sheet.png') });
 await sh.locator('button:has-text("Enregistrer les modifications")').click(); await page.waitForTimeout(400);
 ok('panneau fermé après enregistrement', (await sh.count()) === 0);
 const h1 = await hist().innerText();
-ok('historique : 3 × 30,00 € · EN · Boîte abîmée', /EN · Boîte abîmée/.test(h1) && /3 × 30,00/.test(h1));
+ok('historique : 3 × 30 € · EN · Boîte abîmée', /EN · Boîte abîmée/.test(h1) && /3 × 30/.test(h1));
 ok('message « Ajout modifié » avec Annuler', /Ajout modifié/.test(await toast.innerText()) && (await toast.locator('button:has-text("Annuler")').count()) === 1);
 await page.screenshot({ path: shot('edit-toast.png') });
 let st = await saved();

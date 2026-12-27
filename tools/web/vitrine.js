@@ -45,7 +45,7 @@
     const name = p ? p.name : 'Carte', img = p && p.img ? p.img : '';
     return { id: id, name: name, img: img, fallback: (p && p.fallback) || '', hasImg: !!img, noImg: !img, sub: p ? [p.setName, p.numShort].filter(Boolean).join(' · ') : '',
       cond: G ? gradeName(G) : (HOME_COND_AB[cond] || cond || 'NM'), condLong: G ? gradeName(G) + ' · ' + (lang || 'FR') : (cond === 'MT' ? 'Mint' : copyLabel({ type: 'card' }, cond || 'NM')) + ' · ' + (lang || 'FR'),
-      value: k !== null && k !== undefined ? '≈ ' + this.coteTxt(k * coef) : '—', valueNum: k !== null && k !== undefined ? k * coef : null };
+      value: k !== null && k !== undefined ? '≈ ' + this.coteTxt(cardVal(p, k * coef)) : '—', valueNum: k !== null && k !== undefined ? cardVal(p, k * coef) : null };
   };
 
   // ——— Données ———

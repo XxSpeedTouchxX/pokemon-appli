@@ -39,12 +39,12 @@ const open = async (w, h, route, prem = true) => {
   ok('périodes ' + (await per.allInnerTexts()).join(' '), (await per.allInnerTexts()).join(',') === '1S,1M,COMPLET' && (await per.nth(2).getAttribute('aria-pressed')) === 'true' && (await per.nth(1).getAttribute('aria-label')).startsWith('1 mois'));
   const v = N(await H.locator('.pkm-fi-big').innerText()), chg = N(await H.locator('.pkm-fh-chg').innerText());
   ok('valeur « ' + v + ' » = cote de la fiche', v === cote);
-  ok('variation « ' + chg + ' »', /^[+−][\d ]+,\d\d € \([+−][\d,]+ %\) · historique complet$/.test(chg));
+  ok('variation « ' + chg + ' »', /^[+−][\d ]+(?:,\d\d)? € \([+−][\d,]+ %\) · historique complet$/.test(chg));
   const yl = (await H.locator('.pkm-fh-y span').allInnerTexts()).map(N);
   ok('axe des montants : ' + yl.join(' | '), yl.length >= 3 && yl.every(t => /^[\d ]+(,\d+)? €$/.test(t)));
   const xl = (await H.locator('.pkm-fh-x span').allInnerTexts()).map(N);
   ok('dates : ' + xl.join(' | '), xl[0] === '3 oct.' && /^\d+(er)? (oct|nov|déc)\.$/.test(xl[xl.length - 1]));
-  ok('prix d’achat : « ' + N(await H.locator('.pkm-fh-buyl').innerText()) + ' » en pointillés', N(await H.locator('.pkm-fh-buyl').innerText()) === '🛒 375,00 €' && (await H.locator('path.pkm-fh-buy').count()) === 1);
+  ok('prix d’achat : « ' + N(await H.locator('.pkm-fh-buyl').innerText()) + ' » en pointillés', N(await H.locator('.pkm-fh-buyl').innerText()) === '🛒 375 €' && (await H.locator('path.pkm-fh-buy').count()) === 1);
   ok('courbe lissée', /C/.test(await H.locator('path.pkm-fh-line').getAttribute('d')));
   ok('source et début de l’archive', /archivée chaque jour par Dropicards/.test(await H.innerText()) && /depuis le 3 oct\. 2026/.test(await H.innerText()));
   await H.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('fihist-1.png') });
@@ -86,7 +86,7 @@ const open = async (w, h, route, prem = true) => {
   const want = '≈ ' + (Math.round(k * 2.5 * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\u202f\u00a0]/g, ' ') + ' €';
   // Cote × 1,25 (2026-12-02) : la cote affichée est arrondie, l'app multiplie la cote exacte : 1 centime d'écart permis.
   const num = t => Number(String(t).replace(/[^\d,]/g, '').replace(',', '.'));
-  ok('PSA 10 « ' + psa10 + ' » = cote × 2,5 (' + want + ')', Math.abs(num(psa10) - num(want)) <= 0.011);
+  ok('PSA 10 « ' + psa10 + ' » = cote × 2,5 (' + want + ')', Math.abs(num(psa10) - num(want)) <= 0.5);
   ok('chaque note est une estimation signalée', (await G.locator('.pkm-fg-est').count()) === 19 && /aucune vente réelle/.test(await G.innerText()));
   const col = async sel => G.locator(sel).first().evaluate(e => { const c = getComputedStyle(e); return c.backgroundImage !== 'none' ? 'dégradé' : c.backgroundColor; });
   const cols = [await col('.pkm-fg-g10'), await col('.pkm-fg-g95'), await col('.pkm-fg-g9'), await col('.pkm-fg-g8'), await col('.pkm-fg-g7'), await col('.pkm-fg-g6'), await col('.pkm-fg-black'), await col('.pkm-fg-gold')];

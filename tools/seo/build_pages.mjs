@@ -37,13 +37,15 @@ const ranked = r => {
 
 // Cote d'après les ventes eBay relevées (même règle que coteEbay, catalog.js) : 30 jours après le relevé.
 const EBAY = JSON.parse(read(new URL('../../web/data/ebay-sold.json', import.meta.url)));
-const coteOf = c => { const v = EBAY.cards[c.id]; return v && (Date.parse(doc.generated.slice(0, 10)) - Date.parse(v.seen)) / 864e5 <= 30 ? Math.round(v.avg * EBAY.coef * 100) / 100 : c.ref * MULT; };
+// Arrondi de l'app (coteRound, catalog.js) : à l'euro dès 20 €, au dixième en dessous.
+const coteRound = v => { const c = Math.round(v * 100) / 100; return c >= 20 ? Math.round(c) : c < 0.05 ? c : Math.round(c * 10 + 1e-9) / 10; };
+const coteOf = c => { const v = EBAY.cards[c.id]; return v && (Date.parse(doc.generated.slice(0, 10)) - Date.parse(v.seen)) / 864e5 <= 30 ? coteRound(v.avg * EBAY.coef) : coteRound(c.ref * MULT); };
 
 // ——— Outils ———
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fold = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/♀/g, ' femelle').replace(/♂/g, ' male').replace(/[^a-z0-9]+/g, ' ').trim();
 const slug = t => fold(t).replace(/ /g, '-');
-const eur = v => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: v >= 1000 ? 0 : 2, minimumFractionDigits: v >= 1000 ? 0 : 2 }).format(v);
+const eur = v => new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: v >= 1000 || Number.isInteger(v) ? 0 : 2, minimumFractionDigits: v >= 1000 || Number.isInteger(v) ? 0 : 2 }).format(v);
 const nb = v => new Intl.NumberFormat('fr-FR').format(v);
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const dateFr = d => { const [y, m, j] = d.split('-').map(Number); return (j ? (j === 1 ? '1er ' : j + ' ') : '') + MOIS[m - 1] + ' ' + y; };

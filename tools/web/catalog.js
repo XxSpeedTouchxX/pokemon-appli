@@ -172,6 +172,11 @@
     return v.length ? Math.max.apply(null, v) : 0;
   }
   const coteMed = (cm, a30, a7) => coteBase(cm, a30, a7) * COTE_MULT;
+  // Cote arrondie (2026-12-27, porteur) : à l'euro le plus proche dès 20 € (449,40 → 449, 449,50 → 450), au dixième en
+  // dessous (16,76 → 16,80) ; sous 5 centimes, le centime est gardé (sinon 0 €). Cartes seulement, valeurs selon l'état
+  // et la note comprises ; les produits scellés et les vrais prix relevés (Cardmarket, eBay) gardent leurs centimes.
+  function coteRound(v) { const c = Math.round(v * 100) / 100; return c >= 20 ? Math.round(c) : c < 0.05 ? c : Math.round(c * 10 + 1e-9) / 10; }
+  function cardVal(p, v) { return p && p.type !== 'sealed' && typeof v === 'number' && v > 0 ? coteRound(v) : v; }
   const coteSpread = (cm, a30, a7) => { const k = [cm, a30, a7].filter(coteNum); return k.length > 1 ? Math.max(...k) / Math.min(...k) : 1; };
   // Cote « à confirmer » plus de 3 fois au-dessus de TCGplayer (c30 = 1, tools/tcgdex/build_index.py, cap_doubtful ;
   // 2026-11-13, « go » du porteur) : moyenne 30 jours de Cardmarket (Dracaufeu ex : 863 € au lieu de 1 867 €).
@@ -405,12 +410,15 @@
     return v > 0 ? v : null;
   };
   proto.cote = function (p) {
-    if (!p || !(p.tcg || (p.real && p.type === 'sealed'))) return baseCote.call(this, p);
+    if (!p || !(p.tcg || (p.real && p.type === 'sealed'))) return cardVal(p, baseCote.call(this, p));
     const eb = p.tcg ? coteEbay(p.id) : 0;
-    if (eb) return eb;
+    if (eb) return coteRound(eb);
     const v = this.coteRef(p);
-    return v ? v * COTE_MULT : null;
+    return v ? cardVal(p, v * COTE_MULT) : null;
   };
+  // Montant sans centimes inutiles : « 449 € », « 16,80 € » (2026-12-27).
+  const baseEur = proto.eur;
+  proto.eur = function (n) { return Number.isInteger(this.r2(n)) ? this.r2(n).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 }) : baseEur.call(this, n); };
   TCG.COTE_MULT = COTE_MULT;
   TCG.coteEbay = coteEbay;
   // Date du jour (2026-10-11) : la logique de la maquette comptait depuis le 3 octobre 2026 (today() figé), d'où des

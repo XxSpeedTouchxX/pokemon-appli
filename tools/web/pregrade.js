@@ -558,10 +558,10 @@
   pgProto.pgWorth = function (e, co, p, svc) {
     const s = this.st(), raw = p ? this.rawVal(p, s.valuation) || 0 : 0;
     if (!raw) return null;
-    const k = pgCoOf(e), rawState = raw * (VAL_COND[e.state] || 1), dist = k.dist[co].map(([key, pr]) => ({ key: key, p: pr }));
+    const k = pgCoOf(e), rawState = cardVal(p, raw * (VAL_COND[e.state] || 1)), dist = k.dist[co].map(([key, pr]) => ({ key: key, p: pr }));
     dist.best = dist.find(x => x.key === k.best[co]) || dist[0];
     const sv = svc || pgSvcOf(s, co), ship = pgShipOf(s, co);
-    const w = PGCore.worthFees(co, sv, dist, raw, rawState, key => (PG_COEF[co][key] !== undefined ? PG_COEF[co][key] : null), ship);
+    const w = PGCore.worthFees(co, sv, dist, raw, rawState, key => (PG_COEF[co][key] !== undefined ? cardVal(p, raw * PG_COEF[co][key]) / raw : null), ship);
     return Object.assign(w, { raw: raw, rawState: rawState, svc: sv, bestKey: dist.best.key });
   };
 

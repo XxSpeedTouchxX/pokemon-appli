@@ -304,7 +304,7 @@
     if (s.screen !== 'scan') return MS_OFF;
     const n = msN(s), on = !!s.scanMulti, ph = s.msPhase || null, cells = s.msCells && s.msCells.length ? s.msCells : msBlank(n);
     const L = MSCAN.L[n], cond = typeof s.msCond === 'number' ? s.msCond : 1, condCode = COPY.conds.card[cond][0];
-    const eur = v => this.eur(v), val = c => { const p = c.id && TCG.item(c.id), k = p ? this.cote(p) : null; return k ? k * valCoef(c.lang || 'FR', condCode) : 0; };
+    const eur = v => this.eur(v), val = c => { const p = c.id && TCG.item(c.id), k = p ? this.cote(p) : null; return k ? cardVal(p, k * valCoef(c.lang || 'FR', condCode)) : 0; };
     const r = {
       on: on, off: !(on && (!ph || ph === 'run')), setOne: () => this.msSetMode(false), setMulti: () => this.msSetMode(true),
       tabs: [{ label: '1 carte', on: !on, pick: () => this.msSetMode(false) }, { label: 'Multi-scan', on: on, pick: () => this.msSetMode(true) }]

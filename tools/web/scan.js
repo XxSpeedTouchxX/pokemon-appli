@@ -883,7 +883,7 @@
     r.wrong = () => this.setState({ scanSheet: false, scanPid: null, scanAsk: true, scanPhase: (s.scanCands || []).length ? 'pick' : s.scanPhase });
     // Valeur selon l'état et la langue choisis (2026-10-25) : cote Cardmarket × coefficient, comme dans la collection.
     const sf = s.sf || {}, raw = p ? this.rawVal(p, s.valuation) : 0, sealed = p && p.type === 'sealed', lang = sf.lang || 'FR', cond = copyCode(p, sf.cond);
-    const coef = this.valOn() ? valCoef(lang, cond) : 1, unit = raw ? raw * coef : 0, q = Math.max(1, sf.qty || 1);
+    const coef = this.valOn() ? valCoef(lang, cond) : 1, unit = raw ? cardVal(p, raw * coef) : 0, q = Math.max(1, sf.qty || 1);
     r.fallback = (p && p.fallback) || '';
     // Cote écartée parce que TCGdex donne le même produit Cardmarket à plusieurs cartes (p.dup) : « à confirmer », pas
     // « pas encore de cote » (Cardmarket la cote, mais le prix lu peut être celui d'une autre carte ; 2026-11-11).
@@ -962,7 +962,7 @@
         if (!e) return;
         const x = Math.min(1, (t - t0) / D), y = 1 - Math.pow(1 - x, first ? 3.2 : 2), n = from + (v - from) * y;
         SCAN.cashShown = n;
-        if (x < 1) { e.textContent = inst.eur(n); requestAnimationFrame(step); return; }
+        if (x < 1) { e.textContent = inst.eur(coteRound(n)); requestAnimationFrame(step); return; }
         e.textContent = final;
         if (!first) return;
         const b = e.closest('.pkm-scan-valbox') || box;

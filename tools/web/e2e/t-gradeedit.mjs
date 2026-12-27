@@ -35,7 +35,7 @@ ok('étui : disparaît tout seul', await page.evaluate(() => !document.querySele
 const lines = await page.evaluate(() => window.__pkm.st().purchases[0].lines);
 ok('un exemplaire gradé, l’autre non : ' + JSON.stringify(lines), lines.length === 2 && lines[0].qty === 1 && !lines[0].gr && lines[1].qty === 1 && lines[1].gr === 'CCC-9.5');
 const toast = N(await page.locator('[role="status"]').filter({ hasText: 'Carte gradée' }).first().innerText().catch(() => ''));
-ok('toast : « ' + toast + ' »', /^Carte gradée : CCC 9,5 · collection à [\d ]+,\d\d €/.test(toast));
+ok('toast : « ' + toast + ' »', /^Carte gradée : CCC 9,5 · collection à [\d ]+(?:,\d\d)? €/.test(toast));
 const et = (await FI.locator('.pkm-fi-etat').allInnerTexts()).map(N);
 ok('État de ma carte : ' + et.join(' / '), et.length === 2 && et.some(t => /^CCC 9,5/.test(t)) && et.some(t => /^Near Mint/.test(t)));
 await FI.locator('button[aria-label="Fermer"]').click(); await page.waitForTimeout(400);
@@ -51,7 +51,7 @@ ok('fiche : logo et note sur le visuel (« ' + N(await vb.locator('b').innerText
 const big = N(await FI.locator('.pkm-fi-cote').first().innerText().catch(() => ''));
 const srcT = N(await FI.locator('.pkm-fi-src').first().innerText()), nm = (/Selon la note · ([\d ,]+) € en Near Mint/.exec(srcT) || [])[1];
 const eu = t => parseFloat(String(t).replace(/[^\d,]/g, '').replace(',', '.'));
-ok('fiche ouverte depuis la carte gradée : prix de cet exemplaire (« ' + big + ' », ' + srcT + ')', !!nm && Math.abs(eu(big) - 1.65 * eu(nm)) < 0.02);
+ok('fiche ouverte depuis la carte gradée : prix de cet exemplaire (« ' + big + ' », ' + srcT + ')', !!nm && Math.abs(eu(big) - 1.65 * eu(nm)) <= 0.5);
 await FI.locator('.pkm-fi-visual').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('gradeedit-fiche.png') });
 // Changer la note : appui sur la ligne gradée → PSA 9.
 await FI.locator('.pkm-fi-etat-gr').click(); await page.waitForTimeout(300);

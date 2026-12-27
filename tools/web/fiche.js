@@ -516,7 +516,7 @@
     let pts = H.pts.filter(q => !cut || q.d >= cut);
     if (pts.length < 2) pts = H.pts.slice(-2);
     const axis0 = cut && cut < pts[0].d ? cut : pts[0].d, gap = axis0 < pts[0].d;
-    const V = pts.map(q => q.v * f), first = V[0], last = V[V.length - 1], d = last - first, pct = first > 0 ? d / first * 100 : 0;
+    const V = pts.map(q => cardVal(p, q.v * f)), first = V[0], last = V[V.length - 1], d = last - first, pct = first > 0 ? d / first * 100 : 0;
     const showBuy = buy > 0, T = HomeCore.ticks(Math.min(...V, showBuy ? buy : Infinity), Math.max(...V, showBuy ? buy : -Infinity));
     const lo = T[0], hi = T[T.length - 1], y = v => FI_H - (v - lo) / (hi - lo || 1) * FI_H;
     const t0 = Date.parse(axis0), t1 = Date.parse(end), X = d2 => (t1 > t0 ? (Date.parse(d2) - t0) / (t1 - t0) : 1) * FI_W;
@@ -580,7 +580,7 @@
       companies: FI_GRADERS.map(([name, logo, grades]) => ({
         name: name, mark: logo, nameCls: 'pkm-fg-name pkm-fg-name-' + name.toLowerCase(), aria: 'Prix estimés ' + name,
         grades: grades.map(([g, c, lab]) => {
-          const t = g.replace('.', ','), v = x.mask(this.eur(k * c));
+          const t = g.replace('.', ','), v = x.mask(this.eur(cardVal(p, k * c)));
           return { g: t, label: lab || '', hasLabel: !!lab, value: '≈ ' + v, cls: 'pkm-fg-pill pkm-fg-' + FI_GRADE_CLS[lab || g],
             aria: name + ' ' + t + (lab ? ' ' + lab : '') + ' : environ ' + v + ', estimation' };
         })
@@ -683,7 +683,7 @@
     // 2026-12-02) ; ligne Dropicards = la cote de l'app (ce prix × 1,25).
     const ref = k !== null ? (this.coteRef(p) || k / TCG.COTE_MULT) : null;
     const nf = sealed ? null : fiNmfr(this, p.id), sold = sealed ? null : fiSold(this, p.id), dm = d => String(d).slice(8, 10) + '/' + String(d).slice(5, 7);
-    const cmV = ref, ebV = ref !== null ? ref * FM_EST.ebay : null, vtV = ref !== null ? ref * FM_EST.vinted : null, dp = k;
+    const cmV = ref, ebV = ref !== null ? cardVal(p, ref * FM_EST.ebay) : null, vtV = ref !== null ? cardVal(p, ref * FM_EST.vinted) : null, dp = k;
     return {
       lang: lang, langLabel: L[1], flag: this.flag(L[2]), langOpen: !!s.fiLangOpen, langAria: 'Langue de la carte : ' + L[1].toLowerCase() + ' (changer)',
       chevCls: 'pkm-fm-chev' + (s.fiLangOpen ? ' pkm-fm-chev-up' : ''),
@@ -730,7 +730,7 @@
     }));
     // Prix selon l'état : cote × coefficient d'estimation (value.js), exemplaire FR ou EN.
     // Bulle illustrée de chaque état à côté de son nom (2026-10-31, porteur) ; le scellé garde ses deux états en texte.
-    const conds = copyConds(p).map(([c, label]) => ({ label: label, value: k ? eur(k * (VAL_COND[c] || 1)) : '—',
+    const conds = copyConds(p).map(([c, label]) => ({ label: label, value: k ? eur(cardVal(p, k * (VAL_COND[c] || 1))) : '—',
       hasIcon: !sealed, icon: sealed ? '' : 'img/conds/' + c.toLowerCase() + '.svg' }));
     const q = encodeURIComponent(p.name + (sealed || !p.numShort ? '' : ' ' + String(p.numShort).split('/')[0]));
     const last = (it.copies || [])[0];
@@ -745,12 +745,12 @@
       // Exemplaires gradés (graded.js) : logo de l'entreprise et note ; leur note ne se modifie pas ici.
       const G = gradeOf(g.gr);
       if (G) {
-        const gc = this.valOn() ? valCoefG(g.lang, g.cond, g.gr) : 1, gv = k !== null ? this.eur(k * gc) : '—';
+        const gc = this.valOn() ? valCoefG(g.lang, g.cond, g.gr) : 1, gv = k !== null ? this.eur(cardVal(p, k * gc)) : '—';
         return { icon: G.mark, label: gradeName(G), ab: '', value: gv, open: false,
           sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + ' · carte gradée, estimation',
           cls: 'pkm-fi-etat pkm-fi-etat-gr pkm-fi-etat-gr-' + G.co.toLowerCase(), aria: 'Carte gradée ' + gradeName(G) + ', ' + gv, toggle: () => {} };
       }
-      const coef = this.valOn() ? valCoef(g.lang, g.cond) : 1, label = copyLabel(p, g.cond), value = k !== null ? this.eur(k * coef) : '—', on = s.fiEtat === g.key;
+      const coef = this.valOn() ? valCoef(g.lang, g.cond) : 1, label = copyLabel(p, g.cond), value = k !== null ? this.eur(cardVal(p, k * coef)) : '—', on = s.fiEtat === g.key;
       return { icon: 'img/conds/' + g.cond.toLowerCase() + '.svg', label: label, ab: HOME_COND_AB[g.cond] || '', value: value, open: on,
         sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + ' · ' + Math.round(coef * 100) + ' % de la cote',
         cls: 'pkm-fi-etat' + (on ? ' pkm-fi-etat-on' : ''), aria: 'État de ta carte : ' + label + ', ' + value + '. Modifier l’état',
@@ -775,7 +775,7 @@
       open: true, title: 'Quel est l’état de ' + (eg.qty > 1 ? 'tes ' + eg.qty + ' exemplaires' : 'ta carte') + ' ?',
       note: 'La valeur suit l’état : cote Cardmarket (Near Mint) × pourcentage.',
       list: copyConds(p).map(c => Object.assign(copyChip(this, p, c, c[0] === eg.cond, () => this.fiSetCond(p.id, eg.lang, eg.cond, c[0])),
-        k !== null ? { pct: this.eur(k * (this.valOn() ? valCoef(eg.lang, c[0]) : 1)) } : {}))
+        k !== null ? { pct: this.eur(cardVal(p, k * (this.valOn() ? valCoef(eg.lang, c[0]) : 1))) } : {}))
     } : { open: false, list: [] };
     return {
       open: true, close: () => this.fiClose(), isCard: !sealed, isSealed: sealed,
@@ -789,7 +789,7 @@
       rarity: sealed ? '' : (p.rarity || ''), hasRarity: !sealed && !!p.rarity,
       // Langue et origine du visuel (carte en anglais, scan d'une autre version, réimpression) : comme la fiche complète.
       imgNote: it.imgNote || '', hasImgNote: !sealed && !!it.hasImgNote,
-      cote: mine !== null ? this.coteTxt(mine) : k !== null ? this.coteTxt(k) : p.dup ? 'Cote à confirmer' : (typeof p.low === 'number' ? '~' + this.eur(p.low) : 'Pas encore de cote'),
+      cote: mine !== null ? this.coteTxt(cardVal(p, mine)) : k !== null ? this.coteTxt(k) : p.dup ? 'Cote à confirmer' : (typeof p.low === 'number' ? '~' + this.eur(p.low) : 'Pas encore de cote'),
       coteSrc: adj ? 'Moyenne sur le prix du marché · ' + (groups.some(g => gradeOf(g.gr)) ? (groups.every(g => gradeOf(g.gr)) ? 'selon la note' : 'selon l’état et la note') : 'selon l’état') : k !== null ? (sealed ? 'Moyenne sur le prix du marché' : 'Moyenne sur le prix du marché en Near Mint') : p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : non compté' : (typeof p.low === 'number' ? 'Prix demandé' : ''), flag: this.flag(p.lang || 'FR'),
       // « Déjà possédée ×2 » (2026-10-31, porteur) à la place de « ×2 dans ta collection ».
       owned: owned, ownedText: owned ? (sealed ? 'Déjà possédé ×' : 'Déjà possédée ×') + st.qty : '',
@@ -937,7 +937,7 @@
       const sealed = p.type === 'sealed', lang = f.lang || 'FR', cond = copyCode(p, f.cond), raw = this.rawVal(p, x.s.valuation);
       // Carte gradée (graded.js) : la note remplace l'état dans la valeur.
       const G = !sealed && f.grOn ? gradeOf(f.gr) : null;
-      const coef = this.valOn() ? valCoefG(lang, cond, G ? G.key : '') : 1, unit = raw ? raw * coef : 0, add = unit * (f.qty || 1);
+      const coef = this.valOn() ? valCoefG(lang, cond, G ? G.key : '') : 1, unit = raw ? cardVal(p, raw * coef) : 0, add = unit * (f.qty || 1);
       const pct = Math.round(coef * 100) + ' %', tag = G ? ' (' + gradeName(G) + (lang === 'JP' ? ', JP' : '') + ')' : coef !== 1 ? ' (' + (sealed ? lang : copyLabel(p, cond) + (lang === 'JP' ? ', JP' : '')) + ', ' + pct + ')' : '';
       if (raw) {
         sh.big = this.signed(add);
