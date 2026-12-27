@@ -17,7 +17,7 @@ const hit = await page.evaluate(() => { const b = document.querySelector('header
 ok('les boutons restent touchables', hit);
 await page.screenshot({ path: shot('fx-home.png') });
 await page.goto(B + '#marche', { waitUntil: 'load' }); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(900);
-ok('Marché : gemmes (' + await cls() + ')', /pkm-fx-gems/.test(await cls()) && /pkmFxRise/.test(await anim()));
+ok('Séries, fiches, jeux : fond uni, rien ne défile (' + await cls() + ')', (await cls()) === '' && (await page.evaluate(() => getComputedStyle(document.querySelector('#pkm-fx')).display)) === 'none');
 await page.screenshot({ path: shot('fx-market.png') });
 await page.goto(B + '#territoire', { waitUntil: 'load' }); await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(900);
 ok('Territoire : ondes radar', /pkm-fx-radar/.test(await cls()) && /pkmFxWave/.test(await anim()));

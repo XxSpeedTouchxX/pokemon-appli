@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — Plus de gemmes jaunes qui défilent en fond** (porteur) : fond uni sur les séries, les extensions, les fiches et les jeux ; décors de Kyogre, Groudon et Rayquaza gardés. Cache v463.
 - **2026-12-27 — Extensions : numéro / total et cœur raccourci sur chaque carte** (porteur). Le cœur fait exactement la même chose que « ♡ Je la cherche » dans la fiche, animation comprise (cartes pas encore possédées). Cache v462.
 - **2026-12-27 — « 30 » noir à bord doré pour les réimpressions, raretés sur 3 lignes au plus** (porteur : pas de tête de Pikachu ; 5 lignes, c'était trop). Cache v461.
 - **2026-12-27 — Symboles de rareté identiques à ceux des cartes** (porteur). Redessinés d'après de vrais scans (une carte par rareté et par époque) : ALT à deux étoiles décalées, logo RGB, « 01/30 » des Pikachu, étoile PROMO, logo Pikachu « 30 » à bord doré pour les 30 réimpressions. Cache v460.
