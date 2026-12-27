@@ -36,8 +36,8 @@ const ranked = r => {
 };
 
 // Cote d'après les ventes eBay relevées (même règle que coteEbay, catalog.js) : 30 jours après le relevé.
-const EBAY = JSON.parse(read(new URL('../../web/data/ebay-sold.json', import.meta.url))).cards;
-const coteOf = c => { const v = EBAY[c.id]; return v && v.coef > 0 && (Date.parse(doc.generated.slice(0, 10)) - Date.parse(v.seen)) / 864e5 <= 30 ? Math.round(v.med * v.coef * 100) / 100 : c.ref * MULT; };
+const EBAY = JSON.parse(read(new URL('../../web/data/ebay-sold.json', import.meta.url)));
+const coteOf = c => { const v = EBAY.cards[c.id]; return v && (Date.parse(doc.generated.slice(0, 10)) - Date.parse(v.seen)) / 864e5 <= 30 ? Math.round(v.med * EBAY.coef * 100) / 100 : c.ref * MULT; };
 
 // ——— Outils ———
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
