@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — Cote d'Évoli 114 (AR) d'après eBay : 20 €** (page copiée par le porteur ; 26 € avant) : 13 ventes du 13 au 24/12 (17,53 à 24,99 €), moyenne 21,06 € × 0,95 ; 4 offres acceptées, 1 gradée CCC et 1 lot écartés. Test `t-ebsold` : cartes ouvertes 3 par 3, une ligne par carte. Cache v436.
 - **2026-12-27 — Cote de Confiance d'Amaryllis 140 d'après eBay : 28 €** (page copiée par le porteur) : 2 ventes valables seulement en 2 semaines, donc les 5 dernières (du 9 au 26/12 ; 21,53 à 33 €), moyenne 29,16 € × 0,95 ; 3 offres acceptées et 1 lot écartés sur la période, ainsi que les autres numéros. Cache v435.
 - **2026-12-27 — Cote de Millepertuis 139 d'après eBay : 19,80 €** (page copiée par le porteur) : 2 ventes valables seulement en 2 semaines, donc les 5 dernières (du 1er au 19/12 ; 12,53 à 25 €), moyenne 20,82 € × 0,95 ; 1 offre acceptée écartée, 125/103, 133/103, lots et cartes japonaises écartés. Cache v434.
 - **2026-12-27 — Cote de Méga-Golemastoc-ex 137 d'après eBay : 24 €** (page copiée par le porteur) : 8 ventes du 13 au 25/12 (19,53 à 30 €), moyenne 25,56 € × 0,95 ; 1 offre acceptée écartée. Cache v433.

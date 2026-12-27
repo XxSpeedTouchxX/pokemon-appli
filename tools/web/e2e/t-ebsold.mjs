@@ -18,17 +18,21 @@ const run = async (today, id, w) => {
   if (w || today === '2026-12-27') await page.screenshot({ path: shot('ebay-ventes-' + id + '-' + (w || 390) + '.png') });
   await ctx.close(); return out;
 };
-const g = await run('2026-12-27', 'me06-141'), h = await run('2026-12-27', 'me06-135'), i7 = await run('2026-12-27', 'me06-137'), i9 = await run('2026-12-27', 'me06-139'), i0 = await run('2026-12-27', 'me06-140');
-const [e, a, b, c, d] = await Promise.all([run('2026-12-27', 'me06-136'), run('2026-12-27', 'me06-138'), run('2027-02-10', 'me06-138'), run('2026-12-27', 'me06-134'), run('2026-12-27', 'me06-138', 320)]);
+// Cartes relevées : id, nom, cote attendue, nombre de ventes, prix moyen (une ligne par nouvelle carte)
+const CARDS = [
+  ['me06-136', 'Raikou-ex', '174', 8, '183,52'], ['me06-141', 'Méga-Rayquaza-ex', '217', 5, '228,24'],
+  ['me06-135', 'Méga-Sarmuraï-ex', '25', 5, '26,57'], ['me06-137', 'Méga-Golemastoc-ex', '24', 8, '25,56'],
+  ['me06-139', 'Millepertuis', '19,80', 5, '20,82'], ['me06-140', 'Confiance d’Amaryllis', '28', 5, '29,16'],
+  ['me06-114', 'Évoli', '20', 13, '21,06'],
+];
+// Pages ouvertes 3 par 3 (plus : la machine sature et les attentes échouent)
+const jobs = [['2026-12-27', 'me06-138'], ['2027-02-10', 'me06-138'], ['2026-12-27', 'me06-134'], ['2026-12-27', 'me06-138', 320], ...CARDS.map(x => ['2026-12-27', x[0]])], outs = [];
+let nx = 0; await Promise.all([1, 2, 3].map(async () => { while (nx < jobs.length) { const k = nx++; outs[k] = await run(...jobs[k]); } }));
+const [a, b, c, d, ...cards] = outs;
 ok('eBay : « ' + a.t + ' »', /9 ventes réussies Prix moyen 472,68 € Relevé 27\/12/.test(a.t) && !/Estimation|≈/.test(a.t));
 ok('cote = 472,68 × 0,95 = 449 € (« ' + a.head + ' »), puis Cardmarket après 30 jours (« ' + b.head + ' »)', /^449 €/.test(a.head) && !/449|472/.test(b.head));
 ok('Dropicards : « ' + a.dp + ' », Cardmarket inchangé : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 449 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Toutes langues/.test(a.cm) && !/449|472/.test(a.cm) && /Confiance/.test(b.dp));
-ok('136 Raikou-ex relevée aussi : « ' + e.dp + ' »', /ventes eBay 174 €/.test(e.dp) && /8 ventes réussies Prix moyen 183,52 €/.test(e.t));
-ok('141 Méga-Rayquaza-ex relevée : « ' + g.dp + ' »', /ventes eBay 217 €/.test(g.dp) && /5 ventes réussies Prix moyen 228,24 €/.test(g.t));
-ok('135 Méga-Sarmuraï-ex relevée : « ' + h.dp + ' »', /ventes eBay 25 €/.test(h.dp) && /5 ventes réussies Prix moyen 26,57 €/.test(h.t));
-ok('137 Méga-Golemastoc-ex relevée : « ' + i7.dp + ' »', /ventes eBay 24 €/.test(i7.dp) && /8 ventes réussies Prix moyen 25,56 €/.test(i7.t));
-ok('139 Millepertuis relevée : « ' + i9.dp + ' »', /ventes eBay 19,80 €/.test(i9.dp) && /5 ventes réussies Prix moyen 20,82 €/.test(i9.t));
-ok('140 Confiance d’Amaryllis relevée : « ' + i0.dp + ' »', /ventes eBay 28 €/.test(i0.dp) && /5 ventes réussies Prix moyen 29,16 €/.test(i0.t));
+CARDS.forEach(([id, nm, cote, n, avg], k) => { const o = cards[k]; ok(id.slice(5) + ' ' + nm + ' relevée : « ' + o.dp + ' »', o.dp.includes('ventes eBay ' + cote + ' €') && o.t.includes(' ' + n + ' ventes réussies Prix moyen ' + avg + ' €')); });
 ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 449) < 0.06 && a.jump < 1.25);
 ok('relevé de plus de 30 jours : l’estimation revient (« ' + b.t + ' »)', /≈.*Estimation/.test(b.t) && !/Relevé/.test(b.t));
 ok('autre carte : estimation (« ' + c.t + ' »)', /≈.*Estimation/.test(c.t));
