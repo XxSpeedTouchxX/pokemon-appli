@@ -32,6 +32,7 @@ const CARDS = [
   ['me06-115', 'Azurill', '6,20', 10, '6,57'],
   ['30th-G', 'Mew', '1 995', 4, '2 100,33'],
   ['30th-R', 'Mew', '1 883', 2, '1 982,49'],
+  ['30th-B', 'Mew', '1 073', 3, '1 129,80'],
 ];
 // Pages ouvertes 3 par 3 (plus : la machine sature et les attentes échouent)
 const jobs = [['2026-12-27', 'me06-138'], ['2027-02-10', 'me06-138'], ['2026-12-27', 'me06-134'], ['2026-12-27', 'me06-138', 320], ...CARDS.map(x => ['2026-12-27', x[0]])], outs = [];
