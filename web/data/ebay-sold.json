@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "note": "Ventes réussies eBay.fr relevées à la main par le porteur ; « avg » = moyenne des ventes gardées, décision du porteur (cartes françaises non gradées ; offres acceptées, cartes gradées, lots et ventes à une enchère très basses écartés). Aucun vendeur gardé. « coef » (décision du porteur, 2026-12-27) : cote Dropicards de chaque carte de ce fichier = avg × coef, pendant 30 jours après « seen ».",
+  "note": "Ventes réussies eBay.fr relevées à la main par le porteur ; « avg » = moyenne des ventes gardées, décision du porteur (cartes françaises non gradées ; offres acceptées, cartes gradées, lots et ventes à une enchère très basses écartés). Aucun vendeur gardé. « coef » (décision du porteur, 2026-12-27) : cote Dropicards de chaque carte de ce fichier = avg × coef, pendant 30 jours après « seen ». « cote » : cote fixée à la main par le porteur, à la place de avg × coef ; les ventes de la carte ne changent pas.",
   "coef": 0.95,
   "cards": {
     "me06-138": {
@@ -121,7 +121,8 @@
       "from": "2026-10-10",
       "last": 2148.7,
       "lastDay": "2026-11-23",
-      "seen": "2026-12-27"
+      "seen": "2026-12-27",
+      "cote": 1883
     },
     "30th-R": {
       "avg": 1982.49,
@@ -129,7 +130,8 @@
       "from": "2026-11-10",
       "last": 1791.8,
       "lastDay": "2026-12-13",
-      "seen": "2026-12-27"
+      "seen": "2026-12-27",
+      "cote": 1995
     },
     "30th-B": {
       "avg": 1625.2,

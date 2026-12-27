@@ -691,7 +691,7 @@
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang, cls: 'pkm-fm-langopt' + (l[0] === lang ? ' pkm-fm-langopt-on' : ''),
         pick: () => this.setState({ fiLang: l[0], fiLangOpen: false }) })),
       dpVal: dp !== null ? this.eur(dp) : '—',
-      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards' + (p.tcg && TCG.coteEbay(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
+      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards' + (p.tcg && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
       // Confiance = accord des prix Cardmarket : sans objet quand la cote vient des ventes eBay.
       hasConf: !!lvl && !(p.tcg && TCG.coteEbay(p.id)), conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
       cmVal: nf ? this.eur(nf[0]) : cmV !== null ? this.eur(cmV) : '—',

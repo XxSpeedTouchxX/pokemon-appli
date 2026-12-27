@@ -30,8 +30,8 @@ const CARDS = [
   ['me06-105', 'Poussacha', '6,60', 12, '6,92'],
   ['me06-112', 'Zorua', '8,20', 10, '8,67'],
   ['me06-115', 'Azurill', '6,20', 10, '6,57'],
-  ['30th-G', 'Mew', '1 995', 4, '2 100,33'],
-  ['30th-R', 'Mew', '1 883', 2, '1 982,49'],
+  ['30th-G', 'Mew', '1 883', 4, '2 100,33', 1],
+  ['30th-R', 'Mew', '1 995', 2, '1 982,49', 1],
   ['30th-B', 'Mew', '1 544', 1, '1 625,20'],
 ];
 // Pages ouvertes 3 par 3 (plus : la machine sature et les attentes échouent)
@@ -41,7 +41,7 @@ const [a, b, c, d, ...cards] = outs;
 ok('eBay : « ' + a.t + ' »', /9 ventes réussies Prix moyen 472,68 € Relevé 27\/12/.test(a.t) && !/Estimation|≈/.test(a.t));
 ok('cote = 472,68 × 0,95 = 449 € (« ' + a.head + ' »), puis Cardmarket après 30 jours (« ' + b.head + ' »)', /^449 €/.test(a.head) && !/449|472/.test(b.head));
 ok('Dropicards : « ' + a.dp + ' », Cardmarket inchangé : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 449 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Toutes langues/.test(a.cm) && !/449|472/.test(a.cm) && /Confiance/.test(b.dp));
-CARDS.forEach(([id, nm, cote, n, avg], k) => { const o = cards[k]; ok(id.slice(5) + ' ' + nm + ' relevée : « ' + o.dp + ' · ' + o.t + ' »', o.dp.includes('ventes eBay ' + cote + ' €') && o.t.includes(' ' + n + (n > 1 ? ' ventes réussies' : ' vente réussie') + ' Prix moyen ' + avg + ' €')); });
+CARDS.forEach(([id, nm, cote, n, avg, set], k) => { const o = cards[k]; ok(id.slice(5) + ' ' + nm + ' relevée : « ' + o.dp + ' · ' + o.t + ' »', o.dp.includes((set ? 'Cote Dropicards ' : 'ventes eBay ') + cote + ' €') && o.t.includes(' ' + n + (n > 1 ? ' ventes réussies' : ' vente réussie') + ' Prix moyen ' + avg + ' €')); });
 ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 449) < 0.06 && a.jump < 1.25);
 ok('relevé de plus de 30 jours : l’estimation revient (« ' + b.t + ' »)', /≈.*Estimation/.test(b.t) && !/Relevé/.test(b.t));
 ok('autre carte : estimation (« ' + c.t + ' »)', /≈.*Estimation/.test(c.t));
