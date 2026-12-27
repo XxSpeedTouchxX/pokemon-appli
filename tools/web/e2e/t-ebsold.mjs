@@ -18,7 +18,7 @@ const run = async (today, id, w) => {
   if (w || today === '2026-12-27') await page.screenshot({ path: shot('ebay-ventes-' + id + '-' + (w || 390) + '.png') });
   await ctx.close(); return out;
 };
-const g = await run('2026-12-27', 'me06-141'), h = await run('2026-12-27', 'me06-135'), i7 = await run('2026-12-27', 'me06-137'), i9 = await run('2026-12-27', 'me06-139');
+const g = await run('2026-12-27', 'me06-141'), h = await run('2026-12-27', 'me06-135'), i7 = await run('2026-12-27', 'me06-137'), i9 = await run('2026-12-27', 'me06-139'), i0 = await run('2026-12-27', 'me06-140');
 const [e, a, b, c, d] = await Promise.all([run('2026-12-27', 'me06-136'), run('2026-12-27', 'me06-138'), run('2027-02-10', 'me06-138'), run('2026-12-27', 'me06-134'), run('2026-12-27', 'me06-138', 320)]);
 ok('eBay : « ' + a.t + ' »', /9 ventes réussies Prix moyen 472,68 € Relevé 27\/12/.test(a.t) && !/Estimation|≈/.test(a.t));
 ok('cote = 472,68 × 0,95 = 449 € (« ' + a.head + ' »), puis Cardmarket après 30 jours (« ' + b.head + ' »)', /^449 €/.test(a.head) && !/449|472/.test(b.head));
@@ -28,6 +28,7 @@ ok('141 Méga-Rayquaza-ex relevée : « ' + g.dp + ' »', /ventes eBay 217 €/.
 ok('135 Méga-Sarmuraï-ex relevée : « ' + h.dp + ' »', /ventes eBay 25 €/.test(h.dp) && /5 ventes réussies Prix moyen 26,57 €/.test(h.t));
 ok('137 Méga-Golemastoc-ex relevée : « ' + i7.dp + ' »', /ventes eBay 24 €/.test(i7.dp) && /8 ventes réussies Prix moyen 25,56 €/.test(i7.t));
 ok('139 Millepertuis relevée : « ' + i9.dp + ' »', /ventes eBay 19,80 €/.test(i9.dp) && /5 ventes réussies Prix moyen 20,82 €/.test(i9.t));
+ok('140 Confiance d’Amaryllis relevée : « ' + i0.dp + ' »', /ventes eBay 28 €/.test(i0.dp) && /5 ventes réussies Prix moyen 29,16 €/.test(i0.t));
 ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 449) < 0.06 && a.jump < 1.25);
 ok('relevé de plus de 30 jours : l’estimation revient (« ' + b.t + ' »)', /≈.*Estimation/.test(b.t) && !/Relevé/.test(b.t));
 ok('autre carte : estimation (« ' + c.t + ' »)', /≈.*Estimation/.test(c.t));
