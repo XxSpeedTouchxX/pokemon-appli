@@ -47,6 +47,9 @@ const CARDS = [
   ['30th-147', 'Chochodile-ex', '15,60', 9, '16,44'],
   ['30th-c-029', 'Lugia', '251', 26, '264,25'],
   ['30th-c-001', 'Dracaufeu', '175', 17, '184,24'],
+  ['30th-c-030', 'Magicarpe', '90', 15, '94,85'],
+  ['30th-c-018', 'Ectoplasma', '56', 14, '58,87'],
+  ['30th-c-008', 'Pikachu et Zekrom GX', '41', 8, '42,66'],
 ];
 // Pages ouvertes 3 par 3 (plus : la machine sature et les attentes échouent)
 const jobs = [['2026-12-27', 'me06-138'], ['2027-02-10', 'me06-138'], ['2026-12-27', 'me06-134'], ['2026-12-27', 'me06-138', 320], ...CARDS.map(x => ['2026-12-27', x[0]])], outs = [];
