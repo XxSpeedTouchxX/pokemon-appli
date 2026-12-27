@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — Cotes d'après eBay : Mew R/RGB 30 ans (1 883 €)** (pages copiées par le porteur). Mew R/RGB 30 ans : 1 883 € (2 925 € avant), 2 ventes de 1 791,80 à 2 173,18 € depuis le 10/11, moyenne 1 982,49 € × 0,95 (seulement 2 ventes françaises sûres, à la demande du porteur ; offres acceptées, PSA 10, autres langues, lot et vente suspecte à 771,70 € écartés). Cache v443.
 - **2026-12-27 — Cotes d'après eBay : Mew G/RGB 30 ans (1 995 €)** (pages copiées par le porteur). Mew G/RGB 30 ans : 1 995 € (2 803 € avant), 4 ventes de 1 944,70 à 2 352,70 € depuis le 10/10, moyenne 2 100,33 € × 0,95 (offres acceptées, PSA 10, cartes allemandes et anglaises écartées ; Mew R (1 seule vente sûre, 1 791,80 €) et B (aucune) laissés à la cote Cardmarket). Cache v442.
 - **2026-12-27 — Cotes d'après eBay : Azurill 115 (6,20 €)** (pages copiées par le porteur). Azurill 115 : 6,20 € (7 € avant), 10 ventes de 3,61 à 12,99 € depuis le 13/12, moyenne 6,57 € × 0,95 (cartes 080, lots, autres langues et ventes à l'étranger écartés). Cache v441.
 - **2026-12-27 — Cotes d'après eBay : Zorua 112 (8,20 €)** (pages copiées par le porteur). Zorua 112 : 8,20 € (7,70 € avant), 10 ventes de 3,10 à 19,00 € depuis le 13/12, moyenne 8,67 € × 0,95 (1 lot écarté). Cache v440.
