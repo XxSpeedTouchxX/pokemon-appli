@@ -35,6 +35,10 @@ const ranked = r => {
   return (r[F.q] !== 1 && (v.length < 2 || Math.max(...v) / Math.min(...v) <= SPREAD)) || (k > 0 && num(t) && k <= CONFIRM * t && t <= CONFIRM * k);
 };
 
+// Cote d'après les ventes eBay relevées (même règle que coteEbay, catalog.js) : 30 jours après le relevé.
+const EBAY = JSON.parse(read(new URL('../../web/data/ebay-sold.json', import.meta.url))).cards;
+const coteOf = c => { const v = EBAY[c.id]; return v && v.coef > 0 && (Date.parse(doc.generated.slice(0, 10)) - Date.parse(v.seen)) / 864e5 <= 30 ? Math.round(v.med * v.coef * 100) / 100 : c.ref * MULT; };
+
 // ——— Outils ———
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const fold = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/♀/g, ' femelle').replace(/♂/g, ' male').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -131,7 +135,7 @@ const emit = (url, html, lastmod) => {
 const CTA = t => `<aside class="cta"><p><b>${t}</b> Avec Dropicards, tu scannes tes cartes, tu suis leur cote chaque jour et tu vois ce que vaut toute ta collection. Gratuit sur iPhone et dans le navigateur.</p><p><a class="btn" href="${STORE}">Télécharger sur l'App Store</a> <a class="btn btn--b" href="/?app=1">Ouvrir la version web</a></p></aside>`;
 const METHOD = `<section class="note"><h2>D'où viennent ces prix ?</h2><p>Prix relevés le ${DAY_FR} ; cette page est mise à jour chaque semaine, l'app chaque jour. « Cardmarket » est le plus haut de trois indicateurs publics de Cardmarket (tendance, moyennes 7 et 30 jours), toutes langues confondues. La « cote Dropicards » est ce prix × ${String(MULT).replace('.', ',')}. Ce sont des repères pour une carte en bon état, pas une offre d'achat : l'état, la langue et l'édition changent le prix réel.</p></section>`;
 const thumb = c => !c.img ? '' : c.img.startsWith('ptcg:') ? 'https://images.pokemontcg.io/' + c.img.slice(5) + '.png' : c.img.startsWith('sdx:') ? 'https://images.scrydex.com/pokemon/' + c.img.slice(4) + '/small' : 'https://assets.tcgdex.net/' + c.img + '/low.webp';
-const priceTd = c => c.ref ? `<td>${eur(c.ref)}${c.rank ? '' : '<abbr title="Prix à confirmer">*</abbr>'}</td><td>${eur(c.ref * MULT)}</td>` : '<td>—</td><td>—</td>';
+const priceTd = c => c.ref ? `<td>${eur(c.ref)}${c.rank ? '' : '<abbr title="Prix à confirmer">*</abbr>'}</td><td>${eur(coteOf(c))}</td>` : '<td>—</td><td>—</td>';
 const tag = c => (c.en ? ' <small>(anglais)</small>' : '') + (c.ed1 ? ' <small>(Édition 1)</small>' : '');
 const nameOf = c => esc(c.name) + tag(c);
 const pick = l => l.filter(c => c.img).slice(0, 10);

@@ -176,7 +176,12 @@
   // Cote « à confirmer » plus de 3 fois au-dessus de TCGplayer (c30 = 1, tools/tcgdex/build_index.py, cap_doubtful ;
   // 2026-11-13, « go » du porteur) : moyenne 30 jours de Cardmarket (Dracaufeu ex : 863 € au lieu de 1 867 €).
   const coteC30 = (r, F) => F.c30 !== undefined && r[F.c30] === 1 && coteNum(r[F.avg30]);
-  function coteOf(r, F) { return TCG.dup.has(r[F.id]) ? 0 : coteC30(r, F) ? r[F.avg30] * COTE_MULT : coteMed(r[F.cm], r[F.avg30], r[F.avg7]); }
+  // Cote d'après les ventes eBay relevées (2026-12-27, porteur : « 449,99 × 0,98, tu me l'appliques à la cote Dropicards ») :
+  // cartes de web/data/ebay-sold.json qui ont un « coef », mises par le build ; 30 jours après le relevé, la cote redevient
+  // celle de Cardmarket. La ligne Cardmarket du « Prix du marché » garde son vrai prix (coteRef).
+  const COTE_EBAY = __COTE_EBAY__, COTE_EBAY_DAYS = 30;
+  const coteEbay = id => { const v = COTE_EBAY[id]; return v && (Date.parse(realToday()) - Date.parse(v[1])) / 864e5 <= COTE_EBAY_DAYS ? v[0] : 0; };
+  function coteOf(r, F) { return coteEbay(r[F.id]) || (TCG.dup.has(r[F.id]) ? 0 : coteC30(r, F) ? r[F.avg30] * COTE_MULT : coteMed(r[F.cm], r[F.avg30], r[F.avg7])); }
   // Marché assez régulier pour figurer dans « Les plus chères ».
   const coteSteady = (r, F) => coteSpread(r[F.cm], r[F.avg30], r[F.avg7]) <= COTE_SPREAD;
   // Cote confirmée (2026-11-01, porteur : « il en manque dans Les plus chères ») : marché mince (cote douteuse ou
@@ -401,10 +406,13 @@
   };
   proto.cote = function (p) {
     if (!p || !(p.tcg || (p.real && p.type === 'sealed'))) return baseCote.call(this, p);
+    const eb = p.tcg ? coteEbay(p.id) : 0;
+    if (eb) return eb;
     const v = this.coteRef(p);
     return v ? v * COTE_MULT : null;
   };
   TCG.COTE_MULT = COTE_MULT;
+  TCG.coteEbay = coteEbay;
   // Date du jour (2026-10-11) : la logique de la maquette comptait depuis le 3 octobre 2026 (today() figé), d'où des
   // périodes de ventes, une marge sur 30 jours, des semaines actives et des comptes à rebours faux. Date réelle
   // désormais (?today= et la date simulée de l'Admin compris) ; les liens de démonstration gardent celle de la maquette.

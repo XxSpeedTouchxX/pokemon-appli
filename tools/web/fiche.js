@@ -447,7 +447,10 @@
       if (h.state === 'load') return { loading: true, pts: [] };
       const arr = h.state === 'ok' && h.doc.c[p.id];
       if (Array.isArray(arr)) {
-        const pts = h.doc.days.map((d, i) => ({ d: d, v: typeof arr[i] === 'number' ? arr[i] / 100 : null })).filter(q => q.v > 0);
+        // Cote d'après les ventes eBay (coteEbay, catalog.js) : la courbe garde les mouvements archivés, remis au niveau de
+        // la nouvelle cote, sinon un faux bond apparaîtrait le jour du relevé.
+        const eb = TCG.coteEbay(p.id), base = eb ? this.coteRef(p) * TCG.COTE_MULT : 0, f = base > 0 ? eb / base : 1;
+        const pts = h.doc.days.map((d, i) => ({ d: d, v: typeof arr[i] === 'number' ? arr[i] / 100 * f : null })).filter(q => q.v > 0);
         // Cote du jour, si l'archive n'a pas encore le jour du catalogue chargé.
         const cat = TCG.doc && String(TCG.doc.generated || '').slice(0, 10);
         if (k && /^\d{4}-\d{2}-\d{2}$/.test(cat || '') && (!pts.length || pts[pts.length - 1].d < cat)) pts.push({ d: cat, v: k });
@@ -688,8 +691,9 @@
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang, cls: 'pkm-fm-langopt' + (l[0] === lang ? ' pkm-fm-langopt-on' : ''),
         pick: () => this.setState({ fiLang: l[0], fiLangOpen: false }) })),
       dpVal: dp !== null ? this.eur(dp) : '—',
-      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards', // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
-      hasConf: !!lvl, conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
+      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards' + (p.tcg && TCG.coteEbay(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
+      // Confiance = accord des prix Cardmarket : sans objet quand la cote vient des ventes eBay.
+      hasConf: !!lvl && !(p.tcg && TCG.coteEbay(p.id)), conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
       cmVal: nf ? this.eur(nf[0]) : cmV !== null ? this.eur(cmV) : '—',
       cmSub: nf ? '1er prix Near Mint · français · au ' + this.d2(nf[2]) : cmV === null ? 'Pas encore de prix' : (p.ed1 ? 'Édition 1 · toutes langues' : 'Toutes langues') + (day ? ' · au ' + this.d2(day) : ''),
       // Set de Base (2026-11-20) : prix du tirage illimité sous la cote du premier tirage, affiché, jamais compté.
