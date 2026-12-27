@@ -644,6 +644,23 @@
     const v = FI_NMFR && FI_NMFR[id];
     return v && typeof v[0] === 'number' && v[0] > 0 ? v : null;
   };
+  // Ventes réussies eBay relevées à la main (2026-12-27, porteur : « Go affichage fiche ») : data/ebay-sold.json. La ligne
+  // eBay montre alors le prix du milieu de vraies ventes à la place de l'estimation ; jamais compté dans la cote. Un relevé
+  // de plus de 30 jours n'est plus montré : l'estimation revient.
+  let FI_SOLD = null, fiSoldAsk = false;
+  const FI_SOLD_DAYS = 30;
+  const fiSold = (app, id) => {
+    if (!fiSoldAsk) {
+      fiSoldAsk = true;
+      fetch('data/ebay-sold.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(j => {
+        FI_SOLD = (j && j.cards) || {}; if (app && app.setState) app.setState({ fiTick: Date.now() });
+      }).catch(() => { FI_SOLD = {}; });
+    }
+    const v = FI_SOLD && FI_SOLD[id];
+    if (!v || !(v.med > 0) || !(v.last > 0) || !(v.n > 0)) return null;
+    const age = (Date.parse(realToday()) - Date.parse(v.seen)) / 864e5;
+    return age <= FI_SOLD_DAYS ? v : null;
+  };
   function fiMarket(p, k, rows, sealed, day, s) {
     const num = v => typeof v === 'number' && v > 0, n = [p.cm, p.avg7, p.avg30].filter(num).length;
     const spread = n > 1 ? coteSpread(p.cm, p.avg30, p.avg7) : 1;
@@ -662,7 +679,7 @@
     // Ligne Cardmarket = le vrai prix Cardmarket de départ (le plus haut des 3, sans les 25 %, choix du porteur du
     // 2026-12-02) ; ligne Dropicards = la cote de l'app (ce prix × 1,25).
     const ref = k !== null ? (this.coteRef(p) || k / TCG.COTE_MULT) : null;
-    const nf = sealed ? null : fiNmfr(this, p.id);
+    const nf = sealed ? null : fiNmfr(this, p.id), sold = sealed ? null : fiSold(this, p.id), dm = d => String(d).slice(8, 10) + '/' + String(d).slice(5, 7);
     const cmV = ref, ebV = ref !== null ? ref * FM_EST.ebay : null, vtV = ref !== null ? ref * FM_EST.vinted : null, dp = k;
     return {
       lang: lang, langLabel: L[1], flag: this.flag(L[2]), langOpen: !!s.fiLangOpen, langAria: 'Langue de la carte : ' + L[1].toLowerCase() + ' (changer)',
@@ -678,8 +695,10 @@
       // Set de Base (2026-11-20) : prix du tirage illimité sous la cote du premier tirage, affiché, jamais compté.
       hasCmAlt: !!p.ed1 && typeof p.cmh === 'number' && cmV !== null, cmAlt: p.ed1 && typeof p.cmh === 'number' ? 'Tirage illimité : ' + this.eur(p.cmh) : '',
       hasEst: k !== null,
-      ebVal: ebV !== null ? '≈ ' + this.eur(ebV) : '—', vtVal: vtV !== null ? '≈ ' + this.eur(vtV) : '—',
-      ebSub: 'Ventes réussies', vtSub: 'Annonces en ligne',
+      ebVal: sold ? this.eur(sold.med) : ebV !== null ? '≈ ' + this.eur(ebV) : '—', vtVal: vtV !== null ? '≈ ' + this.eur(vtV) : '—',
+      ebEst: k !== null && !sold, hasSold: !!sold, ebCls: 'pkm-fm-v' + (sold ? '' : ' pkm-fm-est'),
+      ebSold: sold ? 'Relevé ' + dm(sold.seen) : '', ebLast: sold ? 'Prix du milieu' : '',
+      ebSub: sold ? sold.n + ' vente' + (sold.n > 1 ? 's réussies' : ' réussie') : 'Ventes réussies', vtSub: 'Annonces en ligne',
       cmUrl: links.cm, ebayUrl: links.ebay, vintedUrl: links.vinted,
       detail: detail, hasDetail: detail.length > 0, hasDate: !!day,
       report: 'mailto:' + PF_MAIL + '?subject=' + encodeURIComponent('Erreur de prix · ' + name) + '&body=' + encodeURIComponent(body)

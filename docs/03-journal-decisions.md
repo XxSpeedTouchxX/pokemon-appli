@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — Ventes réussies eBay relevées à la main, essai sur Méga-Rayquaza-ex 138** (porteur : « Go affichage fiche ») : page eBay copiée par le porteur, 60 ventes triées (29 gardées, 15 offres acceptées, 12 gradées, 3 suspectes, 1 lot écartés) ; prix du milieu 449,99 € (9 ventes du 13 au 26/12) contre une cote de 306 € ; affiché sur la ligne eBay à la place de l'estimation, sans toucher à la cote, 30 jours au plus. Aucun parcours automatique d'eBay. Écart à vérifier sur les 6 autres illustrations spéciales de Règne Delta avant toute décision sur la cote. Cache v424.
 - **2026-12-26 — Temps passé sur chaque page, par joueur** (porteur : « Go version par joueur ») : question d'accord posée une fois (« Oui » / « Non merci » au même niveau), jamais avant 15 ans ; mesure à la seconde près, arrêtée après une minute sans toucher l'écran (5 au scan) ; Admin › « Temps par page » et « Voir ses pages » ; effacé après 90 jours, au refus ou avec le compte ; Réglages › « Mesure d'utilisation ». Inscription et premier didacticiel non mesurés (avant l'accord). `059_temps_par_page.sql` (25 tests) à installer avec `install_055_a_059.sql` ; fiche Apple à compléter (`docs/56`, dernière partie). Cache v423.
 - **2026-12-25 — Vidéo de Noël « Des boosters sous le sapin ? »** (porteur : « fais-moi un contenu aujourd’hui ») : 20,5 s, 5 cartes avec leur cote Dropicards du 24/12, texte du post dans `docs/57-video-noel/`.
 - **2026-12-24 — PK shop : « Item rare au choix » devient « Item au choix »** (porteur). Cache v422.
