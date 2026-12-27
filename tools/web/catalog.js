@@ -176,7 +176,7 @@
   // Cote « à confirmer » plus de 3 fois au-dessus de TCGplayer (c30 = 1, tools/tcgdex/build_index.py, cap_doubtful ;
   // 2026-11-13, « go » du porteur) : moyenne 30 jours de Cardmarket (Dracaufeu ex : 863 € au lieu de 1 867 €).
   const coteC30 = (r, F) => F.c30 !== undefined && r[F.c30] === 1 && coteNum(r[F.avg30]);
-  // Cote d'après les ventes eBay relevées (2026-12-27, porteur : prix eBay × 0,96 pour toutes les cartes relevées) :
+  // Cote d'après les ventes eBay relevées (2026-12-27, porteur : prix moyen eBay × 0,95 pour toutes les cartes relevées) :
   // toutes les cartes de web/data/ebay-sold.json, × son « coef », mises par le build ; 30 jours après le relevé, la cote redevient
   // celle de Cardmarket. La ligne Cardmarket du « Prix du marché » garde son vrai prix (coteRef).
   const COTE_EBAY = __COTE_EBAY__, COTE_EBAY_DAYS = 30;

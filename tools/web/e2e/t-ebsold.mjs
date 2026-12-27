@@ -20,10 +20,10 @@ const run = async (today, id, w) => {
 };
 const [e, a, b, c, d] = await Promise.all([run('2026-12-27', 'me06-136'), run('2026-12-27', 'me06-138'), run('2027-02-10', 'me06-138'), run('2026-12-27', 'me06-134'), run('2026-12-27', 'me06-138', 320)]);
 ok('eBay : « ' + a.t + ' »', /9 ventes réussies Prix moyen 472,68 € Relevé 27\/12/.test(a.t) && !/Estimation|≈/.test(a.t));
-ok('cote = 472,68 × 0,96 = 453,77 € (« ' + a.head + ' »), puis Cardmarket après 30 jours (« ' + b.head + ' »)', /^453,77 €/.test(a.head) && !/453|472/.test(b.head));
-ok('Dropicards : « ' + a.dp + ' », Cardmarket inchangé : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 453,77 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Toutes langues/.test(a.cm) && !/453|472/.test(a.cm) && /Confiance/.test(b.dp));
-ok('136 Raikou-ex relevée aussi : « ' + e.dp + ' »', /ventes eBay 176,18 €/.test(e.dp) && /8 ventes réussies Prix moyen 183,52 €/.test(e.t));
-ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 453.77) < 0.02 && a.jump < 1.25);
+ok('cote = 472,68 × 0,95 = 449,05 € (« ' + a.head + ' »), puis Cardmarket après 30 jours (« ' + b.head + ' »)', /^449,05 €/.test(a.head) && !/449|472/.test(b.head));
+ok('Dropicards : « ' + a.dp + ' », Cardmarket inchangé : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 449,05 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Toutes langues/.test(a.cm) && !/449|472/.test(a.cm) && /Confiance/.test(b.dp));
+ok('136 Raikou-ex relevée aussi : « ' + e.dp + ' »', /ventes eBay 174,34 €/.test(e.dp) && /8 ventes réussies Prix moyen 183,52 €/.test(e.t));
+ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 449.05) < 0.02 && a.jump < 1.25);
 ok('relevé de plus de 30 jours : l’estimation revient (« ' + b.t + ' »)', /≈.*Estimation/.test(b.t) && !/Relevé/.test(b.t));
 ok('autre carte : estimation (« ' + c.t + ' »)', /≈.*Estimation/.test(c.t));
 ok('bulles à la même hauteur, rien ne déborde (390 et 320 px) ' + a.h + ' / ' + d.h, new Set(a.h).size === 1 && new Set(d.h).size === 1 && !a.over && !d.over);

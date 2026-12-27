@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — Cote d'après eBay : moyenne × 0,95** (porteur ; remplace × 0,96), pour toutes les cartes relevées, présentes et à venir. Méga-Rayquaza-ex 138 : 449,05 € ; Raikou-ex 136 : 174,34 €. Cache v429.
 - **2026-12-27 — Ventes eBay : moyenne au lieu du prix du milieu** (porteur) : prix eBay = moyenne des ventes gardées, × 0,96 pour la cote. Méga-Rayquaza-ex 138 : 472,68 € → cote 453,77 € (9 ventes ; remplace le 449,90 € fixé à la main) ; Raikou-ex 136 : 183,52 € → 176,18 € (8 ventes). Cache v428.
 - **2026-12-27 — Cote de Raikou-ex 136 d'après eBay : 176,50 €** (page copiée par le porteur) : 8 ventes gardées du 13 au 24/12 (156,04 à 209,04 €), prix du milieu 183,85 € × 0,96 ; écartées sur la période : 2 offres acceptées et 3 cartes gradées. Cache v427.
 - **2026-12-27 — Cote d'après eBay : × 0,96 pour toutes les cartes relevées** (porteur) : remplace × 0,98 ; règle générale (`coef` unique de `web/data/ebay-sold.json`), 30 jours après chaque relevé. Méga-Rayquaza-ex 138 : 449,90 × 0,96 = 431,90 €. Cartes non relevées : calcul Cardmarket inchangé. Cache v426.
