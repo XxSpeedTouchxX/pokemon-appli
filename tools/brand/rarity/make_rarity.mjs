@@ -1,46 +1,65 @@
-// Symboles de rareté des cartes (2026-12-27, porteur : « à côté du numéro de toutes les cartes, le petit logo de la rareté »).
-// Redessinés d'après ceux imprimés à côté du numéro : rond, losange, étoile noire, étoiles argentées ou dorées, spirale
-// rouge, verte et bleue des 3 Mew. Écrit tools/web/rarity.css. Lancer : node make_rarity.mjs
+// Symboles de rareté des cartes (2026-12-27, porteur : « exactement les mêmes que ceux sur les cartes »), redessinés
+// d'après de vrais scans (fetch_ref.sh, dossier ref/) : formes, couleurs, contour blanc et décalage des étoiles mesurés dessus.
+// Écrit tools/web/rarity.css. Lancer : node make_rarity.mjs
 import { writeFileSync } from 'node:fs';
-const pts = (cx, cy, R, r, n) => Array.from({ length: n * 2 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; return (cx + q * Math.cos(a)).toFixed(2) + ',' + (cy + q * Math.sin(a)).toFixed(2); }).join(' ');
-const star = (x, fill, stroke, sw = 1.5) => `<polygon points="${pts(x, 10.6, 8.6, 3.9, 5)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-const BLACK = ['#14161C', '#FFFFFF', 1.7], GOLD = ['url(#g)', '#5B3E00', 1], SILVER = ['url(#s)', '#3E4657', 1];
-const lin = (id, a) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${a.map((c, i) => `<stop offset="${(i / (a.length - 1)).toFixed(2)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
-const G = lin('g', ['#FFF0A0', '#FFC919', '#E39A00']), S = lin('s', ['#FFFFFF', '#C9D2E3', '#8F9BB3']);
-const row = (n, look, defs = '') => [n === 1 ? 20 : 20 + (n - 1) * 15, (defs ? `<defs>${defs}</defs>` : '') + Array.from({ length: n }, (_, i) => star(10 + i * 15, ...look)).join('')];
-const one = (stops, stroke = '#2A2140') => [20, `<defs>${lin('g', stops)}</defs>` + star(10, 'url(#g)', stroke, 1)];
-// Spirale des RGB Rare : trois pales, une rouge, une verte, une bleue.
-const blade = (a, c) => `<path d="M10 10C6.2 8.6 5.6 3.6 9.6 1.2C14 0.6 18 3 18.6 6.6C16.4 4.6 11.6 5 10 10Z" fill="${c}" transform="rotate(${a} 10 10)"/>`;
+const f = v => +v.toFixed(2);
+const pts = (cx, cy, R, r, n = 5) => Array.from({ length: n * 2 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; return f(cx + q * Math.cos(a)) + ',' + f(cy + q * Math.sin(a)); }).join(' ');
+// Étoile imprimée : couleur unie, contour blanc épais aux angles arrondis.
+const star = (x, y, fill, edge = '#FFFFFF', R = 7.6, r = 3.6, w = 4) => `<polygon points="${pts(x, y, R, r)}" fill="${edge}" stroke="${edge}" stroke-width="${w}" stroke-linejoin="round"/>` + (fill ? `<polygon points="${pts(x, y, R, r)}" fill="${fill}"/>` : '');
+const hollow = (x, y, c, w, inner = 'none') => `<polygon points="${pts(x, y, 7.6, 3.9)}" fill="${inner}" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`;
+const A = [10, 10.4], B = [27.3, 16]; // 2ᵉ étoile à droite et plus bas, comme sur les cartes
+const two = (a, b) => [37.3, 25.4, a + b];
+const GOLD = '#FDB515', BLACK = '#17161A';
+// Tête de Pikachu du logo des 30 ans (tracée sur ref/sdx_me55c-11.jpg, agrandi 9 fois).
+const HEAD = 'M545 440Q755 370 960 440C1080 270 1230 95 1400 88Q1440 86 1436 130C1420 260 1290 420 1105 555C1180 640 1195 740 1160 860C1100 1030 920 1100 755 1100C590 1100 410 1030 345 860C305 740 320 640 398 555C210 420 80 260 66 130Q62 86 105 88C270 95 430 270 545 440Z';
+const TIPS = '<path d="M40 60H330Q235 240 222 410L40 300Z M1470 60H1180Q1262 240 1278 410L1470 300Z" fill="#000" clip-path="url(#h)"/>';
+const D3 = '<path d="M398 800Q440 756 474 776Q498 808 428 842Q506 846 496 886Q474 926 402 896"/>', D0 = '<ellipse cx="1060" cy="845" rx="54" ry="70" transform="rotate(10 1060 845)"/>';
+const D2 = '<path d="M392 790Q420 750 470 770Q510 810 392 905H505"/>', D5 = '<path d="M1105 770H1030L1020 830Q1110 815 1100 880Q1070 925 1010 895"/>';
+// Bord doré des réimpressions autour du logo « 30 » (2026-12-27, porteur) ; 25 ans : contour blanc seul, comme imprimé.
+const pika = (a, b, gold) => [31, 25, `<defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset=".45" stop-color="#E0A21A"/><stop offset=".7" stop-color="#FFF0A6"/><stop offset="1" stop-color="#C08A10"/></linearGradient><clipPath id="h"><path d="${HEAD}"/></clipPath></defs><g transform="translate(1.9 1.4) scale(.0181)">`
+  + (gold ? `<path d="${HEAD}" fill="url(#o)" stroke="url(#o)" stroke-width="200" stroke-linejoin="round"/>` : '') + `<path d="${HEAD}" fill="#FFDE00" stroke="#FFF" stroke-width="${gold ? 60 : 60}" stroke-linejoin="round"/>${TIPS}<path d="${HEAD}" fill="none"/><g fill="none" stroke="#ED1C24" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(455 835) scale(1.15) translate(-445 -845)">${a}</g><g transform="translate(1045 835) scale(1.15) translate(-1060 -845)">${b}</g></g></g>`];
 const LOOKS = {
-  c: [20, '<circle cx="10" cy="10" r="6.4" fill="#14161C" stroke="#FFFFFF" stroke-width="1.7"/>'],
-  u: [20, '<path d="M10 2.2L17 10L10 17.8L3 10Z" fill="#14161C" stroke="#FFFFFF" stroke-width="1.7" stroke-linejoin="round"/>'],
-  r: row(1, BLACK), rr: row(2, BLACK), ur: row(2, SILVER, S), ir: row(1, GOLD, G), sir: row(2, GOLD, G), hr: row(3, GOLD, G),
-  holo: one(['#FFFFFF', '#8FE3FF', '#B79BFF', '#FFB3E6'], '#3B3F66'),
-  sec: [20, star(10, '#14161C', '#FFC919', 1.9)],
-  mhr: [20, `<defs>${G}</defs><path d="M10 0.9C10.9 6.6 13.4 9.1 19.1 10C13.4 10.9 10.9 13.4 10 19.1C9.1 13.4 6.6 10.9 0.9 10C6.6 9.1 9.1 6.6 10 0.9Z" fill="url(#g)" stroke="#14161C" stroke-width="1.3" stroke-linejoin="round"/>`],
-  ma: [35, star(10, '#FF9FCB', '#7A2450', 1) + star(25, '#9BE8B4', '#1E6638', 1)],
-  bw: [35, star(10, '#14161C', '#FFFFFF', 1.7) + star(25, '#FFFFFF', '#14161C', 1.2)],
-  sh: [20, star(10, 'none', '#FFC919', 2.2)], ssh: [35, star(10, 'none', '#FFC919', 2.2) + star(25, 'none', '#FFC919', 2.2)],
-  ace: one(['#FFC4EA', '#FF4FB4', '#D81B86'], '#5E0838'), fu: one(['#E9D5FF', '#A45BFF', '#6420D8'], '#2A0B63'),
-  am: one(['#FF5A5A', '#FFC93C', '#4CD97B', '#3FA9FF', '#A45BFF']), ra: one(['#FFE58A', '#FF9A3C', '#FF4D6D'], '#5E1D08'),
-  pk: [20, '<path d="M12.6 1.2L3.6 11.2H9L7 18.8L16.6 8.2H11Z" fill="#FFDC1E" stroke="#5B3E00" stroke-width="1.1" stroke-linejoin="round"/>'],
-  rgb: [20, blade(0, '#FF2D3D') + blade(120, '#18C54A') + blade(240, '#2F6BFF')]
+  c: [20, 20, `<circle cx="10" cy="10" r="6.6" fill="${BLACK}" stroke="#FFF" stroke-width="2"/>`],
+  u: [20, 20, `<path d="M10 2.2L17.8 10L10 17.8L2.2 10Z" fill="${BLACK}" stroke="#FFF" stroke-width="2" stroke-linejoin="round"/>`],
+  r: [20, 20, star(...A, BLACK)], w: [20, 20, star(...A, '')],
+  ir: [20, 20, star(...A, GOLD)], leg: [20, 20, star(...A, '#F5B82E')], ace: [20, 20, star(...A, '#EC008C')],
+  fu: [20, 20, star(...A, '#8E1A8C', '#FFF', 7.9)], fu2: [20, 20, star(...A, '#00A887', '#FFF', 7.9)],
+  rr: two(star(...A, BLACK), star(...B, BLACK)), ur: two(star(...A, ''), star(...B, '')), sir: two(star(...A, GOLD), star(...B, GOLD)),
+  hr: [40, 32, star(20, 9.8, GOLD) + star(10, 22.4, GOLD) + star(30, 21.6, GOLD)],
+  mhr: [24, 24, `<g stroke-linejoin="round"><path id="a" d="M12 1.8Q14.2 9.8 22.2 12Q14.2 14.2 12 22.2Q9.8 14.2 1.8 12Q9.8 9.8 12 1.8Z" fill="#FFD500" stroke="#FFD500" stroke-width="3.4"/><path d="M12 1.8Q14.2 9.8 22.2 12Q14.2 14.2 12 22.2Q9.8 14.2 1.8 12Q9.8 9.8 12 1.8Z" fill="#FFD500" stroke="${BLACK}" stroke-width="1.5"/><path d="M12 7.6Q12.9 11.1 16.4 12Q12.9 12.9 12 16.4Q11.1 12.9 7.6 12Q11.1 11.1 12 7.6Z" fill="${BLACK}"/></g>`],
+  ma: two(hollow(...A, '#EC1E8C', 1.9, '#F4A6CF'), hollow(...B, '#12A85A', 1.9, '#8FDB9C')),
+  bw: two(star(...A, ''), hollow(...B, '#FFFFFF', 1.9, BLACK)),
+  sh: [20, 20, hollow(...A, GOLD, 3.4)], ssh: two(hollow(...A, GOLD, 3.4), hollow(...B, GOLD, 3.4)),
+  // Rare magnifique : éclat de cinq couleurs et « M » blanc.
+  am: [24, 24, `<path d="M12 12L7 2.2L13.4 5Z" fill="#FFCB05"/><path d="M12 .8L15.6 7L12 12L8 7Z" fill="#FFCB05"/><path d="M12 12L16 7L22.6 6.6L20.6 11.6L22.4 15.4L16 15Z" fill="#12A85A"/><path d="M12 12L17 14.6L18.4 22L12.4 19.4L6.4 22.6L7 15Z" fill="#8F4FA8"/><path d="M12 12L7 16L1.6 16.4L4 12L1.4 8.8L8 8Z" fill="#29ABE2"/><path d="M12 12L4 10.6L3.8 3.4L9.4 5.2Z" fill="#ED1C3A"/><path d="M6.6 18V8.2H9.8L12 13L14.2 8.2H17.4V18" fill="none" stroke="#FFF" stroke-width="3" stroke-linejoin="round"/>`],
+  promo: [34, 26, `<defs><path id="p" d="M4.6 20.4A12.6 11.6 0 0 1 29.4 20.4"/></defs>${star(17, 13.6, BLACK, '#FFF', 11, 5, 2.8)}<text font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="7.4" textLength="28" fill="${BLACK}" stroke="#FFF" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round" text-anchor="middle"><textPath href="#p" startOffset="50%">PROMO</textPath></text>`],
+  // RGB : trois disques qui se recouvrent à tour de rôle (rouge sur vert, vert sur bleu, bleu sur rouge), centre et contour blancs.
+  rgb: [24, 23.6, (() => { const R = 'cx="12" cy="8.6"', G = 'cx="8.7" cy="14.4"', B = 'cx="15.3" cy="14.4"', c = (p, r, x) => `<circle ${p} r="${r}" ${x}/>`;
+    return `<defs><clipPath id="g">${c(G, 7.2, '')}</clipPath><clipPath id="b">${c(B, 7.2, '')}</clipPath></defs><g fill="#FFF">${c(R, 8.5, '') + c(G, 8.5, '') + c(B, 8.5, '')}</g>`
+      + c(R, 7.2, 'fill="#EE2A2E"') + c(B, 7.2, 'fill="#2150A5"') + c(G, 7.2, 'fill="#2FB04A"') + c(R, 7.2, 'fill="#EE2A2E" clip-path="url(#g)"') + `<g clip-path="url(#g)">${c(R, 7.2, 'fill="#FFF" clip-path="url(#b)"')}</g>`; })()],
+  c30: pika(D3, D0, true), c25: pika(D2, D5, false)
 };
-const uri = ([w, body]) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} 20">${body}</svg>`).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'")}")`;
+const enc = s => encodeURIComponent(s).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'").replace(/%2C/g, ',');
+const svg = ([w, h, body]) => `url("data:image/svg+xml,${enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
+const HEADB = [30, 23, `<path transform="translate(1.4 .3) scale(.0181)" d="${HEAD}" fill="#000"/>`];
 const css = `/* Symboles de rareté : fichier écrit par tools/brand/rarity/make_rarity.mjs, ne pas modifier à la main. */
-.pkm-rs { flex: none; display: inline-block; height: 1.15em; width: calc(1.15em * var(--rw, 1)); background: center / contain no-repeat; vertical-align: -0.2em; }
-.pkm-rs-tag { width: auto; height: auto; padding: 0 0.32em; border-radius: 0.3em; background: linear-gradient(120deg, #FFFFFF, #BFE9FF 45%, #D9C8FF); color: #14161C; font-size: 0.8em; font-weight: 800; line-height: 1.35; letter-spacing: 0; vertical-align: 0; }
-${Object.entries(LOOKS).map(([k, v]) => `.pkm-rs-${k} { ${v[0] === 20 ? '' : `--rw: ${v[0] / 20}; `}background-image: ${uri(v)}; }`).join('\n')}
-/* Pastilles « Filtrer par rareté » : symbole, nombre de cartes, valeur totale de la rareté dans l'extension. */
-.pkm-rp { flex: none; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid #24345C; font: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 7px; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pkm-rp .pkm-rs { font-size: 14px; }
-.pkm-rp .pkm-rs-tag { font-size: 11px; }
-/* Pastille choisie (fond jaune, bleu ou nuit) : symbole sur un fond sombre, les étoiles dorées restent visibles. */
-.pkm-rp[aria-pressed="true"] .pkm-rs:not(.pkm-rs-tag) { background-color: #14161C; border-radius: 3px; box-shadow: 0 0 0 4px #14161C; margin: 0 3px; }
+.pkm-rs { --k: 0.06em; flex: none; display: inline-block; width: calc(var(--k) * var(--rw, 20)); height: calc(var(--k) * var(--rh, 20)); margin: -0.2em 0; background: center / contain no-repeat; }
+${Object.entries(LOOKS).map(([k, v]) => `.pkm-rs-${k} { ${v[0] === 20 && v[1] === 20 ? '' : `--rw: ${v[0]}; --rh: ${v[1]}; `}${/^c\d/.test(k) ? '--k: 0.084em; margin: -0.45em 0; ' : k === 'promo' ? '--k: 0.066em; ' : ''}background-image: ${svg(v)}; }`).join('\n')}
+/* Pikachu Rare : pastille jaune, tête de Pikachu noire et « 01/30 », comme à côté du numéro sur la carte. */
+.pkm-rs-pk { width: auto; height: auto; margin: 0; padding: 0 0.45em 0 1.75em; border: 1px solid #14161C; border-radius: 999px; box-shadow: 0 0 0 1px #FFF200; background: #FFF200 ${svg(HEADB)} 0.4em center / 1.2em auto no-repeat; color: #14161C; font-size: 0.86em; font-weight: 800; font-style: italic; line-height: 1.35; }
+.pkm-rs-pk:empty { width: 0; height: 1.35em; padding-right: 0.3em; }
+.pkm-rs-none { width: auto; height: auto; margin: 0; color: #FFFFFF; font-weight: 700; }
+/* Pastilles « Filtrer par rareté » : symbole (toujours sur fond sombre, comme sur les cartes), nombre, valeur totale. */
+.pkm-rp { flex: none; min-height: 40px; padding: 0 12px 0 5px; border-radius: 999px; border: 1px solid #24345C; font: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 7px; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pkm-rp-ic { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 30px; height: 30px; padding: 0 7px; box-sizing: border-box; border-radius: 15px; background: #14161C; color: #FFFFFF; font-size: 14px; }
+.pkm-rp-ic small { font-size: 11px; font-weight: 700; }
 .pkm-rp-n { opacity: 0.82; }
 .pkm-rp-v { font-weight: 800; }
 .pkm-sv-num { display: inline-flex; align-items: center; gap: 4px; max-width: 92%; box-sizing: border-box; white-space: nowrap; }
 .pkm-sv-s .pkm-sv-num { gap: 3px; }
+/* Carte possédée : « ×N » passe au-dessus du numéro quand le symbole est large ou la carte étroite. */
+.pkm-sv-num:has(.pkm-rs-pk, .pkm-rs-c30, .pkm-rs-c25, .pkm-rs-promo) ~ .pkm-sv-qty, .pkm-sv-s .pkm-sv-num ~ .pkm-sv-qty { bottom: calc(3.5% + 26px); }
+@media (max-width: 370px) { .pkm-sv-m .pkm-sv-num ~ .pkm-sv-qty { bottom: calc(3.5% + 26px); } }
 `;
 writeFileSync(new URL('../../web/rarity.css', import.meta.url), css);
 console.log('rarity.css', css.length, 'octets');

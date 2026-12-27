@@ -171,7 +171,7 @@
 <sc-if value="{{ cset.hasRars }}" hint-placeholder-val="{{ true }}">
 <div role="group" aria-label="Filtrer par rareté" style="flex: none; display: flex; flex-wrap: wrap; gap: 6px">
 <sc-for list="{{ cset.rars }}" as="svr" hint-placeholder-count="8">
-<button type="button" onClick="{{ svr.pick }}" aria-pressed="{{ svr.on }}" aria-label="{{ svr.label }}" class="pkm-rp" style="border-color: {{ svr.bc }}; background: {{ svr.bg }}; color: {{ svr.fg }}"><span class="{{ svr.cls }}" aria-hidden="true">{{ svr.glyph }}</span><span class="pkm-rp-n">{{ svr.n }}</span><span class="pkm-rp-v">{{ svr.val }}</span></button>
+<button type="button" onClick="{{ svr.pick }}" aria-pressed="{{ svr.on }}" aria-label="{{ svr.label }}" class="pkm-rp" style="border-color: {{ svr.bc }}; background: {{ svr.bg }}; color: {{ svr.fg }}"><span class="pkm-rp-ic" aria-hidden="true"><span class="{{ svr.cls }}">{{ svr.glyph }}</span><sc-if value="{{ svr.hasTag }}" hint-placeholder-val="{{ false }}"><small>{{ svr.tag }}</small></sc-if></span><span class="pkm-rp-n">{{ svr.n }}</span><span class="pkm-rp-v">{{ svr.val }}</span></button>
 </sc-for>
 <sc-if value="{{ cset.hasRarClear }}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{ cset.rarClear }}" style="flex: none; height: 36px; padding: 0 12px; border: 0; background: transparent; color: var(--pkm-link); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Effacer</button>

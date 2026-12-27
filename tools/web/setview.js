@@ -13,18 +13,33 @@
   // La recherche et les filtres de rareté valent pour l'extension ouverte (setKey) ; la taille et le tri sont gardés.
   // Ce module partage la portée des autres : ses noms commencent par SV_ ou sv.
   const svProto = Component.prototype;
-  // Symbole de chaque rareté, comme celui imprimé à côté du numéro (rarity.css, écrit par tools/brand/rarity/make_rarity.mjs).
-  // 3ᵉ valeur : petite étiquette de texte quand la carte n'a pas de symbole à elle (V, VMAX, 30…).
+  // Symbole de chaque rareté, redessiné d'après celui imprimé sur les cartes (rarity.css, écrit par
+  // tools/brand/rarity/make_rarity.mjs). 3ᵉ valeur : petit nom écrit dans le filtre quand deux raretés de la même
+  // extension portent le même symbole (V, VMAX et secrètes : une étoile blanche).
   const SV_RAR = [
-    [/^commune$/i, 'c'], [/^peu commune$/i, 'u'], [/^rare$/i, 'r'], [/^double rare$/i, 'rr'], [/^ultra rare$/i, 'ur'],
+    [/^commune$/i, 'c'], [/^peu commune$/i, 'u'], [/^rare$/i, 'r'], [/^double rare$/i, 'rr'], [/^ultra rare$/i, 'ur', 'Ultra'],
     [/^illustration rare$/i, 'ir'], [/^illustration spéciale rare$/i, 'sir'], [/^méga hyper rare$/i, 'mhr'], [/hyper rare/i, 'hr'],
     [/^pikachu rare$/i, 'pk'], [/^rgb rare$/i, 'rgb'], [/^futuristic/i, 'fu'], [/^mega attack/i, 'ma'], [/noir blanc/i, 'bw'],
-    [/^chromatique ultra|^shiny rare v/i, 'ssh'], [/^shiny/i, 'sh'], [/^high-tech/i, 'ace'], [/^magnifique$/i, 'am'], [/^radieux/i, 'ra'],
-    [/^magnifique rare$|secrète/i, 'sec'], [/vmax$/i, 'tag', 'VMAX'], [/vstar$/i, 'tag', 'VSTAR'], [/ v$/i, 'tag', 'V'], [/lv\.x$/i, 'tag', 'LV.X'],
-    [/prime$/i, 'tag', 'PRIME'], [/^légende$/i, 'tag', 'LÉG'], [/^collection classique$/i, 'tag', '30'], [/^promo$/i, 'tag', 'PROMO'],
-    [/holo/i, 'holo'], [/^(sans rareté)?$/i, 'tag', '—'], [/./, 'r']
+    [/^chromatique ultra/i, 'ssh'], [/^shiny rare vmax/i, 'w', 'Shiny VMAX'], [/^shiny rare v/i, 'w', 'Shiny V'], [/^shiny/i, 'sh', 'Shiny'],
+    [/^high-tech/i, 'ace'], [/^magnifique$/i, 'am'], [/^radieux/i, 'w', 'Radieux'], [/^magnifique rare$|secrète/i, 'w', 'Secrète'],
+    [/vmax$/i, 'w', 'VMAX'], [/vstar$/i, 'w', 'VSTAR'], [/ v$/i, 'w', 'V'], [/full art/i, 'w', 'Full Art'], [/lv\.x$/i, 'w', 'LV.X'],
+    [/prime$/i, 'w', 'Prime'], [/^légende$/i, 'leg'], [/^collection classique$/i, 'c30'], [/^promo$/i, 'promo'],
+    [/holo/i, 'r', 'Holo'], [/^(sans rareté)?$/i, 'none'], [/./, 'r']
   ];
-  const svRar = (name, set) => { const m = SV_RAR.find(x => x[0].test(name || '')); return { none: /^(sans rareté)?$/i.test(name || ''), glyph: set === 'cel25cc' && m[2] === '30' ? '25' : m[2] || '', cls: 'pkm-rs pkm-rs-' + m[1] }; };
+  // Même rareté, symbole différent selon l'époque : deux étoiles blanches seulement depuis Écarlate et Violet, une étoile
+  // blanche de Noir & Blanc à Épée et Bouclier, une étoile noire avant ; chromatiques de Destinées Occultes (SL) en noir.
+  const svRar = (name, set, num) => {
+    const m = SV_RAR.find(x => x[0].test(name || '')), id = String(set || ''), sv = /^(sv|me|30th)/.test(id), white = /^(bw|xy|g1|dc|sm|swsh|det|cel)/.test(id);
+    let k = m[1], glyph = '';
+    if (k === 'ur' && !sv) k = white ? 'w' : 'r';
+    else if (k === 'w' && m[2] === 'Secrète' && !white) k = 'r';
+    else if (k === 'sh' && !sv) k = /^swsh/.test(id) ? 'w' : 'r';
+    else if (k === 'c30' && id === 'cel25cc') k = 'c25';
+    else if (k === 'fu' && Number(num) === 158) k = 'fu2';
+    else if (k === 'pk' && num) glyph = String(Number(num) - 22).padStart(2, '0') + '/30';
+    else if (k === 'none') glyph = '—';
+    return { none: k === 'none', k: k, tag: m[2] || '', glyph: glyph, cls: 'pkm-rs pkm-rs-' + k };
+  };
   const SV_SIZES = [['s', 'Petit', 4], ['m', 'Moyen', 3], ['l', 'Grand', 2]];
   const SV_EAGER = 12;
   const SV_SORTS = [['num', 'numéro'], ['cote', 'prix'], ['name', 'nom']];
@@ -115,8 +130,8 @@
       sortLabel: 'Tri : ' + sort[1], sortAria: 'Trier les cartes, actuellement par ' + sort[1] + '. Toucher pour changer',
       sortNext: () => this.setState({ setSort: SV_SORTS[(SV_SORTS.indexOf(sort) + 1) % SV_SORTS.length][0] }),
       rars: [...rarCount.entries()].map(([name, n]) => {
-        const on = rarOn.indexOf(name) >= 0, ic = svRar(name, s.setId), v = rarVal(name);
-        return Object.assign({ glyph: ic.glyph, cls: ic.cls, n: '×' + n, val: v, on: on, label: (name || 'Sans rareté') + ', ' + plural(n, 'carte', 'cartes') + (v === '—' ? ', sans prix' : ', valeur totale ' + v) + (on ? ', filtre actif' : ''),
+        const on = rarOn.indexOf(name) >= 0, ic = svRar(name, s.setId), v = rarVal(name), twin = [...rarCount.keys()].some(x => x !== name && svRar(x, s.setId).k === ic.k);
+        return Object.assign({ glyph: ic.glyph, cls: ic.cls, tag: twin ? ic.tag : '', hasTag: twin && ic.tag !== '', n: '×' + n, val: v, on: on, label: (name || 'Sans rareté') + ', ' + plural(n, 'carte', 'cartes') + (v === '—' ? ', sans prix' : ', valeur totale ' + v) + (on ? ', filtre actif' : ''),
           pick: () => setHere({ setRar: on ? rarOn.filter(x => x !== name) : rarOn.concat([name]) }) }, this.chip(on));
       }),
       hasRars: !top && rarCount.size > 0, // 2026-11-15 (porteur) : pas de pastilles de rareté dans « Les plus chères »
@@ -127,7 +142,7 @@
       empty: tab === 'cards' && shown.length === 0,
       emptyText: words.length || rarOn.length ? 'Aucune carte ne correspond.' : 'Aucune carte.',
       cards: shown.map((p, i) => {
-        const k = this.cote(p), n = qty(p), ic = svRar(p.rarity, p.set), setName = top ? (setOf(p.set) || [])[0] || '' : '';
+        const k = this.cote(p), n = qty(p), ic = svRar(p.rarity, p.set, p.numShort.split('/')[0]), setName = top ? (setOf(p.set) || [])[0] || '' : '';
         return {
           // Visuels affichés d'un coup (2026-11-01, porteur : 5,6 s d'attente) : en Petit et Moyen, la vignette TCGdex
           // (low.webp, 245 px, ~15 Ko) au lieu du grand visuel (600 px, ~100 Ko) que les écrans très fins choisissaient ;

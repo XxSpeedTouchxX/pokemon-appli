@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — Symboles de rareté identiques à ceux des cartes** (porteur). Redessinés d'après de vrais scans (une carte par rareté et par époque) : ALT à deux étoiles décalées, logo RGB, « 01/30 » des Pikachu, étoile PROMO, logo Pikachu « 30 » à bord doré pour les 30 réimpressions. Cache v460.
 - **2026-12-27 — Logo de rareté à côté du numéro et valeur totale de chaque rareté ; 3 Mew RGB × 1** (porteur). Toutes les extensions : symbole imprimé de la rareté près du numéro, pastilles de rareté avec leur valeur totale (somme des cotes affichées). Cotes des 3 Mew = moyenne eBay × 1 (plus de × 0,95), rouge et vert toujours inversés à sa demande : R 2 100 €, G 1 982 €, B 1 625 €. Cache v459.
 - **2026-12-27 — Relevé des ventes eBay du 30ᵉ anniversaire terminé** (porteur : « pour le reste on laisse les cotes des AR actuelles »). Relevées : 3 Mew, 12 ALT, 6 réimpressions, 3 AR (130, 132, 146). Les 15 autres AR gardent leur cote d'après Cardmarket.
 - **2026-12-27 — Cotes d'après eBay : Sulfura 130 (30 ans) (5,50 €), Artikodin 132 (30 ans) (4,40 €)** (pages copiées par le porteur). Sulfura 130 (30 ans) : 5,50 € (4,50 € avant), 12 ventes de 2,24 à 10,68 € depuis le 13/12, moyenne 5,77 € × 0,95 (cartes gradées, lots, annonces « au choix », enchères sous 2,10 € et une vente à 14,90 € écartés) ; Artikodin 132 (30 ans) : 4,40 € (4,50 € avant), 17 ventes de 2,53 à 8,66 € depuis le 13/12, moyenne 4,59 € × 0,95 (offres acceptées, cartes gradées, lots, annonces « au choix » et une enchère à 1,70 € écartés). Cache v458.
