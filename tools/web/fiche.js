@@ -648,7 +648,7 @@
     return v && typeof v[0] === 'number' && v[0] > 0 ? v : null;
   };
   // Ventes réussies eBay relevées à la main (2026-12-27, porteur : « Go affichage fiche ») : data/ebay-sold.json. La ligne
-  // eBay montre alors le prix du milieu de vraies ventes à la place de l'estimation ; jamais compté dans la cote. Un relevé
+  // eBay montre alors le prix moyen de vraies ventes à la place de l'estimation ; × coef, il devient la cote (coteEbay). Un relevé
   // de plus de 30 jours n'est plus montré : l'estimation revient.
   let FI_SOLD = null, fiSoldAsk = false;
   const FI_SOLD_DAYS = 30;
@@ -660,7 +660,7 @@
       }).catch(() => { FI_SOLD = {}; });
     }
     const v = FI_SOLD && FI_SOLD[id];
-    if (!v || !(v.med > 0) || !(v.last > 0) || !(v.n > 0)) return null;
+    if (!v || !(v.avg > 0) || !(v.last > 0) || !(v.n > 0)) return null;
     const age = (Date.parse(realToday()) - Date.parse(v.seen)) / 864e5;
     return age <= FI_SOLD_DAYS ? v : null;
   };
@@ -699,9 +699,9 @@
       // Set de Base (2026-11-20) : prix du tirage illimité sous la cote du premier tirage, affiché, jamais compté.
       hasCmAlt: !!p.ed1 && typeof p.cmh === 'number' && cmV !== null, cmAlt: p.ed1 && typeof p.cmh === 'number' ? 'Tirage illimité : ' + this.eur(p.cmh) : '',
       hasEst: k !== null,
-      ebVal: sold ? this.eur(sold.med) : ebV !== null ? '≈ ' + this.eur(ebV) : '—', vtVal: vtV !== null ? '≈ ' + this.eur(vtV) : '—',
+      ebVal: sold ? this.eur(sold.avg) : ebV !== null ? '≈ ' + this.eur(ebV) : '—', vtVal: vtV !== null ? '≈ ' + this.eur(vtV) : '—',
       ebEst: k !== null && !sold, hasSold: !!sold, ebCls: 'pkm-fm-v' + (sold ? '' : ' pkm-fm-est'),
-      ebSold: sold ? 'Relevé ' + dm(sold.seen) : '', ebLast: sold ? 'Prix du milieu' : '',
+      ebSold: sold ? 'Relevé ' + dm(sold.seen) : '', ebLast: sold ? 'Prix moyen' : '',
       ebSub: sold ? sold.n + ' vente' + (sold.n > 1 ? 's réussies' : ' réussie') : 'Ventes réussies', vtSub: 'Annonces en ligne',
       cmUrl: links.cm, ebayUrl: links.ebay, vintedUrl: links.vinted,
       detail: detail, hasDetail: detail.length > 0, hasDate: !!day,
