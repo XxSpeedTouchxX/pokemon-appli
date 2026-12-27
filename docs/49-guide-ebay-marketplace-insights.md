@@ -2,6 +2,8 @@
 
 *Créé le 2026-11-24 · demande du porteur (« détaille-moi étape par étape comment avoir l'accès à Marketplace Insights ») · complète `docs/42` (étapes 1 à 5 communes).*
 
+> **État au 2026-12-27 : porte fermée par le support.** Le porteur a suivi le nouveau parcours « AI-Assisted Support » d'eBay : « No ticket was created for the Marketplace Insights API. If you start working with an eBay Partnership or Account Manager, you can come back and raise a request then. » L'accès demande donc un contact chez eBay (partenariat ou responsable de compte). Ne pas renvoyer la même demande sans ce contact.
+
 ## Pourquoi cet accès
 
 - **Marketplace Insights** est le service officiel d'eBay qui donne **l'historique des ventes réussies** d'un objet. C'est la seule façon autorisée d'afficher dans Dropicards « Dernière vente eBay : 420 € le 22/11 » au lieu de l'estimation actuelle (cote Cardmarket × 1,10).
