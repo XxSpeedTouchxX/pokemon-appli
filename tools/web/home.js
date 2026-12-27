@@ -152,7 +152,7 @@
     const sum = l => l.reduce((t, e) => t + e.v * e.q, 0), units = l => l.reduce((t, e) => t + e.q, 0);
     const plural = (n, one, many) => n + ' ' + (n > 1 ? many : one);
     // Valeur de mon exemplaire sur la pastille (selon son état) : même format que la fiche qui s'ouvre (coteTxt).
-    const cote = e => { const v = e.v; return v ? x.mask(this.coteTxt(v)) : '—'; };
+    const cote = e => { const v = cardVal(e.p, e.v); return v ? x.mask(this.coteTxt(v)) : '—'; };
     // Cartes mises dans ma vitrine (2026-11-21, porteur : « un petit logo juste au-dessus de l'état de nos cartes, pour
     // savoir directement si la carte est en vitrine ») : clé « carte|note » de chaque exemplaire de s.vit (vitrine.js).
     const vitIn = new Set(Object.keys(s.vit || {}).map(ref => { const a = String(ref).split('|'); return a[0] + '|' + (a[3] || ''); }));
@@ -167,7 +167,7 @@
         name: p.name, sub: copyBase(p.sub), flag: this.flag(k.lang), cote: cote(e), condColor: HOME_COND[k.cond] || HOME_COND.NM, condIcon: cond || '', hasCond: !!cond, noCond: !cond && !G, condAb: G ? '' : HOME_COND_AB[k.cond] || '',
         many: q > 1, qty: '×' + q, bg: l.hasPhoto ? 'var(--pkm-photo-mat)' : l.bg, inVit: inVit,
         label: p.name + (gb.graded ? ', gradée ' + gb.gradeName : '') + ', ' + plural(q, 'exemplaire', 'exemplaires') + ', ' + k.lang + ', '
-          + (G ? '' : copyLabel(p, k.cond) + ', ') + 'cote ' + (e.v ? x.mask(this.eur(e.v)) : 'inconnue') + (inVit ? ', dans ta vitrine' : '') + '. Ouvrir la fiche',
+          + (G ? '' : copyLabel(p, k.cond) + ', ') + 'cote ' + (e.v ? x.mask(this.eur(cardVal(e.p, e.v))) : 'inconnue') + (inVit ? ', dans ta vitrine' : '') + '. Ouvrir la fiche',
         // Liste du classeur dans son ordre (onglet de l'article) : flèches de la carte agrandie (fiche.js, fiNavView).
         open: () => {
           const L = p.type === 'sealed' ? sealed : cards;

@@ -36,7 +36,7 @@ ok('cotes au marché mince confirmées par TCGplayer : ' + thinIn.length + ' dan
 const dra = labels.findIndex(l => /^Dracaufeu, Set de Base n° 4\//.test(l));
 ok('Dracaufeu du Set de Base : ' + (dra >= 0 ? 'n° ' + (dra + 1) + ' du classement (' + labels[dra].split(', cote ')[1].split(',')[0] + ' €)' : 'absent'), dra >= 0);
 ok('Ectoplasma de Skyridge (cote douteuse non confirmée) : absente', !labels.some(l => /^Gengar,/.test(l) && /cote 7/.test(l)));
-const cotes = labels.map(l => { const m = /cote ([^,]*,\d\d)/.exec(l); return m ? Number(m[1].replace(/\D/g, '')) / 100 : NaN; });
+const cotes = labels.map(l => { const m = /cote ([\d\s\u202f\u00a0]+(?:,\d\d)?)/.exec(l); return m ? Number(m[1].replace(/[^\d,]/g, '').replace(',', '.')) : NaN; });
 ok('classées de la plus chère à la moins chère (' + cotes[0] + ' € … ' + cotes[cotes.length - 1] + ' €)', cotes.every(Number.isFinite) && cotes.every((c, i) => !i || c <= cotes[i - 1]));
 // Fiche d'une carte confirmée : pas de « cote à confirmer ».
 const li = thinIn.length ? labels.indexOf(thinIn[0]) : -1;

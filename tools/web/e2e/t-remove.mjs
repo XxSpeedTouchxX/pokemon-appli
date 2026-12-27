@@ -35,7 +35,7 @@ const fxText = N(await fx.textContent().catch(() => ''));
 const vals = N(await fx.locator('.pkm-afx-total b').textContent().catch(() => ''));
 const want = await page.evaluate(() => { const p = window.__pkm; return p.eur(p.fiBinderVal(p.st(), false)); });
 ok('valeur de mes cartes descendue à ' + vals + ' (attendu ' + N(want) + ')', !!vals && vals === N(want));
-ok('« Retirée de Mes cartes », « −99,00 € », « Valeur de mes cartes » (' + fxText + ')', /Retirée de Mes cartes/.test(fxText) && /−99,00 €/.test(fxText) && /Valeur de mes cartes/.test(fxText));
+ok('« Retirée de Mes cartes », « −99 € », « Valeur de mes cartes » (' + fxText + ')', /Retirée de Mes cartes/.test(fxText) && /−99 €/.test(fxText) && /Valeur de mes cartes/.test(fxText));
 await page.screenshot({ path: shot('remove-1.png') });
 const gainColor = await fx.locator('.pkm-afx-gain').evaluate(e => getComputedStyle(e).color);
 ok('montant retiré en rouge (' + gainColor + ')', gainColor === 'rgb(255, 107, 107)');

@@ -112,7 +112,7 @@ await page.context().close();
   const cards = await head();
   await p3.getByRole('tab', { name: 'Mes produits scellés' }).click(); await p3.waitForTimeout(300);
   const sealed = await head();
-  const total = (await p3.locator('main').innerText()).match(/Valeur de toute ma collection\s*\n?\s*([\d\s\u202f\u00a0]+,\d\d\s?€)/);
+  const total = (await p3.locator('main').innerText()).match(/Valeur de toute ma collection\s*\n?\s*([\d\s\u202f\u00a0]+(?:,\d\d)?\s?€)/);
   ok('cartes + produits scellés = valeur totale : ' + cards + ' + ' + sealed + ' = ' + (total ? total[1] : '?'), !!total && Math.abs(eur(cards) + eur(sealed) - eur(total[1])) < 0.02);
   ok('plus de tuiles « Cartes » et « Produits scellés » sous le classeur', (await p3.locator('section[aria-label="Valeur de ma collection par type"]').count()) === 0);
   await p3.context().close();

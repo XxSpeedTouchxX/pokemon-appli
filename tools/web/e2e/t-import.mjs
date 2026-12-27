@@ -15,7 +15,7 @@ ok('panneau ouvert : ' + (await sh.locator('h2 + span').innerText()), /ma-collec
 const sel = k => sh.locator('select[aria-label="' + k + '"]');
 const picked = async k => sel(k).evaluate(s => s.options[s.selectedIndex].text);
 ok('colonnes devinées (Nom, Extension, Numéro, Prix payé, État)', (await picked('Nom')) === 'Nom' && (await picked('Extension')) === 'Extension' && (await picked('Numéro')) === 'Numéro' && (await picked('Prix payé')) === 'Prix d\'achat' && (await picked('État')) === 'État');
-ok('aperçu normalisé', /Dracaufeu ex · 151 · 199\/165 · ×1 · 120,00.€ · FR · NM · 05\/09/.test((await sh.innerText()).replace(/[  ]/g, ' ')));
+ok('aperçu normalisé', /Dracaufeu ex · 151 · 199\/165 · ×1 · 120.€ · FR · NM · 05\/09/.test((await sh.innerText()).replace(/[  ]/g, ' ')));
 await page.screenshot({ path: shot('import-map.png') });
 await sh.locator('button:has-text("Rapprocher avec le catalogue")').click(); await page.waitForTimeout(800);
 const txt = await sh.innerText();

@@ -24,8 +24,8 @@ const run = async withFile => {
   return { t, head };
 };
 const a = await run(true);
-ok('ligne Cardmarket : « ' + a.t + ' »', /Cardmarket/.test(a.t) && /1er prix Near Mint · français · au 06\/12/.test(a.t) && /450,00 €/.test(a.t));
-ok('le prix en tête de la fiche reste la cote (« ' + a.head + ' »)', /^99,00 €/.test(a.head));
+ok('ligne Cardmarket : « ' + a.t + ' »', /Cardmarket/.test(a.t) && /1er prix Near Mint · français · au 06\/12/.test(a.t) && /450 €/.test(a.t));
+ok('le prix en tête de la fiche reste la cote (« ' + a.head + ' »)', /^99 €/.test(a.head));
 const b = await run(false);
 ok('sans fichier : « Toutes langues » (« ' + b.t + ' »)', /Toutes langues/.test(b.t) && !/1er prix/.test(b.t));
 ok('aucune erreur JavaScript', errors.length === 0);
