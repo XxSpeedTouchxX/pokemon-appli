@@ -6,6 +6,8 @@
 
 ---
 
+- **2026-12-27 — Cote de Méga-Sarmuraï-ex 135 d'après eBay : 25 €** (page copiée par le porteur) : 5 dernières ventes, du 6 au 21/12 (21,14 à 36 €), moyenne 26,57 € × 0,95. Règle des relevés : ventes des 2 dernières semaines ; s'il y en a moins de 5, les 5 dernières (défaut à confirmer). Écartées : offres acceptées, n° 118 et 011, Mew étrangers, lots. Cache v432.
+- **2026-12-27 — Cote de Méga-Rayquaza-ex 141 d'après eBay : 217 €** (page copiée par le porteur) : 5 ventes gardées du 13 au 27/12 (192 à 260,70 €), moyenne 228,24 € × 0,95 ; écartées sur la période : 2 offres acceptées et 2 cartes gradées. Cache v432.
 - **2026-12-27 — Produits scellés arrondis aussi** (porteur), même règle que les cartes. Cache v431.
 - **2026-12-27 — Cotes des cartes arrondies** (porteur) : à l'euro le plus proche dès 20 € (449,40 → 449 € ; 449,50 → 450 €), au dixième en dessous (16,76 → 16,80 €), partout : cote, valeur selon l'état et la note, estimations eBay et Vinted, historique, pages publiques. La valeur du classeur est la somme des valeurs arrondies. Gardent leurs centimes : produits scellés, vrais prix relevés (Cardmarket, moyenne eBay), cartes sous 5 centimes (sinon 0 €). Un montant rond s'écrit sans « ,00 ». `coteRound`, `cardVal` (`catalog.js`), `t-coteround.mjs`. Cache v430.
 - **2026-12-27 — Cote d'après eBay : moyenne × 0,95** (porteur ; remplace × 0,96), pour toutes les cartes relevées, présentes et à venir. Méga-Rayquaza-ex 138 : 449,05 € ; Raikou-ex 136 : 174,34 €. Cache v429.
