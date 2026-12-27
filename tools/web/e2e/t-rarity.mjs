@@ -48,11 +48,13 @@ await page.waitForTimeout(3600); ok('3 cartes ajoutées', (await page.locator('.
 // Rien ne dépasse, aux 3 tailles et sur les petits écrans ; image de contrôle dans chaque thème.
 for (const w of [320, 390]) {
   await page.setViewportSize({ width: w, height: 844 });
-  for (const id of ['30th', 'swsh12.5']) { await open(id);
+  for (const id of ['30th', 'swsh12.5', 'swsh4.5', 'me02.5', 'sm12', 'base1']) { await open(id);
     for (const z of ['Petit', 'Moyen', 'Grand']) {
       await page.locator('.pkm-sv-size', { hasText: z }).click(); await page.waitForTimeout(250);
       const bad = await page.evaluate(() => [...document.querySelectorAll('.pkm-rp')].filter(b => b.getBoundingClientRect().right > innerWidth - 8).length
         + [...document.querySelectorAll('.pkm-sv-pic')].filter(q => { const n = q.querySelector('.pkm-sv-num').getBoundingClientRect(), r = q.getBoundingClientRect(), t = q.querySelector('.pkm-sv-qty'); const k = t && t.getBoundingClientRect(); return n.right > r.right || n.left < r.left || (k && n.right > k.left && k.bottom > n.top); }).length);
+      const g = await page.evaluate(() => { const l = [...document.querySelectorAll('.pkm-rp')]; return [new Set(l.map(b => Math.round(b.getBoundingClientRect().top))).size, l.filter(b => { const r = b.getBoundingClientRect(), i = b.querySelector('.pkm-rp-ic').getBoundingClientRect(), v = b.querySelector('.pkm-rp-v').getBoundingClientRect(), n = b.querySelector('.pkm-rp-n').getBoundingClientRect(); return Math.max(i.right, v.right, n.right) > r.right || Math.min(i.left, n.left) < r.left || (i.right > v.left + 0.5 && i.bottom > v.top + 0.5); }).map(b => b.getAttribute('aria-label'))]; });
+      if (z === 'Petit') ok(id + ' ' + w + ' px : raretés sur ' + g[0] + ' ligne(s), textes dans leur case ' + g[1].join(' ; '), g[0] <= 3 && !g[1].length);
       ok(id + ' ' + w + ' px ' + z + ' : rien ne dépasse (' + bad + ')', bad === 0);
       if (id === '30th') await page.locator('.pkm-sv-card:has(button[aria-label^="Dracaufeu, n° 4/102"])').evaluate(e => e.scrollIntoView({ block: 'center' }));
       await page.screenshot({ path: shot('rarity-' + id + '-' + w + '-' + z + '.png') });

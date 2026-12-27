@@ -10,14 +10,14 @@ const hollow = (x, y, c, w, inner = 'none') => `<polygon points="${pts(x, y, 7.6
 const A = [10, 10.4], B = [27.3, 16]; // 2ᵉ étoile à droite et plus bas, comme sur les cartes
 const two = (a, b) => [37.3, 25.4, a + b];
 const GOLD = '#FDB515', BLACK = '#17161A';
-// Tête de Pikachu du logo des 30 ans (tracée sur ref/sdx_me55c-11.jpg, agrandi 9 fois).
+// Tête de Pikachu des Pikachu Rare (tracée sur ref/sdx_me55c-11.jpg, agrandi 9 fois).
 const HEAD = 'M545 440Q755 370 960 440C1080 270 1230 95 1400 88Q1440 86 1436 130C1420 260 1290 420 1105 555C1180 640 1195 740 1160 860C1100 1030 920 1100 755 1100C590 1100 410 1030 345 860C305 740 320 640 398 555C210 420 80 260 66 130Q62 86 105 88C270 95 430 270 545 440Z';
-const TIPS = '<path d="M40 60H330Q235 240 222 410L40 300Z M1470 60H1180Q1262 240 1278 410L1470 300Z" fill="#000" clip-path="url(#h)"/>';
-const D3 = '<path d="M398 800Q440 756 474 776Q498 808 428 842Q506 846 496 886Q474 926 402 896"/>', D0 = '<ellipse cx="1060" cy="845" rx="54" ry="70" transform="rotate(10 1060 845)"/>';
-const D2 = '<path d="M392 790Q420 750 470 770Q510 810 392 905H505"/>', D5 = '<path d="M1105 770H1030L1020 830Q1110 815 1100 880Q1070 925 1010 895"/>';
-// Bord doré des réimpressions autour du logo « 30 » (2026-12-27, porteur) ; 25 ans : contour blanc seul, comme imprimé.
-const pika = (a, b, gold) => [31, 25, `<defs><linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset=".45" stop-color="#E0A21A"/><stop offset=".7" stop-color="#FFF0A6"/><stop offset="1" stop-color="#C08A10"/></linearGradient><clipPath id="h"><path d="${HEAD}"/></clipPath></defs><g transform="translate(1.9 1.4) scale(.0181)">`
-  + (gold ? `<path d="${HEAD}" fill="url(#o)" stroke="url(#o)" stroke-width="200" stroke-linejoin="round"/>` : '') + `<path d="${HEAD}" fill="#FFDE00" stroke="#FFF" stroke-width="${gold ? 60 : 60}" stroke-linejoin="round"/>${TIPS}<path d="${HEAD}" fill="none"/><g fill="none" stroke="#ED1C24" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(455 835) scale(1.15) translate(-445 -845)">${a}</g><g transform="translate(1045 835) scale(1.15) translate(-1060 -845)">${b}</g></g></g>`];
+// Réimpressions (2026-12-27, porteur : « un 30, intérieur noir, bord tout autour en or, dans la bulle noire ») : chiffres
+// épais tracés deux fois, en or puis en noir plus fin.
+const DIG = { 3: 'M3.2 5.6Q4.6 3.4 7.4 3.4Q11 3.4 11 6.6Q11 9.6 7 9.8Q11.6 10 11.6 13.4Q11.6 17 7.4 17Q4.2 17 2.8 14.6', 0: 'M20.4 3.4Q25 3.4 25 10.2Q25 17 20.4 17Q15.8 17 15.8 10.2Q15.8 3.4 20.4 3.4Z',
+  2: 'M3 6.6Q3.6 3.4 7.2 3.4Q11 3.4 11 6.8Q11 9.6 3 17H11.4', 5: 'M24 3.4H17.2L16.6 9.6Q24.8 7.6 24.8 12.8Q24.8 17 20.2 17Q17 17 15.8 14.8' };
+const gold = (a, b) => [28, 20.4, `<defs><linearGradient id="o" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="20"><stop offset="0" stop-color="#FFE68A"/><stop offset=".4" stop-color="#E9AE22"/><stop offset=".62" stop-color="#FFF0A6"/><stop offset="1" stop-color="#C98F12"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round">`
+  + ['url(#o)|5.6', '#0B0B0E|2.7'].map(x => x.split('|')).map(([c, w]) => `<path d="${DIG[a]}${DIG[b]}" stroke="${c}" stroke-width="${w}"/>`).join('') + '</g>'];
 const LOOKS = {
   c: [20, 20, `<circle cx="10" cy="10" r="6.6" fill="${BLACK}" stroke="#FFF" stroke-width="2"/>`],
   u: [20, 20, `<path d="M10 2.2L17.8 10L10 17.8L2.2 10Z" fill="${BLACK}" stroke="#FFF" stroke-width="2" stroke-linejoin="round"/>`],
@@ -37,24 +37,35 @@ const LOOKS = {
   rgb: [24, 23.6, (() => { const R = 'cx="12" cy="8.6"', G = 'cx="8.7" cy="14.4"', B = 'cx="15.3" cy="14.4"', c = (p, r, x) => `<circle ${p} r="${r}" ${x}/>`;
     return `<defs><clipPath id="g">${c(G, 7.2, '')}</clipPath><clipPath id="b">${c(B, 7.2, '')}</clipPath></defs><g fill="#FFF">${c(R, 8.5, '') + c(G, 8.5, '') + c(B, 8.5, '')}</g>`
       + c(R, 7.2, 'fill="#EE2A2E"') + c(B, 7.2, 'fill="#2150A5"') + c(G, 7.2, 'fill="#2FB04A"') + c(R, 7.2, 'fill="#EE2A2E" clip-path="url(#g)"') + `<g clip-path="url(#g)">${c(R, 7.2, 'fill="#FFF" clip-path="url(#b)"')}</g>`; })()],
-  c30: pika(D3, D0, true), c25: pika(D2, D5, false)
+  c30: gold(3, 0), c25: gold(2, 5)
 };
 const enc = s => encodeURIComponent(s).replace(/%20/g, ' ').replace(/%3D/g, '=').replace(/%3A/g, ':').replace(/%2F/g, '/').replace(/%22/g, "'").replace(/%2C/g, ',');
 const svg = ([w, h, body]) => `url("data:image/svg+xml,${enc(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
 const HEADB = [30, 23, `<path transform="translate(1.4 .3) scale(.0181)" d="${HEAD}" fill="#000"/>`];
 const css = `/* Symboles de rareté : fichier écrit par tools/brand/rarity/make_rarity.mjs, ne pas modifier à la main. */
 .pkm-rs { --k: 0.06em; flex: none; display: inline-block; width: calc(var(--k) * var(--rw, 20)); height: calc(var(--k) * var(--rh, 20)); margin: -0.2em 0; background: center / contain no-repeat; }
-${Object.entries(LOOKS).map(([k, v]) => `.pkm-rs-${k} { ${v[0] === 20 && v[1] === 20 ? '' : `--rw: ${v[0]}; --rh: ${v[1]}; `}${/^c\d/.test(k) ? '--k: 0.084em; margin: -0.45em 0; ' : k === 'promo' ? '--k: 0.066em; ' : ''}background-image: ${svg(v)}; }`).join('\n')}
+${Object.entries(LOOKS).map(([k, v]) => `.pkm-rs-${k} { ${v[0] === 20 && v[1] === 20 ? '' : `--rw: ${v[0]}; --rh: ${v[1]}; `}${/^c\d/.test(k) ? '--k: 0.066em; ' : k === 'promo' ? '--k: 0.066em; ' : ''}background-image: ${svg(v)}; }`).join('\n')}
 /* Pikachu Rare : pastille jaune, tête de Pikachu noire et « 01/30 », comme à côté du numéro sur la carte. */
 .pkm-rs-pk { width: auto; height: auto; margin: 0; padding: 0 0.45em 0 1.75em; border: 1px solid #14161C; border-radius: 999px; box-shadow: 0 0 0 1px #FFF200; background: #FFF200 ${svg(HEADB)} 0.4em center / 1.2em auto no-repeat; color: #14161C; font-size: 0.86em; font-weight: 800; font-style: italic; line-height: 1.35; }
 .pkm-rs-pk:empty { width: 0; height: 1.35em; padding-right: 0.3em; }
 .pkm-rs-none { width: auto; height: auto; margin: 0; color: #FFFFFF; font-weight: 700; }
-/* Pastilles « Filtrer par rareté » : symbole (toujours sur fond sombre, comme sur les cartes), nombre, valeur totale. */
-.pkm-rp { flex: none; min-height: 40px; padding: 0 12px 0 5px; border-radius: 999px; border: 1px solid #24345C; font: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 7px; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pkm-rp-ic { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 30px; height: 30px; padding: 0 7px; box-sizing: border-box; border-radius: 15px; background: #14161C; color: #FFFFFF; font-size: 14px; }
-.pkm-rp-ic small { font-size: 11px; font-weight: 700; }
-.pkm-rp-n { opacity: 0.82; }
-.pkm-rp-v { font-weight: 800; }
+/* Raretés (2026-12-27, porteur : « sur 3 lignes maximum ») : grille de 3 cases par ligne, 4 au-delà de 9 raretés.
+   Case : symbole sur fond noir, valeur totale et, dessous, nombre de cartes. */
+.pkm-rps { flex: none; display: grid; grid-template-columns: repeat(var(--rc, 3), minmax(0, 1fr)); gap: 6px; }
+.pkm-rp { min-width: 0; height: 42px; padding: 0 6px 0 5px; border-radius: 21px; border: 1px solid #24345C; font: inherit; display: flex; align-items: center; gap: 6px; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pkm-rp-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 32px; height: 32px; padding: 0 6px; box-sizing: border-box; border-radius: 16px; background: #14161C; color: #FFFFFF; font-size: 13px; }
+.pkm-rp-ic small { font-size: 10px; font-weight: 700; letter-spacing: -0.02em; }
+.pkm-rp-t { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+.pkm-rp-v { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; }
+.pkm-rp-n { font-size: 11px; font-weight: 600; opacity: 0.85; }
+/* Raretés avec un petit nom (V, Secrète…), ou plus de 9 : symbole au-dessus, « ×17 47 € » dessous. */
+.pkm-rps-q { --rc: 4; }
+.pkm-rps-st .pkm-rp { height: 46px; padding: 3px; flex-direction: column; justify-content: center; gap: 3px; border-radius: 14px; }
+.pkm-rps-st .pkm-rp-ic { min-width: 30px; height: 20px; font-size: 11px; }
+.pkm-rps-st .pkm-rp-t { flex: none; flex-direction: row-reverse; gap: 4px; align-items: baseline; }
+.pkm-rps-st .pkm-rp-v { font-size: 12px; }
+.pkm-rps-st .pkm-rp-n { font-size: 10.5px; }
+@media (max-width: 350px) { .pkm-rp { gap: 3px; padding: 0 3px; } .pkm-rp-ic { min-width: 28px; height: 30px; padding: 0 4px; font-size: 11.5px; } .pkm-rp-ic small { font-size: 9px; } .pkm-rp-v { font-size: 12px; } .pkm-rps-st .pkm-rp-v { font-size: 11px; } .pkm-rps-st .pkm-rp-n { font-size: 9.5px; } .pkm-rps-st .pkm-rp-t { gap: 2px; } }
 .pkm-sv-num { display: inline-flex; align-items: center; gap: 4px; max-width: 92%; box-sizing: border-box; white-space: nowrap; }
 .pkm-sv-s .pkm-sv-num { gap: 3px; }
 /* Carte possédée : « ×N » passe au-dessus du numéro quand le symbole est large ou la carte étroite. */

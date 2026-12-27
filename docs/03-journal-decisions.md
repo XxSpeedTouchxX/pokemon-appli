@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — « 30 » noir à bord doré pour les réimpressions, raretés sur 3 lignes au plus** (porteur : pas de tête de Pikachu ; 5 lignes, c'était trop). Cache v461.
 - **2026-12-27 — Symboles de rareté identiques à ceux des cartes** (porteur). Redessinés d'après de vrais scans (une carte par rareté et par époque) : ALT à deux étoiles décalées, logo RGB, « 01/30 » des Pikachu, étoile PROMO, logo Pikachu « 30 » à bord doré pour les 30 réimpressions. Cache v460.
 - **2026-12-27 — Logo de rareté à côté du numéro et valeur totale de chaque rareté ; 3 Mew RGB × 1** (porteur). Toutes les extensions : symbole imprimé de la rareté près du numéro, pastilles de rareté avec leur valeur totale (somme des cotes affichées). Cotes des 3 Mew = moyenne eBay × 1 (plus de × 0,95), rouge et vert toujours inversés à sa demande : R 2 100 €, G 1 982 €, B 1 625 €. Cache v459.
 - **2026-12-27 — Relevé des ventes eBay du 30ᵉ anniversaire terminé** (porteur : « pour le reste on laisse les cotes des AR actuelles »). Relevées : 3 Mew, 12 ALT, 6 réimpressions, 3 AR (130, 132, 146). Les 15 autres AR gardent leur cote d'après Cardmarket.

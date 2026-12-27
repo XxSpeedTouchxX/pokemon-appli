@@ -169,17 +169,18 @@
 <button type="button" onClick="{{ cset.sortNext }}" aria-label="{{ cset.sortAria }}" style="flex: none; height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid #1E2B45; background: #111A2C; color: #F3F6FC; font: inherit; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round"><path d="M4 7h16 M7 12h10 M10 17h4"></path></svg>{{ cset.sortLabel }}</button>
 </div>
 <sc-if value="{{ cset.hasRars }}" hint-placeholder-val="{{ true }}">
-<div role="group" aria-label="Filtrer par rareté" style="flex: none; display: flex; flex-wrap: wrap; gap: 6px">
+<div role="group" aria-label="Filtrer par rareté" class="{{ cset.rarsCls }}">
 <sc-for list="{{ cset.rars }}" as="svr" hint-placeholder-count="8">
-<button type="button" onClick="{{ svr.pick }}" aria-pressed="{{ svr.on }}" aria-label="{{ svr.label }}" class="pkm-rp" style="border-color: {{ svr.bc }}; background: {{ svr.bg }}; color: {{ svr.fg }}"><span class="pkm-rp-ic" aria-hidden="true"><span class="{{ svr.cls }}">{{ svr.glyph }}</span><sc-if value="{{ svr.hasTag }}" hint-placeholder-val="{{ false }}"><small>{{ svr.tag }}</small></sc-if></span><span class="pkm-rp-n">{{ svr.n }}</span><span class="pkm-rp-v">{{ svr.val }}</span></button>
+<button type="button" onClick="{{ svr.pick }}" aria-pressed="{{ svr.on }}" aria-label="{{ svr.label }}" class="pkm-rp" style="border-color: {{ svr.bc }}; background: {{ svr.bg }}; color: {{ svr.fg }}"><span class="pkm-rp-ic" aria-hidden="true"><span class="{{ svr.cls }}">{{ svr.glyph }}</span><sc-if value="{{ svr.hasTag }}" hint-placeholder-val="{{ false }}"><small>{{ svr.tag }}</small></sc-if></span><span class="pkm-rp-t"><span class="pkm-rp-v">{{ svr.val }}</span><span class="pkm-rp-n">{{ svr.n }}</span></span></button>
 </sc-for>
-<sc-if value="{{ cset.hasRarClear }}" hint-placeholder-val="{{ false }}">
-<button type="button" onClick="{{ cset.rarClear }}" style="flex: none; height: 36px; padding: 0 12px; border: 0; background: transparent; color: var(--pkm-link); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Effacer</button>
-</sc-if>
 </div>
 </sc-if>
 </sc-if>
-<span style="flex: none; font-size: 12.5px; color: #7D8BA8">{{ cset.count }}</span>
+<div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px"><span style="min-width: 0; font-size: 12.5px; color: #7D8BA8">{{ cset.count }}</span>
+<sc-if value="{{ cset.hasRarClear }}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{ cset.rarClear }}" style="flex: none; height: 28px; padding: 0 2px; border: 0; background: transparent; color: var(--pkm-link); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer">Effacer</button>
+</sc-if>
+</div>
 <sc-if value="{{ cset.empty }}" hint-placeholder-val="{{ false }}">
 <p style="margin: 0; padding: 24px 0; text-align: center; font-size: 14px; color: #9AA8C3">{{ cset.emptyText }}</p>
 </sc-if>

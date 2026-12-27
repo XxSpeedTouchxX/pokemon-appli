@@ -45,7 +45,7 @@
   const SV_SORTS = [['num', 'numéro'], ['cote', 'prix'], ['name', 'nom']];
   const SV_TABS = [['cards', 'Cartes'], ['items', 'Items']];
   const SV_EMPTY = { v2: false, dateText: '', setFlag: '', hasDate: false, progLabel: '', sortAria: '', hasProg: false, progText: '', pct: '', progW: '0%', tabs: [], hasTabs: false, onCards: true, onItems: false, items: [], itemsEmpty: false, itemsCount: '', sizes: [], q: '', onQ: null,
-    sortLabel: '', sortNext: null, rars: [], hasRars: false, hasRarClear: false, rarClear: null, cols: 'repeat(3, minmax(0, 1fr))', gridCls: 'pkm-sv-grid pkm-sv-m', cards: [] };
+    sortLabel: '', sortNext: null, rars: [], rarsCls: 'pkm-rps', hasRars: false, hasRarClear: false, rarClear: null, cols: 'repeat(3, minmax(0, 1fr))', gridCls: 'pkm-sv-grid pkm-sv-m', cards: [] };
 
   // Cœur (favori) retiré le 2026-11-01 (porteur) : seul le « + » reste sur chaque carte.
   // « + » : un exemplaire ajouté tout de suite, au prix de sa cote du jour (rien si la carte n'a pas encore de cote).
@@ -89,6 +89,8 @@
     // Avec la valeur totale de chaque rareté (2026-12-27, porteur) : somme des cotes affichées sous les cartes.
     const rarCount = new Map(), rarSum = new Map();
     all.forEach(p => { const r = p.rarity || '', k = this.cote(p); rarCount.set(r, (rarCount.get(r) || 0) + 1); if (k !== null) rarSum.set(r, (rarSum.get(r) || 0) + k); });
+    const rarTwin = name => { const k = svRar(name, s.setId).k; return [...rarCount.keys()].some(x => x !== name && svRar(x, s.setId).k === k); };
+    const rarNamed = [...rarCount.keys()].some(r => rarTwin(r) && svRar(r, s.setId).tag);
     const rarVal = r => (rarSum.has(r) ? this.eur(coteRound(rarSum.get(r))) : '—');
     const words = fold(q).split(/\s+/).filter(Boolean);
     const match = p => !words.length || words.every(w => fold([p.name, p.num, p.numShort].join(' ')).indexOf(w) >= 0);
@@ -130,11 +132,12 @@
       sortLabel: 'Tri : ' + sort[1], sortAria: 'Trier les cartes, actuellement par ' + sort[1] + '. Toucher pour changer',
       sortNext: () => this.setState({ setSort: SV_SORTS[(SV_SORTS.indexOf(sort) + 1) % SV_SORTS.length][0] }),
       rars: [...rarCount.entries()].map(([name, n]) => {
-        const on = rarOn.indexOf(name) >= 0, ic = svRar(name, s.setId), v = rarVal(name), twin = [...rarCount.keys()].some(x => x !== name && svRar(x, s.setId).k === ic.k);
+        const on = rarOn.indexOf(name) >= 0, ic = svRar(name, s.setId), v = rarVal(name), twin = rarTwin(name);
         return Object.assign({ glyph: ic.glyph, cls: ic.cls, tag: twin ? ic.tag : '', hasTag: twin && ic.tag !== '', n: '×' + n, val: v, on: on, label: (name || 'Sans rareté') + ', ' + plural(n, 'carte', 'cartes') + (v === '—' ? ', sans prix' : ', valeur totale ' + v) + (on ? ', filtre actif' : ''),
           pick: () => setHere({ setRar: on ? rarOn.filter(x => x !== name) : rarOn.concat([name]) }) }, this.chip(on));
       }),
       hasRars: !top && rarCount.size > 0, // 2026-11-15 (porteur) : pas de pastilles de rareté dans « Les plus chères »
+      rarsCls: 'pkm-rps' + (rarCount.size > 9 ? ' pkm-rps-st pkm-rps-q' : rarNamed ? ' pkm-rps-st' : ''),
       hasRarClear: rarOn.length > 0, rarClear: () => setHere({ setRar: [] }),
       cols: 'repeat(' + size[2] + ', minmax(0, 1fr))', gridCls: 'pkm-sv-grid pkm-sv-' + size[0],
       // Une rareté choisie : son nom en toutes lettres, pour savoir ce que veut dire le symbole.
