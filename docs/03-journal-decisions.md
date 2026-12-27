@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — Cotes d'après eBay : Azurill 115 (6,20 €)** (pages copiées par le porteur). Azurill 115 : 6,20 € (7 € avant), 10 ventes de 3,61 à 12,99 € depuis le 13/12, moyenne 6,57 € × 0,95 (cartes 080, lots, autres langues et ventes à l'étranger écartés). Cache v441.
 - **2026-12-27 — Cotes d'après eBay : Zorua 112 (8,20 €)** (pages copiées par le porteur). Zorua 112 : 8,20 € (7,70 € avant), 10 ventes de 3,10 à 19,00 € depuis le 13/12, moyenne 8,67 € × 0,95 (1 lot écarté). Cache v440.
 - **2026-12-27 — Cotes d'après eBay : Poussacha 105 (6,60 €)** (pages copiées par le porteur). Poussacha 105 : 6,60 € (9,80 € avant), 12 ventes de 3,50 à 8,90 € depuis le 13/12, moyenne 6,92 € × 0,95 (3 offres acceptées et 1 lot écartés). Cache v439.
 - **2026-12-27 — Cotes d'après eBay : Caninos 106 (9,60 €)** (pages copiées par le porteur). Caninos 106 : 9,60 € (13,20 € avant), 6 ventes de 7,59 à 14,99 € depuis le 13/12, moyenne 10,09 € × 0,95 (2 offres acceptées et 1 lot écartés). Cache v438.
