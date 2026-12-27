@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-27 — Cotes d'après eBay : Mew-ex 152 (30 ans) (97 €)** (pages copiées par le porteur). Mew-ex 152 (30 ans) : 97 € (38 € avant), 26 ventes de 93,04 à 126,49 € depuis le 13/12, moyenne 101,78 € × 0,95 (offres acceptées, cartes gradées, carte anglaise et trois prix extrêmes (37,10, 68,30 et 156,69 €) écartés). Cache v448.
 - **2026-12-27 — Cotes d'après eBay : Mew-ex 158 (30 ans) (47 €)** (pages copiées par le porteur). Mew-ex 158 (30 ans) : 47 € (95 € avant), 16 ventes de 35,77 à 60,04 € depuis le 13/12, moyenne 49,01 € × 0,95 (offres acceptées, cartes gradées PSA, PCA et CCC, annonce « au choix » et vente à une seule enchère à 26,70 € écartées). Cache v447.
 - **2026-12-27 — Cotes des Mew rouge et vert inversées** (demande du porteur) : Mew R/RGB 1 995 €, Mew G/RGB 1 883 €, cotes fixées à la main (champ « cote » de `web/data/ebay-sold.json`) ; les ventes eBay affichées restent celles de chaque carte (R : 1 982,49 €, G : 2 100,33 €), et la ligne Dropicards de ces deux cartes ne dit plus « ventes eBay ». Mew B inchangé (1 544 €). Cache v446.
 - **2026-12-27 — Cotes d'après eBay : Mew B/RGB 30 ans (1 544 €)** (pages copiées par le porteur). Mew B/RGB 30 ans : 1 544 € (1 073 € avant), 1 ventes de 1 625,20 à 1 625,20 € depuis le 27/12, moyenne 1 625,20 € × 0,95 (choix du porteur : seule vente sûrement française gardée ; 1 005,10 et 759,10 €, langue non précisée, retirées ; à revoir avec plus de ventes). Cache v445.
