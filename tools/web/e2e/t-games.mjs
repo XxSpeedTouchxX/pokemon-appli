@@ -78,13 +78,13 @@ await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1200);
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(700);
 // PK shop par grades (2026-11-06, porteur) : les 3 tickets dans une rubrique (Bronze 500, toutes les 2 semaines ;
 // Argent 1 500, chaque mois ; Or 5 000, tous les 2 mois), fiche du ticket au toucher ; achats directs booster 7 500,
-// item rare 25 000 (Collectionneur), ETB 30 ans 50 000 (Maître Pokémon) ; « Déverrouillé au grade … » et fenêtre.
+// item au choix 25 000 (Dresseur Pokémon), ETB 30 ans 50 000 (Maître Pokémon) ; « Déverrouillé au grade … » et fenêtre.
 const tks = page.locator('section[aria-label="Tickets du tirage au sort"]');
 const tkTxt = (await tks.innerText()).replace(/[\u202f\u00a0]/g, ' ');
 ok('3 tickets dans une seule rubrique : Bronze 500, Argent 1 500, Or 5 000 PK', (await tks.locator('.pkm-shop-tk').count()) === 3 && ['500PK', '1500PK', '5000PK'].every(t => tkTxt.replace(/\s/g, '').includes(t)) && (tkTxt.match(/chaque mois/g) || []).length === 3);
 const orF = await tks.locator('.pkm-shop-tk').nth(2).locator('.pkm-shop-ticket').evaluate(e => getComputedStyle(e).filter);
 ok('ticket Or verrouillé, toujours dans sa couleur (filtre : ' + orF + ')', orF === 'none');
-ok('Recrue : Argent et Or « Collectionneur » et « Maître Pokémon » avec leur emblème', /Collectionneur/.test(tkTxt) && /Maître Pokémon/.test(tkTxt) && (await tks.locator('img[src="img/grades/grade-3.svg"]').count()) === 1 && (await tks.locator('img[src="img/grades/grade-5.svg"]').count()) === 1);
+ok('Recrue : Argent et Or « Collectionneur » et « Dresseur Pokémon » avec leur emblème', /Collectionneur/.test(tkTxt) && /Dresseur Pokémon/.test(tkTxt) && (await tks.locator('img[src="img/grades/grade-3.svg"]').count()) === 1 && (await tks.locator('img[src="img/grades/grade-4.svg"]').count()) === 1);
 const lot = page.locator('section[aria-label="ETB 30 ans"]');
 const shopTxt = (await page.locator('main').innerText()).replace(/[\u202f\u00a0]/g, ' ');
 ok('achats directs : booster 10 000, item rare 25 000, ETB 30 ans 50 000 PK, avec visuels', ['10000PK', '25000PK', '50000PK'].every(t => shopTxt.replace(/\s/g, '').includes(t)) && (await lot.locator('img[src="img/products/30th-celebration-elite-trainer-box.webp"]').count()) === 1);
