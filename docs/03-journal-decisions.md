@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-28 — Boîte mystère : 800 PA et chances repliées à l'arrivée** (porteur) : prix de 300 à 800 PA (serveur 063 à installer) ; chances ouvertes par « Voir les lots et leurs chances », toujours affichées dans la confirmation avant de payer (règle 3.1.1 d'Apple). ETB gardée au grade Maître Pokémon. Cache v475.
 - **2026-12-28 — Grades demandés au PK shop** (porteur) : ticket Argent dès Collectionneur, ticket Or et item au choix dès Dresseur Pokémon ; ETB toujours dès Maître Pokémon. Serveur 062 à installer. Cache v474.
 - **2026-12-28 — dropicards.fr ouvre toujours le site vitrine** (porteur : « lorsque les gens tapent Dropicards.fr ils tombent directement sur la page web ») : même un navigateur qui a déjà une collection ou un compte arrive sur `/decouvrir/` ; l'app web s'ouvre par « Version web » (`/?app=1`). Inchangés : apps iPhone et Android, app de l'écran d'accueil, liens avec `?` ou `#` (parrainage, paiement, connexion), rechargement de l'app ; notifications ouvertes sur `/?app=1` (`sw.js`). Test `t-accueil.mjs`. Cache v473.
 - **2026-12-28 — Tickets « Bientôt disponible » partout** (porteur : « oui partout ») : achat fermé aussi sur le site et Android ; tickets déjà achetés gardés. Cache v472.
