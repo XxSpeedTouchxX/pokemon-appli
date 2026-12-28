@@ -45,7 +45,7 @@ const MAILS = {
     p('Merci {{ if .Data.pseudo }}<b>{{ .Data.pseudo }}</b>{{ else }}à toi{{ end }} d’avoir créé ton compte sur Dropicards&nbsp;!') +
     p('Dernière petite étape&nbsp;: valide ton adresse e-mail en touchant ce bouton.') +
     button('Valider mon adresse e-mail') +
-    p('Tu peux déjà utiliser l’app sans attendre&nbsp;: tu commences au grade <b>Recrue</b>, avec 5 scans par jour, un Booster PK toutes les 24&nbsp;h et un classeur de 36 cartes et 9 produits scellés. Ton adresse validée te permettra aussi de participer aux tirages du PK shop et de recevoir tes lots.') +
+    p('Tu peux déjà utiliser l’app sans attendre&nbsp;: tu commences au grade <b>Recrue</b>, avec 5 scans par jour, un Booster PK toutes les 24&nbsp;h et un classeur de 72 cartes et 9 produits scellés. Ton adresse validée te permettra aussi de participer aux tirages du PK shop et de recevoir tes lots.') +
     `<p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#6B7590;">Le bouton ne marche pas&nbsp;? Tape ce code dans l’app&nbsp;:</p>
 <p style="margin:0 0 20px;"><span style="display:inline-block;padding:8px 14px;background:#0B1120;color:#FFD84D;border-radius:10px;font-size:20px;font-weight:800;letter-spacing:5px;font-family:Menlo,Consolas,monospace;">{{ .Token }}</span></p>`),
   recovery: page('Ton nouveau mot de passe',

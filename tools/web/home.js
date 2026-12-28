@@ -106,9 +106,11 @@
     const setHead = (l, i, first, sealedL) => {
       const k = setKey(l[i].p), m = markOf(k), cont = i > 0 && setKey(l[i - 1].p) === k;
       const n = l.reduce((t, e) => t + (setKey(e.p) === k ? e.q : 0), 0);
+      // Valeur totale de l'extension dans le classeur (2026-12-28, porteur : « de quoi est composé son prix total »).
+      const worth = x.mask(this.eur(l.reduce((t, e) => t + (setKey(e.p) === k ? e.v * e.q : 0), 0)));
       const count = (cont ? 'suite · ' : '') + n + ' ' + (sealedL ? (n > 1 ? 'produits' : 'produit') : (n > 1 ? 'cartes' : 'carte'));
       return { isHead: true, isTile: false, real: false, pocket: false, cellCls: 'pkm-hk-cell pkm-hk-cell-head', slotCls: 'pkm-vit-slot pkm-vit-headslot',
-        head: { logo: m.logo, hasLogo: m.hasLogo, name: m.name, count: count, cls: 'pkm-hk-sethead' + (first ? '' : ' pkm-hk-sethead-next') } };
+        head: { logo: m.logo, hasLogo: m.hasLogo, name: m.name, count: count, worth: worth, cls: 'pkm-hk-sethead' + (first ? '' : ' pkm-hk-sethead-next') } };
     };
     const cell = t => Object.assign(t, { isHead: false, isTile: true, real: true, pocket: false, cellCls: 'pkm-hk-cell', slotCls: 'pkm-vit-slot' });
     const emptySlot = () => ({ isHead: false, isTile: false, real: false, pocket: false, pocketCls: 'pkm-hk-pocket', cellCls: 'pkm-hk-cell', slotCls: 'pkm-vit-slot' });
@@ -117,7 +119,7 @@
     // titre de série cachés, à la taille exacte des vrais.
     const ghostCell = () => Object.assign(emptySlot(), { pocket: true, pocketCls: 'pkm-hk-pocket pkm-hk-ghost' });
     const ghostHead = () => ({ isHead: true, isTile: false, real: false, pocket: false, cellCls: 'pkm-hk-cell pkm-hk-cell-head', slotCls: 'pkm-vit-slot pkm-vit-headslot',
-      head: { logo: '', hasLogo: false, name: '', count: '', cls: 'pkm-hk-sethead pkm-hk-sethead-next pkm-hk-ghost' } });
+      head: { logo: '', hasLogo: false, name: '', count: '', worth: '', cls: 'pkm-hk-sethead pkm-hk-sethead-next pkm-hk-ghost' } });
     // Forme d'une page « Par série » : nombre de titres et de rangées (3 cartes ou une tablette de 3 produits par rangée).
     const shapeOf = (l, from, n, per) => {
       let heads = 0, rows = 0, run = 0;
@@ -284,9 +286,9 @@
   const HOME_FULL = 30, HOME_NO_FULL = { open: false };
   // Tris du classeur et de « Tout afficher » (clé, nom du bouton, phrase lue par le lecteur d'écran).
   const HOME_SORTS = [['price', 'Prix', 'Trier par prix, du plus cher au moins cher'], ['name', 'Nom', 'Trier par nom, de A à Z'],
-    ['set', 'Par série', 'Trier par série : les extensions les plus récentes d’abord, puis les cartes de la plus chère à la moins chère'],
+    ['set', 'Par extension', 'Trier par extension : les extensions les plus récentes d’abord, puis les cartes de la plus chère à la moins chère'],
     ['num', 'Numéro', 'Trier par numéro : chaque série, des plus récentes aux plus anciennes, puis les cartes du numéro 1 au dernier']];
-  const HOME_SORT_CUR = { price: 'Prix', name: 'Nom', set: 'Par série', num: 'Numéro' };
+  const HOME_SORT_CUR = { price: 'Prix', name: 'Nom', set: 'Par extension', num: 'Numéro' };
   // Numéro d'une carte : préfixe en lettres (TG, SV, RC…), nombre, reste ; numéros simples d'abord (1, 2… 100), puis ceux
   // à lettres, chacun dans l'ordre de ses nombres ; carte sans numéro à la fin. Scellé : aucun numéro (égalité).
   const homeNumParts = p => {

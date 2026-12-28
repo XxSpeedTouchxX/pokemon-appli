@@ -39,7 +39,7 @@ await page.evaluate(() => window.__pkm.openRadar()); await page.waitForTimeout(6
 ok('Recrue : Radar verrouillé, « Le Radar des boutiques est réservé au DropiPass »', /Le Radar des boutiques est réservé au DropiPass/.test(await text('section[aria-label="Accès verrouillé"]')) && (await page.locator('#pkm-radar-map').count()) === 0);
 await page.screenshot({ path: shot('grades-radar-verrou.png') });
 await page.locator('section[aria-label="Accès verrouillé"] button:has-text("Compris")').click(); await page.waitForTimeout(300);
-// Classeur limité (2026-11-07) : Recrue 36 cartes et 9 items scellés ; la démo en a 15 : un item de plus est refusé.
+// Classeur limité (2026-11-07) : Recrue 72 cartes et 9 items scellés ; la démo en a 15 : un item de plus est refusé.
 const before = await page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}').purchases.length, KEY);
 await page.evaluate(() => { const c = window.__pkm, s = c.st(), p = c.catalog().find(x => x.type === 'sealed'); const r = c.addRecord(s, p.id, 1, 0, 'Test', 'toi'); window.__blocked = !!r.blocked; });
 await page.waitForTimeout(500);

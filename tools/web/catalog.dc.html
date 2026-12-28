@@ -87,7 +87,7 @@
 </div>
 <sc-if value="{{ cset.hasRing }}" hint-placeholder-val="{{ true }}">
 <div class="{{ cset.ringsCls }}">
-<sc-if value="{{ cset.ringDuo }}" hint-placeholder-val="{{ true }}"><span class="pkm-vrs-sum"><span>Valeur de la série</span><b>{{ cset.ringSum }}</b></span></sc-if>
+<sc-if value="{{ cset.ringDuo }}" hint-placeholder-val="{{ true }}"><span class="pkm-vrs-sum"><span>Valeur totale de l’extension</span><b>{{ cset.ringSum }}</b></span></sc-if>
 <sc-for list="{{ cset.rings }}" as="vrg" hint-placeholder-count="2">
 <button type="button" onClick="{{ vrg.open }}" aria-label="{{ vrg.label }}" class="{{ vrg.cls }}">
 <span class="pkm-vr-ring"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="pkm-vr-track" cx="58" cy="58" r="48"></circle><circle class="pkm-vr-arc" cx="58" cy="58" r="48" style="stroke-dasharray: {{ vrg.dash }}"></circle></svg><span class="pkm-vr-pct"><b>{{ vrg.pct }}</b><span>à toi</span></span></span>
@@ -105,7 +105,7 @@
 <sc-if value="{{ cset.hasProg }}" hint-placeholder-val="{{ true }}">
 <div role="img" aria-label="{{ cset.progLabel }}" style="display: flex; flex-direction: column; gap: 6px">
 <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #C9D3EA"><span>{{ cset.progText }}</span><span style="font-weight: 700; color: #F3F6FC">{{ cset.pct }}</span></span>
-<span class="pkm-sv-bar"><span class="pkm-sv-bar-in" style="width: {{ cset.progW }}"></span></span>
+<span class="{{ cset.barCls }}"><span class="pkm-sv-bar-in" style="width: {{ cset.progW }}"></span></span>
 </div>
 </sc-if>
 </section>
@@ -120,52 +120,64 @@
 </div>
 </sc-if>
 <sc-if value="{{ cset.onItems }}" hint-placeholder-val="{{ false }}">
-<span style="flex: none; font-size: 12.5px; color: #7D8BA8">{{ cset.itemsCount }}</span>
+<sc-if value="{{ cset.hasItemsBar }}" hint-placeholder-val="{{ true }}">
+<div class="pkm-sv-ibar"><span>{{ cset.itemsCount }}</span>
+<div class="pkm-sv-sortw">
+<button type="button" onClick="{{ cset.sortNext }}" aria-label="{{ cset.itemsAria }}" aria-haspopup="true" aria-expanded="{{ cset.menuOpen }}" class="{{ cset.itemsCls }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M7 12h10 M10 17h4"></path></svg>{{ cset.itemsLabel }}<svg class="pkm-sv-chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{ cset.menuOpen }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="pkm-sv-mback" aria-label="Fermer le menu" onClick="{{ cset.menuClose }}"></button>
+<div class="{{ cset.menuCls }}"><div role="radiogroup" aria-label="Items à afficher"><span class="pkm-sv-mh">Afficher</span>
+<sc-for list="{{ cset.menuItems }}" as="svk" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ svk.on }}" onClick="{{ svk.pick }}" class="{{ svk.cls }}"><span>{{ svk.label }}</span><small>{{ svk.n }}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button></sc-for>
+</div></div>
+</sc-if>
+</div>
+</div>
+</sc-if>
 <sc-if value="{{ cset.itemsEmpty }}" hint-placeholder-val="{{ false }}">
 <p style="margin: 0; padding: 24px 0; text-align: center; font-size: 14px; color: #9AA8C3">{{ cset.itemsNote }}</p>
 </sc-if>
-<div class="pkm-sv-items" style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div class="pkm-sv-items" style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{ cset.items }}" as="svi" hint-placeholder-count="3">
-<article aria-label="{{ svi.label }}" style="min-width: 0; display: flex; flex-direction: column; border: 1px solid #24345C; border-radius: 16px; overflow: hidden; background: #111A2C">
-<button type="button" onClick="{{ svi.details }}" aria-label="{{ svi.detailsLabel }}" style="position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; border: 0; background: {{ svi.bg }}; cursor: pointer">
-<sc-if value="{{ svi.hasPhoto }}" hint-placeholder-val="{{ true }}"><img src="{{ svi.photo }}" alt="" loading="lazy" style="position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; object-fit: contain"></sc-if>
+<article aria-label="{{ svi.label }}" style="position: relative; min-width: 0; display: flex; flex-direction: column; border: 1px solid #24345C; border-radius: 16px; overflow: hidden; background: #111A2C">
+<button type="button" onClick="{{ svi.details }}" aria-label="{{ svi.detailsLabel }}" style="position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: {{ svi.bg }}; cursor: pointer">
+<sc-if value="{{ svi.hasPhoto }}" hint-placeholder-val="{{ true }}"><img src="{{ svi.photo }}" alt="" loading="lazy" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain"></sc-if>
 <sc-if value="{{ svi.sealedArt }}" hint-placeholder-val="{{ false }}"><img src="{{ svi.logo }}" alt="" loading="lazy" style="position: absolute; left: 12%; top: 22%; width: 76%; height: 56%; object-fit: contain"></sc-if>
 <sc-if value="{{ svi.owned }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 5px; left: 5px; padding: 1px 7px; border-radius: 999px; background: rgba(8, 13, 26, 0.82); color: #FFFFFF; font-size: 11px; font-weight: 700">{{ svi.qty }}</span></sc-if>
 </button>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 7px 7px 8px; min-width: 0; flex: 1">
-<span style="font-size: 12px; font-weight: 700; line-height: 1.25; color: #F3F6FC; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{ svi.name }}</span>
-<span style="font-size: 10.5px; color: #9AA8C3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ svi.sub }}</span>
-<span style="display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; color: #F3F6FC; font-variant-numeric: tabular-nums; white-space: nowrap"><span style="flex: none; width: 14px; height: 10px; border-radius: 2px; background: {{ svi.flag }}"></span>{{ svi.price }}</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 9px 10px 8px; min-width: 0; flex: 1">
+<span style="font-size: 13.5px; font-weight: 700; line-height: 1.25; color: #F3F6FC; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{ svi.name }}</span>
+<span style="font-size: 12px; color: #9AA8C3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ svi.sub }}</span>
+<span style="display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 800; color: #F3F6FC; font-variant-numeric: tabular-nums; white-space: nowrap"><span style="flex: none; width: 14px; height: 10px; border-radius: 2px; background: {{ svi.flag }}"></span>{{ svi.price }}</span>
 <sc-if value="{{ svi.hasLaunch }}" hint-placeholder-val="{{ false }}"><span class="{{ svi.launchCls }}" aria-label="{{ svi.launchAria }}">{{ svi.launchText }} <b>{{ svi.launchPct }}</b></span></sc-if>
 <span style="flex: 1"></span>
-<sc-if value="{{ svi.canAdd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ svi.add }}" aria-label="{{ svi.addLabel }}" style="height: 32px; border: 0; border-radius: 999px; background: #A8B6FF; color: #0B1120; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer">+ Ajouter</button></sc-if>
 <sc-if value="{{ svi.soon }}" hint-placeholder-val="{{ false }}"><span style="min-height: 32px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.2; color: #F5B14C">{{ svi.soonText }}</span></sc-if>
-<button type="button" onClick="{{ svi.details }}" aria-label="{{ svi.detailsLabel }}" style="height: 28px; border: 0; background: transparent; color: #C9D3EA; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer">Détails ›</button>
+<button type="button" onClick="{{ svi.details }}" aria-label="{{ svi.detailsLabel }}" style="height: 36px; border: 0; background: transparent; color: #C9D3EA; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Détails ›</button>
 </div>
+<sc-if value="{{ svi.canAdd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ svi.quick }}" aria-label="{{ svi.quickLabel }}" class="pkm-sv-add pkm-sv-iadd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12 M6 12h12"></path></svg><img src="img/brand/classeur.svg" alt="" width="150" height="122"></button></sc-if>
 </article>
 </sc-for>
 </div>
 <sc-if value="{{ cset.hasOthers }}" hint-placeholder-val="{{ false }}">
 <h3 class="pkm-sv-others-h">{{ cset.othersTitle }}</h3>
 <span style="flex: none; margin-top: -6px; font-size: 12.5px; color: #7D8BA8">{{ cset.othersNote }}</span>
-<div class="pkm-sv-items pkm-sv-others" style="flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div class="pkm-sv-items pkm-sv-others" style="flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{ cset.others }}" as="svo" hint-placeholder-count="3">
-<article aria-label="{{ svo.label }}" style="min-width: 0; display: flex; flex-direction: column; border: 1px solid #24345C; border-radius: 16px; overflow: hidden; background: #111A2C">
-<button type="button" onClick="{{ svo.details }}" aria-label="{{ svo.detailsLabel }}" style="position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; border: 0; background: {{ svo.bg }}; cursor: pointer">
-<sc-if value="{{ svo.hasPhoto }}" hint-placeholder-val="{{ true }}"><img src="{{ svo.photo }}" alt="" loading="lazy" style="position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; object-fit: contain"></sc-if>
+<article aria-label="{{ svo.label }}" style="position: relative; min-width: 0; display: flex; flex-direction: column; border: 1px solid #24345C; border-radius: 16px; overflow: hidden; background: #111A2C">
+<button type="button" onClick="{{ svo.details }}" aria-label="{{ svo.detailsLabel }}" style="position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: {{ svo.bg }}; cursor: pointer">
+<sc-if value="{{ svo.hasPhoto }}" hint-placeholder-val="{{ true }}"><img src="{{ svo.photo }}" alt="" loading="lazy" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain"></sc-if>
 <sc-if value="{{ svo.sealedArt }}" hint-placeholder-val="{{ false }}"><img src="{{ svo.logo }}" alt="" loading="lazy" style="position: absolute; left: 12%; top: 22%; width: 76%; height: 56%; object-fit: contain"></sc-if>
 <sc-if value="{{ svo.owned }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 5px; left: 5px; padding: 1px 7px; border-radius: 999px; background: rgba(8, 13, 26, 0.82); color: #FFFFFF; font-size: 11px; font-weight: 700">{{ svo.qty }}</span></sc-if>
 </button>
-<div style="display: flex; flex-direction: column; gap: 4px; padding: 7px 7px 8px; min-width: 0; flex: 1">
-<span style="font-size: 12px; font-weight: 700; line-height: 1.25; color: #F3F6FC; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{ svo.name }}</span>
-<span style="font-size: 10.5px; color: #9AA8C3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ svo.sub }}</span>
-<span style="display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; color: #F3F6FC; font-variant-numeric: tabular-nums; white-space: nowrap"><span style="flex: none; width: 14px; height: 10px; border-radius: 2px; background: {{ svo.flag }}"></span>{{ svo.price }}</span>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 9px 10px 8px; min-width: 0; flex: 1">
+<span style="font-size: 13.5px; font-weight: 700; line-height: 1.25; color: #F3F6FC; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{ svo.name }}</span>
+<span style="font-size: 12px; color: #9AA8C3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ svo.sub }}</span>
+<span style="display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 800; color: #F3F6FC; font-variant-numeric: tabular-nums; white-space: nowrap"><span style="flex: none; width: 14px; height: 10px; border-radius: 2px; background: {{ svo.flag }}"></span>{{ svo.price }}</span>
 <sc-if value="{{ svo.hasLaunch }}" hint-placeholder-val="{{ false }}"><span class="{{ svo.launchCls }}" aria-label="{{ svo.launchAria }}">{{ svo.launchText }} <b>{{ svo.launchPct }}</b></span></sc-if>
 <span style="flex: 1"></span>
-<sc-if value="{{ svo.canAdd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ svo.add }}" aria-label="{{ svo.addLabel }}" style="height: 32px; border: 0; border-radius: 999px; background: #A8B6FF; color: #0B1120; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer">+ Ajouter</button></sc-if>
 <sc-if value="{{ svo.soon }}" hint-placeholder-val="{{ false }}"><span style="min-height: 32px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; font-weight: 700; line-height: 1.2; color: #F5B14C">{{ svo.soonText }}</span></sc-if>
-<button type="button" onClick="{{ svo.details }}" aria-label="{{ svo.detailsLabel }}" style="height: 28px; border: 0; background: transparent; color: #C9D3EA; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer">Détails ›</button>
+<button type="button" onClick="{{ svo.details }}" aria-label="{{ svo.detailsLabel }}" style="height: 36px; border: 0; background: transparent; color: #C9D3EA; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Détails ›</button>
 </div>
+<sc-if value="{{ svo.canAdd }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ svo.quick }}" aria-label="{{ svo.quickLabel }}" class="pkm-sv-add pkm-sv-iadd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12 M6 12h12"></path></svg><img src="img/brand/classeur.svg" alt="" width="150" height="122"></button></sc-if>
 </article>
 </sc-for>
 </div>
@@ -448,14 +460,14 @@
 <div class="{{ home.hk.gridCls }}" onTouchstart="{{ home.hk.touchStart }}" onTouchend="{{ home.hk.touchEnd }}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
 <sc-for list="{{ home.hk.cards }}" as="hkc" hint-placeholder-count="9">
 <div class="{{ hkc.cellCls }}" style="min-width: 0">
-<sc-if value="{{ hkc.isHead }}" hint-placeholder-val="{{ false }}"><div class="{{ hkc.head.cls }}" role="heading" aria-level="3"><sc-if value="{{ hkc.head.hasLogo }}" hint-placeholder-val="{{ true }}"><span class="pkm-hk-sethead-logo"><img src="{{ hkc.head.logo }}" alt="" loading="lazy" decoding="async"></span></sc-if><span class="pkm-hk-sethead-name">{{ hkc.head.name }}</span><span class="pkm-hk-sethead-n">{{ hkc.head.count }}</span></div></sc-if>
+<sc-if value="{{ hkc.isHead }}" hint-placeholder-val="{{ false }}"><div class="{{ hkc.head.cls }}" role="heading" aria-level="3"><sc-if value="{{ hkc.head.hasLogo }}" hint-placeholder-val="{{ true }}"><span class="pkm-hk-sethead-logo"><img src="{{ hkc.head.logo }}" alt="" loading="lazy" decoding="async"></span></sc-if><span class="pkm-hk-sethead-name">{{ hkc.head.name }}</span><span class="pkm-hk-sethead-r"><b>{{ hkc.head.worth }}</b><span class="pkm-hk-sethead-n">{{ hkc.head.count }}</span></span></div></sc-if>
 <sc-if value="{{ hkc.pocket }}" hint-placeholder-val="{{ false }}"><span class="{{ hkc.pocketCls }}" aria-hidden="true"></span></sc-if>
 <sc-if value="{{ hkc.real }}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{ hkc.open }}" aria-label="{{ hkc.label }}" style="position: relative; container-type: inline-size; display: block; width: 100%; aspect-ratio: 600 / 825; padding: 0; border: 0; border-radius: 5% / 3.6%; overflow: hidden; background: #16213A; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08); cursor: pointer">
 <img src="{{ hkc.img }}" srcset="{{ hkc.srcset }}" sizes="(max-width: 520px) 30vw, 118px" alt="" loading="lazy" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover">
 <sc-if value="{{ hkc.graded }}" hint-placeholder-val="{{ false }}"><span class="{{ hkc.gradeCls }}" aria-hidden="true"><sc-if value="{{ hkc.gradeHasMark }}" hint-placeholder-val="{{ true }}"><img src="{{ hkc.gradeMark }}" alt="" class="pkm-gr-badge-logo"></sc-if><b class="{{ hkc.gradeTone }}">{{ hkc.grade }}</b></span></sc-if>
 <sc-if value="{{ hkc.many }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 5px; left: 5px; padding: 1px 7px; border-radius: 999px; background: rgba(8, 13, 26, 0.82); border: 1px solid rgba(168, 182, 255, 0.5); color: var(--pkm-white); font-size: 11px; font-weight: 700">{{ hkc.qty }}</span></sc-if>
-<span class="pkm-pill2" style="bottom: 6%">
+<span class="pkm-pill2" style="bottom: 1.8%">
 <sc-if value="{{ hkc.inVit }}" hint-placeholder-val="{{ false }}"><img src="img/brand/vitrine.svg" alt="" class="pkm-hk-vit"></sc-if><span class="pkm-pill2-v"><span style="flex: none; width: 14px; height: 10px; border-radius: 2px; background: {{ hkc.flag }}"></span><span class="pkm-pill2-p">{{ hkc.cote }}</span></span>
 <sc-if value="{{ hkc.hasCond }}" hint-placeholder-val="{{ true }}"><span class="pkm-pill2-c"><img src="{{ hkc.condIcon }}" alt="" width="16" height="16" class="pkm-cond-ico"><b class="pkm-cond-ab">{{ hkc.condAb }}</b></span></sc-if><sc-if value="{{ hkc.noCond }}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 7px; height: 7px; border-radius: 4px; background: {{ hkc.condColor }}"></span></sc-if>
 </span>
@@ -469,7 +481,7 @@
 <div class="pkm-vit" onTouchstart="{{ home.hk.touchStart }}" onTouchend="{{ home.hk.touchEnd }}">
 <sc-for list="{{ home.hk.shelf }}" as="hks" hint-placeholder-count="6">
 <div class="{{ hks.slotCls }}">
-<sc-if value="{{ hks.isHead }}" hint-placeholder-val="{{ false }}"><div class="{{ hks.head.cls }}" role="heading" aria-level="3"><sc-if value="{{ hks.head.hasLogo }}" hint-placeholder-val="{{ true }}"><span class="pkm-hk-sethead-logo"><img src="{{ hks.head.logo }}" alt="" loading="lazy" decoding="async"></span></sc-if><span class="pkm-hk-sethead-name">{{ hks.head.name }}</span><span class="pkm-hk-sethead-n">{{ hks.head.count }}</span></div></sc-if>
+<sc-if value="{{ hks.isHead }}" hint-placeholder-val="{{ false }}"><div class="{{ hks.head.cls }}" role="heading" aria-level="3"><sc-if value="{{ hks.head.hasLogo }}" hint-placeholder-val="{{ true }}"><span class="pkm-hk-sethead-logo"><img src="{{ hks.head.logo }}" alt="" loading="lazy" decoding="async"></span></sc-if><span class="pkm-hk-sethead-name">{{ hks.head.name }}</span><span class="pkm-hk-sethead-r"><b>{{ hks.head.worth }}</b><span class="pkm-hk-sethead-n">{{ hks.head.count }}</span></span></div></sc-if>
 <sc-if value="{{ hks.real }}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{ hks.open }}" aria-label="{{ hks.label }}" class="pkm-vit-item">
 <span class="pkm-vit-photo">
@@ -1022,7 +1034,7 @@
 <section aria-label="Détail de la valeur de la série" role="dialog" aria-modal="true" class="pkm-sheet pkm-pa-sheet pkm-pts-sheet pkm-dark">
 <div aria-hidden="true" class="pkm-pa-sheet-grip"></div>
 <div class="pkm-pts-head"><span class="pkm-vp-head"><h2>{{ svp.title }}</h2><small>{{ svp.setName }}</small></span><button type="button" onClick="{{ svp.close }}" aria-label="Fermer" class="pkm-pa-sheet-x"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
-<div role="img" aria-label="{{ svp.aria }}" class="pkm-vp-top">
+<div role="img" aria-label="{{ svp.aria }}" class="{{ svp.topCls }}">
 <span class="pkm-vp-ring"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="pkm-vr-track" cx="58" cy="58" r="48"></circle><sc-for list="{{ svp.segs }}" as="svs" hint-placeholder-count="3"><circle class="pkm-vp-seg" cx="58" cy="58" r="48" style="stroke: {{ svs.color }}; stroke-dasharray: {{ svs.dash }}; stroke-dashoffset: {{ svs.off }}"></circle></sc-for></svg><span class="pkm-vr-pct"><b>{{ svp.pct }}</b><span>de la série</span></span></span>
 <span class="pkm-vp-sum"><span>Tu as</span><b>{{ svp.mine }}</b><small>sur {{ svp.total }}</small><small>Il te manque {{ svp.miss }}</small></span>
 </div>
@@ -2620,7 +2632,7 @@ PKCOUNTER
 <sc-if value="{{ hf.empty }}" hint-placeholder-val="{{ false }}"><p class="pkm-hf-sub" style="text-align: center; padding: 24px 0">Aucun article ici.</p></sc-if>
 <div class="{{ hf.gridCls }}">
 <sc-for list="{{ hf.items }}" as="hfi" hint-placeholder-count="9">
-<sc-if value="{{ hfi.isHead }}" hint-placeholder-val="{{ false }}"><div class="pkm-hf-setrow"><div class="{{ hfi.head.cls }}" role="heading" aria-level="3"><sc-if value="{{ hfi.head.hasLogo }}" hint-placeholder-val="{{ true }}"><span class="pkm-hk-sethead-logo"><img src="{{ hfi.head.logo }}" alt="" loading="lazy" decoding="async"></span></sc-if><span class="pkm-hk-sethead-name">{{ hfi.head.name }}</span><span class="pkm-hk-sethead-n">{{ hfi.head.count }}</span></div></div></sc-if>
+<sc-if value="{{ hfi.isHead }}" hint-placeholder-val="{{ false }}"><div class="pkm-hf-setrow"><div class="{{ hfi.head.cls }}" role="heading" aria-level="3"><sc-if value="{{ hfi.head.hasLogo }}" hint-placeholder-val="{{ true }}"><span class="pkm-hk-sethead-logo"><img src="{{ hfi.head.logo }}" alt="" loading="lazy" decoding="async"></span></sc-if><span class="pkm-hk-sethead-name">{{ hfi.head.name }}</span><span class="pkm-hk-sethead-r"><b>{{ hfi.head.worth }}</b><span class="pkm-hk-sethead-n">{{ hfi.head.count }}</span></span></div></div></sc-if>
 <sc-if value="{{ hfi.isTile }}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{ hfi.open }}" aria-label="{{ hfi.label }}" class="pkm-hf-tile" style="background: {{ hfi.bg }}">
 <sc-if value="{{ hf.isCards }}" hint-placeholder-val="{{ true }}"><img src="{{ hfi.img }}" srcset="{{ hfi.srcset }}" sizes="30vw" alt="" loading="lazy" decoding="async" class="pkm-hf-card"></sc-if>

@@ -34,6 +34,22 @@ const px = await page.locator('.pkm-sv-items:not(.pkm-sv-others) article').evalu
 ok('items : ' + N(ri.label) + ' (somme affichée ' + px.toFixed(2) + ')', Math.abs(eur(ri.total) - px) <= 0.51 && eur(ri.mine) === 0);
 { const a = await read(), t = await page.locator('.pkm-vrs-sum b').innerText(); ok('valeur de la série = cartes + items : ' + N(t), Math.abs(eur(t) - eur(a.total) - eur(ri.total)) < 0.01); }
 const cBefore = (await read()).mine;
+// Onglet ouvert mis en avant.
+const act = () => page.evaluate(() => [...document.querySelectorAll('main .pkm-vr')].map(e => e.classList.contains('pkm-vr-act') + ':' + getComputedStyle(e).opacity).join(' '));
+await page.waitForTimeout(400); ok('onglet Items : côté items mis en avant : ' + await act(), (await act()) === 'false:0.6 true:1');
+ok('titre « Valeur totale de l’extension »', /Valeur totale de l’extension/.test(await page.locator('.pkm-vrs-sum').innerText()));
+// « + » d'un item : rangé dans la vitrine avec l'animation, sans formulaire ; retiré ensuite pour la suite du test.
+{ const n0 = await page.locator('.pkm-sv-items article').count(), add = page.locator('.pkm-sv-items article:has(.pkm-sv-iadd) .pkm-sv-iadd').first(), pur = await page.evaluate(() => window.__pkm.st().purchases);
+  const im = await page.locator('.pkm-sv-items article button').first().evaluate(e => e.getBoundingClientRect().width); ok('images des items agrandies (' + Math.round(im) + ' px de large)', im > 165);
+  await add.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('valring-items.png') }); await add.click(); await page.waitForTimeout(500);
+  ok('« + » : animation de la vitrine en verre, sans formulaire', (await page.locator('.pkm-afx.pkm-afx-sealed .pkm-afx-case').count()) === 1 && (await page.locator('.pkm-afx-binder').count()) === 0 && (await page.locator('[role="dialog"]').count()) === 0);
+  await page.screenshot({ path: shot('valring-case1.png') });
+  await page.waitForTimeout(1200); await page.screenshot({ path: shot('valring-case2.png') });
+  await page.waitForTimeout(1800); ok('item possédé', (await page.locator('.pkm-sv-items article', { hasText: '×1' }).count()) === 1);
+  const flt = async t => { await page.click('.pkm-sv-ibar .pkm-sv-sort'); await page.locator('.pkm-sv-mi', { hasText: t }).click(); await page.waitForTimeout(350); };
+  await flt('Possédés'); ok('filtre Possédés : 1 item sur ' + n0, (await page.locator('.pkm-sv-items article').count()) === 1 && /1 produit possédé/.test(await page.locator('.pkm-sv-ibar').innerText())); await page.screenshot({ path: shot('valring-items-own.png') });
+  await flt('Tous les items'); ok('tous les items', (await page.locator('.pkm-sv-items article').count()) === n0);
+  await page.evaluate(p => window.__pkm.setState({ purchases: p }), pur); await page.waitForTimeout(400); await flt('Possédés'); ok('aucun item : message clair', /pas encore d’item/.test(await page.locator('main').innerText())); await flt('Tous les items'); }
 await page.evaluate(() => { const k = window.__pkm, b = k.compute; window.__cb = b; k.compute = function (s) { const c = b.call(this, s); return Object.assign({}, c, { stock: new Proxy(c.stock, { get: (t, i) => t[i] || (/30th-celebration-booster-bundle/.test(String(i)) ? { qty: 1 } : undefined) }) }); }; k.setState({ setQ: '' }); });
 await page.waitForTimeout(900); ri = await read(true); ok('un item possédé remplit son anneau seulement : ' + N(ri.label), eur(ri.mine) > 0 && ri.dash >= 3 && (await read()).mine === cBefore);
 await tab('Cartes'); await page.screenshot({ path: shot('valring-duo.png') });
@@ -66,5 +82,6 @@ await page.screenshot({ path: shot('valring-full.png') });
 for (const w of [320, 390]) { await page.setViewportSize({ width: w, height: 844 }); await page.waitForTimeout(300); await page.locator('.pkm-vr:not(.pkm-vr-sealed)').click(); await page.waitForTimeout(1300); const p = await part();
   ok(w + ' px, série complète : ' + p.l[0].length + ' raretés, 100 % en tout, rien ne dépasse', p.l[0].reduce((t, x) => t + (parseInt(x[2]) || 0), 0) === 100 && !p.over && p.segs === p.l[0].length); await page.screenshot({ path: shot('valring-part-full-' + w + '.png') });
   await page.locator('.pkm-pts-sheet .pkm-pa-sheet-x').click(); await page.waitForTimeout(800); }
+{ const g = await page.evaluate(() => [...document.querySelectorAll('main .pkm-vr-arc')].map(e => getComputedStyle(e).stroke).concat(getComputedStyle(document.querySelector('main .pkm-sv-bar-in')).backgroundColor)); ok('100 % : cercles et barre en vert : ' + g.join(' '), g.every(x => x === 'rgb(61, 220, 151)')); }
 ok('aucune erreur JavaScript ' + errors.join(' | '), !errors.length);
 console.log(res.join('\n')); await browser.close(); process.exit(res.some(l => l.startsWith('✗')) ? 1 : 0);

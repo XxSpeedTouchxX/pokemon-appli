@@ -13,7 +13,7 @@ const URL = E2E + '/?today=2026-10-31&debug';
 await page.goto(URL, { waitUntil: 'load' }); await page.waitForTimeout(2000);
 await page.evaluate(() => window.__pkm.resetCollection('demo')); await page.waitForTimeout(1200);
 await page.goto(URL, { waitUntil: 'load' }); await page.waitForTimeout(3000);
-// La démo est au grade Grand maître (classeur illimité) : on la ramène au grade Recrue (36 cartes, 9 produits scellés).
+// La démo est au grade Grand maître (classeur illimité) : on la ramène au grade Recrue (72 cartes, 9 produits scellés).
 await page.evaluate(() => { localStorage.setItem('pkm-grade-force', '1'); const a = window.__pkm.st().admin; window.__pkm.setState({ pkEarned: 0, pkOwn: [], megas: [], admin: a ? Object.assign({}, a, { tier: -1 }) : a }); }); await page.waitForTimeout(500);
 const SEC = page.locator('section[aria-label="Mon classeur"]');
 const row = SEC.locator('.pkm-bdc-row');
@@ -25,12 +25,12 @@ ok('démo : ' + cnt.cards + ' cartes, ' + cnt.sealed + ' produits scellés, grad
 const box = await row.evaluate(r => { const [a, img, b] = r.children; const R = e => e.getBoundingClientRect(); return { a: R(a), img: R(img), b: R(b), tag: img.tagName, ta: a.innerText, tb: b.innerText }; });
 ok('cartes à gauche du logo, scellé à droite, même hauteur (' + Math.round(box.a.right) + ' < ' + Math.round(box.img.left) + ', ' + Math.round(box.img.right) + ' < ' + Math.round(box.b.left) + ')',
   box.tag === 'IMG' && box.a.right <= box.img.left + 1 && box.img.right <= box.b.left + 1 && Math.abs((box.a.top + box.a.bottom) / 2 - (box.img.top + box.img.bottom) / 2) < 30);
-ok('cartes : « ' + N(box.ta) + ' »', N(box.ta) === 'Cartes ' + cnt.cards + '/36 ' + (36 - cnt.cards) + ' places');
+ok('cartes : « ' + N(box.ta) + ' »', N(box.ta) === 'Cartes ' + cnt.cards + '/72 ' + (72 - cnt.cards) + ' places');
 ok('scellé : « ' + N(box.tb) + ' »', N(box.tb) === 'Scellés ' + cnt.sealed + '/9 ' + (cnt.sealed >= 9 ? 'Plein' : (9 - cnt.sealed) + (9 - cnt.sealed > 1 ? ' places' : ' place')));
 const lab = await row.locator('button').first().getAttribute('aria-label');
-ok('lecteur d’écran : « ' + lab + ' »', new RegExp(cnt.cards + ' cartes sur 36 autorisées au grade Recrue').test(lab));
+ok('lecteur d’écran : « ' + lab + ' »', new RegExp(cnt.cards + ' cartes sur 72 autorisées au grade Recrue').test(lab));
 const w = await row.locator('button').first().locator('i i').evaluate(e => e.style.width);
-ok('barre de remplissage (' + w + ')', w === Math.round(cnt.cards / 36 * 100) + '%');
+ok('barre de remplissage (' + w + ')', w === Math.round(cnt.cards / 72 * 100) + '%');
 await SEC.screenshot({ path: shot('bindercap-1.png') });
 
 // Presque plein (80 %) : orange ; plein : rouge « Plein ».
@@ -39,24 +39,24 @@ const addCards = n => page.evaluate(n => { const p = window.__pkm, s = p.st(), c
 // Couleurs (2026-11-20, porteur) : vert de 0 à 60 %, orange de 61 à 90 %, rouge de 91 à 100 %.
 const tone = async () => page.evaluate(() => { const b = document.querySelector('section[aria-label="Mon classeur"] .pkm-bdc-row button'); return { cls: b.className, bg: getComputedStyle(b.querySelector('i i')).backgroundColor, txt: b.innerText.replace(/\s+/g, ' ').trim() }; });
 const GREEN = 'rgb(61, 220, 132)', ORANGE = 'rgb(255, 165, 61)', RED = 'rgb(255, 90, 90)';
-await addCards(21 - cnt.cards); await page.waitForTimeout(800);
+await addCards(42 - cnt.cards); await page.waitForTimeout(800);
 let tn = await tone();
-ok('21/36 (58 %) : vert (' + tn.txt + ', ' + tn.bg + ')', /21\/36/.test(tn.txt) && tn.bg === GREEN && !/warn|red|full/.test(tn.cls));
-await addCards(1); await page.waitForTimeout(800); tn = await tone();
-ok('22/36 (61 %) : orange (' + tn.txt + ', ' + tn.bg + ')', /22\/36/.test(tn.txt) && tn.bg === ORANGE && /pkm-bdc-warn/.test(tn.cls));
-await addCards(8); await page.waitForTimeout(800); tn = await tone();
-ok('30/36 (83 %) : orange (' + tn.txt + ')', /30\/36/.test(tn.txt) && tn.bg === ORANGE);
+ok('42/72 (58 %) : vert (' + tn.txt + ', ' + tn.bg + ')', /42\/72/.test(tn.txt) && tn.bg === GREEN && !/warn|red|full/.test(tn.cls));
 await addCards(2); await page.waitForTimeout(800); tn = await tone();
-ok('32/36 (89 %) : encore orange (' + tn.txt + ')', /32\/36/.test(tn.txt) && tn.bg === ORANGE);
-await addCards(1); await page.waitForTimeout(800); tn = await tone();
-ok('33/36 (92 %) : rouge (' + tn.txt + ', ' + tn.bg + ')', /33\/36/.test(tn.txt) && tn.bg === RED && /pkm-bdc-red/.test(tn.cls) && /3 places/.test(tn.txt));
-// Nouveau grade (Chasseur, 72 cartes) : plus de place, la barre redescend et repasse au vert.
+ok('44/72 (61 %) : orange (' + tn.txt + ', ' + tn.bg + ')', /44\/72/.test(tn.txt) && tn.bg === ORANGE && /pkm-bdc-warn/.test(tn.cls));
+await addCards(16); await page.waitForTimeout(800); tn = await tone();
+ok('60/72 (83 %) : orange (' + tn.txt + ')', /60\/72/.test(tn.txt) && tn.bg === ORANGE);
+await addCards(4); await page.waitForTimeout(800); tn = await tone();
+ok('64/72 (89 %) : encore orange (' + tn.txt + ')', /64\/72/.test(tn.txt) && tn.bg === ORANGE);
+await addCards(2); await page.waitForTimeout(800); tn = await tone();
+ok('66/72 (92 %) : rouge (' + tn.txt + ', ' + tn.bg + ')', /66\/72/.test(tn.txt) && tn.bg === RED && /pkm-bdc-red/.test(tn.cls) && /6 places/.test(tn.txt));
+// Nouveau grade (Chasseur, 144 cartes) : plus de place, la barre redescend et repasse au vert.
 await page.evaluate(() => { localStorage.setItem('pkm-grade-force', '2'); window.__pkm.setState({}); }); await page.waitForTimeout(900); tn = await tone();
-ok('grade Chasseur : 33/72 (46 %), la barre repasse au vert (' + tn.txt + ', ' + tn.bg + ')', /33\/72/.test(tn.txt) && tn.bg === GREEN);
+ok('grade Chasseur : 66/144 (46 %), la barre repasse au vert (' + tn.txt + ', ' + tn.bg + ')', /66\/144/.test(tn.txt) && tn.bg === GREEN);
 await page.evaluate(() => { localStorage.setItem('pkm-grade-force', '1'); window.__pkm.setState({}); }); await page.waitForTimeout(900);
-await addCards(3);
+await addCards(6);
 await page.waitForTimeout(500);
-ok('36/36 : rouge « Plein » (' + N(await row.locator('button').first().innerText()) + ')', /pkm-bdc-full/.test(await row.locator('button').first().getAttribute('class')) && N(await row.locator('button').first().innerText()) === 'Cartes 36/36 Plein');
+ok('72/72 : rouge « Plein » (' + N(await row.locator('button').first().innerText()) + ')', /pkm-bdc-full/.test(await row.locator('button').first().getAttribute('class')) && N(await row.locator('button').first().innerText()) === 'Cartes 72/72 Plein');
 await SEC.screenshot({ path: shot('bindercap-full.png') });
 
 // Un appui sur un compteur ouvre la fiche du grade actuel.

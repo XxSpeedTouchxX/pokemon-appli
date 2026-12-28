@@ -48,7 +48,7 @@
   const SV_EAGER = 12;
   const SV_SORTS = [['num', 'numéro'], ['cote', 'prix'], ['name', 'nom']];
   const SV_TABS = [['cards', 'Cartes'], ['items', 'Items']];
-  const SV_EMPTY = { v2: false, dateText: '', setFlag: '', hasDate: false, progLabel: '', sortAria: '', hasRing: false, rings: [], ringsCls: 'pkm-vrs', ringDuo: false, ringSum: '', menuOpen: false, menuClose: null, menuShow: [], menuSort: [], sortCls: 'pkm-sv-sort', hasProg: false, progText: '', pct: '', progW: '0%', tabs: [], hasTabs: false, onCards: true, onItems: false, items: [], itemsEmpty: false, itemsCount: '', sizes: [], q: '', onQ: null,
+  const SV_EMPTY = { v2: false, dateText: '', setFlag: '', hasDate: false, progLabel: '', sortAria: '', hasRing: false, rings: [], ringsCls: 'pkm-vrs', ringDuo: false, ringSum: '', hasItemsBar: false, itemsLabel: '', itemsCls: 'pkm-sv-sort', itemsAria: '', menuItems: [], menuOpen: false, menuClose: null, menuShow: [], menuSort: [], sortCls: 'pkm-sv-sort', barCls: 'pkm-sv-bar', hasProg: false, progText: '', pct: '', progW: '0%', tabs: [], hasTabs: false, onCards: true, onItems: false, items: [], itemsEmpty: false, itemsCount: '', sizes: [], q: '', onQ: null,
     sortLabel: '', sortNext: null, rars: [], rarsCls: 'pkm-rps', hasRars: false, hasRarClear: false, rarClear: null, cols: 'repeat(3, minmax(0, 1fr))', gridCls: 'pkm-sv-grid pkm-sv-m', cards: [] };
 
   // Cœur (favori) retiré le 2026-11-01 (porteur) : seul le « + » reste sur chaque carte.
@@ -85,12 +85,12 @@
     // Réglages propres à l'extension ouverte : recherche et raretés repartent de zéro sur une autre extension.
     const here = s.setKey === s.setId, q = here ? String(s.setQ || '') : '', rarOn = here && !top && Array.isArray(s.setRar) ? s.setRar : [];
     // « Possédées » (2026-12-28, porteur) : filtre du menu, propre à l'extension ouverte comme la recherche.
-    const ownOn = here && s.setOwn === true;
+    const ownOn = here && s.setOwn === true, ownI = here && s.setOwnI === true;
     const tab = !top && s.setFilter === 'items' ? 'items' : 'cards';
     const size = SV_SIZES.find(z => z[0] === s.setSize) || SV_SIZES[1];
     const big = size[0] === 'l';
     const sort = SV_SORTS.find(z => z[0] === s.setSort) || (top ? SV_SORTS[1] : SV_SORTS[0]);
-    const setHere = patch => this.setState(Object.assign({ setKey: s.setId }, here ? {} : { setQ: '', setRar: [], setOwn: false }, patch));
+    const setHere = patch => this.setState(Object.assign({ setKey: s.setId }, here ? {} : { setQ: '', setRar: [], setOwn: false, setOwnI: false }, patch));
     // Raretés de l'extension, dans l'ordre où elles apparaissent (des communes aux plus rares).
     // Avec la valeur totale de chaque rareté (2026-12-27, porteur) : somme des cotes affichées sous les cartes.
     const rarCount = new Map(), rarSum = new Map();
@@ -125,15 +125,23 @@
       const own = list.filter(p => qty(p) > 0), sum = l => l.reduce((t, p) => t + (this.cote(p) || 0), 0), T = sum(list), M = sum(own);
       if (!(T > 0)) return null;
       const left = Math.max(0, T - M), t = coteRound(T), m = M > 0 ? coteRound(M) : 0, l = left > 0.005 ? coteRound(left) : 0;
-      const full = own.length === list.length, ratio = M / T, pc = full ? '100 %' : ratio > 0 && ratio < 0.01 ? '< 1 %' : Math.min(99, Math.floor(ratio * 100)) + ' %';
-      return { t: t, kind: sealed ? 'items' : 'cards', T: T, M: M, list: list, open: () => this.setState({ svPart: s.setId + '|' + (sealed ? 'items' : 'cards') }), title: title, pct: pc, cls: 'pkm-vr' + (sealed ? ' pkm-vr-sealed' : '') + (full ? ' pkm-vr-full' : ''), dash: (ratio > 0 ? Math.max(3, ratio * 301.6).toFixed(1) : '0') + ' 302',
+      // 100 % : tout est possédé (un item pas encore sorti ne peut pas l'être, il n'empêche pas le vert).
+      const full = own.length > 0 && list.every(p => qty(p) > 0 || (sealed && p.release)), ratio = M / T, pc = full ? '100 %' : ratio > 0 && ratio < 0.01 ? '< 1 %' : Math.min(99, Math.floor(ratio * 100)) + ' %';
+      return { t: t, kind: sealed ? 'items' : 'cards', T: T, M: M, list: list, open: () => this.setState({ svPart: s.setId + '|' + (sealed ? 'items' : 'cards') }), title: title, pct: pc, full: full,
+        // Onglet ouvert mis en avant (2026-12-28, porteur) : halo de la couleur de l'anneau, l'autre côté en retrait.
+        cls: 'pkm-vr' + (sealed ? ' pkm-vr-sealed' : '') + (full ? ' pkm-vr-full' : '') + ((tab === 'items') === !!sealed ? ' pkm-vr-act' : ' pkm-vr-dim'), dash: (ratio > 0 ? Math.max(3, ratio * 301.6).toFixed(1) : '0') + ' 302',
         total: this.eur(t), mine: this.eur(m), miss: this.eur(l),
         label: name + ', valeur totale : ' + this.eur(t) + '. Tu as ' + this.eur(m) + ', soit ' + pc.replace('< 1', 'moins de 1') + '. Il te manque ' + this.eur(l) + '. Toucher pour voir le détail.' };
     };
     const ringI = ringOf(items, 'Items scellés', 'Items scellés', true);
-    const ringC = ringOf(all, ringI ? 'Cartes' : top ? 'Valeur des ' + all.length + ' cartes' : 'Valeur de la série', 'Cartes', false);
+    const ringC = ringOf(all, ringI ? 'Cartes' : top ? 'Valeur des ' + all.length + ' cartes' : 'Valeur totale de l’extension', 'Cartes', false);
     const rings = [ringC, ringI].filter(Boolean), duo = rings.length > 1;
     const plural = (n, one, many) => n + ' ' + (n > 1 ? many : one);
+    // Onglet « Items » : filtre « Possédés » (2026-12-28, porteur) et « + » avec le classeur en haut à droite, comme les
+    // cartes ; l'item se range tout de suite dans la vitrine (svQuickAdd, addFx). « + Ajouter » et son formulaire retirés.
+    const nItems = items.length + others.length, ownN = items.concat(others).filter(p => qty(p) > 0).length, keepI = l => (ownI ? l.filter(p => qty(p) > 0) : l);
+    const itemsS = keepI(items), othersS = keepI(others);
+    const itemTile = p => Object.assign(this.slTile(p, c), { quick: () => this.svQuickAdd(p), quickLabel: 'Ranger ' + p.name + ' dans ma vitrine' + (this.cote(p) !== null ? ', au prix de sa cote, ' + this.eur(this.cote(p)) : '') });
     // Détail d'un anneau touché (2026-12-28, porteur : « dans les x % que l'on a, combien concernent les ALT, les AR… ») :
     // part de chaque rareté (ou de chaque type de produit) dans la valeur possédée ; les parts font 100 %.
     const partOf = r => {
@@ -159,7 +167,7 @@
         return o;
       };
       const rows = mineG.map(row);
-      return { open: true, close: () => this.setState({ svPart: null }), title: sealed ? 'Tes items scellés' : 'Tes cartes', setName: base.title, pct: r.pct, mine: r.mine, total: r.total, miss: r.miss,
+      return { open: true, close: () => this.setState({ svPart: null }), topCls: 'pkm-vp-top' + (r.full ? ' pkm-vr-full' : ''), title: sealed ? 'Tes items scellés' : 'Tes cartes', setName: base.title, pct: r.pct, mine: r.mine, total: r.total, miss: r.miss,
         aria: r.label.replace(' Toucher pour voir le détail.', ''), rows: rows, segs: rows.filter((x, i) => mineG[i].M > 0), hasRows: rows.length > 0, none: rows.length === 0,
         noneText: sealed ? 'Tu n’as pas encore d’item scellé de cette série.' : 'Tu n’as pas encore de carte de cette série.',
         lead: 'De quoi sont faits tes ' + this.eur(r.M > 0 ? coteRound(r.M) : 0), rest: rest.map(g => row(g, -1)), hasRest: rest.length > 0, restTitle: rows.length ? 'Pas encore dans ta collection' : 'Ce que contient la série' };
@@ -171,17 +179,19 @@
       setFlag: top ? '' : this.flag(e.lang === 'EN' ? 'EN' : 'FR'), hasDate: !top,
       valueText: rings.length ? '' : base.valueText,
       part: partR ? partOf(partR) : SVP_NONE, hasRing: rings.length > 0, rings: rings, ringsCls: 'pkm-vrs' + (duo ? ' pkm-vrs-duo' : ''), ringDuo: duo, ringSum: this.eur(rings.reduce((t, r) => t + r.t, 0)),
-      hasProg: true, progText: mine.length + ' / ' + plural(all.length, 'carte possédée', 'cartes possédées'), pct: pct + ' %', progW: pct + '%',
+      barCls: 'pkm-sv-bar' + (mine.length && mine.length === all.length ? ' pkm-sv-bar-full' : ''), hasProg: true, progText: mine.length + ' / ' + plural(all.length, 'carte possédée', 'cartes possédées'), pct: pct + ' %', progW: pct + '%',
       progLabel: mine.length + ' cartes possédées sur ' + all.length + ', ' + pct + ' pour cent',
       tabs: SV_TABS.map(([k, label]) => Object.assign({ label: label + ' (' + (k === 'items' ? items.length + others.length : all.length) + ')', on: tab === k,
-        pick: () => this.setState({ setFilter: k }) }, this.chip(tab === k))),
+        pick: () => this.setState({ setFilter: k, svMenu: null }) }, this.chip(tab === k))),
       hasTabs: !top, onCards: tab === 'cards', onItems: tab === 'items',
-      items: tab === 'items' ? items.map(p => this.slTile(p, c)) : [], itemsEmpty: tab === 'items' && !items.length && !others.length,
-      hasOthers: tab === 'items' && others.length > 0, others: tab === 'items' ? others.map(p => this.slTile(p, c)) : [],
+      items: tab === 'items' ? itemsS.map(itemTile) : [], itemsEmpty: tab === 'items' && !itemsS.length && !othersS.length,
+      hasOthers: tab === 'items' && othersS.length > 0, others: tab === 'items' ? othersS.map(itemTile) : [],
       othersTitle: 'Autres items de la série ' + (e && e.serie || ''),
-      othersNote: plural(others.length, 'produit', 'produits') + ' de la série, sans extension précise',
-      itemsCount: items.length ? plural(items.length, 'produit', 'produits') + ' · du plus récent au plus ancien' : '',
-      itemsNote: SEALED.status === 'ready' ? 'Pas d’items sortis pour cette extension.' : 'Chargement des produits scellés…',
+      othersNote: plural(othersS.length, 'produit', 'produits') + ' de la série, sans extension précise',
+      itemsCount: itemsS.length ? plural(itemsS.length, 'produit', 'produits') + (ownI ? (itemsS.length > 1 ? ' possédés' : ' possédé') : ' · du plus récent au plus ancien') : '',
+      itemsNote: SEALED.status !== 'ready' ? 'Chargement des produits scellés…' : ownI ? 'Tu n’as pas encore d’item de cette extension.' : 'Pas d’items sortis pour cette extension.',
+      hasItemsBar: tab === 'items' && nItems > 0, itemsLabel: ownI ? 'Possédés' : 'Tous les items', itemsCls: 'pkm-sv-sort' + (ownI ? ' pkm-sv-sort-on' : ''), itemsAria: 'Filtrer les items : ' + (ownI ? 'possédés' : 'tous'),
+      menuItems: [[false, 'Tous les items', nItems], [true, 'Possédés', ownN]].map(([k, label, n]) => ({ label: label, n: String(n), on: ownI === k, cls: 'pkm-sv-mi' + (ownI === k ? ' pkm-sv-mi-on' : ''), pick: () => setHere({ setOwnI: k, svMenu: null }) })),
       sizes: SV_SIZES.map(([k, label]) => ({ label: label, on: size[0] === k, cls: 'pkm-sv-size' + (size[0] === k ? ' pkm-sv-size-on' : ''), pick: () => this.setState({ setSize: k }) })),
       q: q, onQ: ev => setHere({ setQ: ev.target.value }),
       // Menu déroulant (2026-12-28, porteur ; avant, chaque appui passait au tri suivant) : cartes à afficher et tri.

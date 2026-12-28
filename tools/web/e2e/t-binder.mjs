@@ -41,13 +41,13 @@ const panelText = async page => (await page.locator(PANEL + ' .pkm-hk-head > div
     && (await page.locator(SEC + ' button', { hasText: /^(Filtrer|Cote|Récents)$/ }).count()) === 0);
   const cards = await page.$$eval(TILE, bs => bs.map(b => b.getAttribute('aria-label')));
   ok('6 cartes, de la plus chère à la moins chère : ' + cards.map(c => c.split(',')[0]).join(', '), cards.length === 6 && /^Mewtwo ex, gradée PCA 9,5/.test(cards[0]));
-  const vals = await page.$$eval(TILE, bs => bs.map(b => b.querySelector('span[style*="bottom: 6%"] .pkm-pill2-p').innerText.trim()));
+  const vals = await page.$$eval(TILE, bs => bs.map(b => b.querySelector('span[style*="bottom: 1.8%"] .pkm-pill2-p').innerText.trim()));
   const num = t => parseFloat(t.replace(/[^\d,]/g, '').replace(',', '.'));
   ok('pastilles : ' + vals.join(' | '), vals.every((v, i) => !i || num(vals[i - 1]) >= num(v)) && /^448 €$/.test(vals[0].replace(/\s/g, ' ').replace(/ +/g, ' ').replace(/ /g, ' ')));
   // Bulle illustrée de l'état à droite du prix (2026-10-31, porteur), au lieu du point de couleur.
   // Sigle blanc de l'état à côté de sa bulle, tout sur une seule ligne (2026-10-31, porteur) ; la cote n'est jamais coupée,
   // même « 12 345 € » sur un écran de 320 px (la taille suit la largeur de la carte).
-  const pill = await page.locator(TILE).first().evaluate(b => { const p = b.querySelector('span[style*="bottom: 6%"]'), f = p.querySelector('.pkm-pill2-v > span'), c = p.querySelector('.pkm-pill2-p'), ico = p.querySelector('img.pkm-cond-ico'), ab = p.querySelector('.pkm-cond-ab'); return [getComputedStyle(f).backgroundImage.slice(0, 40), ico ? ico.getAttribute('src') : '', ab ? ab.textContent : '', getComputedStyle(ab).color, c.scrollWidth <= c.clientWidth, Math.round(p.getBoundingClientRect().width) <= Math.round(b.getBoundingClientRect().width), Math.round(p.getBoundingClientRect().height) <= Math.round(parseFloat(getComputedStyle(p).fontSize) * 2)]; });
+  const pill = await page.locator(TILE).first().evaluate(b => { const p = b.querySelector('span[style*="bottom: 1.8%"]'), f = p.querySelector('.pkm-pill2-v > span'), c = p.querySelector('.pkm-pill2-p'), ico = p.querySelector('img.pkm-cond-ico'), ab = p.querySelector('.pkm-cond-ab'); return [getComputedStyle(f).backgroundImage.slice(0, 40), ico ? ico.getAttribute('src') : '', ab ? ab.textContent : '', getComputedStyle(ab).color, c.scrollWidth <= c.clientWidth, Math.round(p.getBoundingClientRect().width) <= Math.round(b.getBoundingClientRect().width), Math.round(p.getBoundingClientRect().height) <= Math.round(parseFloat(getComputedStyle(p).fontSize) * 2)]; });
   ok('pastille : drapeau, cote, bulle et sigle blanc de l’état, une ligne : ' + pill.join(' · '), /linear-gradient/.test(pill[0]) && /^img\/conds\/(mt|nm|ex|gd|pl|po)\.svg$/.test(pill[1]) && /^(M|NM|Ex|GD|PL|PO)$/.test(pill[2]) && pill[3] === 'rgb(255, 255, 255)' && pill[4] && pill[5] && pill[6]);
   const narrow = await page.evaluate(async () => {
     const tile = document.querySelector('section[aria-label="Mon classeur"] .pkm-pill2').parentElement, keep = tile.style.width;
@@ -125,7 +125,7 @@ const panelText = async page => (await page.locator(PANEL + ' .pkm-hk-head > div
   const [ctx, page] = await mk(360, 740);
   await page.goto(BASE, { waitUntil: 'load' }); await page.waitForTimeout(2000);
   const tabs = await page.$$eval(SEC + ' [role="tab"]', bs => bs.map(b => b.scrollWidth - b.clientWidth));
-  const pills = await page.$$eval(TILE, bs => bs.map(b => { const p = b.querySelector('span[style*="bottom: 6%"]'); return p.scrollWidth - p.clientWidth; }));
+  const pills = await page.$$eval(TILE, bs => bs.map(b => { const p = b.querySelector('span[style*="bottom: 1.8%"]'); return p.scrollWidth - p.clientWidth; }));
   ok('360 : onglets et pastilles sans débord', tabs.every(d => d <= 0) && pills.every(d => d <= 0) && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await ctx.close();
 }
@@ -154,7 +154,7 @@ const saved = (rows, extraLines = []) => JSON.stringify({ v: 1, savedAt: new Dat
   ok('page tournée : animation ' + anim + ', écran immobile (' + y0 + ' → ' + y1 + ')', /pkmTurnNext/.test(anim) && Math.abs(y1 - y0) < 1 && top1 === top0);
   ok('page 2 : 2 cartes et 7 pochettes vides', (await page.locator(TILE).count()) === 2 && (await page.locator(PANEL + ' .pkm-hk-pocket').count()) === 7 && (await page.locator(SEC + ' [aria-live="polite"]').innerText()) === 'Page 2 sur 2');
   // Libellés et points d'état des deux pages (l'ordre suit les cotes du jour).
-  const grab = () => page.$$eval(TILE, bs => bs.map(b => [b.getAttribute('aria-label'), (b.querySelector('span[style*="bottom: 6%"] img.pkm-cond-ico') || { getAttribute: () => '' }).getAttribute('src'), (b.querySelector('span[style*="bottom: 6%"] .pkm-cond-ab') || {}).textContent]));
+  const grab = () => page.$$eval(TILE, bs => bs.map(b => [b.getAttribute('aria-label'), (b.querySelector('span[style*="bottom: 1.8%"] img.pkm-cond-ico') || { getAttribute: () => '' }).getAttribute('src'), (b.querySelector('span[style*="bottom: 1.8%"] .pkm-cond-ab') || {}).textContent]));
   const page2 = await grab();
   await page.click(SEC + ' button[aria-label="Page précédente"]'); await page.waitForTimeout(400);
   const dots = (await grab()).concat(page2), labels = dots.map(d => d[0]);
@@ -222,7 +222,7 @@ const saved = (rows, extraLines = []) => JSON.stringify({ v: 1, savedAt: new Dat
   const priceOrder = await names();
   await sortBtn.click(); await page.waitForTimeout(350);
   const radios = sec.locator('[role="radiogroup"][aria-label="Trier mon classeur par"] [role="radio"]');
-  ok('tri ouvert : ' + (await radios.allInnerTexts()).join(' | ') + ', « Prix » coché', (await radios.allInnerTexts()).join('|') === 'Prix|Nom|Par série|Numéro' && (await radios.first().getAttribute('aria-checked')) === 'true' && (await sortBtn.getAttribute('aria-expanded')) === 'true');
+  ok('tri ouvert : ' + (await radios.allInnerTexts()).join(' | ') + ', « Prix » coché', (await radios.allInnerTexts()).join('|') === 'Prix|Nom|Par extension|Numéro' && (await radios.first().getAttribute('aria-checked')) === 'true' && (await sortBtn.getAttribute('aria-expanded')) === 'true');
   await page.screenshot({ path: shot('binder-sort.png') });
   await radios.nth(1).click(); await page.waitForTimeout(500);
   const nameOrder = await names(), coll = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
