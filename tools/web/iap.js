@@ -23,7 +23,7 @@
     } catch (e) { return null; }
   };
   // Prix d'Apple (dans la devise et la langue du compte Apple), état des achats Apple du compte (apple_state).
-  const iap = { prices: {}, meta: {}, loading: null, state: null, started: false };
+  const iap = { prices: {}, meta: {}, trial: {}, at: 0, loading: null, state: null, started: false };
   const IAP_NET = 'Impossible de joindre Dropicards. Vérifie ta connexion : ton achat sera vérifié à la prochaine ouverture de l’app.';
   const IAP_LOGIN = 'Connecte-toi à ton compte Dropicards avant d’acheter (Mon profil › Me reconnecter).';
   const IAP_OFF = 'Les achats ne sont pas disponibles sur cette version de l’app. Mets-la à jour depuis l’App Store.';
@@ -68,11 +68,14 @@
   // Prix d'Apple, lus une fois (et de nouveau si la première lecture a échoué).
   iapProto.iapLoad = function () {
     const P = iapPlug();
-    if (!P || iap.loading) return;
+    // Relu au plus toutes les 10 minutes : l'offre d'essai d'Apple change de durée (14 jours, puis 7 dès le 7 janvier 2027).
+    if (!P || (iap.loading && Date.now() - iap.at < 600000)) return;
+    iap.at = Date.now();
     iap.loading = Promise.resolve(P.getProducts({ productIdentifiers: IAP_ALL })).then(r => {
       (r && Array.isArray(r.products) ? r.products : []).forEach(p => {
         if (!p || !p.identifier || !p.priceString) return;
         iap.prices[p.identifier] = String(p.priceString);
+        iap.trial[p.identifier] = trDaysOf(p);
         // Prix chiffré et devise d'Apple (product.price, priceFormatStyle.currencyCode) pour les « soit … par mois ».
         const v = Number(p.price), cur = String(p.currencyCode || '').toUpperCase();
         iap.meta[p.identifier] = isFinite(v) && v > 0 && /^[A-Z]{3}$/.test(cur) ? { v: v, cur: cur } : null;
@@ -101,6 +104,7 @@
     if (iap.started || !P || typeof Cloud === 'undefined' || !Cloud.on() || !Cloud.session()) return;
     iap.started = true;
     this.iapSync();
+    this.iapLoad(); // offre d'essai connue avant la première proposition (trial.js)
     const quiet = tx => this.iapSettle(tx).then(v => { this.iapAfter(v, true); return v; }, () => null);
     Promise.resolve(P.configure ? P.configure({ autoFinishTransactions: false }) : null).catch(() => null).then(() => {
       if (P.addListener) { try { P.addListener('transactionUpdated', quiet); } catch (e) { /* ancien module */ } }
@@ -119,8 +123,9 @@
         this.setState({ toast: n > 0 ? '+' + iapNum(n) + ' PA ajoutés à ton solde !' : 'Tes PA sont ajoutés à ton solde !', shopPaAsk: null, paAdult: false }); this.flash();
         if (n > 0 && typeof gmParty === 'function') setTimeout(() => gmParty(500), 200);
       });
-    } else if (v.kind === 'sub' && !quiet) {
-      Promise.resolve(sync).then(() => { this.setState({ toast: v.premium ? 'Bienvenue dans le DropiPass !' : 'Achat vérifié.' }); this.flash(); });
+    } else if (v.kind === 'sub') {
+      iap.trial = {}; iap.loading = null; // essai utilisé : Apple redit à qui il est encore proposé
+      if (!quiet) Promise.resolve(sync).then(() => { const t = trOn(this.st()); this.setState({ toast: t ? 'Ton essai gratuit commence ! Tout est débloqué jusqu’au ' + trDate(t.end) + '.' : v.premium ? 'Bienvenue dans le DropiPass !' : 'Achat vérifié.' }); this.flash(); });
     }
   };
   // Acheter : kind « sub » (formule du DropiPass) ou « pa » (recharge de PA).

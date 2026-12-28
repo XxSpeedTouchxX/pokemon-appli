@@ -15,6 +15,8 @@
 //   NOTIFY_FROM     expéditeur vérifié dans Brevo (noreply@dropicards.fr par défaut)
 // POST /notify/signup-attempt (2026-12-20, 056) : e-mail de sécurité au titulaire d'une adresse déjà inscrite quand
 // quelqu'un essaie d'y créer un compte (au plus un par 24 h, 5 par heure pour une connexion ; la base décide).
+// POST /notify/trial (2026-12-28, 061) : e-mail 2 jours avant la fin de l'essai gratuit du DropiPass (appelée par la base
+// toutes les heures ; chaque essai n'est prévenu qu'une fois, c'est la base qui décide).
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY : déjà fournis par Supabase au service.
 // Testée sous Node (tools/supabase/functions/notify/test.mjs) avec un faux Brevo et la base locale.
 
@@ -159,6 +161,33 @@ export function buildSecurityMail(p) {
   return { subject, html, text };
 }
 
+// ——— Fin de l'essai gratuit du DropiPass (061, 2026-12-28) : 2 jours avant le premier paiement ———
+const TRIAL_PER = { month: 'par mois', quarter: 'tous les 3 mois', semester: 'tous les 6 mois', year: 'par an' };
+const day = (t, o = {}) => new Date(t).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', ...o });
+const APPLE_SUBS = 'https://apps.apple.com/account/subscriptions';
+export function buildTrialMail(p) {
+  const who = p.pseudo || 'dresseur', end = Date.parse(p.ends_at), date = day(end, { weekday: 'long' });
+  const price = Number(p.cents) > 0 && p.cur ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: String(p.cur).toUpperCase() }).format(Number(p.cents) / 100) + ' ' + (TRIAL_PER[p.plan] || '') : '';
+  // 24 h avant la fin (règle d'Apple), avec une heure de marge.
+  const last = new Date(end - 25 * 3600000), stop = day(last, { weekday: 'long' }) + ' à ' + last.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
+  const subject = 'Ton essai gratuit se termine ' + date;
+  const pay = price ? 'Le premier paiement sera de ' + price + ', sur ton compte Apple.' : 'Le premier paiement se fera ce jour-là sur ton compte Apple. Le prix est affiché dans tes abonnements Apple.';
+  const html = '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.55;color:#0B1120;max-width:560px">'
+    + '<p style="margin:0 0 14px;">Bonjour ' + esc(who) + ',</p>'
+    + '<p style="margin:0 0 14px;">Ton essai gratuit du DropiPass se termine <b>' + esc(date) + '</b>. ' + esc(pay) + '</p>'
+    + '<p style="margin:0 0 6px;"><b>Tu veux continuer ?</b> Tu n’as rien à faire. Tu recevras aussi 30 jours de PK doublés au premier paiement.</p>'
+    + '<p style="margin:0 0 16px;"><b>Tu préfères arrêter ?</b> Fais-le avant ' + esc(stop) + ' et tu ne paieras rien. Tu gardes tes avantages jusqu’à la fin de l’essai.</p>'
+    + '<p style="margin:0 0 18px;"><a href="' + APPLE_SUBS + '" style="display:inline-block;padding:13px 20px;background:#FFD60A;color:#0B1120;border:2px solid #0B1120;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;">Gérer mon abonnement</a></p>'
+    + '<p style="margin:0 0 14px;font-size:14px;">Le bouton ne marche pas ? Sur ton iPhone, ouvre Réglages, touche ton nom, puis Abonnements.</p>'
+    + '<p style="margin:0;color:#5A6B8C;font-size:12px">E-mail envoyé une seule fois, parce que tu as commencé un essai gratuit. Une question ? Réponds à cet e-mail. Dropicards est une application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p></div>';
+  const text = 'Bonjour ' + who + ',\n\nTon essai gratuit du DropiPass se termine ' + date + '. ' + pay + '\n\n'
+    + 'Tu veux continuer ? Tu n’as rien à faire. Tu recevras aussi 30 jours de PK doublés au premier paiement.\n\n'
+    + 'Tu préfères arrêter ? Fais-le avant ' + stop + ' et tu ne paieras rien. Tu gardes tes avantages jusqu’à la fin de l’essai.\n\n'
+    + 'Gérer mon abonnement : ' + APPLE_SUBS + '\nOu sur ton iPhone : Réglages, ton nom, puis Abonnements.\n\n'
+    + 'E-mail envoyé une seule fois, parce que tu as commencé un essai gratuit. Une question ? Réponds à cet e-mail.';
+  return { subject, html, text };
+}
+
 export function makeHandler(env, fetchImpl = fetch) {
   const E = k => (env(k) || '').trim();
   const SB = E('SUPABASE_URL').replace(/\/+$/, '');
@@ -227,12 +256,29 @@ export function makeHandler(env, fetchImpl = fetch) {
     if (!res.ok) console.error('Brevo', res.status, await res.text().catch(() => ''));
     return json(200, { ok: true });
   }
+  // POST /notify/trial : appelable par tous sans risque (la base ne donne que les essais à prévenir, une seule fois).
+  async function trial() {
+    const key = E('BREVO_API_KEY');
+    if (!key) return fail(503, 'BREVO_API_KEY pas réglée');
+    const list = (await rpc('trial_reminders_claim', { lim: 20 }, true)) || [];
+    const failed = [];
+    for (const p of list) {
+      const m = buildTrialMail(p);
+      const res = await fetchImpl(BREVO, { method: 'POST', headers: { 'api-key': key, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ sender: { name: 'Dropicards', email: E('NOTIFY_FROM') || 'noreply@dropicards.fr' }, to: [{ email: p.email }], replyTo: { email: E('NOTIFY_TO') || 'contact@dropicards.fr', name: 'Dropicards' },
+          subject: m.subject, htmlContent: m.html, textContent: m.text, tags: ['essai-rappel'] }) }).catch(() => null);
+      if (!res || !res.ok) { failed.push(p.user_id); console.error('Brevo', res ? res.status : 'injoignable'); }
+    }
+    if (failed.length) await rpc('trial_reminders_release', { ids: failed });
+    return json(200, { sent: list.length - failed.length, failed: failed.length });
+  }
   return async req => {
     try {
       const path = new URL(req.url).pathname.replace(/\/+$/, '');
       if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' } });
       if (req.method === 'POST' && /\/notify\/shop$/.test(path)) return await shop(req);
       if (req.method === 'POST' && /\/notify\/signup-attempt$/.test(path)) return await signupAttempt(req);
+      if (req.method === 'POST' && /\/notify\/trial$/.test(path)) return await trial();
       return fail(404, 'Chemin inconnu');
     } catch (e) {
       return fail(e && e.status ? e.status : 500, (e && e.message) || 'Erreur du serveur.');

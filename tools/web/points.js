@@ -108,7 +108,7 @@
             : step('img/brand/pk.svg', 'Safari éclair', 'Se débloque au grade ' + self.perkGrade('safariH') + '.', 'Jusqu’à 72 PK', () => self.ptsGo(() => self.push('grade', { gradeIx: PF_GRADES.findIndex(x => x.safariH) })), 'Voir'),
           step('img/brand/pk.svg', 'Bienvenue', 'Offerts une fois, à ton arrivée.', '+' + PK_WELCOME + ' PK'),
           step('img/brand/pk.svg', '2XP PK', xp ? 'Actif encore ' + xpLeft(self.xpUntilMs() - Date.now()) + ' : tes gains des jeux à PK sont doublés.'
-            : 'Tous tes gains des jeux doublés pendant quelques jours : à gagner dans la boîte mystère (30 jours offerts au premier abonnement DropiPass).', '× 2')
+            : 'Tous tes gains des jeux doublés pendant quelques jours : à gagner dans la boîte mystère (30 jours offerts au premier paiement du DropiPass).', '× 2')
         ],
         use: [
           // Pas de tirage dans l'app iPhone (iap.js, 2026-12-04).

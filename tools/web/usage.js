@@ -26,7 +26,7 @@
     if (s.tutoStep >= 0) return 'didacticiel';
     if (s.legal) return 'infos-legales';
     if (s.premOpen) return 'dropipass';
-    if (s.paShop) return 'recharge-pa';
+    if (s.paStore) return 'recharge-pa'; // pas paShop : c'est l'état de la 1re recharge, toujours présent dans l'app iPhone
     if (s.points) return 'points';
     if (s.sfOpen) return 'safari';
     if (s.skOpen === 'memo') return 'cartes-eclair';

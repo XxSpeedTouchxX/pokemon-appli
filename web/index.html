@@ -3609,6 +3609,46 @@ nav[aria-label="Navigation principale"] > button[aria-current] > span[style*="wi
 .pkm-prem-restore[aria-disabled="true"] { opacity: 0.7; cursor: progress; }
 .pkm-prem-vit { width: 28px; height: 28px; display: block; }
 
+/* Essai gratuit du DropiPass (2026-12-28, porteur) : bloc de l'offre, proposition après le scan, bandeau de l'accueil. */
+.pkm-tr-offer { display: flex; flex-direction: column; gap: 10px; }
+.pkm-tr-fetes { align-self: center; margin: 0 0 4px; padding: 6px 12px; border-radius: 999px; background: rgba(94, 224, 207, 0.14); border: 1px solid rgba(94, 224, 207, 0.5); color: #A8F2E7; font-size: 13px; font-weight: 700; line-height: 1.35; text-align: center; }
+.pkm-tr-plans { display: flex; flex-direction: column; gap: 10px; }
+.pkm-tr-plan { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; width: 100%; padding: 12px 16px; border: 2px solid #3A2B5E; border-radius: 18px; background: #1B1233; color: #F3F6FC; font: inherit; text-align: left; cursor: pointer; }
+.pkm-tr-plan-on { border-color: #FFD60A; background: linear-gradient(180deg, rgba(255, 214, 10, 0.16), rgba(255, 214, 10, 0.03)), #1B1233; }
+.pkm-tr-plan-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pkm-tr-plan-l b { font-size: 16px; }
+.pkm-tr-plan-l small { font-size: 13px; line-height: 1.35; color: #BDB0DA; }
+.pkm-tr-plan-r { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; }
+.pkm-tr-plan-r b { font-family: 'Sora', sans-serif; font-size: 20px; line-height: 1.2; }
+.pkm-tr-plan-r small { font-size: 13px; color: #CFC3EE; }
+.pkm-tr-plan-xl { padding: 20px 16px 16px; }
+.pkm-tr-plan-xl .pkm-tr-plan-r b { font-size: 30px; }
+.pkm-tr-plan-xl .pkm-prem-tag { left: 16px; transform: none; }
+.pkm-tr-more { align-self: center; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #CFC4F5; font: inherit; font-size: 13.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pkm-tr-offer .pkm-prem-cta { min-height: 60px; font-size: 18px; }
+.pkm-tr-pay { margin: 0; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.45; color: #F3F6FC; }
+.pkm-tr-steps { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.pkm-tr-steps li { position: relative; display: flex; flex-direction: column; gap: 1px; padding: 0 0 14px 26px; }
+.pkm-tr-steps li:last-child { padding-bottom: 0; }
+.pkm-tr-steps li::before { content: ''; position: absolute; left: 4px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #FFD60A; }
+.pkm-tr-steps li:not(:last-child)::after { content: ''; position: absolute; left: 8px; top: 18px; bottom: 0; width: 2px; background: rgba(255, 214, 10, 0.35); }
+.pkm-tr-steps b { font-size: 14px; color: #FFE46B; }
+.pkm-tr-steps span { font-size: 13.5px; line-height: 1.4; color: #E7E2F5; }
+/* Proposition après les premières cartes scannées. */
+.pkm-lockw.pkm-tr-ask { animation: none; border-color: #FFD60A; background: radial-gradient(120% 70% at 50% 0, #5B21B6, transparent 75%), #14092B; }
+.pkm-lockw.pkm-tr-ask h2 { color: #F3F6FC; }
+.pkm-tr-ask .pkm-tr-sum { margin: 0; font-family: 'Sora', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.15; color: #FFD60A; text-align: center; }
+.pkm-tr-ask .pkm-prem-cta { width: 100%; }
+.pkm-tr-ask .pkm-tr-pay { font-size: 13px; font-weight: 500; }
+/* Accueil pendant l'essai. */
+.pkm-tr-home { position: relative; flex: none; display: flex; flex-direction: column; gap: 6px; padding: 14px 52px 14px 16px; border-radius: 20px; border: 1px solid #5B3FA0; background: #1B1233; color: #F3F6FC; }
+.pkm-tr-home h2 { margin: 0; font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600; line-height: 1.3; color: #F3F6FC; }
+.pkm-tr-home p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #D9D0EE; }
+.pkm-tr-home-pay { padding-right: 16px; border: 2px solid #FFD60A; }
+.pkm-tr-home-go { align-self: flex-start; min-height: 44px; margin-top: 4px; padding: 0 18px; border: 0; border-radius: 999px; background: #FFD60A; color: #2B124C; font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
+.pkm-tr-home-x { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: #CFC4F5; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.pkm-tr-home-x svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
 /* Fenêtres d'infos qui montent du bas (2026-11-08, porteur) : même mouvement que « Mon Pokédex » (dex.css). La fermeture
    glissée est dans sheet.js. */
 .pkm-sheet { animation: pkmDexlUp 0.48s cubic-bezier(0.32, 0.72, 0, 1) both; }
@@ -6420,6 +6460,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=57dcb79e"></script>
+<script src="app.js?v=52178974"></script>
 </body>
 </html>

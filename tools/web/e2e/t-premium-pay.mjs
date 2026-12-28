@@ -59,7 +59,7 @@ await page.goto(E2E + '/?start=market&debug' + Q, { waitUntil: 'load' }); await 
 await page.waitForFunction(() => window.__pkm && window.__pkm.premOn, null, { timeout: 15000 });
 const inst = () => page.waitForFunction(() => window.__pkm && window.__pkm.premOn, null, { timeout: 15000 }).then(() => page.evaluate(() => { const i = window.__pkm; return { on: i.premOn(), scan: i.scanQuota().text, radar: i.radarLocked(), lock: !!i.st().shopLock }; }));
 let st = await inst();
-ok('avant : pas Premium, scans limités au grade Recrue, Radar verrouillé', !st.on && /5 par jour/.test(st.scan) && st.radar === true);
+ok('avant : pas Premium, scans limités au grade Recrue, Radar verrouillé', !st.on && /10 par jour/.test(st.scan) && st.radar === true);
 await page.evaluate(() => window.__pkm.setState({ shopLock: null }));
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(700);
 await page.click('button[aria-label="Découvrir le DropiPass"]'); await page.waitForTimeout(700);
