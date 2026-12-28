@@ -211,7 +211,7 @@ const openNotif = async page => {
   wins = [];
   const w3 = []; H.notificationclick({ notification: notif('./'), waitUntil: p => w3.push(p) }); await Promise.all(w3);
   const w4 = []; H.notificationclick({ notification: { close: () => {}, data: null }, waitUntil: p => w4.push(p) }); await Promise.all(w4);
-  ok('toucher, app fermée : ouverte à l’adresse du lien (' + opened.join(', ') + ')', opened.length === 2 && opened[0] === './' && opened[1] === './');
+  ok('toucher, app fermée : app ouverte (?app=1, pas la vitrine) (' + opened.join(', ') + ')', opened.length === 2 && opened[0] === './?app=1' && opened[1] === './?app=1');
 }
 
 console.log(res.join('\n'));

@@ -111,8 +111,7 @@
             : 'Tous tes gains des jeux doublés pendant quelques jours : à gagner dans la boîte mystère (30 jours offerts au premier paiement du DropiPass).', '× 2')
         ],
         use: [
-          // Pas de tirage dans l'app Android (iap.js, 2026-12-14).
-          ...(typeof storeApp !== 'undefined' && storeApp ? [] : [step('img/brand/pk.svg', 'Tickets du tirage', 'Un ticket Bronze, Argent ou Or pour le tirage au sort du mois, au PK shop.', shopTkSoon() ? 'Bientôt disponible' : range(shopT), () => self.ptsShop(), 'PK shop')]),
+          step('img/brand/pk.svg', 'Tickets du tirage', 'Un ticket Bronze, Argent ou Or pour le tirage au sort du mois, au PK shop.', shopTkSoon() ? 'Bientôt disponible' : range(shopT), () => self.ptsShop(), 'PK shop'),
           // Sans bulle de prix (2026-12-17, porteur : « 10 000 à 10 000 PK ne veut rien dire »).
           step('img/brand/pk.svg', 'Achats directs', 'Booster, item au choix ou ETB, en quantité limitée chaque mois.', '', () => self.ptsShop(), 'PK shop'),
           step('img/grades/grade-' + (t.i + 1) + '.svg', 'Monter en grade', 'Tes PK gagnés te font monter en grade : jeux plus fréquents, plus de scans, classeur plus grand. ' + nextTxt, '', () => self.ptsGo(() => self.push('grade', { gradeIx: t.i })), 'Mon grade')

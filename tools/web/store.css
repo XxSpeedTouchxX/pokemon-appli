@@ -23,7 +23,3 @@
 .pkm-nobuy-pa .pkm-shop-tabs,
 .pkm-nobuy-pa .pkm-pas { display: none !important; }
 
-/* App Android (iap.js, 2026-12-14) : pas de tirage au sort de lots physiques. */
-.pkm-store .pkm-shop-tks,
-.pkm-store .pkm-tks-wrap,
-.pkm-store .pkm-rules-draw { display: none !important; }
