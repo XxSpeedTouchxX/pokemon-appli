@@ -554,6 +554,10 @@
     const drawAt = this.shopDrawAt(s), draw = shopDrawText(new Date(drawAt));
     const emblem = i => 'img/grades/grade-' + (i + 1) + '.svg';
     const lockDp = !(typeof storeApp !== 'undefined' && storeApp); // app Android : jamais un mot du DropiPass
+    // Grade nécessaire gardé une fois atteint (2026-12-28, porteur : « une bulle verte avec une coche ») : même bulle que la
+    // rouge, en vert ; grade pas atteint mais DropiPass actif : « débloqué avec le DropiPass » et son logo.
+    const okView = it => { const g = shopGradeName(it.minGrade || 0), by = gi >= (it.minGrade || 0);
+      return { okLabel: by ? 'Grade ' + g + ' atteint' : 'Grade ' + g + ' · débloqué' + (lockDp ? ' avec le DropiPass' : ''), okName: g, okDp: !by && lockDp }; };
     const lockLabel = it => 'Déverrouillé au grade ' + shopGradeName(it.minGrade) + (lockDp ? ' ou avec le DropiPass' : '');
     const tks = SHOP_ITEMS.filter(it => it.kind === 'ticket');
     const cur = tks.find(it => it.id === s.shopTk);
@@ -599,7 +603,7 @@
         }),
         zoomOpen: !!s.tkZoom, zoomImg: (s.tkZoom || {}).img || '', zoomName: (s.tkZoom || {}).name || '', zoomInfo: (s.tkZoom || {}).info || '',
         zoomClose: () => this.setState({ tkZoom: null }),
-        owned: false, ownedText: '', tkSoon: tkSoon, tkSoonTitle: 'Bientôt disponible', tkSoonText: 'Les tickets arrivent très bientôt : garde tes PK !', locked: !open, lockLabel: lockLabel(it), lockDp: lockDp, lockImg: emblem(it.minGrade),
+        owned: false, ownedText: '', tkSoon: tkSoon, tkSoonTitle: 'Bientôt disponible', tkSoonText: 'Les tickets arrivent très bientôt : garde tes PK !', locked: !open, gradeOk: open, ...okView(it), lockLabel: lockLabel(it), lockDp: lockDp, lockImg: emblem(it.minGrade),
         // Ticket du mois déjà pris : « Ticket déjà acheté », le prochain au tirage suivant, compte à rebours.
         redo: redo, redoTitle: 'Carte à rechoisir', redoCan: redo && !!pick, redoNeed: redo && !pick, redoNeedText: 'Touche la carte que tu veux gagner',
         redoLabel: pick ? 'Choisir « ' + pick.name + ' »' : '', redoGo: () => pick && this.shopRechoose(it.id, pick),
@@ -622,8 +626,8 @@
           soon: tkSoon, soonText: 'Bientôt disponible',
           name: it.name, tag: it.tag, ticketCls: 'pkm-shop-ticket pkm-shop-t-' + it.tier, price: it.price.toLocaleString('fr-FR') + ' PK', priceN: it.price.toLocaleString('fr-FR'), every: it.everyShort,
           stars: stars(it), starsCls: it.starsCls, prize: it.prize,
-          locked: !open, lockName: shopGradeName(it.minGrade), lockDp: lockDp, lockImg: emblem(it.minGrade), owned: n > 0, ownedText: this.shopRedo(s, it.id) ? 'Carte à rechoisir' : 'Acheté',
-          cls: 'pkm-shop-tk' + (open ? '' : ' pkm-shop-tk-off'), aria: it.name + ', ' + it.prize + ' (' + it.starsText.toLowerCase() + '), ' + it.price + ' PK, tirage ' + it.everyShort + (open ? '' : ', déverrouillé au grade ' + shopGradeName(it.minGrade) + (lockDp ? ' ou avec le DropiPass' : '')) + (tkSoon ? ', bientôt disponible' : '') + '. Voir le ticket',
+          locked: !open, gradeOk: open, ...okView(it), lockName: shopGradeName(it.minGrade), lockDp: lockDp, lockImg: emblem(it.minGrade), owned: n > 0, ownedText: this.shopRedo(s, it.id) ? 'Carte à rechoisir' : 'Acheté',
+          cls: 'pkm-shop-tk' + (open ? '' : ' pkm-shop-tk-off'), aria: it.name + ', ' + it.prize + ' (' + it.starsText.toLowerCase() + '), ' + it.price + ' PK, tirage ' + it.everyShort + (open ? ', ' + okView(it).okLabel.toLowerCase().replace('dropipass', 'DropiPass') : ', déverrouillé au grade ' + shopGradeName(it.minGrade) + (lockDp ? ' ou avec le DropiPass' : '')) + (tkSoon ? ', bientôt disponible' : '') + '. Voir le ticket',
           pick: () => { this.setState({ shopTk: it.id, shopAsk: null, shopCard: null }); if (shopOnline()) this.shopSync(); requestAnimationFrame(() => requestAnimationFrame(() => { const sh = document.querySelector('.pkm-tks-sheet'); if (sh) sh.scrollTop = 0; })); }
         };
       }),
@@ -650,7 +654,7 @@
           done: done, doneTitle: 'Tu as déjà fait ton achat du mois', doneText: month ? 'Prochain achat possible ' + shopWhen(month.next) + ' : un achat direct par compte et par mois, pour donner sa chance à tout le monde.' : '',
           doneCd: month ? shopCdView(month.next) : shopCdView(Date.now()),
           owned: n > 0, ownedText: 'Tu as ' + shopUnit(it, n),
-          can: can, cannot: !can && open && !soon && !out && !done, locked: !open, lockLabel: lockLabel(it), lockDp: lockDp, lockImg: emblem(it.minGrade || 0), lock: () => this.shopLockOpen(it),
+          can: can, cannot: !can && open && !soon && !out && !done, locked: !open, gradeOk: open, ...okView(it), lockLabel: lockLabel(it), lockDp: lockDp, lockImg: emblem(it.minGrade || 0), lock: () => this.shopLockOpen(it),
           missText: soon ? 'Bientôt disponible' : 'Il te manque ' + (it.price - pk).toLocaleString('fr-FR') + ' PK',
           ask: ask, idle: !ask, buyLabel: 'Acheter · ' + price,
           hasChoices: ask && !!it.choices, choices: (it.choices || []).map(c => ({ label: c, on: String(c === choice), cls: 'pkm-shop-choice' + (c === choice ? ' pkm-shop-choice-on' : ''), pick: () => this.setState({ shopChoice: c }) })),

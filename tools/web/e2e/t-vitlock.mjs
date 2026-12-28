@@ -124,6 +124,24 @@ await page.evaluate(() => window.__pkm.setState({ pcCard: null, pcVit: null }));
 const shopLocks = async prem => { await force(1, prem); await page.evaluate(() => window.__pkm.setState({ fiId: null, screen: 'pkshop', stack: [] })); await page.waitForTimeout(600);
   return page.locator('.pkm-shop-tk-lock:visible, .pkm-shop-lockbtn:not(.pkm-lockchip):visible').count(); };
 const lk0 = await shopLocks(false), lk1 = await shopLocks(true);
+// Bulle verte « grade atteint » (2026-12-28, porteur) : à la place de la rouge, le grade nécessaire reste affiché.
+const okBars = () => page.locator('.pkm-shop-okbar:visible').allInnerTexts().then(l => l.map(N));
+const dpBars = await okBars(), dpTk = await page.locator('.pkm-shop-tk-ok:visible').count();
+await page.evaluate(() => window.__pkm.setState({ toast: null })); await page.screenshot({ path: shot('shop-ok-dp.png') });
+ok('DropiPass, Recrue : « ' + dpBars.join(' | ') + ' »', dpTk === 3 && dpBars[0] === 'Grade Recrue atteint' && dpBars[1] === 'Grade Dresseur Pokémon · débloqué avec le DropiPass' && dpBars[2] === 'Grade Maître Pokémon · débloqué avec le DropiPass');
+await shopLocks(false); await force(4, false); await page.waitForTimeout(500);
+const gBars = await okBars(), gTk = (await page.locator('.pkm-shop-tk-ok:visible').allInnerTexts()).map(N);
+await page.screenshot({ path: shot('shop-ok-grade.png') });
+ok('Dresseur Pokémon sans DropiPass : bulles vertes « ' + gBars.join(' | ') + ' », tickets « ' + gTk.join(' | ') + ' », ETB seule verrouillée', gBars.join('|') === 'Grade Recrue atteint|Grade Dresseur Pokémon atteint' && gTk.join('|') === 'Chasseur|Collectionneur|Dresseur Pokémon' && (await page.locator('.pkm-shop-lockbtn:not(.pkm-lockchip):visible').count()) === 1);
+const vp = page.viewportSize(); await page.setViewportSize({ width: 360, height: 780 }); await page.waitForTimeout(400);
+const wide = await page.locator('.pkm-shop-tk-ok:visible').evaluateAll(l => l.every(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().right <= e.parentElement.getBoundingClientRect().right));
+await page.screenshot({ path: shot('shop-ok-360.png') }); await page.setViewportSize(vp); await page.waitForTimeout(300);
+ok('bulles vertes entières dans les tuiles des tickets, même à 360 px de large', wide);
+await page.locator('.pkm-shop-tk').nth(1).click(); await page.waitForTimeout(700);
+ok('fiche du ticket Argent : « Grade Collectionneur atteint »', /Grade Collectionneur atteint/.test(N(await page.locator('section[aria-label="Ticket Argent"]').innerText())));
+await page.locator('section[aria-label="Ticket Argent"] .pkm-shop-okbar').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('shop-ok-fiche.png') });
+await page.locator('section[aria-label="Ticket Argent"] button:has-text("Fermer")').last().click(); await page.waitForTimeout(700);
+await page.locator('section[aria-label="Item au choix"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await page.screenshot({ path: shot('shop-ok-items.png') });
 ok('PK shop, Recrue : 5 articles verrouillés sans DropiPass, aucun avec (' + lk0 + ', ' + lk1 + ')', lk0 === 5 && lk1 === 0);
 // Offre DropiPass : « Ta vitrine débloquée » entre l'historique et le calendrier.
 await page.evaluate(() => window.__pkm.setState({ fiId: null })); await page.waitForTimeout(250);
