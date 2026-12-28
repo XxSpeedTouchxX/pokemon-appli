@@ -189,12 +189,12 @@
     if (P && P.manageSubscriptions) Promise.resolve(P.manageSubscriptions()).catch(web); else web();
   };
 
-  // Pas de tirage au sort de lots physiques dans l'app iPhone (2026-12-04, porteur : « dans la version iOS, désactive
-  // aussi les tirages au sort de lots physiques du PK shop ») : la rubrique des tickets Bronze, Argent et Or, leur fiche,
-  // leur compteur et leurs mentions dans les règles sont retirés. Les achats directs (booster, item rare, ETB : sans
-  // hasard) et le site restent inchangés. Ma ligue garde sa grille (classement, pas un tirage).
-  // Même chose dans l'app Android (2026-12-14, préparation de la vérification Google Play).
-  if (storeIap || storeApp) {
+  // Tickets Bronze, Argent et Or de retour dans l'app iPhone (2026-12-28, porteur : « remets exactement comme c'était
+  // avant, juste tu marques "bientôt disponible" ») : retirés le 2026-12-04, de nouveau affichés, pas encore achetables
+  // (shopTkSoon, pkshop.js).
+  // App Android : pas de tirage au sort de lots physiques (2026-12-14, « go » du porteur, préparation de la vérification
+  // Google Play) : tickets, leur fiche, leur compteur et leurs mentions dans les règles retirés ; achats directs gardés.
+  if (storeApp) {
     try {
       const pk = LEGAL.pk.blocks;
       for (let i = pk.length - 1; i >= 0; i--) if (pk[i][0] === 'PK shop et tirage au sort') pk.splice(i, 1);
@@ -202,20 +202,18 @@
     } catch (e) { /* textes légaux absents */ }
     const iapBasePk = iapProto.pkView;
     iapProto.pkView = function (s) { return Object.assign(iapBasePk.call(this, s), { wrapCls: '', hasTickets: false }); };
-    if (storeApp) {
-      // App Android : mêmes retraits que dans le rendu de l'app iPhone ci-dessous (tickets, fiche, règles).
-      const drawBaseRender = iapProto.renderVals;
-      iapProto.renderVals = function () {
-        const r = drawBaseRender.apply(this, arguments);
-        if (r.legal && r.legal.pk && Array.isArray(r.legal.pk.shop)) r.legal.pk.shop = r.legal.pk.shop.filter(x => !x.isTicket);
-        if (r.pks && Array.isArray(r.pks.tickets)) {
-          r.pks.tickets = [];
-          if (r.pks.sheet) r.pks.sheet = Object.assign({}, r.pks.sheet, { open: false });
-          if (typeof r.pks.rules === 'string') r.pks.rules = 'Participation gratuite : les PK se gagnent sans achat et n’ont aucune valeur en euros. Achats directs en quantité limitée, réassort le 1er de chaque mois à 20 h, un par compte et par mois. Achats ouverts 7 jours après la confirmation de ton adresse ; pièce d’identité vérifiée avant tout envoi. Google n’est ni organisateur, ni partenaire, ni sponsor de ces offres.';
-        }
-        return r;
-      };
-    }
+    // App Android : retraits dans le rendu (tickets, fiche, règles).
+    const drawBaseRender = iapProto.renderVals;
+    iapProto.renderVals = function () {
+      const r = drawBaseRender.apply(this, arguments);
+      if (r.legal && r.legal.pk && Array.isArray(r.legal.pk.shop)) r.legal.pk.shop = r.legal.pk.shop.filter(x => !x.isTicket);
+      if (r.pks && Array.isArray(r.pks.tickets)) {
+        r.pks.tickets = [];
+        if (r.pks.sheet) r.pks.sheet = Object.assign({}, r.pks.sheet, { open: false });
+        if (typeof r.pks.rules === 'string') r.pks.rules = 'Participation gratuite : les PK se gagnent sans achat et n’ont aucune valeur en euros. Achats directs en quantité limitée, réassort le 1er de chaque mois à 20 h, un par compte et par mois. Achats ouverts 7 jours après la confirmation de ton adresse ; pièce d’identité vérifiée avant tout envoi. Google n’est ni organisateur, ni partenaire, ni sponsor de ces offres.';
+      }
+      return r;
+    };
   }
   if (storeIap) {
     // Ouverture de l'offre ou de « Recharger mes PA » : prix d'Apple et état du compte relus.
@@ -262,12 +260,6 @@
       }
       // Supprimer mon compte : un abonnement Apple s'arrête chez Apple, pas par Dropicards (le serveur refuse sinon).
       if (r.trainer && r.trainer.delText && st.store === 'apple') r.trainer.delText = r.trainer.delText.replace(/ Ton abonnement .*? plus aucun prélèvement\./, ' Arrête d’abord ton abonnement ' + PREM_NAME + ' dans Réglages › ton nom › Abonnements : Dropicards ne peut pas l’arrêter à ta place.');
-      if (r.legal && r.legal.pk && Array.isArray(r.legal.pk.shop)) r.legal.pk.shop = r.legal.pk.shop.filter(x => !x.isTicket);
-      if (r.pks && Array.isArray(r.pks.tickets)) {
-        r.pks.tickets = [];
-        if (r.pks.sheet) r.pks.sheet = Object.assign({}, r.pks.sheet, { open: false });
-        if (typeof r.pks.rules === 'string') r.pks.rules = 'Participation gratuite : les PK se gagnent sans achat et n’ont aucune valeur en euros. Achats directs en quantité limitée, réassort le 1er de chaque mois à 20 h, un par compte et par mois. Achats ouverts 7 jours après la confirmation de ton adresse ; pièce d’identité vérifiée avant tout envoi. Apple n’est ni organisateur, ni partenaire, ni sponsor de ces offres.';
-      }
       if (r.pas && r.pas.packs) {
         r.pas.packs = r.pas.packs.map((p, i) => {
           const k = SHOP_PA_PACKS[i], e = price(IAP_PAS[k.id], p.price);

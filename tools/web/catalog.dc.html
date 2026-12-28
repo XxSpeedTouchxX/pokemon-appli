@@ -1984,6 +1984,7 @@
 <b class="pkm-shop-price pkm-shop-price-sm"><img src="img/brand/pk.svg" alt="" width="20" height="20">{{ stk.priceN }}<small>PK</small></b>
 <span class="{{ stk.starsCls }}" aria-hidden="true"><sc-for list="{{ stk.stars }}" as="sst" hint-placeholder-count="2"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 2.6l2.8 6.1 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.8 3.3 1.4-6.6-5-4.5 6.6-.7z"></path></svg></sc-for></span>
 <span class="pkm-shop-tk-every">{{ stk.every }}</span>
+<sc-if value="{{ stk.soon }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-soon">{{ stk.soonText }}</span></sc-if>
 <sc-if value="{{ stk.locked }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-lock"><img src="{{ stk.lockImg }}" alt="" width="22" height="22">{{ stk.lockName }}</span></sc-if>
 </button></sc-for></div>
 </section>
@@ -2081,6 +2082,7 @@
 <p class="pkm-tks-p">{{ pks.sheet.use }}</p>
 <p class="pkm-tks-note">{{ pks.sheet.note }}</p>
 <sc-if value="{{ pks.sheet.owned }}" hint-placeholder-val="{{ false }}"><p role="status" class="pkm-tks-owned">{{ pks.sheet.ownedText }}</p></sc-if>
+<sc-if value="{{ pks.sheet.tkSoon }}" hint-placeholder-val="{{ false }}"><div role="status" class="pkm-lotwait pkm-lotwait-soon"><b>{{ pks.sheet.tkSoonTitle }}</b><span>{{ pks.sheet.tkSoonText }}</span></div></sc-if>
 <sc-if value="{{ pks.sheet.locked }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ pks.sheet.lock }}" class="pkm-shop-lockbtn"><img src="{{ pks.sheet.lockImg }}" alt="" width="30" height="30"><span>{{ pks.sheet.lockLabel }}</span><i class="pkm-lock-pad" aria-hidden="true"></i></button></sc-if>
 <sc-if value="{{ pks.sheet.redo }}" hint-placeholder-val="{{ false }}"><div role="alert" class="pkm-tks-redo"><b>{{ pks.sheet.redoTitle }}</b>
 <sc-if value="{{ pks.sheet.redoNeed }}" hint-placeholder-val="{{ false }}"><button type="button" aria-disabled="true" class="pkm-tks-buy pkm-tks-buy-off">{{ pks.sheet.redoNeedText }}</button></sc-if>

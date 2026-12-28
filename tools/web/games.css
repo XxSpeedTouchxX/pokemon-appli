@@ -1220,6 +1220,8 @@ section[aria-label^="Bienvenue"] img { -webkit-user-drag: none; user-select: non
 .pkm-shop-tk-n { position: absolute; top: 6px; right: 8px; padding: 1px 7px; border-radius: 999px; background: #5EE0CF; color: #0B1120; font-size: 11.5px; font-weight: 800; }
 /* Bulle rouge du grade demandé (2026-11-09, porteur) : un peu plus petite, toujours dans le cadre du ticket (marge de
    marge de chaque côté) ; le nom du grade passe sur deux lignes plutôt que d'être coupé. */
+/* « Bientôt disponible » sur les tickets de l'app iPhone (2026-12-28, porteur) : sous le rythme du tirage. */
+.pkm-shop-tk-soon { box-sizing: border-box; max-width: 100%; padding: 4px 6px; border-radius: 10px; background: rgba(143, 211, 255, 0.16); color: #8FD3FF; font-size: 11px; font-weight: 800; line-height: 1.15; text-align: center; }
 .pkm-shop-tk-lock { box-sizing: border-box; display: flex; align-items: center; gap: 3px; max-width: calc(100% - 8px); padding: 2px 6px 2px 2px; border-radius: 12px; background: rgba(255, 107, 107, 0.16); color: #FFB3B3; font-size: 9px; font-weight: 800; letter-spacing: -0.1px; line-height: 1.12; white-space: normal; text-align: left; }
 .pkm-shop-tk-lock img { flex: none; width: 18px; height: 18px; }
 /* Ticket pas encore débloqué (2026-11-06, porteur) : toujours dans sa couleur officielle, seul le cadre change. */
