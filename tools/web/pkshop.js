@@ -233,7 +233,9 @@
   const shopOnline = () => typeof Cloud !== 'undefined' && Cloud.on() && Cloud.signedIn();
   const shopFree = s => !!(s && s.cloudGame && s.cloudGame.unlimited && shopOnline());
   // Article « Bientôt disponible » (soon) ; ?shopsoon=0 les rouvre tous pour un essai (tests seulement).
-  const shopSoon = it => { if (!it || !it.soon) return false; try { return !/[?&]shopsoon=0(&|$)/.test(location.search); } catch (e) { return true; } };
+  // Tickets affichés mais « Bientôt disponible » dans l'app iPhone (2026-12-28, porteur) ; le site les garde en vente.
+  const shopTkSoon = () => typeof storeIap !== 'undefined' && storeIap;
+  const shopSoon = it => { if (it && it.kind === 'ticket' && shopTkSoon()) return true; if (!it || !it.soon) return false; try { return !/[?&]shopsoon=0(&|$)/.test(location.search); } catch (e) { return true; } };
   shopProto.shopSync = function () {
     if (!shopOnline()) return Promise.resolve(null);
     return Cloud.rpc('shop_state').then(r => { if (r) this.setState({ cloudShop: Object.assign({ at: Date.now() }, r) }); return r; },
@@ -552,9 +554,9 @@
     const sheet = (() => {
       if (!cur) return { open: false };
       const it = cur, open = gi >= it.minGrade, prizes = this.shopPrizes(s, it.id), mine = this.shopMine(s, it.id), bought = this.shopBought(s, it.id) > 0; // aussi pour un admin (2026-11-13, porteur)
-      const redo = this.shopRedo(s, it.id), choosing = !bought || redo;
+      const redo = this.shopRedo(s, it.id), tkSoon = shopSoon(it) && !bought, choosing = !tkSoon && (!bought || redo);
       const pick = prizes.find(c => c.id === s.shopCard) || (prizes.length === 1 ? prizes[0] : null);
-      const can = open && !bought && pk >= it.price && !!pick, ask = can && s.shopAsk === it.id;
+      const can = open && !tkSoon && !bought && pk >= it.price && !!pick, ask = can && s.shopAsk === it.id;
       const price = it.price.toLocaleString('fr-FR') + ' PK';
       const end = drawAt, cyc = SHOP_CYCLE_MS['1m'], cd = shopCd(end);
       return {
@@ -567,9 +569,9 @@
         every: SHOP_DRAW_SOON ? it.every.replace(/, le 1er à 20 h$/, '') : it.every, draw: draw, price: price, priceN: it.price.toLocaleString('fr-FR'), note: it.note,
         use: 'Ce ticket te donne une chance de gagner la carte que tu as choisie ci-dessus, ' + (SHOP_DRAW_SOON ? 'au prochain tirage' : 'au tirage du ' + draw) + '. Un seul ticket par catégorie et par mois, un seul gagnant par tirage. Un ticket ne sert que pour ce tirage ; le gagnant est prévenu par e-mail et reçoit sa carte chez lui, après vérification de son identité.',
         // Cartes à gagner ce mois-ci.
-        cardsHead: prizes.length > 1 ? 'Choisis ta carte' : 'La carte à gagner',
+        cardsHead: prizes.length > 1 && tkSoon ? 'Les cartes à gagner' : prizes.length > 1 ? 'Choisis ta carte' : 'La carte à gagner',
         cardsSub: redo ? 'La carte que tu avais choisie a été retirée du tirage par Dropicards. Ton ticket reste valable : choisis une autre carte.'
-          : bought ? 'Ton ticket du mois participe au tirage de la carte marquée « Ton choix ».' : prizes.length > 1 ? 'Touche la carte que tu veux gagner, puis achète ton ticket. Un seul ticket par mois : choisis bien !' : 'Ton ticket participe au tirage de cette carte.',
+          : bought ? 'Ton ticket du mois participe au tirage de la carte marquée « Ton choix ».' : tkSoon ? 'À gagner au prochain tirage. Les tickets arrivent bientôt.' : prizes.length > 1 ? 'Touche la carte que tu veux gagner, puis achète ton ticket. Un seul ticket par mois : choisis bien !' : 'Ton ticket participe au tirage de cette carte.',
         hasCards: prizes.length > 0, noCards: prizes.length === 0,
         noCardsText: (SHOP_DRAW_SOON ? 'Les cartes du prochain tirage' : 'Les cartes du tirage du ' + draw) + ' arrivent très bientôt. Reviens vite pour choisir la tienne !',
         // Une seule carte (2026-11-12, porteur) : plus grande, au centre, et un appui l'agrandit en plein écran. Avec
@@ -588,13 +590,13 @@
         }),
         zoomOpen: !!s.tkZoom, zoomImg: (s.tkZoom || {}).img || '', zoomName: (s.tkZoom || {}).name || '', zoomInfo: (s.tkZoom || {}).info || '',
         zoomClose: () => this.setState({ tkZoom: null }),
-        owned: false, ownedText: '', locked: !open, lockLabel: lockLabel(it), lockImg: emblem(it.minGrade),
+        owned: false, ownedText: '', tkSoon: tkSoon, tkSoonTitle: 'Bientôt disponible', tkSoonText: 'Les tickets arrivent très bientôt : garde tes PK !', locked: !open && !tkSoon, lockLabel: lockLabel(it), lockImg: emblem(it.minGrade),
         // Ticket du mois déjà pris : « Ticket déjà acheté », le prochain au tirage suivant, compte à rebours.
         redo: redo, redoTitle: 'Carte à rechoisir', redoCan: redo && !!pick, redoNeed: redo && !pick, redoNeedText: 'Touche la carte que tu veux gagner',
         redoLabel: pick ? 'Choisir « ' + pick.name + ' »' : '', redoGo: () => pick && this.shopRechoose(it.id, pick),
         bought: bought, boughtTitle: 'Ticket déjà acheté', boughtText: SHOP_DRAW_SOON ? 'Prochain ticket disponible juste après le tirage.' : 'Prochain ticket disponible ' + shopWhen(drawAt) + ', juste après le tirage.', boughtCd: shopCdView(drawAt),
-        can: can, needCard: open && !bought && pk >= it.price && !pick && prizes.length > 0, needCardText: 'Choisis d’abord ta carte',
-        miss: open && !bought && pk < it.price, missText: 'Il te manque ' + (it.price - pk).toLocaleString('fr-FR') + ' PK',
+        can: can, needCard: open && !tkSoon && !bought && pk >= it.price && !pick && prizes.length > 0, needCardText: 'Choisis d’abord ta carte',
+        miss: open && !tkSoon && !bought && pk < it.price, missText: 'Il te manque ' + (it.price - pk).toLocaleString('fr-FR') + ' PK',
         ask: ask, idle: !ask, buyLabel: 'Acheter un ticket · ' + price,
         confirmText: pick ? 'Échanger ' + price + ' contre 1 ' + it.name.toLowerCase() + ' pour « ' + pick.name + ' » ?' : '',
         buyOpen: () => this.setState({ shopAsk: it.id }), cancel: () => this.setState({ shopAsk: null }), buy: () => pick && this.shopBuy(it.id, pick.id),
@@ -606,12 +608,13 @@
       pk: pk.toLocaleString('fr-FR'),
       ticketsHead: 'Tickets du tirage au sort', ticketsSub: 'Un tirage par mois pour chaque ticket' + (SHOP_DRAW_SOON ? '' : ', le 1er à 20 h') + ', avec une carte à gagner. Un ticket de chaque catégorie par mois : touche un ticket pour choisir ta carte.',
       tickets: tks.map(it => {
-        const open = gi >= it.minGrade, n = this.shopBought(s, it.id);
+        const open = gi >= it.minGrade, n = this.shopBought(s, it.id), tkSoon = shopSoon(it) && !n;
         return {
+          soon: tkSoon, soonText: 'Bientôt disponible',
           name: it.name, tag: it.tag, ticketCls: 'pkm-shop-ticket pkm-shop-t-' + it.tier, price: it.price.toLocaleString('fr-FR') + ' PK', priceN: it.price.toLocaleString('fr-FR'), every: it.everyShort,
           stars: stars(it), starsCls: it.starsCls, prize: it.prize,
           locked: !open, lockName: shopGradeName(it.minGrade), lockImg: emblem(it.minGrade), owned: n > 0, ownedText: this.shopRedo(s, it.id) ? 'Carte à rechoisir' : 'Acheté',
-          cls: 'pkm-shop-tk' + (open ? '' : ' pkm-shop-tk-off'), aria: it.name + ', ' + it.prize + ' (' + it.starsText.toLowerCase() + '), ' + it.price + ' PK, tirage ' + it.everyShort + (open ? '' : ', déverrouillé au grade ' + shopGradeName(it.minGrade)) + '. Voir le ticket',
+          cls: 'pkm-shop-tk' + (open ? '' : ' pkm-shop-tk-off'), aria: it.name + ', ' + it.prize + ' (' + it.starsText.toLowerCase() + '), ' + it.price + ' PK, tirage ' + it.everyShort + (open ? '' : ', déverrouillé au grade ' + shopGradeName(it.minGrade)) + (tkSoon ? ', bientôt disponible' : '') + '. Voir le ticket',
           pick: () => { this.setState({ shopTk: it.id, shopAsk: null, shopCard: null }); if (shopOnline()) this.shopSync(); requestAnimationFrame(() => requestAnimationFrame(() => { const sh = document.querySelector('.pkm-tks-sheet'); if (sh) sh.scrollTop = 0; })); }
         };
       }),

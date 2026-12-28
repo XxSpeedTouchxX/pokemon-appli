@@ -26,7 +26,7 @@ const PLUGIN = intro => {
   };
 };
 const W2 = { numberOfUnits: 2, unit: 1 }, D7 = { numberOfUnits: 7, unit: 0 };
-const open = async ({ intro = null, premium = NONE, start = 'market', store = '&store=ios', now = NOW, mem = null }) => {
+const open = async ({ intro = null, premium = NONE, start = 'market', store = '&store=ios', now = NOW, mem = null, since = '2026-12-29' }) => {
   const S = { premium: premium };
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, locale: 'fr-FR', timezoneId: 'Europe/Paris' });
   await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|pokemontcg/, r => r.abort());
@@ -50,7 +50,7 @@ const open = async ({ intro = null, premium = NONE, start = 'market', store = '&
   }, [TOKEN, UID, EMAIL, now, mem]);
   const page = await ctx.newPage(); page.setDefaultTimeout(6000); page.on('pageerror', e => errors.push(e.message));
   await page.goto(E2E + '/?start=' + start + '&debug' + store + Q, { waitUntil: 'load' }); await page.waitForTimeout(900);
-  await page.evaluate(() => { const k = 'pkm-collection-v1', d = JSON.parse(localStorage.getItem(k) || '{}'); d.tuto = 'done'; d.onb = 0; localStorage.setItem(k, JSON.stringify(d)); if (/trnews/.test(location.search)) localStorage.removeItem('pkm-trial-v1'); }); // machine lente : annonce déjà passée au premier chargement
+  await page.evaluate(([d0, m]) => { window.__pkm.setState({ since: d0 }); const k = 'pkm-collection-v1', d = JSON.parse(localStorage.getItem(k) || '{}'); d.tuto = 'done'; d.onb = 0; d.since = d0; localStorage.setItem(k, JSON.stringify(d)); if (!m) localStorage.removeItem('pkm-trial-v1'); }, [since, mem]); // date d'installation choisie ; annonce peut-être déjà passée au premier chargement
   await page.goto(E2E + '/?start=' + start + '&debug' + store + Q, { waitUntil: 'load' }); await page.waitForTimeout(2200);
   return { ctx, page, S };
 };
@@ -127,10 +127,11 @@ jobs.push(async () => {
   await page.screenshot({ path: shot('trial-4-verrou.png') });
   await ctx.close();
 });
-// 4 bis. Option : annonce à l'ouverture pour les joueurs déjà inscrits.
-for (const [l, url, want] of [['annonce coupée par défaut', '&store=ios', false], ['option ?trnews=1', '&store=ios&trnews=1', true]]) jobs.push(async () => {
-  const { ctx, page } = await open({ intro: { period: W2, ok: 2 }, start: 'home', store: url });
-  for (let i = 0; i < (want ? 12 : 3) && !(await page.locator(ASK).count()); i++) { await page.evaluate(() => window.__pkm.setState({ since: '2026-11-10' })); await page.waitForTimeout(1200); }
+// 4 bis. Annonce à l'ouverture pour les joueurs déjà inscrits (validée par le porteur le 2026-12-28), jamais pour les nouveaux
+// ni pendant les 7 jours d'après les fêtes.
+for (const [l, since, intro, want] of [['nouveau joueur', '2026-12-29', W2, false], ['offre de 7 jours', '2026-11-10', D7, false], ['aucune offre chez Apple', '2026-11-10', null, false], ['joueur déjà inscrit', '2026-11-10', W2, true]]) jobs.push(async () => {
+  const { ctx, page } = await open({ intro: intro && { period: intro, ok: 2 }, start: 'home', since: since });
+  for (let i = 0; i < (want ? 12 : 3) && !(await page.locator(ASK).count()); i++) { await page.evaluate(() => window.__pkm.setState({})); await page.waitForTimeout(1200); }
   const n = await page.locator(ASK).count(), t = n ? N(await page.locator(ASK).innerText()) : '';
   ok(l + (want ? ' : annonce des 14 jours, « Plus tard »' : ' : rien ne s’ouvre'), want ? /14 jours de DropiPass gratuits/.test(t) && /Plus tard/.test(t) && !/valent/.test(t) : n === 0);
   if (want) { await page.screenshot({ path: shot('trial-8-annonce.png') }); await page.locator(ASK + ' .pkm-pas-cancel').click(); await page.reload(); await page.waitForTimeout(4500); ok('annonce : une seule fois', (await page.locator(ASK).count()) === 0); }

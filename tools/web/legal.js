@@ -169,7 +169,7 @@
         const row = (o, num, cur) => Object.assign({ priceNum: num, hasIco: !!cur, priceIco: cur === 'pa' ? 'img/brand/pa.svg' : 'img/brand/pk.svg', unit: cur === 'pa' ? 'PA' : 'PK',
           price: num + (cur ? ' ' + (cur === 'pa' ? 'PA' : 'PK') : '') }, o);
         const items = SHOP_ITEMS.map(x => row({ name: x.name, grade: x.minGrade ? 'Dès le grade ' + PF_GRADES[x.minGrade].name : '', img: x.img || 'img/brand/pk.svg',
-          isTicket: x.kind === 'ticket', notTicket: x.kind !== 'ticket', isBox: false, tag: x.tag || '', ticketCls: 'pkm-shop-ticket pkm-shop-t-' + (x.tier || 'or') }, x.soon ? 'Bientôt' : legalNum(x.price), x.soon ? '' : 'pk'));
+          isTicket: x.kind === 'ticket', notTicket: x.kind !== 'ticket', isBox: false, tag: x.tag || '', ticketCls: 'pkm-shop-ticket pkm-shop-t-' + (x.tier || 'or') }, shopSoon(x) ? 'Bientôt' : legalNum(x.price), shopSoon(x) ? '' : 'pk'));
         const box = row({ name: 'Boîte mystère', grade: '2XP PK ou PA, scans bonus ou un légendaire', img: '', isTicket: false, notTicket: false, isBox: true,
           boxBase: 'img/mybox/' + myVis().id + '-base.svg', boxLid: 'img/mybox/' + myVis().id + '-lid.svg', tag: '', ticketCls: '' }, legalNum(MY_PRICE), 'pa');
         const at = SHOP_ITEMS.map(x => x.kind).lastIndexOf('ticket') + 1;

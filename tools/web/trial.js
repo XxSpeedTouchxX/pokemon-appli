@@ -73,10 +73,10 @@
     trHold(true);
     inst.setState({ trAsk: true });
   };
-  // Annonce de l'offre de fêtes à l'ouverture, pour les joueurs déjà inscrits (OPTION, pas encore validée par le porteur :
-  // coupée tant que TR_NEWS est faux ; essai et tests : ?trnews=1). Une fois, sur l'accueil calme, 14 jours seulement ;
+  // Annonce de l'offre de fêtes à l'ouverture, pour les joueurs déjà inscrits (validée par le porteur le
+  // 2026-12-28 ; coupée si TR_NEWS est faux ; essai et tests : ?trnews=1). Une fois, sur l'accueil calme, 14 jours seulement ;
   // elle remplace alors la proposition après le scan. Nouveaux joueurs (installés après TR_NEWS_FROM) : jamais.
-  const TR_NEWS = false, TR_NEWS_FROM = '2026-12-29';
+  const TR_NEWS = true, TR_NEWS_FROM = '2026-12-29';
   const trNewsForce = /[?&]trnews=1/.test(location.search); // lu au chargement : l'app nettoie ensuite l'adresse
   let trNewsAt = 0;
   const trNews = inst => {
