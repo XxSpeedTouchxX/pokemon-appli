@@ -204,21 +204,30 @@ details[open] > .pkm-gm-sum .pkm-gm-chev { transform: rotate(180deg); }
    cœur (favori) et « + » (ajout avec la cote du jour) sur chaque carte. */
 .pkm-sv-bar { display: block; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
 .pkm-sv-bar-in { display: block; height: 100%; min-width: 2px; border-radius: 4px; background: var(--pkm-accent); transition: width 0.4s ease; }
+/* Anneau de la valeur d'une extension (2026-12-28, porteur) : jaune = ce que tu as, gris = ce qu'il te manque. */
+.pkm-vr { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, 0.1); border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.pkm-vr-ring { position: relative; flex: none; width: 116px; height: 116px; }
+.pkm-vr-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.pkm-vr-track, .pkm-vr-arc { fill: none; stroke-width: 13; }
+.pkm-vr-track { stroke: #5B6A90; stroke-opacity: 0.6; }
+.pkm-vr-arc { stroke: #FFD60A; transition: stroke-dasharray 0.7s cubic-bezier(0.22, 1, 0.36, 1); animation: pkmVrIn 1s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes pkmVrIn { from { stroke-dasharray: 0 302; } }
+.pkm-vr-full .pkm-vr-arc { stroke: #3DDC97; }
+.pkm-vr-pct { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; line-height: 1.2; color: #C9D3EA; }
+.pkm-vr-pct b { font-family: 'Sora', sans-serif; font-size: 23px; font-weight: 700; line-height: 1.1; color: #FFFFFF; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pkm-vr-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-variant-numeric: tabular-nums; }
+.pkm-vr-h { font-size: 12.5px; color: #C9D3EA; }
+.pkm-vr-total { margin-bottom: 4px; font-family: 'Sora', sans-serif; font-size: 25px; font-weight: 700; line-height: 1.1; color: #FFFFFF; white-space: nowrap; }
+.pkm-vr-row { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #C9D3EA; white-space: nowrap; }
+.pkm-vr-row b { margin-left: auto; font-size: 14px; font-weight: 700; color: #FFFFFF; }
+.pkm-vr-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #5B6A90; }
+.pkm-vr-dot-on { background: #FFD60A; }
+.pkm-vr-full .pkm-vr-dot-on { background: #3DDC97; }
+@media (max-width: 350px) { .pkm-vr { gap: 10px; } .pkm-vr-ring { width: 88px; height: 88px; } .pkm-vr-pct { font-size: 11px; } .pkm-vr-pct b { font-size: 19px; } .pkm-vr-total { font-size: 21px; } .pkm-vr-row { font-size: 12px; } .pkm-vr-row b { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .pkm-vr-arc { animation: none; transition: none; } }
 .pkm-sv-sizes { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid #1E2B45; background: #111A2C; }
 .pkm-sv-size { height: 40px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: #C9D3EA; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .pkm-sv-size-on { background: #26345A; color: #FFFFFF; box-shadow: inset 0 0 0 1px #3A4A75; }
-.pkm-rar { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #0B1120; font-size: 11px; line-height: 1; letter-spacing: -0.06em; color: #FFFFFF; }
-.pkm-rar-c, .pkm-rar-u { color: #C9D3EA; }
-.pkm-rar-ur { color: #D9E2F2; }
-.pkm-rar-ir, .pkm-rar-sir, .pkm-rar-hr { color: #FFD60A; }
-.pkm-rar-pk { color: #FFE14D; text-shadow: 0 0 4px rgba(255, 90, 60, 0.9); }
-.pkm-rar-cc { color: #0B1120; background: #FFD60A; font-size: 10px; font-weight: 800; letter-spacing: 0; }
-.pkm-rar-p { color: #A8B6FF; font-weight: 800; letter-spacing: 0; }
-.pkm-rar-sh { color: #7CF5FF; }
-.pkm-rar-ace { color: #FF8AD8; }
-.pkm-rar-fu { color: #5BE08F; }
-.pkm-rar-ra { color: #FFB347; }
-.pkm-rar-n { color: #9AA8C3; }
 .pkm-sv-card { position: relative; min-width: 0; }
 .pkm-sv-open { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: center; cursor: pointer; }
 .pkm-sv-pic { position: relative; display: block; width: 100%; aspect-ratio: 600 / 825; border-radius: 5% / 3.6%; overflow: hidden; background: #16213A; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
@@ -237,6 +246,17 @@ details[open] > .pkm-gm-sum .pkm-gm-chev { transform: rotate(180deg); }
 .pkm-sv-add svg { flex: none; width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .pkm-sv-add img { flex: none; display: block; width: 19px; height: auto; }
 .pkm-sv-add:active { transform: scale(0.9); }
+/* Cœur « Je la cherche », en haut à gauche (2026-12-27, porteur) : pendant du « + », rose une fois la carte suivie. */
+.pkm-sv-heart { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: rgba(8, 13, 26, 0.72); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); -webkit-tap-highlight-color: transparent; }
+.pkm-sv-heart::before { content: ''; position: absolute; inset: -6px -5px; }
+.pkm-sv-heart svg { width: 15px; height: 15px; fill: none; stroke: #FFFFFF; stroke-width: 2.4; stroke-linejoin: round; }
+.pkm-sv-heart-on { background: #FF4F7A; box-shadow: 0 0 0 1.5px #FFFFFF, 0 3px 8px rgba(0, 0, 0, 0.45); }
+.pkm-sv-heart-on svg { fill: #FFFFFF; }
+.pkm-sv-heart:active { transform: scale(0.88); }
+.pkm-sv-s .pkm-sv-heart { top: 2px; left: 2px; width: 21px; height: 21px; }
+.pkm-sv-s .pkm-sv-heart svg { width: 12px; height: 12px; }
+.pkm-sv-l .pkm-sv-heart { top: 6px; left: 6px; width: 32px; height: 32px; }
+.pkm-sv-l .pkm-sv-heart svg { width: 18px; height: 18px; }
 .pkm-sv-s .pkm-sv-name { font-size: 11px; }
 .pkm-sv-s .pkm-sv-meta { font-size: 10px; gap: 3px; }
 .pkm-sv-s .pkm-sv-flag { width: 11px; height: 8px; }

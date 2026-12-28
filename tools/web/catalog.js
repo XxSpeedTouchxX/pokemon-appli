@@ -421,6 +421,7 @@
   proto.eur = function (n) { return Number.isInteger(this.r2(n)) ? this.r2(n).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 0 }) : baseEur.call(this, n); };
   TCG.COTE_MULT = COTE_MULT;
   TCG.coteEbay = coteEbay;
+  TCG.coteSet = id => !!coteEbay(id) && !!COTE_EBAY[id][2]; // cote fixée par le porteur (« cote », ebay-sold.json) : pas étiquetée « ventes eBay »
   // Date du jour (2026-10-11) : la logique de la maquette comptait depuis le 3 octobre 2026 (today() figé), d'où des
   // périodes de ventes, une marge sur 30 jours, des semaines actives et des comptes à rebours faux. Date réelle
   // désormais (?today= et la date simulée de l'Admin compris) ; les liens de démonstration gardent celle de la maquette.

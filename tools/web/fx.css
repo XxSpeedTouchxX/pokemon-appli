@@ -1,6 +1,6 @@
 /* ——— Fonds animés (K2) et micro-animations (K3) ; fx.js choisit le décor ; 2026-10-09 ———
    Calque décoratif derrière l'app (#pkm-fx, 8 éléments), en CSS seulement : rien ne tourne en JavaScript.
-   Décor selon le contexte (classes sur <html>) : accueil (reflet holo et étincelles), Marché (gemmes qui montent),
+   Décor selon le contexte (classes sur <html>) : accueil (reflet holo et étincelles), séries, fiches et jeux (fond uni),
    Territoire (ondes radar), compagnons à thème (bulles pour Kyogre, braises pour Groudon, éclairs et pluie pour
    Rayquaza). Réglages › « Fonds animés » : Animés, Calmes (deux fois plus lents, plus discrets) ou Sans.
    Arrêtés si l'app est cachée, si l'appareil demande moins d'animations ou si l'Admin coupe les animations. */
@@ -23,9 +23,7 @@ html.pkm-fx-holo #pkm-fx i { width: 10px; height: 10px; animation: pkmFxSpark 6s
   background: radial-gradient(circle, #FFFFFF 0 18%, transparent 20%), linear-gradient(0deg, transparent 44%, rgba(255, 255, 255, 0.9) 47% 53%, transparent 56%), linear-gradient(90deg, transparent 44%, rgba(255, 255, 255, 0.9) 47% 53%, transparent 56%); }
 @keyframes pkmFxSpark { 0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); } 50% { opacity: 0.85; transform: scale(1) rotate(45deg); } }
 
-/* Marché : petites gemmes qui montent. */
-html.pkm-fx-gems #pkm-fx i { width: 12px; height: 14px; bottom: -20px; animation: pkmFxRise 14s linear infinite;
-  clip-path: polygon(50% 0, 100% 30%, 100% 70%, 50% 100%, 0 70%, 0 30%); background: linear-gradient(160deg, #FFF1A0, #FFD60A 45%, #E8A000); }
+/* Montée des bulles (Kyogre) et des braises (Groudon). */
 @keyframes pkmFxRise { 0% { opacity: 0; transform: translateY(0) rotate(0deg); } 10% { opacity: 0.55; } 85% { opacity: 0.45; } 100% { opacity: 0; transform: translateY(-110vh) rotate(160deg); } }
 
 /* Territoire : ondes radar depuis le bas de l'écran. */
@@ -58,7 +56,7 @@ html.pkm-fx-storm #pkm-fx::before { inset: 0; background: rgba(230, 255, 250, 0.
 html.pkm-fx-radar #pkm-fx i:nth-child(n) { left: 50%; top: auto; }
 html.pkm-fx-radar #pkm-fx i:nth-child(2) { animation-delay: -2s; } html.pkm-fx-radar #pkm-fx i:nth-child(3) { animation-delay: -4s; }
 html.pkm-fx-radar #pkm-fx i:nth-child(n+4) { display: none; }
-html.pkm-fx-gems #pkm-fx i:nth-child(n), html.pkm-fx-bubbles #pkm-fx i:nth-child(n), html.pkm-fx-embers #pkm-fx i:nth-child(n) { top: auto; }
+html.pkm-fx-bubbles #pkm-fx i:nth-child(n), html.pkm-fx-embers #pkm-fx i:nth-child(n) { top: auto; }
 html.pkm-fx-storm #pkm-fx i:nth-child(n) { top: -30%; }
 
 /* ——— Micro-animations (K3) : éléments ajoutés au-dessus de l'app, retirés après l'animation ——— */

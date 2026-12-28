@@ -28,7 +28,7 @@ await page.screenshot({ path: shot('cote-arrondie-fiche.png') });
 for (const id of ['me06', 'base1']) {
   await page.evaluate(i => { const k = window.__pkm; k.setState({ fiId: null }); k.openSet ? k.openSet(i) : k.push('set', { setId: i }); }, id).catch(() => {});
   await page.waitForTimeout(1500);
-  const t = N(await page.locator('body').innerText()).match(/\d[\d ]*(?:,\d+)? €/g) || [];
+  const t = N(await page.locator('body').innerText()).replace(/×\d+ /g, '').match(/\d[\d ]*(?:,\d+)? €/g) || [];
   const bad = t.filter(q => !good(q.trim()));
   ok('écran ' + id + ' : ' + t.length + ' montants, non arrondis : ' + (bad.slice(0, 5).join(' · ') || 'aucun'), t.length > 5 && !bad.length);
   await page.screenshot({ path: shot('cote-arrondie-' + id + '.png') });

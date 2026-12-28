@@ -30,8 +30,30 @@ const CARDS = [
   ['me06-105', 'Poussacha', '6,60', 12, '6,92'],
   ['me06-112', 'Zorua', '8,20', 10, '8,67'],
   ['me06-115', 'Azurill', '6,20', 10, '6,57'],
-  ['30th-G', 'Mew', '1 995', 4, '2 100,33'],
-  ['30th-R', 'Mew', '1 883', 2, '1 982,49'],
+  ['30th-G', 'Mew', '1 982', 4, '2 100,33', 1],
+  ['30th-R', 'Mew', '2 100', 2, '1 982,49', 1],
+  ['30th-B', 'Mew', '1 625', 1, '1 625,20', 1],
+  ['30th-158', 'Mew-ex', '47', 16, '49,01'],
+  ['30th-152', 'Mew-ex', '97', 26, '101,78'],
+  ['30th-154', 'Ectoplasma-ex', '57', 23, '60,25'],
+  ['30th-150', 'Pikachu-ex', '51', 16, '53,96'],
+  ['30th-157', 'Mewtwo-ex', '43', 8, '45,01'],
+  ['30th-149', 'Pikachu-ex', '43', 16, '45,46'],
+  ['30th-153', 'Nymphali-ex', '35', 19, '37,36'],
+  ['30th-155', 'Jirachi-ex', '32', 23, '34,11'],
+  ['30th-151', 'Mewtwo-ex', '53', 13, '56,11'],
+  ['30th-148', 'Amphinobi-ex', '17,60', 25, '18,56'],
+  ['30th-156', 'Drattak-ex', '17,80', 18, '18,78'],
+  ['30th-147', 'Chochodile-ex', '15,60', 9, '16,44'],
+  ['30th-c-029', 'Lugia', '251', 26, '264,25'],
+  ['30th-c-001', 'Dracaufeu', '175', 17, '184,24'],
+  ['30th-c-030', 'Magicarpe', '90', 15, '94,85'],
+  ['30th-c-018', 'Ectoplasma', '56', 14, '58,87'],
+  ['30th-c-008', 'Pikachu et Zekrom GX', '41', 8, '42,66'],
+  ['30th-c-016', 'Rayquaza EX', '35', 14, '37,04'],
+  ['30th-146', 'Famignol', '4,70', 13, '4,97'],
+  ['30th-130', 'Sulfura', '5,50', 12, '5,77'],
+  ['30th-132', 'Artikodin', '4,40', 17, '4,59'],
 ];
 // Pages ouvertes 3 par 3 (plus : la machine sature et les attentes échouent)
 const jobs = [['2026-12-27', 'me06-138'], ['2027-02-10', 'me06-138'], ['2026-12-27', 'me06-134'], ['2026-12-27', 'me06-138', 320], ...CARDS.map(x => ['2026-12-27', x[0]])], outs = [];
@@ -40,7 +62,7 @@ const [a, b, c, d, ...cards] = outs;
 ok('eBay : « ' + a.t + ' »', /9 ventes réussies Prix moyen 472,68 € Relevé 27\/12/.test(a.t) && !/Estimation|≈/.test(a.t));
 ok('cote = 472,68 × 0,95 = 449 € (« ' + a.head + ' »), puis Cardmarket après 30 jours (« ' + b.head + ' »)', /^449 €/.test(a.head) && !/449|472/.test(b.head));
 ok('Dropicards : « ' + a.dp + ' », Cardmarket inchangé : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 449 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Toutes langues/.test(a.cm) && !/449|472/.test(a.cm) && /Confiance/.test(b.dp));
-CARDS.forEach(([id, nm, cote, n, avg], k) => { const o = cards[k]; ok(id.slice(5) + ' ' + nm + ' relevée : « ' + o.dp + ' »', o.dp.includes('ventes eBay ' + cote + ' €') && o.t.includes(' ' + n + ' ventes réussies Prix moyen ' + avg + ' €')); });
+CARDS.forEach(([id, nm, cote, n, avg, set], k) => { const o = cards[k]; ok(id.slice(5) + ' ' + nm + ' relevée : « ' + o.dp + ' · ' + o.t + ' »', o.dp.includes((set ? 'Cote Dropicards ' : 'ventes eBay ') + cote + ' €') && o.t.includes(' ' + n + (n > 1 ? ' ventes réussies' : ' vente réussie') + ' Prix moyen ' + avg + ' €')); });
 ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 449) < 0.06 && a.jump < 1.25);
 ok('relevé de plus de 30 jours : l’estimation revient (« ' + b.t + ' »)', /≈.*Estimation/.test(b.t) && !/Relevé/.test(b.t));
 ok('autre carte : estimation (« ' + c.t + ' »)', /≈.*Estimation/.test(c.t));

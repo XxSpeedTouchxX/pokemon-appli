@@ -1,13 +1,15 @@
   // ——— Fonds animés (K2) et micro-animations (K3) ; 2026-10-09 ———
   // K2 : décor CSS derrière l'app (fx.css), choisi selon l'écran et le compagnon : reflet holo et étincelles (accueil),
-  // gemmes (Marché, fiches), ondes radar (Territoire), bulles, braises ou orage (Kyogre, Groudon, Rayquaza). Réglages ›
+  // fond uni (séries, extensions, fiches, jeux), ondes radar (Territoire), bulles, braises ou orage (Kyogre, Groudon, Rayquaza). Réglages ›
   // « Fonds animés » : Animés (par défaut), Calmes, Sans ; enregistré sur l'appareil. Pause quand l'app est cachée.
   // K3 : petites animations au bon moment : cartes qui jaillissent à l'ajout, pluie de gemmes depuis le compteur de PK,
   // étoiles pour un nouveau palier ou un compagnon débloqué. Rien si l'appareil demande moins d'animations.
   // Ce module partage la portée des autres : ses noms commencent par FX_ ou fx.
   const FX_MODES = [['auto', 'Animés'], ['calm', 'Calmes'], ['off', 'Sans']];
   const FX_THEME = { sea: 'bubbles', lava: 'embers', storm: 'storm' };
-  const FX_SCREEN = { market: 'gems', sets: 'gems', set: 'gems', sealed: 'gems', item: 'gems', releases: 'gems', territory: 'radar', store: 'radar', scan: '' };
+  // Gemmes jaunes qui montaient derrière les séries, les fiches et les jeux : retirées (2026-12-27, porteur : « juste le
+  // fond derrière, que rien ne défile de bas en haut »).
+  const FX_SCREEN = { market: '', sets: '', set: '', sealed: '', item: '', releases: '', territory: 'radar', store: 'radar', scan: '' };
   const fxProto = Component.prototype;
   let fxCur = '', fxReady = false;
   const fxHtml = () => (typeof document !== 'undefined' ? document.documentElement : null);

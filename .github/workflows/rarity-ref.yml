@@ -1,0 +1,24 @@
+# Modèles des symboles de rareté (2026-12-27) : bas d'une vraie carte par rareté, pour redessiner les symboles à l'identique.
+name: Modèles des symboles de rareté
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ref:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - run: which convert || (sudo apt-get update -q && sudo apt-get install -yq imagemagick)
+      - run: tools/brand/rarity/fetch_ref.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rarity-ref
+          path: tools/brand/rarity/ref
+          retention-days: 7
