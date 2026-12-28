@@ -120,12 +120,17 @@ await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' }); await page.waitForT
 await force(1, true); await myCard();
 ok('ma carte de dresseur, avec DropiPass : ma vitrine de nouveau visible', /POUR TRADE/.test(N(await page.locator('body').innerText())) && (await page.locator('.pkm-vt-locked').count()) === 0);
 await page.evaluate(() => window.__pkm.setState({ pcCard: null, pcVit: null })); await page.waitForTimeout(300);
+// PK shop (2026-12-28, porteur) : tout débloqué avec le DropiPass, même au grade Recrue ; verrouillé sinon.
+const shopLocks = async prem => { await force(1, prem); await page.evaluate(() => window.__pkm.setState({ fiId: null, screen: 'pkshop', stack: [] })); await page.waitForTimeout(600);
+  return page.locator('.pkm-shop-tk-lock:visible, .pkm-shop-lockbtn:not(.pkm-lockchip):visible').count(); };
+const lk0 = await shopLocks(false), lk1 = await shopLocks(true);
+ok('PK shop, Recrue : 5 articles verrouillés sans DropiPass, aucun avec (' + lk0 + ', ' + lk1 + ')', lk0 === 5 && lk1 === 0);
 // Offre DropiPass : « Ta vitrine débloquée » entre l'historique et le calendrier.
 await page.evaluate(() => window.__pkm.setState({ fiId: null })); await page.waitForTimeout(250);
 await force(3, true); await page.evaluate(() => window.__pkm.premOpen()); await page.waitForTimeout(1200);
 const titles = await page.locator('.pkm-prem-perks:visible').first().locator('li b').allInnerTexts();
 const iH = titles.findIndex(t => /Historique des prix complet/.test(t)), iV = titles.findIndex(t => /Ta vitrine débloquée/.test(t)), iC = titles.findIndex(t => /calendrier JCC/.test(t));
-ok('DropiPass : « Ta vitrine débloquée » entre l’historique et le calendrier (' + [iH, iV, iC].join(',') + ')', iH >= 0 && iV === iH + 1 && iC === iV + 1);
+ok('DropiPass : « Ta vitrine débloquée » entre l’historique et le calendrier (' + [iH, iV, iC].join(',') + ')', iH >= 0 && iV === iH + 1 && iC === iV + 2 && /Tous les items du PK shop débloqués/.test(titles[iV + 1]));
 const li = page.locator('.pkm-prem-perks:visible').first().locator('li', { hasText: 'Ta vitrine débloquée' });
 ok('DropiPass : logo de la vitrine et « Pour pouvoir échanger ou vendre tes cartes avec d’autres dresseurs de l’app. »', (await li.locator('img[src="img/brand/vitrine.svg"]').count()) === 1 && /Pour pouvoir échanger ou vendre tes cartes avec d’autres dresseurs de l’app\./.test(N(await li.innerText())));
 await li.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(400); await li.screenshot({ path: shot('dropipass-vitrine.png'), timeout: 5000 }).catch(() => {});

@@ -35,6 +35,9 @@
     // Vitrine (2026-12-09, porteur : « Ta vitrine débloquée », logo de la vitrine, entre l'historique et le calendrier) :
     // ouverte avec le DropiPass seulement (2026-12-23, porteur ; vitrine.js, serveur 058_vitrine_dropipass.sql).
     { kind: 'vit', ico: '', title: 'Ta vitrine débloquée', text: 'Pour pouvoir échanger ou vendre tes cartes avec d’autres dresseurs de l’app.' },
+    // PK shop (2026-12-28, porteur : « Tous les items du PK shop débloqués », juste sous la vitrine) : tous les grades
+    // passés d'un coup (pkshop.js, shopOpen ; serveur 064) ; les prix en PK, le stock et les limites ne changent pas.
+    { kind: 'shop', ico: '', title: 'Tous les items du PK shop débloqués', text: 'Tickets Bronze, Argent et Or, booster, item au choix et ETB, sans attendre le grade. Les prix en PK ne changent pas.' },
     // Calendrier JCC (2026-11-20, porteur : « Le calendrier JCC Pokémon mis à jour régulièrement avec les toutes dernières
     // sorties », juste sous l'historique des prix, avec un calendrier aux dates cochées).
     { kind: 'cal', ico: '', title: 'Le calendrier JCC Pokémon', text: 'Mis à jour régulièrement avec les toutes dernières sorties.' },
@@ -174,7 +177,7 @@
       // PK n'est offert que 30 jours au 1er abonnement).
       banner: { title: PREM_NAME, text: on ? 'DropiPass actif · voir ou gérer mon abonnement.' : 'Scans illimités, double XP de PA, Radar des boutiques, pré-gradation des cartes et plein d’autres avantages…', open: () => this.premOpen() },
       open: !!s.premOpen, close: () => this.premClose(),
-      perks: PREM_PERKS.map(p => Object.assign({}, p, { isScan: p.kind === 'scan', isRadar: p.kind === 'radar', isPg: p.kind === 'pg', hasProto: !!p.proto, isXp: p.kind === 'xp', isXpPk: p.kind === 'xppk', isHeart: p.kind === 'heart', isBinder: p.kind === 'binder', isHist: p.kind === 'hist', isCal: p.kind === 'cal', isVit: p.kind === 'vit', isEmoji: !p.kind, icoCls: 'pkm-prem-ico' })),
+      perks: PREM_PERKS.map(p => Object.assign({}, p, { isScan: p.kind === 'scan', isRadar: p.kind === 'radar', isPg: p.kind === 'pg', hasProto: !!p.proto, isXp: p.kind === 'xp', isXpPk: p.kind === 'xppk', isHeart: p.kind === 'heart', isBinder: p.kind === 'binder', isHist: p.kind === 'hist', isCal: p.kind === 'cal', isVit: p.kind === 'vit', isShop: p.kind === 'shop', isEmoji: !p.kind, icoCls: 'pkm-prem-ico' })),
       buy: !on, isOn: on,
       mine: { title: mineTitle, text: mineText },
       manage: () => this.premGo('portal'),

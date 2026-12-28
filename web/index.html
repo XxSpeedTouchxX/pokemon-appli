@@ -2765,6 +2765,14 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-ugp-mini b { font-size: 12.5px; color: #F3F6FC; }
 .pkm-ugp-mini > i { grid-column: 1 / -1; height: 4px; }
 
+/* Articles verrouillés du PK shop : logo du DropiPass à côté du grade (2026-12-28, porteur : « on peut aussi les débloquer grâce au DropiPass »). */
+.pkm-shop-lockdp { flex: none; object-fit: contain; }
+.pkm-shop-lockbtn .pkm-shop-lockdp { width: 26px; height: 26px; }
+.pkm-shop-lockbtn > span { min-width: 0; line-height: 1.25; }
+.pkm-shop-tk-lock { gap: 2px; padding: 2px 3px; font-size: 8.5px; }
+.pkm-shop-tk-lock img { width: 15px; height: 15px; }
+.pkm-shop-tk-lock .pkm-shop-lockdp { width: 13px; height: 13px; }
+
 /* Jeux sans hasard (skill.js, 2026-12-09) : calque de « Plus ou moins cher ? » et du « Mémo des cartes », dans le style
    du Safari éclair ; super booster dans la carte du Booster PK. */
 .pkm-sk { position: fixed; z-index: 3000; overflow: hidden; border-radius: inherit; background: radial-gradient(120% 70% at 50% 0%, rgba(255, 214, 10, 0.14), rgba(255, 214, 10, 0) 60%), #0B1120; color: #F3F6FC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; animation: pkmSfIn 0.3s ease-out both; }
@@ -6466,6 +6474,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=f3c5dc7a"></script>
+<script src="app.js?v=e85f3ce5"></script>
 </body>
 </html>
