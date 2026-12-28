@@ -7,13 +7,16 @@ const N = t => String(t).replace(/[\s  ]+/g, ' ').trim();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await withFonts(ctx);
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
 await page.goto(E2E + '/?debug', { waitUntil: 'load' }); await page.waitForTimeout(1200);
-await page.evaluate(() => { window.__pkm.setState({ pa: 1000, pk: 0, pkOwn: [1, 4, 7, 25] }); window.__pkm.tab('pkshop'); }); await page.waitForTimeout(700);
-// Boîte mystère (2026-11-09) : les 2XP ne s'achètent plus, ils se gagnent dans la boîte (300 PA).
+await page.evaluate(() => { window.__pkm.setState({ pa: 3000, pk: 0, pkOwn: [1, 4, 7, 25] }); window.__pkm.tab('pkshop'); }); await page.waitForTimeout(700);
+// Boîte mystère (2026-11-09) : les 2XP ne s'achètent plus, ils se gagnent dans la boîte (800 PA).
 const sec = page.locator('section[aria-label="Boîte mystère"]');
-ok('plus d’offres 2XP à acheter ; boîte mystère à 300 PA, coffre en bois et fer, choix du porteur (2026-11-10)', (await page.locator('.pkm-xp-offer').count()) === 0 && (await sec.count()) === 1 && /300 PA/.test(N(await sec.innerText())) && (await sec.locator('img.pkm-my-art-b[src="img/mybox/coffre-bois-base.svg"]').count()) === 1 && (await sec.locator('img.pkm-my-art-l').count()) === 1);
-// Règle 3.1.1 d'Apple (2026-12-05) : liste dépliée d'office, au-dessus du bouton d'achat, repliable.
+ok('plus d’offres 2XP à acheter ; boîte mystère à 800 PA, coffre en bois et fer, choix du porteur (2026-11-10)', (await page.locator('.pkm-xp-offer').count()) === 0 && (await sec.count()) === 1 && /800 PA/.test(N(await sec.innerText())) && (await sec.locator('img.pkm-my-art-b[src="img/mybox/coffre-bois-base.svg"]').count()) === 1 && (await sec.locator('img.pkm-my-art-l').count()) === 1);
+// Liste repliée à l'arrivée (2026-12-28, porteur), ouverte par « Voir les lots et leurs chances ».
+ok('à l’arrivée : chances repliées, bouton « Voir les lots et leurs chances »', (await sec.locator('.pkm-my-odds').count()) === 0 && (await sec.locator('button:has-text("Voir les lots et leurs chances")').count()) === 1);
+await page.screenshot({ path: shot('mystery-repliee.png') });
+await sec.locator('button:has-text("Voir les lots et leurs chances")').click(); await page.waitForTimeout(200);
 const pos = await sec.evaluate(el => { const u = el.querySelector('.pkm-my-odds'), b = el.querySelector('.pkm-my-buy'); return !!(u && b && (u.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)); });
-ok('chances affichées sans clic, au-dessus du bouton d’achat, bouton « Masquer les chances »', pos && (await sec.locator('button:has-text("Masquer les chances")').count()) === 1);
+ok('un appui : chances dépliées, au-dessus du bouton d’achat, bouton « Masquer les chances »', pos && (await sec.locator('button:has-text("Masquer les chances")').count()) === 1);
 const sum = async () => (await sec.locator('.pkm-my-odds').first().locator('li > b').allInnerTexts()).reduce((t, x) => t + Number(x.replace(/[^\d,]/g, '').replace(',', '.')), 0);
 const odds = N(await sec.locator('.pkm-my-odds').innerText());
 ok('lots et chances affichés : ' + odds.slice(0, 60) + '…', /2XP PK · 3 jours 25 %/.test(odds) && /2XP PK · 7 jours 15 %/.test(odds) && /2XP PK · 10 jours 10 %/.test(odds) && /2XP PA · 7 jours 15 %/.test(odds) && !/300 PK/.test(odds) && /20 scans bonus 20 %/.test(odds) && /Kyogre 5 %/.test(odds) && /Groudon 5 %/.test(odds) && /Rayquaza 5 %/.test(odds));
@@ -53,10 +56,10 @@ ok('ouverture (d’après la vidéo du porteur) : écran du lot « 2XP PK », «
 await page.screenshot({ path: shot('mystery-open.png') });
 await fx.click(); await page.waitForTimeout(350); await page.waitForTimeout(300);
 let st = await page.evaluate(() => ({ pa: window.__pkm.st().pa, u: window.__pkm.st().xpUntil }));
-ok('300 PA débités, 2XP PK de 7 jours', st.pa === 700 && Math.abs(Date.parse(st.u) - Date.now() - 7 * 864e5) < 6e4);
+ok('800 PA débités, 2XP PK de 7 jours', st.pa === 2200 && Math.abs(Date.parse(st.u) - Date.now() - 7 * 864e5) < 6e4);
 await open('xp-3'); await page.locator('.pkm-mx').click(); await page.waitForTimeout(300);
 st = await page.evaluate(() => ({ pa: window.__pkm.st().pa, u: window.__pkm.st().xpUntil }));
-ok('2ᵉ boîte : 3 jours ajoutés (10 jours en tout)', st.pa === 400 && Math.abs(Date.parse(st.u) - Date.now() - 10 * 864e5) < 6e4);
+ok('2ᵉ boîte : 3 jours ajoutés (10 jours en tout)', st.pa === 1400 && Math.abs(Date.parse(st.u) - Date.now() - 10 * 864e5) < 6e4);
 ok('badge « 2XP » sur le solde de PK, plus de bandeau « 2XP PK actif »', (await page.locator('.pkm-xpb-pk').count()) === 1 && !/2XP PK actif/.test(N(await sec.innerText())));
 await page.locator('.pkm-xpb-pk').click(); await page.waitForTimeout(700);
 const tipBox = await page.locator('.pkm-xptip').boundingBox();
@@ -81,16 +84,16 @@ await page.locator('.pkm-xpb-pk').click(); await page.waitForTimeout(700);
 await ptr('pointerdown', 0); await ptr('pointermove', 40); await ptr('pointerup', 40); await page.waitForTimeout(300);
 ok('vers le bas : la carte ne bouge pas', (await page.locator('.pkm-xptip').count()) === 1 && (await page.locator('.pkm-xptip').evaluate(e => e.style.transform)) === '');
 await page.locator('.pkm-xptip').click(); await page.waitForTimeout(500);
-await page.evaluate(() => window.__pkm.setState({ pa: 700 })); await page.waitForTimeout(150);
+await page.evaluate(() => window.__pkm.setState({ pa: 1700 })); await page.waitForTimeout(150);
 await open('xppa-7'); await page.locator('.pkm-mx').click(); await page.waitForTimeout(300);
 st = await page.evaluate(() => ({ pa: window.__pkm.st().pa, u: window.__pkm.st().paXpUntil, pend: window.__pkm.st().paDay }));
-ok('2XP PA · 7 jours : PA du jour doublés pendant 7 jours, badge « 2XP » sur le solde de PA', st.pa === 400 && Math.abs(Date.parse(st.u) - Date.now() - 7 * 864e5) < 6e4 && (await page.locator('.pkm-xpb-pa').count()) === 1);
+ok('2XP PA · 7 jours : PA du jour doublés pendant 7 jours, badge « 2XP » sur le solde de PA', st.pa === 900 && Math.abs(Date.parse(st.u) - Date.now() - 7 * 864e5) < 6e4 && (await page.locator('.pkm-xpb-pa').count()) === 1);
 await open('kyogre'); await page.locator('.pkm-mx').click(); await page.waitForTimeout(300);
 st = await page.evaluate(() => ({ pa: window.__pkm.st().pa, own: window.__pkm.st().pkOwn }));
 ok('Kyogre gagné : débloqué dans le Pokédex', st.pa === 100 && st.own.indexOf(382) >= 0);
 ok('lots : Kyogre « déjà au Pokédex »', /Kyogre ?· déjà au Pokédex/.test(N(await sec.locator('.pkm-my-odds').innerText())));
-ok('100 PA : « Il te manque 200 PA »', /Il te manque 200 PA/.test(N(await sec.innerText())) && (await sec.locator('button:has-text("Ouvrir une boîte")').count()) === 0);
-await page.evaluate(() => { window.__myLot = null; window.__pkm.setState({ pa: 300 }); }); await page.waitForTimeout(200);
+ok('100 PA : « Il te manque 700 PA »', /Il te manque 700 PA/.test(N(await sec.innerText())) && (await sec.locator('button:has-text("Ouvrir une boîte")').count()) === 0);
+await page.evaluate(() => { window.__myLot = null; window.__pkm.setState({ pa: 800 }); }); await page.waitForTimeout(200);
 await sec.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('xppk-shop.png') });
 // Jeux : gains doublés.
 await page.evaluate(() => window.__pkm.tab('market')); await page.waitForTimeout(700);

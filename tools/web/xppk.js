@@ -33,7 +33,9 @@
   // débloqué n'est jamais redonné : le tirage est refait parmi les autres lots. Visuel proposé : une boîte cadeau violette
   // au ruban doré, un grand « ? » qui brille, le couvercle qui sautille ; à l'ouverture, la boîte tremble, le couvercle
   // s'envole, un éclat de lumière et le lot sort de la boîte.
-  const MY_PRICE = 300;
+  // 800 PA (2026-12-28, porteur ; 300 avant). Le prix du serveur (mystery_state, 063) passe devant : l'app affiche toujours
+  // ce qui sera vraiment débité.
+  let MY_PRICE = 800;
   const MY_LOTS = [
     { id: 'xp-3', label: '2XP PK · 3 jours', short: '2XP 3 j', w: 25, days: 3 },
     { id: 'xp-7', label: '2XP PK · 7 jours', short: '2XP 7 j', w: 15, days: 7 },
@@ -217,7 +219,7 @@
     if (!xpCloud()) return p;
     return p.then(g => Promise.all([
       Cloud.rpc('pk_boost_state').then(b => { if (b) this.setState({ xpUntil: b.on && b.until ? b.until : '' }); }, () => null),
-      Cloud.rpc('mystery_state').then(m => { if (m) this.setState({ myOff: false, scanBonus: m.scan_bonus | 0, paXpUntil: m.pa_xp_until || '', myFree: m.free_boxes | 0 }); }, e => { if (e && e.code === 'not_installed') this.setState({ myOff: true }); return null; })
+      Cloud.rpc('mystery_state').then(m => { if (m && Number(m.price_pa) > 0) MY_PRICE = Number(m.price_pa); if (m) this.setState({ myOff: false, scanBonus: m.scan_bonus | 0, paXpUntil: m.pa_xp_until || '', myFree: m.free_boxes | 0 }); }, e => { if (e && e.code === 'not_installed') this.setState({ myOff: true }); return null; })
     ]).then(() => g));
   };
   xpProto.vXp = function (s) {
@@ -234,9 +236,10 @@
       // Boîtes offertes (7 jours d'affilée de PA du jour) : bouton à part, sans confirmation ni PA.
       hasFree: (Number(s.myFree) || 0) > 0, freeLabel: (Number(s.myFree) || 0) > 1 ? 'Ouvrir ma boîte offerte (' + s.myFree + ')' : 'Ouvrir ma boîte offerte', openFree: () => this.myOpen(true),
       freeNote: 'Une boîte offerte tous les 7 jours d’affilée de PA du jour.',
-      // Chances affichées d'office (2026-12-05, porteur, règle 3.1.1 d'Apple sur les coffres à butin) : liste dépliée
-      // au-dessus du bouton d'achat (repliable), et reprise dans la confirmation d'ouverture.
-      oddsOpen: s.myOdds !== false, oddsLabel: s.myOdds !== false ? 'Masquer les chances' : 'Voir les lots et leurs chances', toggleOdds: () => this.setState({ myOdds: s.myOdds === false }),
+      // Chances repliées à l'arrivée, ouvertes par « Voir les lots et leurs chances » (2026-12-28, porteur ; dépliées
+      // d'office depuis le 2026-12-05). Règle 3.1.1 d'Apple : elles restent toujours affichées dans la confirmation,
+      // avant de dépenser des PA.
+      oddsOpen: s.myOdds === true, oddsLabel: s.myOdds === true ? 'Masquer les chances' : 'Voir les lots et leurs chances', toggleOdds: () => this.setState({ myOdds: s.myOdds !== true }),
       oddsNote: 'Chances de chaque lot pour toi, à chaque ouverture (total 100 %).',
       // Un logo devant chaque lot (2026-11-09, porteur) : double gemme des PK (l'ancien visuel des 2XP), double goutte
       // des PA, scanner, Pokémon animé.
