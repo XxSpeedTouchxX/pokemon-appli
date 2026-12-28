@@ -251,7 +251,7 @@ Object.assign(S, { role: 'admin' });
 const page2 = await ctx.newPage();
 await page2.goto(E2E + '/?start=market&debug' + Q, { waitUntil: 'load' }); await page2.waitForTimeout(1500);
 await page2.click('nav button[aria-label="PK shop"]'); await page2.waitForTimeout(800);
-ok('site : tickets toujours là, sans « Bientôt disponible »', (await page2.locator('section[aria-label="Tickets du tirage au sort"]').count()) === 1 && (await page2.locator('.pkm-shop-tk-soon').count()) === 0);
+ok('site : les 3 tickets affichés, « Bientôt disponible »', (await page2.locator('section[aria-label="Tickets du tirage au sort"]').count()) === 1 && (await page2.locator('.pkm-shop-tk-soon').count()) === 3);
 ok('site : pas de classe pkm-store-ios, pas de « Restaurer mes achats »', await page2.evaluate(() => !document.documentElement.classList.contains('pkm-store-ios')) && (await page2.locator('.pkm-prem-restore').count()) === 0);
 
 ok('aucune erreur JavaScript (' + errors.length + ')', errors.length === 0);

@@ -12,7 +12,7 @@ await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg/, r =
 // Tirage toujours au plus haut : le Booster PK donne 500 PK (feu d'artifice).
 await ctx.addInitScript(() => { const g = crypto.getRandomValues.bind(crypto); crypto.getRandomValues = a => { if (a instanceof Uint32Array && a.length === 1 && window.__hiRand) { a[0] = 4294967000; return a; } return g(a); }; });
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
-await page.goto(E2E + '/?debug', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&debug', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 // 1. Radar réservé au DropiPass (2026-12-23).
 const card = page.locator('section[aria-label="Boutiques près de toi"] button').first();
 ok('accueil : badge « Réservé au DropiPass » avec cadenas', /Réservé au DropiPass/.test(await card.innerText()) && (await card.locator('.pkm-lock-pad').count()) === 1);
@@ -37,7 +37,7 @@ ok('conditions des grades : ' + tiers.slice(2).join(' | '), /7.500 PK gagnés \+
 // 3. Barre du bas : scanner animé.
 ok('bouton du scan : scanner animé (laser) à la place de l’appareil photo', (await page.locator('button[aria-label="Scanner une carte ou un produit"] svg.pkm-navscan .pkm-prem-scan-laser').count()) === 1);
 // 4. Pokédex : 171, liste qui monte, Nouveau thème sous le prix, fermeture glissée.
-await page.goto(E2E + '/?start=pokedex&debug', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&start=pokedex&debug', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await page.click('button[aria-label="Choisir Carapuce comme starter"]'); await page.waitForTimeout(600);
 ok('Pokédex : compteur sur 171', / \/ 171/.test(await page.locator('section[aria-label="Pokédex"]').innerText()));
 ok('plus de « Gratuit, sans achat… » dans Jeux', !/Gratuit, sans achat/.test(await page.locator('body').innerText()));

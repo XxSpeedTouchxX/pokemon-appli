@@ -6,7 +6,7 @@ const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const 
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await withFonts(ctx);
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
 
-await page.goto(E2E + '/?start=market&debug', { waitUntil: 'load' }); await page.waitForTimeout(1200);
+await page.goto(E2E + '/?tksoon=0&start=market&debug', { waitUntil: 'load' }); await page.waitForTimeout(1200);
 ok('onglet « Jeux » dans la barre du bas', (await page.locator('nav button[aria-label="Jeux"]').count()) === 1);
 const boost = page.locator('section[aria-label="Booster PK"]'), coin = page.locator('section[aria-label="Cartes éclair"]');
 // Plus aucun jeu de hasard (2026-12-09, porteur, refus d'Apple) : pile ou face remplacé par Cartes éclair.
@@ -121,14 +121,14 @@ await ticket.locator('button:has-text("Fermer")').last().click(); await page.wai
 await page.evaluate(() => localStorage.setItem('pkm-grade-force', '6'));
 ok("PK shop : ticket Bronze « Acheté », sans barre « N tickets » ni solde de PK (2026-11-09)", /Acheté/.test(await page.locator('.pkm-shop-tkrow .pkm-shop-tk').first().innerText()) && (await page.locator('p[aria-label="Mes tickets du tirage au sort"]').count()) === 0 && (await page.locator('section[aria-label="Mon solde de PK"]').count()) === 0);
 await page.screenshot({ path: shot('pkshop.png') });
-await page.goto(E2E + '/?start=market', { waitUntil: 'load' }); await page.waitForTimeout(1200);
+await page.goto(E2E + '/?tksoon=0&start=market', { waitUntil: 'load' }); await page.waitForTimeout(1200);
 ok('délai du booster gardé après rechargement', /Tu dois attendre/.test(await boost.innerText()));
 
-await page.goto(E2E + '/?start=settings', { waitUntil: 'load' }); await page.waitForTimeout(1200);
+await page.goto(E2E + '/?tksoon=0&start=settings', { waitUntil: 'load' }); await page.waitForTimeout(1200);
 await page.click('button:has-text("Mode Admin · paramétrage")'); await page.waitForTimeout(300);
 ok('Admin depuis les Réglages : code demandé', (await page.locator('section[aria-label="Code Admin"]').count()) === 1);
 
-await page.goto(E2E + '/?start=set&setId=2013bw', { waitUntil: 'load' }); await page.waitForTimeout(2500);
+await page.goto(E2E + '/?tksoon=0&start=set&setId=2013bw', { waitUntil: 'load' }); await page.waitForTimeout(2500);
 const logo = await page.locator('main img[src="img/logo-mcdonalds.webp"]').count();
 ok('McDonald’s 2013 : logo McDonald’s (absent de TCGdex)', logo >= 1);
 await page.locator('main button[aria-label*="n°"]').first().click(); await page.waitForTimeout(800);
