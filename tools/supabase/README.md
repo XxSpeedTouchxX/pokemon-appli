@@ -211,7 +211,7 @@ Tests : `tools/web/e2e/t-cloud.mjs` (serveur imité : inscription, mauvais code,
 ### Sauvegardes (à faire juste après, avant les vrais utilisateurs)
 
 Coolify › service Supabase › Backups : sauvegarde chaque nuit de la base (`supabase-db`), gardée sur le serveur et envoyée hors du serveur (Coolify › S3 Storages ; par exemple OVH Object Storage, quelques centimes par mois pour cette taille) ; puis un essai de restauration sur une base de test.
-- `064_shop_dropipass.sql` (2026-12-28, porteur, **à installer par le porteur**, après 040 et 042 ; comprend 062) : ticket Bronze dès Chasseur, tous les items du PK shop débloqués avec le DropiPass. Tests : `tests/test_064.sql`.
+- `064_shop_dropipass.sql` (2026-12-28, porteur, **à installer par le porteur**, après 040 et 042 ; comprend 062) : ticket Bronze et booster dès Chasseur, tous les items du PK shop débloqués avec le DropiPass. Tests : `tests/test_064.sql`.
 - `063_prix_boite.sql` (2026-12-28, porteur, **à installer par le porteur**, après 023) : boîte mystère à 1 000 PA. Tests : `tests/test_063.sql`.
 - `062_grades_shop.sql` (2026-12-28, porteur, **à installer par le porteur**, après 042) : ticket Or et item au choix dès le grade Dresseur Pokémon. Tests : `tests/test_062.sql`.
 - `061_essai_gratuit.sql` (2026-12-28, porteur, **à installer par le porteur**, après 060 et avant d'activer l'offre dans App Store Connect ; relancer aussi `install-apple.sh` et `install-notify.sh`) : essai gratuit du DropiPass (statut « trialing », aucun paiement à 0 €, 2XP PK au premier paiement) ; e-mail de rappel 2 jours avant (`trial_reminders_claim`, route `/notify/trial`, tâche « essai-rappel » chaque heure). Tests `tests/test_061.sql` (23), `functions/apple/test.mjs`, `functions/notify/test.mjs`. Rejouable.

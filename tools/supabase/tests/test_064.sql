@@ -12,7 +12,7 @@ begin
   raise exception 'ÉCHEC : % acheté', item;
 end; $$;
 select pg_temp.check((select min_grade from public.game_items where id = i) = g, i || ' : grade ' || g)
-  from (values ('achat-booster', 0), ('ticket-bronze', 1), ('ticket-argent', 2), ('ticket-or', 3), ('achat-rare', 3), ('achat-etb-30', 4)) v(i, g);
+  from (values ('achat-booster', 1), ('ticket-bronze', 1), ('ticket-argent', 2), ('ticket-or', 3), ('achat-rare', 3), ('achat-etb-30', 4)) v(i, g);
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000f6401', 'joueur64@gmail.com') on conflict do nothing;
 update auth.users set email_confirmed_at = now() - interval '30 days' where id = '00000000-0000-0000-0000-0000000f6401';
 update public.profiles set status = 'active' where id = '00000000-0000-0000-0000-0000000f6401';
@@ -22,6 +22,7 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000f6401
 set role authenticated;
 select pg_temp.refus('ticket-bronze', '%grade Chasseur%', 'sv03.5-199');
 select pg_temp.refus('ticket-or', '%grade Dresseur Pokémon%', 'sv03.5-199');
+select pg_temp.refus('achat-booster', '%grade Chasseur%');
 reset role;
 insert into public.premium (user_id, status, period_end) values ('00000000-0000-0000-0000-0000000f6401', 'active', now() + interval '20 days');
 set role authenticated;

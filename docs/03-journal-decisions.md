@@ -6,6 +6,8 @@
 
 ---
 
+- **2026-12-28 — Booster du PK shop dès le grade Chasseur** (porteur) : Recrue avant ; serveur 064 à relancer. Cache v478.
+- **2026-12-28 — Site, tarif à 0 €** (porteur) : ligne « Tous les items du PK shop (selon ton grade) » ajoutée, encadré « Le PK shop » du bas retiré.
 - **2026-12-28 — Grade nécessaire toujours affiché au PK shop** (porteur) : bulle verte avec une coche une fois le grade atteint ou l'article débloqué par le DropiPass. Cache v477.
 - **2026-12-28 — PK shop débloqué avec le DropiPass, ticket Bronze dès Chasseur, coffre à 1 000 PA** (porteur) : avantage « Tous les items du PK shop débloqués » sous la vitrine (app et site), articles verrouillés « ou avec le DropiPass » ; prix en PK, stock et limites inchangés. Boîte mystère : 300, 500, 800, puis 1 000 PA. Serveur 063 et 064 à installer. Point à vérifier avant d'ouvrir les tickets : un abonnement payant donne un accès plus rapide à un tirage au sort (loterie, Apple). Cache v476.
 - **2026-12-28 — Boîte mystère : 800 PA et chances repliées à l'arrivée** (porteur) : prix de 300 à 800 PA (serveur 063 à installer) ; chances ouvertes par « Voir les lots et leurs chances », toujours affichées dans la confirmation avant de payer (règle 3.1.1 d'Apple). ETB gardée au grade Maître Pokémon. Cache v475.

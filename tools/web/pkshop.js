@@ -11,7 +11,7 @@
   // - 3 tickets : Bronze 500 PK, Argent 1 500 PK, Or 5 000 PK (tirages et lots revus le 2026-11-09, plus bas) ;
   // - 3 achats directs : booster de la série du moment 10 000 PK (7 500 avant le 2026-11-25), item rare au choix 25 000 PK,
   //   ETB 30 ans 50 000 PK ;
-  // - grade demandé (porteur, 2026-12-28 ; serveur 062 et 064) : Recrue et plus → booster ; Chasseur et plus → ticket Bronze ; Collectionneur et
+  // - grade demandé (porteur, 2026-12-28 ; serveur 062 et 064) : Chasseur et plus → ticket Bronze et booster (rien à la Recrue) ; Collectionneur et
   //   plus → ticket Argent ; Dresseur Pokémon et plus → ticket Or et item au choix ; Maître Pokémon et plus → ETB. Avec le DropiPass, tout est ouvert à tous les grades (shopOpen). Sinon « Déverrouillé au grade … » et son emblème,
   //   et un appui ouvre la fenêtre « Tu dois d'abord déverrouiller le grade … » ;
   // - 7 jours après la confirmation de l'adresse, pièce d'identité vérifiée avant tout envoi.
@@ -34,7 +34,7 @@
     { id: 'ticket-or', kind: 'ticket', tier: 'or', tag: 'OR', name: 'Ticket Or', prize: 'Une carte ALT', lot: 'une carte ALT', rarity: 'Illustration spéciale rare', starsN: 2, starsCls: 'pkm-shop-stars pkm-shop-stars-gold',
       starsText: 'Deux étoiles dorées', price: 5000, minGrade: 3, cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte ALT, illustration spéciale rare (deux étoiles dorées). Les cartes à gagner changent chaque mois.' },
     // Prix du booster : 10 000 PK depuis le 2026-11-25 (porteur ; 7 500 avant), comme le serveur (042_shop_bientot.sql).
-    { id: 'achat-booster', kind: 'lot', name: 'Booster de la série du moment', prize: 'Booster Règne Delta, envoyé chez toi', value: 'Valeur : 5 à 15 €', price: 10000, minGrade: 0,
+    { id: 'achat-booster', kind: 'lot', name: 'Booster de la série du moment', prize: 'Booster Règne Delta, envoyé chez toi', value: 'Valeur : 5 à 15 €', price: 10000, minGrade: 1,
       // Booster Règne Delta au Méga-Rayquaza (2026-11-24, porteur) à la place du booster des 30 ans : visuel officiel du
       // kit presse de The Pokémon Company (version anglaise, comme l'ancien), fond rendu transparent.
       img: 'img/shop-booster-regne-delta.webp', imgAlt: 'Booster Méga-Évolution Règne Delta avec Méga-Rayquaza',
