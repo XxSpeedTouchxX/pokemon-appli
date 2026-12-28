@@ -51,6 +51,7 @@ from (values
   ('050_jeux_sans_hasard', to_regprocedure('public.skill_state()') is not null, 'jeux à PK sans hasard : booster 100 PK (300 au 6ᵉ d''affilée), Cartes éclair, Safari sans perte'),
   ('051_paliers_grades', coalesce(obj_description('public.game_grades'::regclass, 'pg_class'), '') like '051%', 'paliers des grades : Dresseur 25 000, Maître 50 000, Grand maître 150 000 PK'),
   ('052_superbooster_jours', coalesce(obj_description('public.skill_state()'::regprocedure, 'pg_proc'), '') like '052%', 'Superbooster : 300 PK après 5 jours d''affilée avec au moins un Booster PK'),
+  ('060_pubs_apple_ads', to_regprocedure('public.admin_ads(integer)') is not null, 'suivi des pubs Apple Ads, du mot-clé à l''abonné (avec la fonction attribution à relancer, docs/56)'),
   ('059_temps_par_page', to_regprocedure('public.page_track(text,jsonb)') is not null, 'temps passé sur chaque page, avec l''accord du joueur'),
   ('058_vitrine_dropipass', coalesce(obj_description(to_regprocedure('public.vitrine_open()'), 'pg_proc'), '') like '058%', 'vitrine réservée au DropiPass (plus de grade)'),
   ('053_vitrine_verrou', to_regprocedure('public.vitrine_open()') is not null, 'vitrine réservée au DropiPass et au grade Dresseur Pokémon'),

@@ -126,7 +126,7 @@
     const d = days || this.st().ugpDays || 7;
     return Cloud.rpc('admin_pages', { days: d }).then(j => { if ((this.st().ugpDays || 7) === d) this.setState({ ugpData: j || null, ugpErr: '', ugpAt: Date.now() }); }, e => {
       this.setState({ ugpAt: Date.now(), ugpErr: e && e.code === 'not_installed'
-        ? 'La mesure par page n’est pas encore installée sur le serveur : colle tools/supabase/install_055_a_059.sql dans Studio (SQL Editor › Run).'
+        ? 'La mesure par page n’est pas encore installée sur le serveur : colle tools/supabase/install_055_a_060.sql dans Studio (SQL Editor › Run).'
         : 'Chiffres indisponibles : rouvre le mode Admin avec le mot de passe des admins (' + ((e && e.message) || 'erreur') + ').' });
     });
   };

@@ -1,12 +1,12 @@
 -- Chiffres des publicités Apple Ads (2026-12-17). Supabase Studio › SQL Editor › New query : coller UNE requête, Run.
--- Lecture seule : rien n'est modifié. Il faut avoir installé 054_attribution_apple_ads.sql et la fonction « attribution »
--- (install-attribution.sh), et que les joueurs aient l'app iPhone 1.2 ou plus récente.
--- Les numéros de campagne, de groupe et de mot-clé sont ceux d'Apple Ads (ads.apple.com › Campagnes : colonne « ID »).
--- Montants payés par les joueurs, TTC, avant la commission d'Apple (15 % avec le Small Business Program) ou de Stripe.
+-- Lecture seule : rien n'est modifié. Il faut 060_pubs_apple_ads.sql (install_055_a_060.sql) et la fonction
+-- « attribution » (install-attribution.sh). Le même tableau, plus complet, est dans l'app : mode Admin › « Pubs Apple Ads ».
+-- Comptes admin, achats de test, DropiPass offerts et remboursements ne sont pas comptés.
 
--- 1. TABLEAU PAR CAMPAGNE ET MOT-CLÉ sur les 30 derniers jours (changer 30 pour une autre durée) :
---    installations venues de la pub, comptes créés, abonnés DropiPass actifs, achats de PA, revenu.
---    Coût par abonné = dépense de la campagne (Apple Ads) ÷ abonnes_dropipass.
+-- 1. TABLEAU PAR CAMPAGNE, GROUPE ET MOT-CLÉ, installations des 30 derniers jours (changer 30 pour une autre durée) :
+--    comptes, joueurs revenus un autre jour, abonnés DropiPass, achats de PA, revenu payé et revenu net estimé
+--    (après TVA et commission d'Apple), dépense et coût par abonné. Les noms et la dépense viennent du rapport importé
+--    dans le mode Admin ; sans import, les numéros d'Apple Ads s'affichent.
 select * from public.ads_report(30);
 
 -- 2. TOTAL : installations de l'app iPhone par origine (pub Apple Ads, sans pub, jeton refusé, en attente).
