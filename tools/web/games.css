@@ -2491,3 +2491,18 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-shop-tk-lock { gap: 2px; padding: 2px 3px; font-size: 8.5px; }
 .pkm-shop-tk-lock img { width: 15px; height: 15px; }
 .pkm-shop-tk-lock .pkm-shop-lockdp { width: 13px; height: 13px; }
+
+/* Grade nécessaire atteint (2026-12-28, porteur : « pareil que la bulle rouge, mais une bulle verte avec une coche »). */
+.pkm-shop-okbar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; box-sizing: border-box; padding: 4px 16px; border-radius: 999px; border: 1px dashed rgba(91, 224, 143, 0.6); background: rgba(47, 211, 122, 0.12); color: #A9F5C6; font-size: 14.5px; font-weight: 800; }
+.pkm-shop-okbar img { flex: none; }
+.pkm-shop-okbar > span { min-width: 0; line-height: 1.25; text-align: center; }
+.pkm-shop-tk-ok { box-sizing: border-box; display: flex; align-items: center; gap: 2px; max-width: calc(100% - 8px); padding: 2px 3px; border-radius: 12px; background: rgba(47, 211, 122, 0.16); color: #A9F5C6; font-size: 8.5px; font-weight: 800; letter-spacing: -0.1px; line-height: 1.12; text-align: left; }
+.pkm-shop-tk-ok img { flex: none; width: 15px; height: 15px; }
+.pkm-ok-pad { position: relative; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #1E9E5A; box-shadow: 0 0 0 2px rgba(91, 224, 143, 0.25); }
+.pkm-ok-pad::before { content: ''; position: absolute; left: 32%; top: 18%; width: 26%; height: 44%; border: solid #FFFFFF; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
+.pkm-shop-tk-ok .pkm-ok-pad { width: 13px; height: 13px; box-shadow: none; }
+.pkm-shop-tk-ok .pkm-ok-pad::before { border-width: 0 1.6px 1.6px 0; }
+/* « Collectionneur » tient entier dans la tuile, dès 360 px de large. */
+.pkm-shop-tk-ok, .pkm-shop-tk-lock { max-width: 100%; font-size: 8px; letter-spacing: -0.2px; }
+.pkm-shop-tk-ok img, .pkm-shop-tk-lock img { width: 13px; height: 13px; }
+.pkm-shop-tk-ok .pkm-ok-pad, .pkm-shop-tk-lock .pkm-shop-lockdp { width: 12px; height: 12px; }

@@ -1986,6 +1986,7 @@
 <span class="{{ stk.starsCls }}" aria-hidden="true"><sc-for list="{{ stk.stars }}" as="sst" hint-placeholder-count="2"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 2.6l2.8 6.1 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.8 3.3 1.4-6.6-5-4.5 6.6-.7z"></path></svg></sc-for></span>
 <span class="pkm-shop-tk-every">{{ stk.every }}</span>
 <sc-if value="{{ stk.soon }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-soon">{{ stk.soonText }}</span></sc-if>
+<sc-if value="{{ stk.gradeOk }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-ok"><img src="{{ stk.lockImg }}" alt="" width="22" height="22">{{ stk.okName }}<i class="pkm-ok-pad" aria-hidden="true"></i></span></sc-if>
 <sc-if value="{{ stk.locked }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-lock"><img src="{{ stk.lockImg }}" alt="" width="22" height="22">{{ stk.lockName }}<sc-if value="{{ stk.lockDp }}" hint-placeholder-val="{{ true }}"><img src="img/brand/dropipass-2b.svg" alt="" width="18" height="18" class="pkm-shop-lockdp"></sc-if></span></sc-if>
 </button></sc-for></div>
 </section>
@@ -2037,6 +2038,7 @@
 <sc-if value="{{ si.done }}" hint-placeholder-val="{{ false }}"><div class="pkm-lotwait"><b>{{ si.doneTitle }}</b><span>{{ si.doneText }}</span>
 <div class="pkm-cdx" data-end="{{ si.doneCd.end }}" role="timer" aria-label="{{ si.doneCd.aria }}"><span><b data-u="d">{{ si.doneCd.d }}</b><small>j</small></span><i>:</i><span><b data-u="h">{{ si.doneCd.h }}</b><small>h</small></span><i>:</i><span><b data-u="m">{{ si.doneCd.m }}</b><small>min</small></span><i>:</i><span><b data-u="s">{{ si.doneCd.s }}</b><small>s</small></span></div></div></sc-if>
 <sc-if value="{{ si.owned }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 13.5px; font-weight: 700; color: #5EE0CF">{{ si.ownedText }}</p></sc-if>
+<sc-if value="{{ si.gradeOk }}" hint-placeholder-val="{{ false }}"><div role="status" class="pkm-shop-okbar"><img src="{{ si.lockImg }}" alt="" width="30" height="30"><span>{{ si.okLabel }}</span><sc-if value="{{ si.okDp }}" hint-placeholder-val="{{ false }}"><img src="img/brand/dropipass-2b.svg" alt="" width="26" height="26" class="pkm-shop-lockdp"></sc-if><i class="pkm-ok-pad" aria-hidden="true"></i></div></sc-if>
 <sc-if value="{{ si.idle }}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{ si.can }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ si.open }}" style="height: 50px; border: 0; border-radius: 999px; background: var(--pkm-accent); color: var(--pkm-on-accent); font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer">{{ si.buyLabel }}</button></sc-if>
 <sc-if value="{{ si.cannot }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; font-weight: 700; color: #F5B14C">{{ si.missText }}</p></sc-if>
@@ -2084,6 +2086,7 @@
 <p class="pkm-tks-note">{{ pks.sheet.note }}</p>
 <sc-if value="{{ pks.sheet.owned }}" hint-placeholder-val="{{ false }}"><p role="status" class="pkm-tks-owned">{{ pks.sheet.ownedText }}</p></sc-if>
 <sc-if value="{{ pks.sheet.tkSoon }}" hint-placeholder-val="{{ false }}"><div role="status" class="pkm-lotwait pkm-lotwait-soon"><b>{{ pks.sheet.tkSoonTitle }}</b><span>{{ pks.sheet.tkSoonText }}</span></div></sc-if>
+<sc-if value="{{ pks.sheet.gradeOk }}" hint-placeholder-val="{{ false }}"><div role="status" class="pkm-shop-okbar"><img src="{{ pks.sheet.lockImg }}" alt="" width="30" height="30"><span>{{ pks.sheet.okLabel }}</span><sc-if value="{{ pks.sheet.okDp }}" hint-placeholder-val="{{ false }}"><img src="img/brand/dropipass-2b.svg" alt="" width="26" height="26" class="pkm-shop-lockdp"></sc-if><i class="pkm-ok-pad" aria-hidden="true"></i></div></sc-if>
 <sc-if value="{{ pks.sheet.locked }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ pks.sheet.lock }}" class="pkm-shop-lockbtn"><img src="{{ pks.sheet.lockImg }}" alt="" width="30" height="30"><span>{{ pks.sheet.lockLabel }}</span><sc-if value="{{ pks.sheet.lockDp }}" hint-placeholder-val="{{ true }}"><img src="img/brand/dropipass-2b.svg" alt="" width="26" height="26" class="pkm-shop-lockdp"></sc-if><i class="pkm-lock-pad" aria-hidden="true"></i></button></sc-if>
 <sc-if value="{{ pks.sheet.redo }}" hint-placeholder-val="{{ false }}"><div role="alert" class="pkm-tks-redo"><b>{{ pks.sheet.redoTitle }}</b>
 <sc-if value="{{ pks.sheet.redoNeed }}" hint-placeholder-val="{{ false }}"><button type="button" aria-disabled="true" class="pkm-tks-buy pkm-tks-buy-off">{{ pks.sheet.redoNeedText }}</button></sc-if>

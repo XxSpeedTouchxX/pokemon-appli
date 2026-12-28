@@ -110,9 +110,10 @@ const drawKey = (() => {
   let y = +p.year, m = +p.month; if (Date.now() >= at(y, m)) { m++; if (m > 12) { m = 1; y++; } }
   return new Date(at(y, m)).toISOString();
 })();
-await page.evaluate(([k0, key]) => { const k = 'pkm-collection-v1', d = JSON.parse(localStorage.getItem(k)); d.pk = 700; d.shopPrizes = { [key]: { 'ticket-bronze': [{ id: 'sv03.5-199', name: 'Dracaufeu-ex', info: '151 · 199/165', img: '' }] } }; localStorage.setItem(k, JSON.stringify(d)); }, ['', drawKey]);
 // Ticket Bronze dès le grade Chasseur (2026-12-28, porteur).
 await page.evaluate(() => localStorage.setItem('pkm-grade-force', '2'));
+// Écrit au chargement suivant, une seule fois : l'app qui se ferme n'enregistre plus par-dessus.
+await page.addInitScript(key => { if (sessionStorage.getItem('t-bronze')) return; sessionStorage.setItem('t-bronze', '1'); const k = 'pkm-collection-v1', d = JSON.parse(localStorage.getItem(k)); d.pk = 700; d.shopPrizes = { [key]: { 'ticket-bronze': [{ id: 'sv03.5-199', name: 'Dracaufeu-ex', info: '151 · 199/165', img: '' }] } }; localStorage.setItem(k, JSON.stringify(d)); }, drawKey);
 await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1200);
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(700);
 await tks.locator('.pkm-shop-tk').nth(0).click(); await page.waitForTimeout(400);
