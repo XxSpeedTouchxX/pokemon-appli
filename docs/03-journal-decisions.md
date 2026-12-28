@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-28 — Suivi des pubs Apple Ads, du mot-clé à l'abonné** (porteur : « que le suivi soit parfait à ce niveau-là et pour qu'on puisse avoir un maximum de data »). Installations perdues après quelques minutes sans réponse d'Apple reprises (essais pendant 30 jours, nouveau jeton toutes les 23 h) ; mode Admin › « Pubs Apple Ads » par mot-clé, groupe et campagne : installations, joueurs, retours, abonnés payants, achats de PA, revenu net, dépense, coût par abonné, comparaison sans pub ; dépenses et noms importés d'un rapport Apple Ads ; politique de confidentialité à jour. **À faire par le porteur** : `install_055_a_060.sql` (remplace `install_055_a_059.sql`), puis `install-attribution.sh` (`docs/56` § 5). Cache v468.
 - **2026-12-28** : Nombre de cartes du classeur doublé à chaque grade (72, 144, 288, 576), scellé inchangé ; classeur trié « Par extension » avec la valeur de chaque extension ; onglet Items : « Possédés », images agrandies, ajout direct dans une vitrine en verre ; onglet ouvert mis en avant ; vert à 100 % ; cache v467. (porteur)
 - **2026-12-28** : Écran d'une extension : un anneau pour les cartes et un pour les items scellés, détail par rareté ou par type au toucher, menu déroulant avec « Possédées » ; cache v466. (porteur)
 - **2026-12-28** : Anneau de la valeur vérifié sur tous les fonds de l'app, partie vide teintée selon le fond ; cache v465. (porteur)

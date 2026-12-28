@@ -8,7 +8,7 @@
 //          200 : rangé « attributed » (pub Apple Ads : campagne, groupe, mot-clé, pays, date du clic) ou « organic » ;
 //          404 : Apple n'a pas encore le résultat : 3 nouveaux essais à 5 s d'intervalle, puis « pending » (l'app
 //                renverra le jeton à la prochaine ouverture, tant qu'il a moins de 24 h) ;
-//          400 : jeton invalide : rangé « invalid », on abandonne ;
+//          400 : jeton invalide : rangé « invalid » ; l'app en redemande un nouveau au téléphone (060) ;
 //          autre : « pending », l'app réessaiera.
 //        Le jeton n'est jamais gardé (ni en base, ni dans les journaux). Si le joueur est connecté, l'installation est
 //        reliée à son compte.
@@ -90,7 +90,8 @@ export function makeHandler(env, fetchImpl = fetch, sleep = (ms: number) => new 
     const r = await askApple(tok);
     const data = r.data ? {
       orgId: r.data.orgId, campaignId: r.data.campaignId, adGroupId: r.data.adGroupId, keywordId: r.data.keywordId, adId: r.data.adId,
-      countryOrRegion: r.data.countryOrRegion, clickDate: r.data.clickDate, conversionType: r.data.conversionType
+      countryOrRegion: r.data.countryOrRegion, clickDate: r.data.clickDate, impressionDate: r.data.impressionDate, conversionType: r.data.conversionType,
+      claimType: r.data.claimType, supplyPlacement: r.data.supplyPlacement // 060 : clic ou simple vue, endroit de l'App Store
     } : {};
     const saved = await rpc('ad_attr_record', { p_install: install, p_user: u ? u.id : null, p_status: r.kind, p_data: data });
     return json(200, { ok: true, status: saved && saved.status || r.kind, linked: !!(saved && saved.linked) });
@@ -110,7 +111,7 @@ export function makeHandler(env, fetchImpl = fetch, sleep = (ms: number) => new 
     const path = new URL(req.url).pathname.replace(/\/+$/, '');
     const route = path.slice(path.lastIndexOf('/') + 1);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    if (req.method === 'GET' && route === 'attribution') return json(200, { ok: true, service: 'attribution', base: !!SB });
+    if (req.method === 'GET' && route === 'attribution') return json(200, { ok: true, service: 'attribution', version: 2, base: !!SB });
     if (req.method !== 'POST') return fail(405, 'Méthode non permise');
     try {
       if (route === 'token') return await token(req);

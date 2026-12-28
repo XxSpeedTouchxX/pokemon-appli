@@ -1,6 +1,6 @@
 // Attribution Apple Ads de l'app iPhone (2026-12-17, attrib.js) : jeton demandé une seule fois au téléphone, envoyé à la
 // fonction « attribution », installation reliée au compte dès la connexion ; jeton renvoyé tant qu'Apple n'a pas
-// répondu, abandonné après 24 h ; rien sur le site ni dans les anciennes versions de l'app.
+// répondu, remplacé après 24 h, abandon après 30 jours ; installations perdues par l'ancienne version reprises ; rien sur le site ni dans les anciennes versions de l'app.
 // Le serveur et le module natif sont imités : jamais le vrai serveur ni Apple.
 const { launch, BASE: E2E } = await import('./helpers.mjs');
 const FAKE = 'http://127.0.0.1:59993';
@@ -46,6 +46,7 @@ async function app(mode, opts) {
   return { ctx, page };
 }
 const state = page => page.evaluate(k => JSON.parse(localStorage.getItem(k) || 'null'), LS);
+const due = page => page.evaluate(k => { const v = JSON.parse(localStorage.getItem(k)); v.next = 1; localStorage.setItem(k, JSON.stringify(v)); }, LS);
 const waitCalls = async (n, ms) => { for (let i = 0; i < (ms || 9000) / 100 && S.calls.length < n; i++) await new Promise(r => setTimeout(r, 100)); };
 
 // 1. Premier lancement, pas encore de compte : jeton demandé, envoyé avec la clé publique, rangé.
@@ -76,26 +77,50 @@ S.calls = []; S.answer = 'pending';
 ({ ctx, page } = await app('ok'));
 await waitCalls(1);
 ok('« pending » : jeton gardé pour un nouvel envoi', (await state(page)).st === 'pending' && !!(await state(page)).tok);
-S.answer = 'organic';
+await page.evaluate(() => window.__pkmAds.tick());
+ok('« pending » : pas de nouvel envoi avant l’heure prévue', S.calls.length === 1);
+S.answer = 'organic'; await due(page);
 await page.reload({ waitUntil: 'load' }); await waitCalls(2);
 s = await state(page);
 ok('renvoi à l’ouverture suivante : même jeton, même installation, puis rangé', S.calls.length === 2 && S.calls[1].body.token === S.calls[0].body.token
   && S.calls[1].body.installId === S.calls[0].body.installId && s.st === 'organic' && !s.tok && (await page.evaluate(() => window.__adsAsked)) === 1);
 await ctx.close();
 
-// 5. Jeton de plus de 24 h : abandonné sans envoi.
+// 5. Jeton de plus de 24 h : remplacé par un nouveau ; 30 jours sans réponse : abandon.
+const ID = '11111111-2222-4333-8444-555566667777', OLD = 'QUJDREVGR0hJSktMTU5PUA==';
+S.calls = []; S.answer = 'attributed';
+({ ctx, page } = await app('ok', { seed: { id: ID, st: 'pending', tok: OLD, at: Date.now() - 25 * 3600e3, n: 1, v: 2, t0: Date.now() - 25 * 3600e3, linked: false } }));
+await waitCalls(1); await page.waitForTimeout(300);
+ok('jeton de plus de 24 h : nouveau jeton, même installation', S.calls.length === 1 && S.calls[0].body.token !== OLD && S.calls[0].body.installId === ID && (await state(page)).st === 'attributed');
+await ctx.close();
 S.calls = [];
-({ ctx, page } = await app('ok', { seed: { id: '11111111-2222-4333-8444-555566667777', st: 'pending', tok: 'QUJDREVGR0hJSktMTU5PUA==', at: Date.now() - 25 * 3600e3, asked: true, n: 1, linked: false } }));
+({ ctx, page } = await app('ok', { seed: { id: ID, st: 'pending', n: 9, v: 2, t0: Date.now() - 31 * 864e5, linked: false } }));
 await page.waitForTimeout(5500);
-ok('jeton de plus de 24 h : abandonné, rien envoyé', S.calls.length === 0 && (await state(page)).st === 'gone');
+ok('30 jours sans réponse : abandon', S.calls.length === 0 && (await state(page)).st === 'gone');
 await ctx.close();
 
-// 6. Module natif en erreur (simulateur) : rien envoyé, rien redemandé.
+// 5 bis. Installation abandonnée par l'ancienne version : reprise une fois.
+S.calls = []; S.answer = 'attributed';
+({ ctx, page } = await app('ok', { seed: { id: ID, st: 'gone', asked: true, n: 6, linked: false } }));
+await waitCalls(1); await page.waitForTimeout(300);
+ok('installation perdue par l’ancienne version : reprise', S.calls.length === 1 && S.calls[0].body.installId === ID && (await state(page)).st === 'attributed');
+await ctx.close();
+
+// 5 ter. Jeton refusé par Apple : nouveau jeton, 3 fois au plus.
+S.calls = []; S.answer = 'invalid';
+({ ctx, page } = await app('ok'));
+await waitCalls(1); await page.waitForTimeout(300);
+ok('jeton refusé : nouvel essai prévu', (await state(page)).st === 'pending' && !(await state(page)).tok);
+for (let i = 0; i < 4; i++) { await due(page); await page.evaluate(() => window.__pkmAds.tick()); }
+ok('jeton refusé : 3 essais au plus', S.calls.length === 3 && (await state(page)).st === 'invalid' && (await page.evaluate(() => window.__adsAsked)) === 3);
+await ctx.close(); S.answer = 'attributed';
+
+// 6. Module natif en erreur (réseau absent, simulateur) : rien envoyé, nouvel essai plus tard.
 S.calls = [];
 ({ ctx, page } = await app('throw'));
 await page.waitForTimeout(5500);
 await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(5500);
-ok('jeton indisponible : rien envoyé, demandé une seule fois', S.calls.length === 0 && (await state(page)).st === 'gone' && (await page.evaluate(() => window.__adsAsked)) === 1);
+ok('jeton indisponible : rien envoyé, essai suivant attendu', S.calls.length === 0 && (await state(page)).st === 'new' && (await page.evaluate(() => window.__adsAsked)) === 1);
 await ctx.close();
 
 // 7. App 1.0 / 1.1 (sans module) et site : rien.

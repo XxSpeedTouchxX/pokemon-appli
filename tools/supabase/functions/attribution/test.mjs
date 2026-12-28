@@ -1,5 +1,5 @@
 // Tests de la fonction « attribution » (index.ts) sous Node, sans réseau : un faux Apple AdServices en mémoire, et la
-// vraie base de test locale (PostgreSQL avec 001 à 054). Jamais sur le vrai serveur ni le vrai Apple.
+// vraie base de test locale (PostgreSQL avec 001 à 060). Jamais sur le vrai serveur ni le vrai Apple.
 //   node tools/supabase/functions/attribution/test.mjs        (PGPORT=5499, PGDB=t54 par défaut)
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -20,7 +20,7 @@ const row = id => out(sql("select row_to_json(a)::text from public.ad_attributio
 // ——— Faux Apple AdServices : chaque jeton a sa suite de réponses ———
 const S = { answers: {}, calls: [], bodies: [], waits: [] };
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-const AD = { attribution: true, orgId: 40669820, campaignId: 542370539, conversionType: 'Download', clickDate: '2026-12-26T10:12Z', adGroupId: 542317095, countryOrRegion: 'FR', keywordId: 87675432, adId: 542317136 };
+const AD = { attribution: true, orgId: 40669820, campaignId: 542370539, conversionType: 'Download', clickDate: '2026-12-26T10:12Z', adGroupId: 542317095, countryOrRegion: 'FR', keywordId: 87675432, adId: 542317136, claimType: 'Click', supplyPlacement: 'APPSTORE_SEARCH_RESULTS' };
 async function fakeFetch(url, init = {}) {
   const u = new URL(url), h = init.headers || {};
   if (u.hostname === 'api-adservices.apple.com') {
@@ -93,6 +93,9 @@ S.answers[TK(5)] = [{ status: 400 }];
 S.calls = [];
 r = await call('token', { installId: i5, token: TK(5) });
 ok('400 : « invalid », une seule demande', r.j.status === 'invalid' && S.calls.length === 1);
+S.answers[TK(10)] = [{ status: 200, body: AD }];
+r = await call('token', { installId: i5, token: TK(10) });
+ok('nouveau jeton après un refus : rangé « attributed », clic et emplacement gardés', r.j.status === 'attributed' && row(i5).claim_type === 'Click' && row(i5).placement === 'APPSTORE_SEARCH_RESULTS');
 // 7. Apple en panne (500, réseau) : « pending ».
 const i6 = randomUUID();
 S.answers[TK(6)] = ['throw'];

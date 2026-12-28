@@ -1,6 +1,7 @@
 # Guide : savoir quels joueurs viennent des pubs Apple Ads (PKM-App, vivant)
 
 > 17 décembre 2026. Pour le lancement des pubs Apple Ads prévu le 26 décembre.
+> **Mis à jour le 28 décembre 2026** : le tableau est maintenant dans l'app (mode Admin › « Pubs Apple Ads »). Commence par la partie 5.
 > But : pour chaque campagne et chaque mot-clé, connaître les installations, les abonnés DropiPass et les achats de PA, et en déduire le coût par abonné.
 
 ## 1. Comment ça marche, en bref
@@ -75,37 +76,62 @@ La **politique de confidentialité** de dropicards.fr est déjà à jour (17 dé
 
 ## 3. Voir les chiffres
 
-Supabase Studio › **SQL Editor** › **New query**. Colle **une** requête de `tools/supabase/requetes_apple_ads.sql`, puis clique sur **Run**. La requête principale :
+Dans l'app : **mode Admin › « Pubs Apple Ads »** (partie 5). Dans Studio, le même tableau en plus court :
 
 ```sql
 select * from public.ads_report(30);
 ```
 
-Une ligne par campagne, groupe d'annonces et mot-clé (numéros d'Apple Ads, visibles dans ads.apple.com, colonne « ID ») :
-
-| Colonne | Ce que c'est |
-|---|---|
-| `installations` | installations venues de cette pub |
-| `comptes` | dont celles qui ont créé un compte ou se sont connectées |
-| `abonnes_dropipass` | dont les joueurs avec un DropiPass actif aujourd'hui |
-| `achats_pa` | recharges de PA payées sur les 30 derniers jours |
-| `revenu_dropipass_eur`, `revenu_pa_eur`, `revenu_total_eur` | montants payés sur les 30 derniers jours, en euros TTC, **avant** la commission d'Apple (15 %) |
-
-**Coût par abonné** = dépense de la campagne dans Apple Ads ÷ `abonnes_dropipass`.
-**Coût par achat de PA** = dépense ÷ `achats_pa`.
-
-Les autres requêtes du fichier donnent :
-- le total des installations par origine ;
-- les installations jour par jour ;
-- la liste des joueurs venus d'une pub, sans leur adresse e-mail.
-
 ## 4. Bon à savoir
 
 - Seuls les **nouveaux** téléchargements de l'app 1.2 et suivantes sont mesurés. Les joueurs déjà installés avant n'ont pas d'origine.
-- Apple garde l'origine **30 jours** après le clic sur la pub. Il peut mettre quelques minutes à la donner : l'app réessaie aux ouvertures suivantes, pendant 24 h.
+- Apple garde l'origine **30 jours** après le clic sur la pub. Il peut mettre quelques minutes à la donner : l'app réessaie, de plus en plus rarement, pendant 30 jours (24 h seulement avant le 28 décembre 2026).
 - La **date du clic** est parfois vide. Apple ne la donne qu'à certains utilisateurs. Campagne, groupe et mot-clé, eux, sont toujours là.
 - Un joueur qui supprime son compte : son installation reste comptée, sans aucun lien avec lui.
 - Les chiffres ne voient que l'**app iPhone**. Le site et Android ne sont pas concernés.
+
+## 5. Suivi complet, du mot-clé à l'abonné (28 décembre 2026)
+
+### À faire une fois (3 minutes)
+
+1. **Studio** › SQL Editor › New query. Colle **tout** le fichier `tools/supabase/install_055_a_060.sql`, puis **Run**. Il ne risque rien si 055 à 059 sont déjà installés.
+2. Colle `tools/supabase/000_verifier.sql`, puis **Run**. La ligne **060_pubs_apple_ads** doit indiquer **oui**.
+3. **Coolify** › Terminal › localhost › Connect. Colle de nouveau la ligne de l'étape 2 de la partie 2 (`install-attribution.sh`). L'adresse https://api.dropicards.fr/functions/v1/attribution doit ensuite afficher `"version":2`.
+
+Pas de nouvelle app à fabriquer. Rien à changer dans la fiche « Confidentialité de l'app » d'Apple : ce sont les mêmes « Données publicitaires », associées à l'identité, sans suivi, pour l'analyse.
+
+### Importer les dépenses et les noms
+
+Apple ne donne à l'app que des numéros, jamais la dépense. Il faut donc importer un rapport d'Apple Ads, par exemple une fois par semaine :
+
+1. ads.apple.com › campagne › **Mots-clés**. Choisis les dates **depuis le début de la campagne**. Affiche les colonnes Campaign ID, Ad Group ID, Keyword ID, Keyword et Spend, puis télécharge le tableau.
+2. App › mode Admin › « Pubs Apple Ads » › **Importer un rapport Apple Ads**. Mets les mêmes dates, choisis le fichier, puis **Importer**. S'il manque une colonne, l'app dit laquelle.
+3. Pour le groupe Search Match, qui n'a pas de mot-clé : fais de même avec le tableau des **groupes d'annonces**, aux mêmes dates.
+
+Un nouveau rapport remplace l'ancien : rien n'est compté deux fois.
+
+Les noms exacts des colonnes de l'export d'Apple n'ont pas pu être vérifiés sur un vrai fichier. L'app en accepte plusieurs, en français et en anglais.
+
+### Lire le tableau
+
+| Chiffre | Ce que c'est |
+|---|---|
+| installations | premières ouvertures de l'app reconnues par Apple comme venant de la pub |
+| joueurs | nouveaux joueurs avec un compte, comptés une seule fois |
+| abonnés | joueurs qui ont **payé** un DropiPass (ni offert, ni essai, ni remboursé) |
+| par installation | dépense ÷ installations annoncées par Apple Ads |
+| par abonné | dépense ÷ abonnés |
+| revenu net | ce qui te reste, estimé : prix ÷ 1,20 (TVA) × 0,85 (commission d'Apple) |
+| revenus un autre jour | joueurs qui ont rouvert l'app après le jour de l'installation |
+| offre DropiPass vue | seulement chez les joueurs qui ont accepté la mesure d'utilisation |
+
+La ligne **Sans pub** sert à comparer : si les joueurs venus d'un mot-clé reviennent moins et s'abonnent moins que ceux venus sans pub, ce mot-clé coûte trop cher.
+
+### Limites
+
+- Les installations d'avant la version 1.2 de l'app ne pourront jamais être reliées à une pub.
+- Celles que l'ancienne version du suivi avait abandonnées sont reprises à la prochaine ouverture de l'app. Apple ne garantit pas de réponse au-delà de 30 jours après le clic.
+- Un écart avec Apple Ads est normal : Apple compte les téléchargements, l'app compte les ouvertures.
 
 ## Ajout du 26 décembre 2026 : temps passé sur chaque page
 
