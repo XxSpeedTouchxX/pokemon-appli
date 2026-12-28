@@ -60,7 +60,7 @@
     const seen = Object.assign({}, trMem.seen || {});
     seen[pid] = SCAN.cashK === pid ? Number(SCAN.cashV) || 0 : 0;
     trSave({ seen: seen });
-    if (Object.keys(seen).length >= TR_SEEN) setTimeout(() => trAsk(inst, 0), 500);
+    if (Object.keys(seen).length >= TR_SEEN && !gsOn) setTimeout(() => trAsk(inst, 0), 500);
   };
   const trHold = on => { SCAN.pauseUntil = Date.now() + (on ? 3600000 : SCAN.PAUSE_MS); };
   const trAsk = (inst, n) => {

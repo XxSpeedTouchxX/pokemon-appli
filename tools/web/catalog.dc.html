@@ -2675,6 +2675,8 @@ PKCOUNTER
 </section>
 </sc-if>
 
+<!-- fragment: onb-guest -->
+<sc-if value="{{ ob.guest.on }}" hint-placeholder-val="{{ false }}"><button type="button" class="pkm-gs-go" onClick="{{ ob.guest.go }}"><b>{{ ob.guest.label }}</b><small>{{ ob.guest.note }}</small></button></sc-if>
 <!-- fragment: onb-account -->
 <sc-if value="{{ ob.is2 }}" hint-placeholder-val="{{ false }}">
 <form class="pkm-acc pkm-onb-page" aria-label="{{ ob.acc.title }}" onSubmit="{{ ob.acc.submit }}" novalidate="novalidate">

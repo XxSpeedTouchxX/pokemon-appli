@@ -3649,6 +3649,14 @@ nav[aria-label="Navigation principale"] > button[aria-current] > span[style*="wi
 .pkm-tr-home-x { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: #CFC4F5; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .pkm-tr-home-x svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 
+/* Scanner 3 cartes avant de créer un compte (2026-12-28, porteur, guest.js). */
+.pkm-gs-go { min-height: 60px; margin-top: 4px; padding: 8px 18px; border: 0; border-radius: 999px; background: var(--pkm-accent); color: var(--pkm-on-accent); font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; }
+.pkm-gs-go b { font-size: 17px; font-weight: 800; }
+.pkm-gs-go small { font-size: 13px; font-weight: 600; }
+.pkm-gs-second { flex: none; margin-top: 0 !important; background: transparent !important; border: 2px solid rgba(var(--pkm-hl-rgb), 0.34) !important; color: var(--pkm-t1, #F3F6FC) !important; }
+/* Pendant ces 3 cartes : une carte à la fois. */
+.pkm-guest .pkm-ms-tabs { display: none !important; }
+
 /* Fenêtres d'infos qui montent du bas (2026-11-08, porteur) : même mouvement que « Mon Pokédex » (dex.css). La fermeture
    glissée est dans sheet.js. */
 .pkm-sheet { animation: pkmDexlUp 0.48s cubic-bezier(0.32, 0.72, 0, 1) both; }
@@ -6460,6 +6468,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=52178974"></script>
+<script src="app.js?v=067a5e11"></script>
 </body>
 </html>
