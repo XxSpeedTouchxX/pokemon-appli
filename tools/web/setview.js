@@ -44,7 +44,7 @@
   const SV_EAGER = 12;
   const SV_SORTS = [['num', 'numéro'], ['cote', 'prix'], ['name', 'nom']];
   const SV_TABS = [['cards', 'Cartes'], ['items', 'Items']];
-  const SV_EMPTY = { v2: false, dateText: '', setFlag: '', hasDate: false, progLabel: '', sortAria: '', hasProg: false, progText: '', pct: '', progW: '0%', tabs: [], hasTabs: false, onCards: true, onItems: false, items: [], itemsEmpty: false, itemsCount: '', sizes: [], q: '', onQ: null,
+  const SV_EMPTY = { v2: false, dateText: '', setFlag: '', hasDate: false, progLabel: '', sortAria: '', hasRing: false, ringLabel: '', ringCls: 'pkm-vr', ringPct: '', ringDash: '0 302', ringTotal: '', ringMine: '', ringMiss: '', ringTitle: '', hasProg: false, progText: '', pct: '', progW: '0%', tabs: [], hasTabs: false, onCards: true, onItems: false, items: [], itemsEmpty: false, itemsCount: '', sizes: [], q: '', onQ: null,
     sortLabel: '', sortNext: null, rars: [], rarsCls: 'pkm-rps', hasRars: false, hasRarClear: false, rarClear: null, cols: 'repeat(3, minmax(0, 1fr))', gridCls: 'pkm-sv-grid pkm-sv-m', cards: [] };
 
   // Cœur (favori) retiré le 2026-11-01 (porteur) : seul le « + » reste sur chaque carte.
@@ -98,6 +98,12 @@
     const order = { num: (a, b) => rank.get(a.id) - rank.get(b.id), cote: (a, b) => (this.cote(b) || 0) - (this.cote(a) || 0) || rank.get(a.id) - rank.get(b.id),
       name: (a, b) => String(a.name).localeCompare(String(b.name), 'fr') || rank.get(a.id) - rank.get(b.id) }[sort[0]];
     shown.sort(order);
+    // Anneau de la valeur (2026-12-28, porteur : « un truc plus visuel sur la valeur totale en euro de la série et ce que
+    // toi tu as ») : un exemplaire de chaque carte, à la cote affichée dessous ; les doublons ne remplissent pas l'anneau.
+    const sumOf = l => l.reduce((t, p) => t + (this.cote(p) || 0), 0), valAll = sumOf(all), valMine = sumOf(mine);
+    const ringT = coteRound(valAll), ringM = valMine > 0 ? coteRound(valMine) : 0, ringLeft = Math.max(0, valAll - valMine), ringL = ringLeft > 0.005 ? coteRound(ringLeft) : 0;
+    const ratio = valAll > 0 ? valMine / valAll : 0, full = all.length > 0 && mine.length === all.length;
+    const ringP = full ? '100 %' : ratio > 0 && ratio < 0.01 ? '< 1 %' : Math.min(99, Math.floor(ratio * 100)) + ' %';
     const pct = all.length ? Math.round(mine.length / all.length * 100) : 0;
     // Les 3 cartes les plus chères de l'extension (2026-11-19, porteur : propositions de la frise du calendrier JCC),
     // en tête de l'onglet « Cartes » ; un appui ouvre leur fiche.
@@ -116,6 +122,11 @@
       v2: true,
       dateText: top ? '' : [setDateText(e.date), e.serie ? 'Série ' + e.serie : ''].filter(Boolean).join(' · '),
       setFlag: top ? '' : this.flag(e.lang === 'EN' ? 'EN' : 'FR'), hasDate: !top,
+      valueText: valAll > 0 ? '' : base.valueText,
+      hasRing: valAll > 0, ringPct: ringP, ringCls: 'pkm-vr' + (full ? ' pkm-vr-full' : ''),
+      ringDash: (ratio > 0 ? Math.max(3, ratio * 301.6).toFixed(1) : '0') + ' 302',
+      ringTitle: top ? 'Valeur des ' + all.length + ' cartes' : 'Valeur de la série', ringTotal: this.eur(ringT), ringMine: this.eur(ringM), ringMiss: this.eur(ringL),
+      ringLabel: 'Valeur totale : ' + this.eur(ringT) + '. Tu as ' + this.eur(ringM) + ', soit ' + ringP.replace('< 1', 'moins de 1') + '. Il te manque ' + this.eur(ringL) + '.',
       hasProg: true, progText: mine.length + ' / ' + plural(all.length, 'carte possédée', 'cartes possédées'), pct: pct + ' %', progW: pct + '%',
       progLabel: mine.length + ' cartes possédées sur ' + all.length + ', ' + pct + ' pour cent',
       tabs: SV_TABS.map(([k, label]) => Object.assign({ label: label + ' (' + (k === 'items' ? items.length + others.length : all.length) + ')', on: tab === k,

@@ -82,9 +82,20 @@
 <sc-if value="{{ cset.hasDate }}" hint-placeholder-val="{{ true }}">
 <span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: #C9D3EA"><span style="flex: none; width: 16px; height: 11px; border-radius: 2px; background: {{ cset.setFlag }}"></span><span style="min-width: 0">{{ cset.dateText }}</span></span>
 </sc-if>
-<span style="font-size: 12.5px; color: #C9D3EA">{{ cset.valueText }}</span>
+<sc-if value="{{ cset.valueText }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; color: #C9D3EA">{{ cset.valueText }}</span></sc-if>
 </span>
 </div>
+<sc-if value="{{ cset.hasRing }}" hint-placeholder-val="{{ true }}">
+<div role="img" aria-label="{{ cset.ringLabel }}" class="{{ cset.ringCls }}">
+<span class="pkm-vr-ring"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="pkm-vr-track" cx="58" cy="58" r="48"></circle><circle class="pkm-vr-arc" cx="58" cy="58" r="48" style="stroke-dasharray: {{ cset.ringDash }}"></circle></svg><span class="pkm-vr-pct"><b>{{ cset.ringPct }}</b><span>à toi</span></span></span>
+<span class="pkm-vr-side">
+<span class="pkm-vr-h">{{ cset.ringTitle }}</span>
+<span class="pkm-vr-total">{{ cset.ringTotal }}</span>
+<span class="pkm-vr-row"><i class="pkm-vr-dot pkm-vr-dot-on"></i><span>Tu as</span><b>{{ cset.ringMine }}</b></span>
+<span class="pkm-vr-row"><i class="pkm-vr-dot"></i><span>Il te manque</span><b>{{ cset.ringMiss }}</b></span>
+</span>
+</div>
+</sc-if>
 <sc-if value="{{ cset.hasProg }}" hint-placeholder-val="{{ true }}">
 <div role="img" aria-label="{{ cset.progLabel }}" style="display: flex; flex-direction: column; gap: 6px">
 <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #C9D3EA"><span>{{ cset.progText }}</span><span style="font-weight: 700; color: #F3F6FC">{{ cset.pct }}</span></span>

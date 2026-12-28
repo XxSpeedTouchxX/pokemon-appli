@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-28** : Anneau de la valeur en haut de chaque extension (et des « Plus chères ») : valeur totale, « Tu as », « Il te manque », part en % (1 exemplaire de chaque carte à sa cote, doublons non comptés ; vert quand la série est complète) ; remplace la ligne « Série complète ≈ … » ; cache v464. (porteur)
 - **2026-12-27 — Plus de gemmes jaunes qui défilent en fond** (porteur) : fond uni sur les séries, les extensions, les fiches et les jeux ; décors de Kyogre, Groudon et Rayquaza gardés. Cache v463.
 - **2026-12-27 — Extensions : numéro / total et cœur raccourci sur chaque carte** (porteur). Le cœur fait exactement la même chose que « ♡ Je la cherche » dans la fiche, animation comprise (cartes pas encore possédées). Cache v462.
 - **2026-12-27 — « 30 » noir à bord doré pour les réimpressions, raretés sur 3 lignes au plus** (porteur : pas de tête de Pikachu ; 5 lignes, c'était trop). Cache v461.
