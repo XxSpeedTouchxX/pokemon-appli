@@ -233,8 +233,10 @@
   const shopOnline = () => typeof Cloud !== 'undefined' && Cloud.on() && Cloud.signedIn();
   const shopFree = s => !!(s && s.cloudGame && s.cloudGame.unlimited && shopOnline());
   // Article « Bientôt disponible » (soon) ; ?shopsoon=0 les rouvre tous pour un essai (tests seulement).
-  // Tickets affichés mais « Bientôt disponible » dans l'app iPhone (2026-12-28, porteur) ; le site les garde en vente.
-  const shopTkSoon = () => typeof storeIap !== 'undefined' && storeIap;
+  // Tickets affichés mais « Bientôt disponible » partout : app iPhone, puis site et Android (2026-12-28, porteur : « oui
+  // partout »). Pour les ouvrir : SHOP_TK_SOON = false. ?tksoon=0 les rouvre pour les tests, sur l'ordinateur de test seulement.
+  const SHOP_TK_SOON = true;
+  const shopTkSoon = () => { try { return SHOP_TK_SOON && !(/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]tksoon=0(&|$)/.test(location.search)); } catch (e) { return SHOP_TK_SOON; } };
   const shopSoon = it => { if (it && it.kind === 'ticket' && shopTkSoon()) return true; if (!it || !it.soon) return false; try { return !/[?&]shopsoon=0(&|$)/.test(location.search); } catch (e) { return true; } };
   shopProto.shopSync = function () {
     if (!shopOnline()) return Promise.resolve(null);

@@ -7,7 +7,7 @@ const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const 
 const N = t => String(t).replace(/[\s  ]+/g, ' ').trim();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await withFonts(ctx);
 const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
-await page.goto(E2E + '/?debug', { waitUntil: 'load' }); await page.waitForTimeout(1200);
+await page.goto(E2E + '/?tksoon=0&debug', { waitUntil: 'load' }); await page.waitForTimeout(1200);
 
 // A. Calendrier : prochain tirage le 1er du mois suivant à 20 h (heure de Paris).
 const cal = await page.evaluate(() => {
@@ -114,7 +114,7 @@ ok('plus de barre des tickets entre « Magasin » et Premium', (await page.locat
 ok('ticket Bronze : « Acheté »', /Acheté/.test(N(await page.locator('.pkm-shop-tkrow .pkm-shop-tk').first().innerText())));
 // D3. Scans bonus : compteur à côté des scans du jour ; un appui en ajoute 20 quand ceux du jour sont finis.
 await page.evaluate(() => window.__pkm.setState({ admSheet: false, admin: { on: false }, scanBonus: 40, scanDay: new Date().toISOString().slice(0, 10), scanN: 0 }));
-await page.goto(E2E + '/?debug&start=scan', { waitUntil: 'load' }); await page.waitForTimeout(1200);
+await page.goto(E2E + '/?tksoon=0&debug&start=scan', { waitUntil: 'load' }); await page.waitForTimeout(1200);
 const bonus = page.locator('button.pkm-scan-bonus');
 ok('scan : compteur « +40 » à côté des scans disponibles', (await bonus.count()) === 1 && /\+40/.test(await bonus.innerText()));
 await bonus.click(); await page.waitForTimeout(300);

@@ -124,7 +124,7 @@ async function fresh() {
   await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg/, r => r.abort());
   await ctx.route(FAKE + '/**', fake);
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
-  await page.goto(E2E + '/?first=1&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' });
+  await page.goto(E2E + '/?tksoon=0&first=1&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' });
   await page.waitForSelector('button:has-text("Créer mon compte")', { timeout: 15000 }); await page.waitForTimeout(600);
   return { ctx, page };
 }
@@ -154,7 +154,7 @@ await page.screenshot({ path: shot('cloud-pky-offer.png') });
 await offer.locator('button:has-text("Non, plus tard")').click(); await page.waitForTimeout(500);
 await profilePage(page, 'Salamèche', 'Sacha', 'Entre 15 et 25 ans'); await page.waitForTimeout(1500);
 ok('profil enregistré sur le serveur (pseudo, âge, starter) : ' + JSON.stringify(users['sacha@exemple.fr'].meta), users['sacha@exemple.fr'].meta.pseudo === 'Sacha' && users['sacha@exemple.fr'].meta.starter === 4);
-await page.goto(E2E + '/?start=profile&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&start=profile&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('Mon profil : adresse à vérifier, « Renvoyer l’e-mail »', (await page.locator('button:has-text("Renvoyer l’e-mail")').count()) === 1);
 await ctx.close();
 unverifiedOk = false;
@@ -189,7 +189,7 @@ ok('session gardée, mot de passe jamais enregistré', st.ses && st.ses.uid === 
 await page.waitForSelector('.pkm-ty', { state: 'detached', timeout: 9000 }).catch(() => {});
 // Mon profil : connecté, déconnexion.
 await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.tuto = 'done'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
-await page.goto(E2E + '/?start=profile&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&start=profile&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 const tr = page.locator('section[aria-label="Informations du dresseur"]');
 ok('Mon profil : « Connecté · ondine@exemple.fr »', /Connecté · ondine@exemple\.fr/.test(await tr.innerText()));
 await tr.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('cloud-profil.png') });
@@ -217,16 +217,16 @@ ok('compte « serveur » sur ce nouvel appareil, starter du compte (Carapuce) en
 ok('aucun profil réécrit sur le serveur', !calls.slice(callsBefore).some(c => c.startsWith('PATCH /rest/v1/profiles')));
 // Relancement de l'app déconnecté : la page de connexion s'ouvre d'elle-même, adresse préremplie.
 await page.evaluate(() => localStorage.removeItem('pkm-cloud-session'));
-await page.goto(E2E + '/?cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 fl = page.locator('form[aria-label="Connecte-toi"]');
 ok('relancement déconnecté : page de connexion ouverte, adresse préremplie (trousseau : « username »)', (await fl.count()) === 1 && (await fl.locator('input[name=email]').inputValue()) === 'ondine@exemple.fr' && await fl.locator('input[name=email]').getAttribute('autocomplete') === 'username');
 await page.screenshot({ path: shot('cloud-relance.png') });
 await fl.locator('input[name=password]').fill('mot-de-passe-solide-42'); await fl.locator('button[type=submit]').click(); await page.waitForTimeout(900);
 ok('connecté en un appui, directement dans l’app', (await page.locator('section[aria-label^="Bienvenue"]').count()) === 0 && (await page.evaluate(() => !!localStorage.getItem('pkm-cloud-session'))));
-await page.goto(E2E + '/?cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('relancement connecté : pas de page de connexion', (await page.locator('form[aria-label="Connecte-toi"]').count()) === 0);
 await page.evaluate(() => localStorage.removeItem('pkm-cloud-session'));
-await page.goto(E2E + '/?cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('déconnecté : pas de « Passer », l’app reste fermée', (await page.locator('button:has-text("Passer")').count()) === 0 && (await page.locator('form[aria-label="Connecte-toi"]').count()) === 1);
 await page.evaluate(() => { location.hash = '#sorties'; }); await page.waitForTimeout(800);
 ok('déconnecté : une adresse de page de l’app ne l’ouvre pas', (await page.locator('form[aria-label="Connecte-toi"]').count()) === 1);
@@ -250,7 +250,7 @@ ok('mot de passe changé, connecté, directement dans l’app', users['ondine@ex
 ok('e-mail de réinitialisation demandé au serveur pour ondine@exemple.fr', sent.recover.length === 1 && sent.recover[0] === 'ondine@exemple.fr');
 ok('code vérifié comme « recovery » (réinitialisation), puis nouveau mot de passe enregistré', sent.verify[sent.verify.length - 1] === 'recovery' && calls.some(c => c.startsWith('PUT /auth/v1/user')));
 await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.tuto = 'done'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
-await page.goto(E2E + '/?start=profile&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&start=profile&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await page.locator('section[aria-label="Informations du dresseur"] button:has-text("Me déconnecter")').click(); await page.waitForTimeout(700);
 let fo = page.locator('form[aria-label="Connecte-toi"]');
 await fo.locator('input[name=email]').fill('ondine@exemple.fr'); await fo.locator('input[name=password]').fill('ancien-mot-de-passe-faux'); await fo.locator('button[type=submit]').click(); await page.waitForTimeout(900);
@@ -304,7 +304,7 @@ for (const [who, pwd, admin] of [['ondine@exemple.fr', 'nouveau-mot-de-passe-99'
   ({ ctx, page } = await fresh());
   await admIn(page, who, pwd);
   await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k) || '{}'); d.onb = 0; d.tuto = 'done'; d.admin = { on: true, hash: 'x', salt: 'y', paFree: true, flags: {}, prices: {} }; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
-  await page.goto(E2E + '/?start=settings' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+  await page.goto(E2E + '/?tksoon=0&start=settings' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
   const menu = await page.locator('button:has-text("Mode Admin"), button:has-text("Panneau Admin")').count();
   const role = await page.evaluate(() => (JSON.parse(localStorage.getItem('pkm-cloud-session') || '{}') || {}).role);
   if (!admin) {
@@ -323,7 +323,7 @@ for (const [who, pwd, admin] of [['ondine@exemple.fr', 'nouveau-mot-de-passe-99'
 await admIn(page, 'sacha@exemple.fr', 'mot-de-passe-admin-42');
 await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k) || '{}'); d.onb = 0; d.tuto = 'done'; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
 // ?shopsoon=0 : item rare et ETB rouverts pour ce test (« Bientôt disponible » depuis le 2026-11-25, voir t-lots).
-await page.goto(E2E + '/?start=settings&shopsoon=0' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&start=settings&shopsoon=0' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await page.locator('button:has-text("Mode Admin")').first().click(); await page.waitForTimeout(800);
 const lock = page.locator('section[aria-label="Code Admin"]');
 ok('admin : « Mot de passe admin » demandé (champ texte masqué, plus de QR code ni de code à 6 chiffres)', /Mot de passe admin/.test(await lock.innerText()) && (await lock.locator('input[type=password][aria-label="Mot de passe admin"]').count()) === 1 && (await lock.locator('img').count()) === 0);
@@ -365,7 +365,7 @@ ok('item rare acheté : « Bravo ! … un item : Poster de la série 30ᵉ anniv
 ok('admin : item rare acheté, stock de 3 à 2 (« Plus que 2 ce mois-ci »)', /Plus que 2 ce mois-ci/.test(await rare.innerText()) && (await rare.locator('.pkm-stock-dot-on').count()) === 2);
 await page.waitForTimeout(1200);
 ok('stock relu sur le serveur : toujours 2', /Plus que 2 ce mois-ci/.test(await rare.innerText()) && calls.filter(c => c.startsWith('RPC shop_state')).length >= 2);
-await page.goto(E2E + '/?start=settings' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&start=settings' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await page.locator('button:has-text("Panneau Admin")').first().click(); await page.waitForTimeout(600);
 // Carte d'un tirage déjà choisie (2026-11-15, porteur : « laisse-moi changer les cartes proposées même si des joueurs ont
 // choisi des tickets », serveur 030) : retrait après confirmation, le joueur garde son ticket et rechoisit une carte.
@@ -395,7 +395,7 @@ await tOr2.locator('button:has-text("Choisir « Électhor-ex »")').click(); awa
 ok('carte rechoisie : envoyée au serveur, « Carte choisie : Électhor-ex », ticket « Acheté »', calls.some(c => c.startsWith('RPC ticket_choose') && c.includes('sv03.5-205'))
   && (await tOr2.locator('.pkm-tks-redo').count()) === 0 && /Ton choix/.test(await tOr2.innerText()));
 await tOr2.locator('button:has-text("Fermer")').last().click(); await page.waitForTimeout(700);
-await page.goto(E2E + '/?start=settings' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&start=settings' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await page.locator('button:has-text("Panneau Admin")').first().click(); await page.waitForTimeout(600);
 await page.locator('section[aria-label="Panneau Admin"] button:has-text("Quitter le mode Admin")').click(); await page.waitForTimeout(1200);
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(900);
@@ -407,7 +407,7 @@ users['ondine@exemple.fr'].game = null;
 ({ ctx, page } = await fresh());
 await admIn(page, 'ondine@exemple.fr', 'nouveau-mot-de-passe-99');
 await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k) || '{}'); d.onb = 0; d.tuto = 'done'; d.pk = 999999; d.pa = 999999; d.pkOwn = [150, 151]; localStorage.setItem(k, JSON.stringify(d)); }, KEY);
-await page.goto(E2E + '/?start=market' + Q, { waitUntil: 'load' }); await page.waitForTimeout(2000);
+await page.goto(E2E + '/?tksoon=0&start=market' + Q, { waitUntil: 'load' }); await page.waitForTimeout(2000);
 let gs = await page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
 ok('triche sur l’appareil (999 999 PK et PA, Mewtwo) effacée par le serveur : ' + gs.pk + ' PK, ' + gs.pa + ' PA', gs.pk === 100 && gs.pa === 0 && (gs.pkOwn || []).length === 0);
 const boost = page.locator('section[aria-label="Booster PK"]');
@@ -422,7 +422,7 @@ await page.locator('section[aria-label="Tickets du tirage au sort"] .pkm-shop-tk
 ok('compte à 300 PK : fiche du ticket Bronze, « Il te manque 200 PK », « Le prochain tirage arrive bientôt »', /Il te manque 200/.test(await page.locator('section[aria-label="Ticket Bronze"]').innerText()) && /Le prochain tirage arrive bientôt/.test(await page.locator('section[aria-label="Ticket Bronze"]').innerText()));
 await page.locator('section[aria-label="Ticket Bronze"] button:has-text("Fermer")').last().click(); await page.waitForTimeout(300);
 await page.screenshot({ path: shot('cloud-shop.png'), fullPage: false });
-await page.goto(E2E + '/?start=market' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&start=market' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('plus de « Gratuit, sans achat… » sous le Pokédex', !/Gratuit, sans achat/.test(await page.locator('main').innerText()));
 const coin = page.locator('section[aria-label="Cartes éclair"]');
 await page.waitForTimeout(2500); // cartes du jeu chargées
@@ -437,7 +437,7 @@ ok('PA du jour demandés au serveur : +20 PA (' + gs.pa + ')', gs.pa === 20 && c
 // Coupure réseau : message clair, rien de crédité.
 down = true;
 await page.evaluate(k => { const d = JSON.parse(localStorage.getItem(k)); d.games = Object.assign({}, d.games, { boosterAt: '' }); localStorage.setItem(k, JSON.stringify(d)); }, KEY);
-await page.goto(E2E + '/?start=market' + Q, { waitUntil: 'load' }).catch(() => {}); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?tksoon=0&start=market' + Q, { waitUntil: 'load' }).catch(() => {}); await page.waitForTimeout(1500);
 down = false;
 await page.unroute(FAKE + '/**').catch(() => {});
 await ctx.route(FAKE + '/**', r => r.abort());
