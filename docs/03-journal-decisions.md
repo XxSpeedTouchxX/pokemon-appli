@@ -6,6 +6,9 @@
 
 ---
 
+- **2026-12-28** : Nombre de cartes du classeur doublé à chaque grade (72, 144, 288, 576), scellé inchangé ; classeur trié « Par extension » avec la valeur de chaque extension ; onglet Items : « Possédés », images agrandies, ajout direct dans une vitrine en verre ; onglet ouvert mis en avant ; vert à 100 % ; cache v467. (porteur)
+- **2026-12-28** : Écran d'une extension : un anneau pour les cartes et un pour les items scellés, détail par rareté ou par type au toucher, menu déroulant avec « Possédées » ; cache v466. (porteur)
+- **2026-12-28** : Anneau de la valeur vérifié sur tous les fonds de l'app, partie vide teintée selon le fond ; cache v465. (porteur)
 - **2026-12-28** : Anneau de la valeur en haut de chaque extension (et des « Plus chères ») : valeur totale, « Tu as », « Il te manque », part en % (1 exemplaire de chaque carte à sa cote, doublons non comptés ; vert quand la série est complète) ; remplace la ligne « Série complète ≈ … » ; cache v464. (porteur)
 - **2026-12-27 — Plus de gemmes jaunes qui défilent en fond** (porteur) : fond uni sur les séries, les extensions, les fiches et les jeux ; décors de Kyogre, Groudon et Rayquaza gardés. Cache v463.
 - **2026-12-27 — Extensions : numéro / total et cœur raccourci sur chaque carte** (porteur). Le cœur fait exactement la même chose que « ♡ Je la cherche » dans la fiche, animation comprise (cartes pas encore possédées). Cache v462.

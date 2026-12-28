@@ -38,7 +38,7 @@ await step('extensions', async () => {
 });
 await step('grille', async () => {
   await page.locator('button[aria-label^="Étincelles Déferlantes,"]').click();
-  await page.waitForSelector('text=Série complète');
+  await page.waitForSelector('main .pkm-vr');
   ok('extension : ' + (await page.locator('section[aria-label="Extension"]').innerText()).replace(/\n/g, ' | '), true);
   const tiles = await page.locator('main button[aria-label*=", n° "]').count();
   ok('grille : ' + tiles + ' cartes', tiles > 200);
@@ -55,10 +55,11 @@ await step('grille', async () => {
   ok('grille Grand → ' + big.map(u => u.split('/').slice(-2).join('/')).join(', '), big.length === 3 && big.every(u => /high\.webp$/.test(u)));
   await page.click('button:has-text("Moyen")'); await page.waitForTimeout(300);
   // Tri par prix (2026-10-17 : bouton « Tri », qui passe de numéro à prix, puis nom ; « cote » renommé « prix » le 2026-11-14).
-  await page.click('button:has-text("Tri : numéro")');
+  const pick = async t => { await page.click('.pkm-sv-sort'); await page.locator('.pkm-sv-mi', { hasText: t }).click(); await page.waitForTimeout(250); };
+  await pick('Prix');
   const first = await page.locator('main button[aria-label*=", n° "]').first().getAttribute('aria-label');
   ok('tri par prix : ' + first, /cote/.test(first));
-  await page.click('button:has-text("Tri : prix")'); await page.click('button:has-text("Tri : nom")');
+  await pick('Nom'); await pick('Numéro');
 });
 // Depuis le 2026-11-01 (porteur), une carte d'une extension s'ouvre en panneau, comme dans le classeur.
 const FI = 'section.pkm-fi';

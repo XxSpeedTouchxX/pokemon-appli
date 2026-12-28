@@ -33,7 +33,7 @@ const shown = async () => (await page.locator(TILE).evaluateAll(bs => bs.map(b =
 await page.locator(SEC).scrollIntoViewIfNeeded();
 await page.locator(SEC + ' button[aria-label^="Trier mon classeur"]').click(); await page.waitForTimeout(300);
 const opts = await page.locator(SEC + ' [role="radiogroup"] [role="radio"]').allInnerTexts();
-ok('menu du classeur : Prix, Nom, Par série, Numéro (' + opts.join(' | ') + ')', opts.join('|') === 'Prix|Nom|Par série|Numéro');
+ok('menu du classeur : Prix, Nom, Par extension, Numéro (' + opts.join(' | ') + ')', opts.join('|') === 'Prix|Nom|Par extension|Numéro');
 await page.locator(SEC + ' .pkm-hk-sort').click(); await page.waitForTimeout(250);
 
 // B. « Tout afficher » : bandeau des séries, « Toutes les séries » en tête et choisie.
@@ -57,7 +57,7 @@ ok('filtre « Toutes (3) » compté dans la série', (await page.locator(HF + ' 
 
 // D. Tri « Numéro » : n° 10, 45, 87 de Nuit Noire, dans l'ordre.
 const sortRow = HF + ' .pkm-hf-sorts [role="radio"]';
-ok('tris de l’album : Prix, Nom, Par série, Numéro', (await page.locator(sortRow).allInnerTexts()).join('|') === 'Prix|Nom|Par série|Numéro');
+ok('tris de l’album : Prix, Nom, Par extension, Numéro', (await page.locator(sortRow).allInnerTexts()).join('|') === 'Prix|Nom|Par extension|Numéro');
 await page.locator(sortRow, { hasText: 'Numéro' }).click(); await page.waitForTimeout(400);
 const byNum = await shown();
 ok('Numéro : du plus petit au plus grand (' + byNum.map(id => NUM[id]).join(' < ') + ')', byNum.join(',') === 'me05-010,me05-045,me05-087');

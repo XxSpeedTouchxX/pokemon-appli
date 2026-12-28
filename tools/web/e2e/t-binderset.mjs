@@ -1,4 +1,4 @@
-// « Mon classeur » trié « Par série » (2026-11-21, porteur : « la première série qui sortira sera Règne Delta, avec les
+// « Mon classeur » trié « Par extension » (2026-11-21, porteur : « la première série qui sortira sera Règne Delta, avec les
 // prix des cartes du plus élevé au plus bas, ensuite viendra 30ème anniversaire, etc. », puis « une délimitation plus
 // nette entre chaque série, le titre un peu plus gros, juste au-dessus de la première carte de la série, pas dans la
 // carte ») : extensions des plus récentes aux plus anciennes, cartes de la plus chère à la moins chère dans chaque
@@ -36,21 +36,24 @@ const cote = l => { const m = /cote ([\d\s  ]+(?:,\d+)?)\s?€/.exec(l); retu
 const idOf = l => { const n = Object.keys(NAME2ID).find(k => l.indexOf(k + ',') >= 0 || l.indexOf(k + '. ') >= 0 || l.indexOf('. ' + k) >= 0); return n ? NAME2ID[n] : '?'; };
 const setOfId = id => HOME[String(id).replace(/-[^-]+$/, '')] || '?';
 
-// A. Le bouton de tri propose « Par série ».
+// A. Le bouton de tri propose « Par extension ».
 await page.locator(SEC).scrollIntoViewIfNeeded();
 await page.locator(SEC + ' button[aria-label^="Trier mon classeur"]').click(); await page.waitForTimeout(300);
 const opts = await page.locator(SEC + ' [role="radiogroup"] [role="radio"]').allInnerTexts();
-ok('tri : Prix, Nom, « Par série » et Numéro (' + opts.join(' | ') + ')', opts.length === 4 && opts[2] === 'Par série' && opts[3] === 'Numéro');
+ok('tri : Prix, Nom, « Par extension » et Numéro (' + opts.join(' | ') + ')', opts.length === 4 && opts[2] === 'Par extension' && opts[3] === 'Numéro');
 // Tri par prix (par défaut) : aucun titre de série.
 ok('tri par prix : aucun titre de série', !(await page.locator(PANEL + ' .pkm-hk-sethead').count()));
-await page.locator(SEC + ' [role="radiogroup"] [role="radio"]', { hasText: 'Par série' }).click(); await page.waitForTimeout(600);
-ok('bouton du tri : « Par série »', /Par série/.test(await page.locator(SEC + ' button[aria-label^="Trier mon classeur"]').innerText()));
+await page.locator(SEC + ' [role="radiogroup"] [role="radio"]', { hasText: 'Par extension' }).click(); await page.waitForTimeout(600);
+ok('bouton du tri : « Par extension »', /Par extension/.test(await page.locator(SEC + ' button[aria-label^="Trier mon classeur"]').innerText()));
 
 // B. Page 1 : Règne Delta, puis 30ᵉ Anniversaire, Nuit Noire, Étincelles Déferlantes, Set de Base ; un titre au-dessus
 // de la première carte de chaque série, hors de la carte.
 const p1 = await tiles();
 const sets1 = p1.map(t => setOfId(idOf(t.label)));
 ok('page 1 : séries des plus récentes aux plus anciennes (' + sets1.join(' > ') + ')', sets1.join(',') === 'me06,me06,30th,30th,30th,me05,sv08,sv08,base1', JSON.stringify(p1.map(t => t.label.slice(0, 50))));
+{ const w = await page.locator(PANEL + ' .pkm-hk-sethead-r b').allInnerTexts(), num = t => Number(t.replace(/[^\d,]/g, '').replace(',', '.')), head = await page.locator(SEC + ' .pkm-strict-text, ' + SEC + ' [style*="Sora"]').allInnerTexts();
+  const by = {}; const ks = [...new Set(sets1)]; (await page.evaluate(() => 0)); p1.forEach((t, i) => { by[sets1[i]] = (by[sets1[i]] || 0) + cote(t.label); });
+  ok('valeur totale de chaque extension dans son titre : ' + w.join(' | '), w.length === ks.length && ks.slice(0, -1).every((k, i) => Math.abs(num(w[i]) - by[k]) < 0.06)); }
 const groups = (list, sets) => { const g = []; list.forEach((t, i) => { if (!i || sets[i] !== sets[i - 1]) g.push([]); g[g.length - 1].push(cote(t.label)); }); return g; };
 const g1 = groups(p1, sets1);
 ok('dans chaque série : du plus cher au moins cher (' + g1.map(g => g.join('/')).join(' | ') + ')', g1.every(g => g.every((v, i) => !i || v <= g[i - 1])));
@@ -98,7 +101,7 @@ const arrowY = async () => page.locator(SEC + ' button[aria-label="Page suivante
 const y1 = await arrowY();
 await page.locator(SEC + ' button[aria-label="Page suivante"]').click(); await page.waitForTimeout(900);
 const y2 = await arrowY();
-ok('« Par série » : les flèches restent à la même place d’une page à l’autre (' + y1 + ' / ' + y2 + ')', y1 === y2);
+ok('« Par extension » : les flèches restent à la même place d’une page à l’autre (' + y1 + ' / ' + y2 + ')', y1 === y2);
 const s2 = await seq(PANEL, 'button[aria-label$="Ouvrir la fiche"]');
 ok('page 2 : le titre du Set de Base revient en haut (« suite »)', shape(s2) === '[Set de Base · suite · 2 cartes] base1', shape(s2));
 ok('page 2 : complétée par des emplacements invisibles (titres et pochettes cachés)', await page.locator(PANEL + ' .pkm-hk-sethead.pkm-hk-ghost').count() === 4 && await page.locator(PANEL + ' .pkm-hk-pocket.pkm-hk-ghost').count() > 0
@@ -116,11 +119,11 @@ await page.mouse.up(); await page.waitForTimeout(300);
 ok('doigt gardé : les pages défilent seules (' + held + ', puis ' + await label() + ' après le doigt levé)', held === 'Page 2 sur 2' && await label() === 'Page 2 sur 2');
 // Choix gardé sur l'appareil.
 const keep = await page.evaluate(() => (JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}') || {}).hbSort);
-ok('tri « Par série » gardé sur l’appareil', keep === 'set');
+ok('tri « Par extension » gardé sur l’appareil', keep === 'set');
 
 // C. « Tout afficher » : même ordre, un titre au-dessus de chaque série.
 await page.locator(SEC + ' button', { hasText: 'Tout afficher' }).first().click(); await page.waitForTimeout(900);
-ok('Tout afficher : « Classés par série »', /Classés par série/.test(await page.locator('section.pkm-hf .pkm-hf-sub').innerText()));
+ok('Tout afficher : « Classés par extension »', /Classés par extension/.test(await page.locator('section.pkm-hf .pkm-hf-sub').innerText()));
 const sF = await seq('section.pkm-hf .pkm-hf-grid', '.pkm-hf-tile');
 const wantF = '[Règne Delta · 2 cartes] me06 me06 [30ᵉ Anniversaire · 3 cartes] 30th 30th 30th [Nuit Noire · 1 carte] me05 [Étincelles Déferlantes · 2 cartes] sv08 sv08 [Set de Base · 2 cartes] base1 base1';
 ok('Tout afficher : même ordre, un titre par série', shape(sF) === wantF, shape(sF));
@@ -134,13 +137,13 @@ await page.locator(SEC + ' button[aria-label^="Trier mon classeur"]').click(); a
 await page.locator(SEC + ' [role="radiogroup"] [role="radio"]', { hasText: 'Prix' }).click(); await page.waitForTimeout(600);
 ok('retour au tri par prix : plus de titres de série', !(await page.locator(PANEL + ' .pkm-hk-sethead').count()) && (await tiles()).length === 9);
 
-// E. Petit écran (320 px) : les 4 choix de tri tiennent, « Par série » n'est pas coupé.
+// E. Petit écran (320 px) : les 4 choix de tri tiennent, « Par extension » n'est pas coupé.
 await page.setViewportSize({ width: 320, height: 700 }); await page.waitForTimeout(400);
 await page.locator(SEC + ' button[aria-label^="Trier mon classeur"]').click(); await page.waitForTimeout(400);
 const fit = await page.locator(SEC + ' [role="radiogroup"]').evaluate(el => ({ g: el.scrollWidth - el.clientWidth, b: [...el.querySelectorAll('[role="radio"]')].map(b => b.scrollWidth - b.clientWidth) }));
-ok('320 px : Prix, Nom, « Par série » et Numéro entiers (' + JSON.stringify(fit) + ')', fit.g <= 0 && fit.b.every(d => d <= 0));
+ok('320 px : Prix, Nom, « Par extension » et Numéro entiers (' + JSON.stringify(fit) + ')', fit.g <= 0 && fit.b.every(d => d <= 0));
 
-// F. Vitrine du scellé triée « Par série » : un titre par extension, chaque série sur sa tablette.
+// F. Vitrine du scellé triée « Par extension » : un titre par extension, chaque série sur sa tablette.
 const sd = JSON.parse(readFileSync(ROOT + 'web/data/sealed.json', 'utf8'));
 const SIDS = ['me05-booster-bundle', '30th-celebration-mini-tin', 'display-regne-delta', 'me05-elite-trainer-box', 'coffret-dresseur-delite-regne-delta'];
 const sRows = SIDS.map(i => sd.products.find(p => p[0] === i)).filter(Boolean);

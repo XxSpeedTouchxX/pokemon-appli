@@ -257,10 +257,13 @@
     el.setAttribute('aria-live', 'polite');
     const sparks = Array.from({ length: FI_AFX_SPARKS }, (_, i) => '<i style="--a: ' + Math.round(i * 360 / FI_AFX_SPARKS) + 'deg"></i>').join('');
     el.innerHTML = '<div class="pkm-afx-veil"></div><div class="pkm-afx-stage"><div class="pkm-afx-sparks" aria-hidden="true">' + sparks + '</div>'
-      + '<div class="pkm-afx-binder" aria-hidden="true"><img src="img/brand/classeur.svg" alt=""></div>'
+      // Produit scellé (2026-12-28, porteur : « l'item va se ranger dans sa vitrine ») : la vitrine en verre de « Mes
+      // produits scellés » à la place du classeur ; l'item se pose sur la tablette et les portes se referment.
+      + (sealed ? '<div class="pkm-afx-case" aria-hidden="true"><i class="pkm-afx-shelf"></i></div>' : '<div class="pkm-afx-binder" aria-hidden="true"><img src="img/brand/classeur.svg" alt=""></div>')
       + (list ? '<div class="pkm-afx-panel" aria-hidden="true"></div>'
         : G ? '<div class="pkm-afx-item" aria-hidden="true"><span class="pkm-afx-slab-lab"><img class="pkm-afx-slab-logo" alt=""><b class="pkm-fg-' + G.tone + '">' + String(G.g).replace(/[&<>]/g, '') + '</b></span><span class="pkm-afx-slab-win"><img class="pkm-afx-pic" alt=""></span></div>'
         : src ? '<div class="pkm-afx-item" aria-hidden="true"><img class="pkm-afx-pic" alt=""></div>' : '')
+      + (sealed ? '<div class="pkm-afx-doors" aria-hidden="true"><i></i><i></i></div>' : '')
       + '<p class="pkm-afx-gain"></p><p class="pkm-afx-what"></p><p class="pkm-afx-total"><span></span><b class="pkm-strict-text"></b></p>'
       + (out && undo ? '<button type="button" class="pkm-afx-undo">Annuler</button>' : '') + '</div>';
     if (list) {
