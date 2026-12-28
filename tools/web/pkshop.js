@@ -11,8 +11,8 @@
   // - 3 tickets : Bronze 500 PK, Argent 1 500 PK, Or 5 000 PK (tirages et lots revus le 2026-11-09, plus bas) ;
   // - 3 achats directs : booster de la série du moment 10 000 PK (7 500 avant le 2026-11-25), item rare au choix 25 000 PK,
   //   ETB 30 ans 50 000 PK ;
-  // - grade demandé (porteur, 2026-12-28 ; serveur 062) : Recrue et plus → ticket Bronze et booster ; Collectionneur et
-  //   plus → ticket Argent ; Dresseur Pokémon et plus → ticket Or et item au choix ; Maître Pokémon et plus → ETB. Sinon « Déverrouillé au grade … » et son emblème,
+  // - grade demandé (porteur, 2026-12-28 ; serveur 062 et 064) : Recrue et plus → booster ; Chasseur et plus → ticket Bronze ; Collectionneur et
+  //   plus → ticket Argent ; Dresseur Pokémon et plus → ticket Or et item au choix ; Maître Pokémon et plus → ETB. Avec le DropiPass, tout est ouvert à tous les grades (shopOpen). Sinon « Déverrouillé au grade … » et son emblème,
   //   et un appui ouvre la fenêtre « Tu dois d'abord déverrouiller le grade … » ;
   // - 7 jours après la confirmation de l'adresse, pièce d'identité vérifiée avant tout envoi.
   // Les 3 tickets sont réunis dans une seule rubrique ; un appui ouvre la fiche du ticket (lot, valeur, rythme, prochain
@@ -28,7 +28,7 @@
   //   rebours ; un seul achat direct par compte et par mois (« pour donner la chance à tout le monde »).
   const SHOP_ITEMS = [
     { id: 'ticket-bronze', kind: 'ticket', tier: 'bronze', tag: 'BRONZE', name: 'Ticket Bronze', prize: 'Une carte ultra rare', lot: 'une carte ultra rare', rarity: 'Ultra Rare', starsN: 2, starsCls: 'pkm-shop-stars pkm-shop-stars-silver',
-      starsText: 'Double étoile argentée', price: 500, minGrade: 0, cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte ultra rare (double étoile argentée). Les cartes à gagner changent chaque mois.' },
+      starsText: 'Double étoile argentée', price: 500, minGrade: 1, cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte ultra rare (double étoile argentée). Les cartes à gagner changent chaque mois.' },
     { id: 'ticket-argent', kind: 'ticket', tier: 'argent', tag: 'ARGENT', name: 'Ticket Argent', prize: 'Une carte AR', lot: 'une carte AR', rarity: 'Illustration rare', starsN: 1, starsCls: 'pkm-shop-stars pkm-shop-stars-gold',
       starsText: 'Une étoile dorée', price: 1500, minGrade: 2, cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte AR, illustration rare (une étoile dorée). Les cartes à gagner changent chaque mois.' },
     { id: 'ticket-or', kind: 'ticket', tier: 'or', tag: 'OR', name: 'Ticket Or', prize: 'Une carte ALT', lot: 'une carte ALT', rarity: 'Illustration spéciale rare', starsN: 2, starsCls: 'pkm-shop-stars pkm-shop-stars-gold',
@@ -130,7 +130,9 @@
     pg: 'Avec le DropiPass, tu as 60 pré-gradations par mois.',
     cal: 'Tu peux aussi l’avoir tout de suite avec le DropiPass, qui inclut le calendrier JCC.',
     hist: 'Avec le DropiPass, tu vois toute l’évolution du prix de chaque carte.',
-    vit: 'Avec le DropiPass, ta vitrine peut montrer 30 cartes.'
+    vit: 'Avec le DropiPass, ta vitrine peut montrer 30 cartes.',
+    ticket: 'Avec le DropiPass, tous les items du PK shop sont débloqués tout de suite, sans attendre le grade.',
+    lot: 'Avec le DropiPass, tous les items du PK shop sont débloqués tout de suite, sans attendre le grade.'
   };
   // Achats fermés aux joueurs (store.js, NOBUY_ON) : pas de bouton, mais la même information.
   const SHOP_DP_SOON = {
@@ -140,13 +142,17 @@
     pg: 'Le DropiPass arrive très bientôt. 60 pré-gradations par mois y seront incluses.',
     cal: 'Le DropiPass arrive très bientôt. Le calendrier JCC y sera inclus.',
     hist: 'Le DropiPass arrive très bientôt. L’historique du prix y sera inclus.',
-    vit: 'Le DropiPass arrive très bientôt. Ta vitrine y sera débloquée.'
+    vit: 'Le DropiPass arrive très bientôt. Ta vitrine y sera débloquée.',
+    ticket: 'Le DropiPass arrive très bientôt. Tous les items du PK shop y seront débloqués.',
+    lot: 'Le DropiPass arrive très bientôt. Tous les items du PK shop y seront débloqués.'
   };
   // Typographie française (2026-12-04, porteur : « des ":" en début de ligne ») : espace insécable avant « : ; ! ? »
   // et à l'intérieur des guillemets, pour qu'un signe ne commence jamais une ligne.
   const shopNb = t => String(t || '').replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
   // Avantage du DropiPass ouvert : abonné, ou admin en mode Admin.
   shopProto.dpOpen = function () { const s = this.st(); return !!(this.premOn && this.premOn()) || !!(typeof admOf === 'function' && admOf(s).on) || !!(s.cloudGame && s.cloudGame.unlimited && Cloud.on()); };
+  // Articles du PK shop : grade atteint, ou DropiPass (2026-12-28, porteur : « Tous les items du PK shop débloqués »).
+  shopProto.shopOpen = function (it) { return this.shopGrade() >= (it.minGrade || 0) || this.dpOpen(); };
   shopProto.dpLock = function (kind, extra) { this.setState({ shopLock: Object.assign({ g: -1, kind: kind }, extra || {}), toast: null }); };
   // Fenêtre « Accès verrouillé », pour tout l'app (PK shop, Radar, classeur plein ; 2026-11-07).
   const shopLockText = lk => {
@@ -164,7 +170,7 @@
     if (lk.kind === 'safari') return 'Tu ne peux pas jouer au Safari éclair tant que tu n’as pas atteint le grade « ' + g + ' ». Il reste ensuite ouvert à tous les grades au-dessus.';
     if (lk.kind === 'coin') return 'Tu ne peux pas jouer à « Cartes éclair » tant que tu n’as pas atteint le grade « ' + g + ' ». Le jeu reste ensuite ouvert à tous les grades au-dessus.';
     if (lk.kind === 'binder') return 'Ton classeur est plein. Au grade ' + shopGradeName(lk.cur) + ', il contient ' + lk.lim + ' ' + lk.what + ' au maximum. Tu dois d’abord déverrouiller le grade ' + g + ' pour en ajouter plus.';
-    return 'Tu dois d’abord déverrouiller le grade ' + g + ' pour avoir accès à ' + (lk.kind === 'ticket' ? 'cette loterie.' : 'cet item.');
+    return 'Tu dois d’abord déverrouiller le grade ' + g + (store ? '' : ' ou prendre le DropiPass') + ' pour avoir accès à ' + (lk.kind === 'ticket' ? 'cette loterie.' : 'cet item.');
   };
   // Classeur limité selon le grade (2026-11-07, porteur) : cartes et items scellés comptés à part (exemplaires
   // possédés, ventes déduites) ; illimité dès Maître Pokémon et pour un admin déverrouillé. Un ajout de trop n'est pas
@@ -302,7 +308,7 @@
   };
   shopProto.shopBuy = function (id, choice) {
     const s = this.st(), item = SHOP_ITEMS.find(x => x.id === id), pk = Number(s.pk) || 0;
-    if (!item || shopSoon(item) || pk < item.price || this.shopGrade() < (item.minGrade || 0) || (item.choices && item.choices.indexOf(choice) < 0)) return;
+    if (!item || shopSoon(item) || pk < item.price || !this.shopOpen(item) || (item.choices && item.choices.indexOf(choice) < 0)) return;
     const patch = {};
     if (item.kind === 'ticket') {
       if (!this.shopPrizes(s, id).some(c => c.id === choice)) return;
@@ -547,7 +553,8 @@
     const pk = Number(s.pk) || 0, tickets = s.tickets || {}, gi = this.shopGrade(), free = shopFree(s);
     const drawAt = this.shopDrawAt(s), draw = shopDrawText(new Date(drawAt));
     const emblem = i => 'img/grades/grade-' + (i + 1) + '.svg';
-    const lockLabel = it => 'Déverrouillé au grade ' + shopGradeName(it.minGrade);
+    const lockDp = !(typeof storeApp !== 'undefined' && storeApp); // app Android : jamais un mot du DropiPass
+    const lockLabel = it => 'Déverrouillé au grade ' + shopGradeName(it.minGrade) + (lockDp ? ' ou avec le DropiPass' : '');
     const tks = SHOP_ITEMS.filter(it => it.kind === 'ticket');
     const cur = tks.find(it => it.id === s.shopTk);
     const stars = it => Array.from({ length: it.starsN || 0 }, () => ({}));
@@ -555,7 +562,7 @@
     // Fiche d'un ticket (appui sur un ticket) : lot du mois, cartes à choisir, achat.
     const sheet = (() => {
       if (!cur) return { open: false };
-      const it = cur, open = gi >= it.minGrade, prizes = this.shopPrizes(s, it.id), mine = this.shopMine(s, it.id), bought = this.shopBought(s, it.id) > 0; // aussi pour un admin (2026-11-13, porteur)
+      const it = cur, open = this.shopOpen(it), prizes = this.shopPrizes(s, it.id), mine = this.shopMine(s, it.id), bought = this.shopBought(s, it.id) > 0; // aussi pour un admin (2026-11-13, porteur)
       const redo = this.shopRedo(s, it.id), tkSoon = shopSoon(it) && !bought, choosing = !tkSoon && (!bought || redo);
       const pick = prizes.find(c => c.id === s.shopCard) || (prizes.length === 1 ? prizes[0] : null);
       const can = open && !tkSoon && !bought && pk >= it.price && !!pick, ask = can && s.shopAsk === it.id;
@@ -592,7 +599,7 @@
         }),
         zoomOpen: !!s.tkZoom, zoomImg: (s.tkZoom || {}).img || '', zoomName: (s.tkZoom || {}).name || '', zoomInfo: (s.tkZoom || {}).info || '',
         zoomClose: () => this.setState({ tkZoom: null }),
-        owned: false, ownedText: '', tkSoon: tkSoon, tkSoonTitle: 'Bientôt disponible', tkSoonText: 'Les tickets arrivent très bientôt : garde tes PK !', locked: !open, lockLabel: lockLabel(it), lockImg: emblem(it.minGrade),
+        owned: false, ownedText: '', tkSoon: tkSoon, tkSoonTitle: 'Bientôt disponible', tkSoonText: 'Les tickets arrivent très bientôt : garde tes PK !', locked: !open, lockLabel: lockLabel(it), lockDp: lockDp, lockImg: emblem(it.minGrade),
         // Ticket du mois déjà pris : « Ticket déjà acheté », le prochain au tirage suivant, compte à rebours.
         redo: redo, redoTitle: 'Carte à rechoisir', redoCan: redo && !!pick, redoNeed: redo && !pick, redoNeedText: 'Touche la carte que tu veux gagner',
         redoLabel: pick ? 'Choisir « ' + pick.name + ' »' : '', redoGo: () => pick && this.shopRechoose(it.id, pick),
@@ -610,19 +617,19 @@
       pk: pk.toLocaleString('fr-FR'),
       ticketsHead: 'Tickets du tirage au sort', ticketsSub: 'Un tirage par mois pour chaque ticket' + (SHOP_DRAW_SOON ? '' : ', le 1er à 20 h') + ', avec une carte à gagner. Un ticket de chaque catégorie par mois : touche un ticket pour choisir ta carte.',
       tickets: tks.map(it => {
-        const open = gi >= it.minGrade, n = this.shopBought(s, it.id), tkSoon = shopSoon(it) && !n;
+        const open = this.shopOpen(it), n = this.shopBought(s, it.id), tkSoon = shopSoon(it) && !n;
         return {
           soon: tkSoon, soonText: 'Bientôt disponible',
           name: it.name, tag: it.tag, ticketCls: 'pkm-shop-ticket pkm-shop-t-' + it.tier, price: it.price.toLocaleString('fr-FR') + ' PK', priceN: it.price.toLocaleString('fr-FR'), every: it.everyShort,
           stars: stars(it), starsCls: it.starsCls, prize: it.prize,
-          locked: !open, lockName: shopGradeName(it.minGrade), lockImg: emblem(it.minGrade), owned: n > 0, ownedText: this.shopRedo(s, it.id) ? 'Carte à rechoisir' : 'Acheté',
-          cls: 'pkm-shop-tk' + (open ? '' : ' pkm-shop-tk-off'), aria: it.name + ', ' + it.prize + ' (' + it.starsText.toLowerCase() + '), ' + it.price + ' PK, tirage ' + it.everyShort + (open ? '' : ', déverrouillé au grade ' + shopGradeName(it.minGrade)) + (tkSoon ? ', bientôt disponible' : '') + '. Voir le ticket',
+          locked: !open, lockName: shopGradeName(it.minGrade), lockDp: lockDp, lockImg: emblem(it.minGrade), owned: n > 0, ownedText: this.shopRedo(s, it.id) ? 'Carte à rechoisir' : 'Acheté',
+          cls: 'pkm-shop-tk' + (open ? '' : ' pkm-shop-tk-off'), aria: it.name + ', ' + it.prize + ' (' + it.starsText.toLowerCase() + '), ' + it.price + ' PK, tirage ' + it.everyShort + (open ? '' : ', déverrouillé au grade ' + shopGradeName(it.minGrade) + (lockDp ? ' ou avec le DropiPass' : '')) + (tkSoon ? ', bientôt disponible' : '') + '. Voir le ticket',
           pick: () => { this.setState({ shopTk: it.id, shopAsk: null, shopCard: null }); if (shopOnline()) this.shopSync(); requestAnimationFrame(() => requestAnimationFrame(() => { const sh = document.querySelector('.pkm-tks-sheet'); if (sh) sh.scrollTop = 0; })); }
         };
       }),
       sheet: sheet,
       items: SHOP_ITEMS.filter(it => it.kind !== 'ticket').map(it => {
-        const n = tickets[it.id] || 0, open = gi >= (it.minGrade || 0), soon = shopSoon(it), st = soon ? null : this.shopStock(s, it.id);
+        const n = tickets[it.id] || 0, open = this.shopOpen(it), soon = shopSoon(it), st = soon ? null : this.shopStock(s, it.id);
         const out = !!st && st.left <= 0, done = !soon && !free && !out && !!month;
         const can = open && !soon && !out && !done && pk >= it.price, ask = can && s.shopAsk === it.id;
         const price = it.price.toLocaleString('fr-FR') + ' PK';
@@ -643,7 +650,7 @@
           done: done, doneTitle: 'Tu as déjà fait ton achat du mois', doneText: month ? 'Prochain achat possible ' + shopWhen(month.next) + ' : un achat direct par compte et par mois, pour donner sa chance à tout le monde.' : '',
           doneCd: month ? shopCdView(month.next) : shopCdView(Date.now()),
           owned: n > 0, ownedText: 'Tu as ' + shopUnit(it, n),
-          can: can, cannot: !can && open && !soon && !out && !done, locked: !open, lockLabel: lockLabel(it), lockImg: emblem(it.minGrade || 0), lock: () => this.shopLockOpen(it),
+          can: can, cannot: !can && open && !soon && !out && !done, locked: !open, lockLabel: lockLabel(it), lockDp: lockDp, lockImg: emblem(it.minGrade || 0), lock: () => this.shopLockOpen(it),
           missText: soon ? 'Bientôt disponible' : 'Il te manque ' + (it.price - pk).toLocaleString('fr-FR') + ' PK',
           ask: ask, idle: !ask, buyLabel: 'Acheter · ' + price,
           hasChoices: ask && !!it.choices, choices: (it.choices || []).map(c => ({ label: c, on: String(c === choice), cls: 'pkm-shop-choice' + (c === choice ? ' pkm-shop-choice-on' : ''), pick: () => this.setState({ shopChoice: c }) })),

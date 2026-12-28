@@ -33,9 +33,9 @@
   // débloqué n'est jamais redonné : le tirage est refait parmi les autres lots. Visuel proposé : une boîte cadeau violette
   // au ruban doré, un grand « ? » qui brille, le couvercle qui sautille ; à l'ouverture, la boîte tremble, le couvercle
   // s'envole, un éclat de lumière et le lot sort de la boîte.
-  // 800 PA (2026-12-28, porteur ; 300 avant). Le prix du serveur (mystery_state, 063) passe devant : l'app affiche toujours
+  // 1 000 PA (2026-12-28, porteur ; 300 avant). Le prix du serveur (mystery_state, 063) passe devant : l'app affiche toujours
   // ce qui sera vraiment débité.
-  let MY_PRICE = 800;
+  let MY_PRICE = 1000;
   const MY_LOTS = [
     { id: 'xp-3', label: '2XP PK · 3 jours', short: '2XP 3 j', w: 25, days: 3 },
     { id: 'xp-7', label: '2XP PK · 7 jours', short: '2XP 7 j', w: 15, days: 7 },
