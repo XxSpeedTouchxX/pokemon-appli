@@ -2783,10 +2783,16 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-ok-pad::before { content: ''; position: absolute; left: 32%; top: 18%; width: 26%; height: 44%; border: solid #FFFFFF; border-width: 0 2.4px 2.4px 0; transform: rotate(45deg); }
 .pkm-shop-tk-ok .pkm-ok-pad { width: 13px; height: 13px; box-shadow: none; }
 .pkm-shop-tk-ok .pkm-ok-pad::before { border-width: 0 1.6px 1.6px 0; }
-/* « Collectionneur » tient entier dans la tuile, dès 360 px de large. */
-.pkm-shop-tk-ok, .pkm-shop-tk-lock { max-width: 100%; font-size: 8px; letter-spacing: -0.2px; }
-.pkm-shop-tk-ok img, .pkm-shop-tk-lock img { width: 13px; height: 13px; }
-.pkm-shop-tk-ok .pkm-ok-pad, .pkm-shop-tk-lock .pkm-shop-lockdp { width: 12px; height: 12px; }
+/* Grade sous les 3 tickets agrandi (2026-12-28, porteur : « c'est trop petit ») : emblème et repère sur une ligne, nom du
+   grade en dessous, sur toute la largeur de la tuile. */
+.pkm-shop-tk-ok, .pkm-shop-tk-lock { align-self: stretch; max-width: none; flex-wrap: wrap; justify-content: center; gap: 3px 6px; padding: 6px 2px 7px; border-radius: 12px; font-size: 12px; letter-spacing: -0.2px; line-height: 1.15; text-align: center; }
+.pkm-shop-tk-ok b, .pkm-shop-tk-lock b { order: 5; flex: 0 0 100%; min-width: 0; font-weight: 800; }
+.pkm-shop-tk-ok img, .pkm-shop-tk-lock img { width: 26px; height: 26px; }
+.pkm-shop-tk-ok .pkm-ok-pad { width: 18px; height: 18px; }
+.pkm-shop-tk-ok .pkm-ok-pad::before { border-width: 0 2px 2px 0; }
+.pkm-shop-tk-lock .pkm-shop-lockdp { width: 20px; height: 20px; }
+@media (max-width: 359px) { .pkm-shop-tk-ok, .pkm-shop-tk-lock { font-size: 11px; } }
+@media (min-width: 380px) { .pkm-shop-tk-ok, .pkm-shop-tk-lock { font-size: 13px; } }
 
 /* Jeux sans hasard (skill.js, 2026-12-09) : calque de « Plus ou moins cher ? » et du « Mémo des cartes », dans le style
    du Safari éclair ; super booster dans la carte du Booster PK. */
@@ -6489,6 +6495,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=be6125ac"></script>
+<script src="app.js?v=7da8228d"></script>
 </body>
 </html>

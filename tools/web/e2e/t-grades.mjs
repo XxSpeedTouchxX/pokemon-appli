@@ -27,9 +27,9 @@ await page.screenshot({ path: shot('grades-recrue-jeux.png'), fullPage: true });
 const toShop = async () => { await go('start=market'); await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(700); };
 await toShop();
 const shop = await text('main');
-// PK shop par grades (2026-11-06, porteur) : Recrue → ticket Bronze et booster ; Argent dès Collectionneur ;
+// PK shop par grades (2026-11-06, porteur) : rien à la Recrue ; ticket Bronze et booster dès Chasseur (2026-12-28) ; Argent dès Collectionneur ;
 // Or et item au choix dès Dresseur Pokémon ; ETB dès Maître Pokémon (2026-12-28).
-ok('Recrue : booster achetable, item rare et ETB « Déverrouillé au grade … »', !/Déverrouillé/.test(await text('section[aria-label="Booster de la série du moment"]'))
+ok('Recrue : booster (Chasseur), item au choix et ETB « Déverrouillé au grade … »', /Déverrouillé au grade Chasseur/.test(await text('section[aria-label="Booster de la série du moment"]'))
   && /Déverrouillé au grade Dresseur Pokémon/.test(await text('section[aria-label="Item au choix"]')) && /Déverrouillé au grade Maître Pokémon/.test(await text('section[aria-label="ETB 30 ans"]')));
 ok('item Deluxe retiré du shop (2026-11-06)', (await page.locator('section[aria-label="Item Deluxe"]').count()) === 0);
 await page.screenshot({ path: shot('grades-recrue-shop.png'), fullPage: true });
@@ -61,7 +61,7 @@ await seed({ pkEarned: 7500, pk: 2500, pkOwn: PAID.slice(0, 26), scanN: 0 });
 await go('start=market');
 ok('Collectionneur : booster toutes les 12 h, Cartes éclair toutes les 24 h', /1 offert toutes les 12 h/.test(await text('section[aria-label="Booster PK"]')) && /1 partie toutes les 24 h/.test(await text('section[aria-label="Cartes éclair"]')));
 await toShop();
-ok('Collectionneur : ticket Argent ouvert, Or et item au choix « Dresseur Pokémon », ETB « Maître Pokémon »', !/Collectionneur/.test(await text('.pkm-shop-tkrow')) && /Dresseur Pokémon/.test(await text('.pkm-shop-tkrow')) && /Déverrouillé au grade Dresseur Pokémon/.test(await text('section[aria-label="Item au choix"]')) && /Déverrouillé au grade Maître Pokémon/.test(await text('section[aria-label="ETB 30 ans"]')));
+ok('Collectionneur : ticket Argent ouvert, Or et item au choix « Dresseur Pokémon », ETB « Maître Pokémon »', (await page.locator('.pkm-shop-tk-ok').count()) === 2 && /Dresseur Pokémon/.test(await text('.pkm-shop-tk-lock')) && /Déverrouillé au grade Dresseur Pokémon/.test(await text('section[aria-label="Item au choix"]')) && /Déverrouillé au grade Maître Pokémon/.test(await text('section[aria-label="ETB 30 ans"]')));
 ok('emblème Collectionneur dans l’en-tête', (await page.locator('header img[src="img/grades/grade-3.svg"]').count()) > 0);
 
 // 3. Méga-évolution avec des PA, dans le Pokédex (2026-10-28) : route d'évolution de la famille, méga au bout
