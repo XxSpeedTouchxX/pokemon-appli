@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-28 — Grades demandés au PK shop** (porteur) : ticket Argent dès Collectionneur, ticket Or et item au choix dès Dresseur Pokémon ; ETB toujours dès Maître Pokémon. Serveur 062 à installer. Cache v474.
 - **2026-12-28 — dropicards.fr ouvre toujours le site vitrine** (porteur : « lorsque les gens tapent Dropicards.fr ils tombent directement sur la page web ») : même un navigateur qui a déjà une collection ou un compte arrive sur `/decouvrir/` ; l'app web s'ouvre par « Version web » (`/?app=1`). Inchangés : apps iPhone et Android, app de l'écran d'accueil, liens avec `?` ou `#` (parrainage, paiement, connexion), rechargement de l'app ; notifications ouvertes sur `/?app=1` (`sw.js`). Test `t-accueil.mjs`. Cache v473.
 - **2026-12-28 — Tickets « Bientôt disponible » partout** (porteur : « oui partout ») : achat fermé aussi sur le site et Android ; tickets déjà achetés gardés. Cache v472.
 - **2026-12-28 — Scanner 3 cartes avant de créer un compte, publié avec l'essai gratuit (« oui » du porteur le même jour)** (point 1 de la stratégie validée par le porteur ; constat : 3 comptes créés pour 14 installations venues des pubs). Premier écran : « Scanner mes premières cartes » sous le titre ; à la 3ᵉ carte vue, ou en quittant le scan, création du compte avec le total de ses cartes, qui restent dans sa collection. Le reste de l'app demande toujours un compte (2026-11-07). L'essai gratuit est proposé à la première carte scannée après le compte. `guest.js`, `t-guest.mjs`, cache v471.
