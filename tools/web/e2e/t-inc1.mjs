@@ -72,7 +72,7 @@ for (const [label, opts] of [['photos bloquées', { blockPhotos: true }], ['phot
 // 4. Police : graisse 800 demandée.
 {
   const ctx = await newCtx(); const page = await ctx.newPage();
-  await page.goto(E2E + '/', { waitUntil: 'load' });
+  await page.goto(E2E + '/?app=1', { waitUntil: 'load' });
   // Polices hébergées avec l'app depuis le 2026-10-09 : la graisse 800 doit avoir son fichier local.
   const css = await page.evaluate(() => [...document.querySelectorAll('style')].map(s => s.textContent).join('\n'));
   ok('graisse 800 servie en local', /font-family:\s*'Plus Jakarta Sans'[^}]*font-weight:\s*800[^}]*url\(fonts\//.test(css) || /plus-jakarta-sans[^)]*800/.test(css));

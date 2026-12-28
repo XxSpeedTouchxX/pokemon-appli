@@ -1,6 +1,6 @@
 // Dropicards (nom de code PKM-App) · démo : réseau d'abord (les mises à jour s'affichent), copie locale si le réseau manque.
 // Le catalogue et les prix du scellé sont gardés dès la première visite : l'app s'ouvre hors ligne avec les dernières cotes.
-const CACHE = 'pkm-demo-v472';
+const CACHE = 'pkm-demo-v473';
 // Cache du moteur de lecture du scan, gardé d'une version de l'app à l'autre (fichiers versionnés par leur dossier).
 const SCAN_CACHE = 'pkm-scan-tesseract-7.0.0';
 const FILES = ['./', 'index.html', 'app.js', 'vendor/vue.runtime.global.prod.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'img/brand/dropicards-header.png', 'img/brand/pk.svg', 'data/cards-base.json', 'data/cards-prices.json', 'data/sealed.json'];
@@ -46,6 +46,7 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     const c = list.find(w => 'focus' in w);
     if (c) { try { c.postMessage({ type: 'pkm-open', url: url }); } catch (x) { /* ancienne fenêtre */ } return c.focus(); }
-    return self.clients.openWindow(url);
+    // Accueil sans ? ni # : « ?app=1 », sinon le navigateur arriverait sur la vitrine /decouvrir/ (2026-12-28).
+    return self.clients.openWindow(url === './' || url === '/' ? './?app=1' : url);
   }));
 });
