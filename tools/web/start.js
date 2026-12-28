@@ -537,7 +537,7 @@
   // d'accueil (création du compte, ou connexion pour un compte déjà connu : adresse préremplie, trousseau du téléphone,
   // Face ID / empreinte). Une session gardée sur l'appareil suffit hors réseau ; « Me déconnecter » ramène ici.
   let stGate = false;
-  const stNeedLogin = s => Cloud.on() && !Cloud.signedIn() && !(s.onb > 0) && !stLinked;
+  const stNeedLogin = s => Cloud.on() && !Cloud.signedIn() && !(s.onb > 0) && !stLinked && !gsOn; // gsOn : 3 cartes scannées avant le compte (guest.js)
   proto.renderVals = function () {
     const r = stBaseRender.call(this), s0 = this.st(), p = s0.onb || 0;
     if (!stGate && stNeedLogin(s0)) {
@@ -547,7 +547,7 @@
         const t = this.st();
         if (!stNeedLogin(t)) return;
         const known = !!(t.account && t.account.server && t.account.email);
-        this.setState({ onb: known ? 2 : 1, obMode: known ? 'login' : 'signup', obEmail: undefined, obPwd: '', obErr: '', obNote: '', sheet: null, scanSheet: false });
+        this.setState({ onb: known || gsVals().length ? 2 : 1, obMode: known ? 'login' : 'signup', obEmail: undefined, obPwd: '', obErr: '', obNote: '', sheet: null, scanSheet: false });
       }, 0);
     }
     if (p !== stOnbPage) {

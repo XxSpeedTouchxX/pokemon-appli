@@ -182,6 +182,25 @@ r = await call('notifications', { signedPayload: fakeJws({ notificationType: 'TE
 ok('notification TEST d’Apple : reçue et notée au journal', r.status === 200 && out(sql("select count(*)::text from public.apple_notifications where type = 'TEST'")) !== '0');
 ok('lecture d’un JWS', jwsPayload(fakeJws({ a: 1 })).a === 1 && jwsPayload('x') === null);
 
+// Essai gratuit (061) : 14 jours à 0 €, puis premier paiement.
+if (sql("select to_regprocedure('public.trial_reminders_claim(integer)') is not null") === 't') {
+  const C = mk('c'); tokens['tok-c'] = { id: C };
+  const prem = () => out(sql('select row_to_json(p)::text from public.premium p where user_id = ' + lit(C)));
+  const pays = () => sql('select count(*) from public.premium_payments where user_id = ' + lit(C));
+  const sub = { productId: 'fr.dropicards.app.dropipass.annuel', type: 'Auto-Renewable Subscription', appAccountToken: C };
+  S.tx.Sandbox[T(200)] = txn(T(200), { ...sub, expiresDate: now + 14 * DAY, price: 0, offerType: 1, offerDiscountType: 'FREE_TRIAL' });
+  S.subs.Sandbox[T(200)] = { status: 1, last: T(200), renewal: { autoRenewStatus: 1, renewalPrice: 69990, currency: 'EUR' } };
+  const v = await call('verify', { transactionId: T(200) }, 'tok-c');
+  ok('essai gratuit : DropiPass ouvert, « trial »', v.status === 200 && v.j.premium === true && v.j.trial === true && prem().status === 'trialing');
+  ok('essai gratuit : ni paiement, ni 2XP PK, prix suivant 69,99 €', pays() === '0' && prem().xp_gift_at === null && prem().next_cents === 6999 && prem().next_currency === 'eur');
+  S.subs.Sandbox[T(200)].renewal.autoRenewStatus = 0;
+  await notif('DID_CHANGE_RENEWAL_STATUS', S.tx.Sandbox[T(200)], 'AUTO_RENEW_DISABLED');
+  ok('essai arrêté : ouvert jusqu’au bout, arrêt noté', prem().status === 'trialing' && prem().cancel_at_period_end === true);
+  S.tx.Sandbox[T(201)] = txn(T(201), { ...sub, originalTransactionId: T(200), expiresDate: now + 379 * DAY, price: 69990 });
+  S.subs.Sandbox[T(200)] = { status: 1, last: T(201), renewal: { autoRenewStatus: 1 } };
+  await notif('DID_RENEW', S.tx.Sandbox[T(201)]);
+  ok('fin de l’essai : premier paiement rangé, 2XP PK offert', prem().status === 'active' && pays() === '1' && prem().xp_gift_at !== null);
+}
 console.log(res.join('\n'));
 const bad = res.filter(x => x.startsWith('✗')).length;
 console.log(bad ? bad + ' échec(s)' : 'OK : ' + res.length + ' vérifications');

@@ -61,13 +61,15 @@ export async function appleToken(issuer: string, keyId: string, pem: string, bun
   const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(head + '.' + body)));
   return head + '.' + body + '.' + b64u(sig);
 }
+const isTrial = (tx: Record<string, any> | null) => !!tx && (tx.offerDiscountType === 'FREE_TRIAL' || (Number(tx.offerType) === 1 && Number(tx.price) === 0));
 // État d'un abonnement chez Apple (status 1 actif, 2 expiré, 3 nouvel essai de prélèvement, 4 délai de grâce,
 // 5 remboursé ou retiré) → état rangé dans la base, fin des avantages, renouvellement automatique.
 export function subState(status: number, tx: Record<string, any>, renewal: Record<string, any> | null) {
   const exp = tx && tx.expiresDate ? new Date(Number(tx.expiresDate)).toISOString() : null;
   const auto = renewal ? Number(renewal.autoRenewStatus) === 1 : true;
   if (tx && tx.revocationDate) return { st: 'canceled', ends: new Date(Number(tx.revocationDate)).toISOString(), auto: false };
-  if (status === 1) return { st: 'active', ends: exp, auto };
+  // Essai gratuit (offre de lancement à 0 €, 061) : tout est ouvert, mais ce n'est pas encore un paiement.
+  if (status === 1) return { st: isTrial(tx) ? 'trialing' : 'active', ends: exp, auto };
   if (status === 4) return { st: 'active', ends: renewal && renewal.gracePeriodExpiresDate ? new Date(Number(renewal.gracePeriodExpiresDate)).toISOString() : exp, auto };
   if (status === 3) return { st: 'past_due', ends: exp, auto };
   // Expiré ou retiré : la fin des avantages ne peut pas être dans le futur.
@@ -163,14 +165,20 @@ export function makeHandler(env, fetchImpl = fetch) {
       status = Number(it.status);
     }
     const s = subState(status, last, renewal);
-    const r = await rpc('apple_sub_apply', { uid: who, otx, tx: String(last.transactionId || txId), product: last.productId || t.productId, env, st: s.st,
+    const args: Record<string, unknown> = { uid: who, otx, tx: String(last.transactionId || txId), product: last.productId || t.productId, env, st: s.st,
       ends_at: s.ends, auto_renew: s.auto, price_cents: cents(last), cur: last.currency || null,
-      paid: last.purchaseDate ? new Date(Number(last.purchaseDate)).toISOString() : null });
+      paid: last.purchaseDate ? new Date(Number(last.purchaseDate)).toISOString() : null };
+    // Prix du premier paiement après l'essai (e-mail de rappel) : seulement pendant un essai, donc jamais avant 061.
+    if (s.st === 'trialing' && renewal && Number(renewal.renewalPrice) > 0) {
+      args.next_price = Math.round(Number(renewal.renewalPrice) / 10);
+      args.next_cur = renewal.currency || last.currency || null;
+    }
+    const r = await rpc('apple_sub_apply', args);
     if (!r || !r.ok) {
       if (r && r.other) return { ok: false, status: 409, msg: 'Cet abonnement Apple est déjà lié à un autre compte Dropicards.' };
       return { ok: false, status: r && r.msg === 'compte introuvable' ? 404 : 400, msg: 'Abonnement non enregistré : écris-nous à contact@dropicards.fr.' };
     }
-    return { ok: true, kind: 'sub', premium: !!r.premium, plan: r.plan, user_id: r.user_id };
+    return { ok: true, kind: 'sub', premium: !!r.premium, plan: r.plan, trial: !!r.trial, user_id: r.user_id };
   }
 
   async function verify(req) {

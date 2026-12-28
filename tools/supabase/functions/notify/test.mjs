@@ -3,7 +3,7 @@
 // vrai serveur ni le vrai Brevo.
 //   node tools/supabase/functions/notify/test.mjs        (PGPORT=5499, PGDB=t7, PGHOST=/tmp par défaut)
 import { execFileSync } from 'node:child_process';
-import { makeHandler, buildMail, buildPlayerMail, buildSecurityMail, refOf } from './index.ts';
+import { makeHandler, buildMail, buildPlayerMail, buildSecurityMail, buildTrialMail, refOf } from './index.ts';
 
 const PORT = process.env.PGPORT || '5499', DB = process.env.PGDB || 't7', HOST = process.env.PGHOST || '/tmp';
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l);
@@ -121,6 +121,20 @@ if (HAS056) {
   sql('delete from public.signup_attempt_notices; delete from public.email_checks');
 }
 ok('modèle de sécurité : pseudo échappé', /Bonjour &lt;i&gt;/.test(buildSecurityMail({ pseudo: '<i>' }).html));
+// Rappel de fin d'essai (061).
+if (sql("select to_regprocedure('public.trial_reminders_claim(integer)') is not null") === 't') {
+  sql("select public.trial_reminders_claim(50)", 'service_role');
+  sql("insert into public.premium (user_id, store, plan, status, period_end, next_cents, next_currency) values (" + lit(UID) + ", 'apple', 'year', 'trialing', now() + interval '40 hours', 6999, 'eur') on conflict (user_id) do update set status = 'trialing', cancel_at_period_end = false, period_end = excluded.period_end, trial_reminded_at = null, plan = 'year', next_cents = 6999, next_currency = 'eur'");
+  const go = async () => (await handle(new Request('http://x/notify/trial', { method: 'POST', body: '{}' }))).json(), n0 = B.mails.length;
+  B.down = true; const d = await go(); B.down = false;
+  ok('fin d’essai, Brevo en panne : rien de perdu', d.sent === 0 && d.failed === 1 && B.mails.length === n0);
+  const g = await go(), m = B.mails[n0] || {};
+  ok('fin d’essai : e-mail au bon joueur, une seule fois', g.sent === 1 && m.to && m.to[0].email === email && (await go()).sent === 0 && B.mails.length === n0 + 1);
+  ok('fin d’essai : prix, date, arrêt', /69,99\s€ par an/.test(m.textContent) && /se termine/.test(m.subject) && /apps\.apple\.com\/account\/subscriptions/.test(m.htmlContent) && /tu ne paieras rien/.test(m.textContent));
+  sql('delete from public.premium where user_id = ' + lit(UID));
+}
+const tm = buildTrialMail({ pseudo: '<b>', ends_at: '2027-01-11T09:00:00Z', plan: 'month' });
+ok('fin d’essai : sans prix connu, renvoi vers Apple ; pseudo échappé ; date et heure de Paris', /Le prix est affiché dans tes abonnements Apple/.test(tm.text) && /&lt;b&gt;/.test(tm.html) && tm.subject === 'Ton essai gratuit se termine lundi 11 janvier' && /avant dimanche 10 janvier à 09 h 00/.test(tm.text));
 r = await handle(new Request('http://x/notify/autre', { method: 'POST' }));
 ok('chemin inconnu : 404', r.status === 404);
 console.log(res.join('\n'));
