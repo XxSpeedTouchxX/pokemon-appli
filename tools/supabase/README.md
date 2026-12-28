@@ -189,7 +189,7 @@ L'app (`tools/web/cloud.js`) parle directement au service de comptes (`/auth/v1/
 - Mon profil › Informations du dresseur : « Connecté · adresse », « Me déconnecter » ou « Me reconnecter » ;
 - sans réseau : message clair et « Continuer sans compte pour l'instant » (compte sur l'appareil, comme avant) ;
 - mot de passe jamais enregistré par l'app ; session (jetons) dans le stockage du navigateur (`pkm-cloud-session`) ;
-- la collection, les PK et les PA restent sur l'appareil (étape suivante : `docs/24` §8, étape 3).
+- PK et PA sur le serveur depuis 004 ; classeur gardé sur l'appareil et avec le compte depuis 063 (2026-12-28).
 
 Clé : `CLOUD_KEY` dans `tools/web/cloud.js` = valeur de `SERVICE_SUPABASEANON_KEY` (clé « anon », publique par nature : elle est dans chaque navigateur ; la protection vient des règles de la base). Mise le 2026-11-06 (cache v133). Vide, l'app garderait le compte sur l'appareil. Navigateur piloté par les tests (`navigator.webdriver`) : jamais le vrai serveur, sauf `?cloud=http://127.0.0.1:…`. Jamais `SERVICE_SUPABASESERVICE_KEY` ni `SERVICE_PASSWORD_*` dans le dépôt.
 
@@ -211,6 +211,7 @@ Tests : `tools/web/e2e/t-cloud.mjs` (serveur imité : inscription, mauvais code,
 ### Sauvegardes (à faire juste après, avant les vrais utilisateurs)
 
 Coolify › service Supabase › Backups : sauvegarde chaque nuit de la base (`supabase-db`), gardée sur le serveur et envoyée hors du serveur (Coolify › S3 Storages ; par exemple OVH Object Storage, quelques centimes par mois pour cette taille) ; puis un essai de restauration sur une base de test.
+- `063_classeur_en_ligne.sql` (2026-12-28, « go » du porteur, **à installer par le porteur**, après 001) : classeur de chaque joueur gardé avec son compte (`collection_saves`, version par version, un téléphone en retard ne peut rien écraser) et copie des 7 derniers jours modifiés (`collection_history`) ; fonctions `binder_get` et `binder_save`, tables fermées ; effacé avec le compte. App : `tools/web/binder.js`. Tests : `tests/test_063.sql`.
 - `062_grades_shop.sql` (2026-12-28, porteur, **à installer par le porteur**, après 042) : ticket Or et item au choix dès le grade Dresseur Pokémon. Tests : `tests/test_062.sql`.
 - `061_essai_gratuit.sql` (2026-12-28, porteur, **à installer par le porteur**, après 060 et avant d'activer l'offre dans App Store Connect ; relancer aussi `install-apple.sh` et `install-notify.sh`) : essai gratuit du DropiPass (statut « trialing », aucun paiement à 0 €, 2XP PK au premier paiement) ; e-mail de rappel 2 jours avant (`trial_reminders_claim`, route `/notify/trial`, tâche « essai-rappel » chaque heure). Tests `tests/test_061.sql` (23), `functions/apple/test.mjs`, `functions/notify/test.mjs`. Rejouable.
 - `055_jeux_echange.sql` (2026-12-18, porteur : Safari éclair dès le début, Cartes éclair au grade Collectionneur, **à installer par le porteur**, après 050) : délais de chaque grade dans `game_grades` (Safari éclair 24, 24, 12, 8, 6, 4 h ; Cartes éclair fermé, fermé, 24, 12, 6, 4 h ; Booster PK inchangé) ; `memo_start` refuse avec « Cartes éclair s’ouvre au grade Collectionneur ». Repérable par `000_verifier.sql` (commentaire « 055 » sur `memo_start`). Tests `tests/test_055.sql` (9). Rejouable.

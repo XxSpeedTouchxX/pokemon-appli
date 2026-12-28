@@ -51,6 +51,7 @@ from (values
   ('050_jeux_sans_hasard', to_regprocedure('public.skill_state()') is not null, 'jeux à PK sans hasard : booster 100 PK (300 au 6ᵉ d''affilée), Cartes éclair, Safari sans perte'),
   ('051_paliers_grades', coalesce(obj_description('public.game_grades'::regclass, 'pg_class'), '') like '051%', 'paliers des grades : Dresseur 25 000, Maître 50 000, Grand maître 150 000 PK'),
   ('052_superbooster_jours', coalesce(obj_description('public.skill_state()'::regprocedure, 'pg_proc'), '') like '052%', 'Superbooster : 300 PK après 5 jours d''affilée avec au moins un Booster PK'),
+  ('063_classeur_en_ligne', to_regprocedure('public.binder_save(bigint,jsonb)') is not null, 'classeur gardé avec le compte, remis à la connexion'),
   ('062_grades_shop', coalesce((select min_grade = 3 from public.game_items where id = 'ticket-or'), false), 'PK shop : ticket Or et item au choix dès Dresseur Pokémon'),
   ('061_essai_gratuit', to_regprocedure('public.trial_reminders_claim(integer)') is not null, 'essai gratuit du DropiPass (avec les fonctions apple et notify à relancer)'),
   ('060_pubs_apple_ads', to_regprocedure('public.admin_ads(integer)') is not null, 'suivi des pubs Apple Ads, du mot-clé à l''abonné (avec la fonction attribution à relancer, docs/56)'),

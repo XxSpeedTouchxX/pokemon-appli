@@ -5,7 +5,7 @@
   // La clé « anon » est publique par nature (elle est dans chaque navigateur) : la sécurité vient des règles de la base
   // (tools/supabase/001_comptes.sql). La clé « service_role » ne doit jamais se trouver ici.
   // Sans clé (CLOUD_KEY vide) ou sans réseau, l'app garde le compte sur l'appareil comme avant.
-  // La collection reste sur l'appareil pour l'instant (étape suivante de docs/24 §8).
+  // Le classeur est aussi gardé avec le compte depuis le 2026-12-28 (binder.js, 063).
   const CLOUD_URL = 'https://api.dropicards.fr';
   // Clé « anon » de Supabase (SERVICE_SUPABASEANON_KEY dans Coolify, rôle « anon », donnée par le porteur le 2026-11-06).
   const CLOUD_KEY = 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc5Mzk1OTI2MCwiZXhwIjo0OTQ5NjMyODYwLCJyb2xlIjoiYW5vbiJ9.MHlBLPLkoVqE9-SnparqMbxnkG7cQpRngeSHC5HmZss';
@@ -37,8 +37,14 @@
     other: 'Une erreur est survenue. Réessaie dans un instant.'
   };
   const cloudLs = {
-    get() { try { const v = JSON.parse(localStorage.getItem(CLOUD_LS) || 'null'); return v && v.refresh_token ? v : null; } catch (e) { return null; } },
-    set(v) { try { if (v) localStorage.setItem(CLOUD_LS, JSON.stringify(v)); else localStorage.removeItem(CLOUD_LS); } catch (e) { /* stockage indisponible */ } }
+    // Session gardée en mémoire quand le téléphone refuse de l'écrire (2026-12-28) : la connexion marche au moins jusqu'à
+    // la fermeture de l'app, et le classeur part en ligne (binder.js). Avant, le joueur restait déconnecté sans le savoir.
+    mem: null,
+    get() { if (cloudLs.mem) return cloudLs.mem; try { const v = JSON.parse(localStorage.getItem(CLOUD_LS) || 'null'); return v && v.refresh_token ? v : null; } catch (e) { return null; } },
+    set(v) {
+      cloudLs.mem = v && !lsPut(CLOUD_LS, JSON.stringify(v)) ? v : null;
+      if (!v) { try { localStorage.removeItem(CLOUD_LS); } catch (e) { /* stockage indisponible */ } }
+    }
   };
   // Code d'erreur de GoTrue ou de PostgREST → message en français.
   const cloudErr = (status, j) => {
