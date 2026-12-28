@@ -86,14 +86,20 @@
 </span>
 </div>
 <sc-if value="{{ cset.hasRing }}" hint-placeholder-val="{{ true }}">
-<div role="img" aria-label="{{ cset.ringLabel }}" class="{{ cset.ringCls }}">
-<span class="pkm-vr-ring"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="pkm-vr-track" cx="58" cy="58" r="48"></circle><circle class="pkm-vr-arc" cx="58" cy="58" r="48" style="stroke-dasharray: {{ cset.ringDash }}"></circle></svg><span class="pkm-vr-pct"><b>{{ cset.ringPct }}</b><span>à toi</span></span></span>
+<div class="{{ cset.ringsCls }}">
+<sc-if value="{{ cset.ringDuo }}" hint-placeholder-val="{{ true }}"><span class="pkm-vrs-sum"><span>Valeur de la série</span><b>{{ cset.ringSum }}</b></span></sc-if>
+<sc-for list="{{ cset.rings }}" as="vrg" hint-placeholder-count="2">
+<button type="button" onClick="{{ vrg.open }}" aria-label="{{ vrg.label }}" class="{{ vrg.cls }}">
+<span class="pkm-vr-ring"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="pkm-vr-track" cx="58" cy="58" r="48"></circle><circle class="pkm-vr-arc" cx="58" cy="58" r="48" style="stroke-dasharray: {{ vrg.dash }}"></circle></svg><span class="pkm-vr-pct"><b>{{ vrg.pct }}</b><span>à toi</span></span></span>
 <span class="pkm-vr-side">
-<span class="pkm-vr-h">{{ cset.ringTitle }}</span>
-<span class="pkm-vr-total">{{ cset.ringTotal }}</span>
-<span class="pkm-vr-row"><i class="pkm-vr-dot pkm-vr-dot-on"></i><span>Tu as</span><b>{{ cset.ringMine }}</b></span>
-<span class="pkm-vr-row"><i class="pkm-vr-dot"></i><span>Il te manque</span><b>{{ cset.ringMiss }}</b></span>
+<span class="pkm-vr-h">{{ vrg.title }}</span>
+<span class="pkm-vr-total">{{ vrg.total }}</span>
+<span class="pkm-vr-row"><i class="pkm-vr-dot pkm-vr-dot-on"></i><span>Tu as</span><b>{{ vrg.mine }}</b></span>
+<span class="pkm-vr-row"><i class="pkm-vr-dot"></i><span>Il <span class="pkm-vr-te">te </span>manque</span><b>{{ vrg.miss }}</b></span>
+<span class="pkm-vr-more">Voir le détail<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span>
 </span>
+</button>
+</sc-for>
 </div>
 </sc-if>
 <sc-if value="{{ cset.hasProg }}" hint-placeholder-val="{{ true }}">
@@ -177,7 +183,20 @@
 <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; fill: none; stroke: #9AA8C3; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
 <input type="search" aria-label="Rechercher une carte de l’extension, par nom ou numéro" placeholder="Nom ou numéro…" value="{{ cset.q }}" onInput="{{ cset.onQ }}" style="flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; outline-offset: 4px; background: transparent; color: #F3F6FC; font: inherit; font-size: 15px">
 </div>
-<button type="button" onClick="{{ cset.sortNext }}" aria-label="{{ cset.sortAria }}" style="flex: none; height: 48px; padding: 0 14px; border-radius: 999px; border: 1px solid #1E2B45; background: #111A2C; color: #F3F6FC; font: inherit; font-size: 13.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round"><path d="M4 7h16 M7 12h10 M10 17h4"></path></svg>{{ cset.sortLabel }}</button>
+<div class="pkm-sv-sortw">
+<button type="button" onClick="{{ cset.sortNext }}" aria-label="{{ cset.sortAria }}" aria-haspopup="true" aria-expanded="{{ cset.menuOpen }}" class="{{ cset.sortCls }}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16 M7 12h10 M10 17h4"></path></svg>{{ cset.sortLabel }}<svg class="pkm-sv-chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+<sc-if value="{{ cset.menuOpen }}" hint-placeholder-val="{{ false }}">
+<button type="button" class="pkm-sv-mback" aria-label="Fermer le menu" onClick="{{ cset.menuClose }}"></button>
+<div class="{{ cset.menuCls }}">
+<div role="radiogroup" aria-label="Cartes à afficher"><span class="pkm-sv-mh">Afficher</span>
+<sc-for list="{{ cset.menuShow }}" as="svm" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ svm.on }}" onClick="{{ svm.pick }}" class="{{ svm.cls }}"><span>{{ svm.label }}</span><small>{{ svm.n }}</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button></sc-for>
+</div>
+<div role="radiogroup" aria-label="Trier par"><span class="pkm-sv-mh">Trier par</span>
+<sc-for list="{{ cset.menuSort }}" as="svn" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ svn.on }}" onClick="{{ svn.pick }}" class="{{ svn.cls }}"><span>{{ svn.label }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button></sc-for>
+</div>
+</div>
+</sc-if>
+</div>
 </div>
 <sc-if value="{{ cset.hasRars }}" hint-placeholder-val="{{ true }}">
 <div role="group" aria-label="Filtrer par rareté" class="{{ cset.rarsCls }}">
@@ -992,6 +1011,26 @@
 <div class="pkm-pts-block pkm-pts-tips"><h3>Bon à savoir</h3><ul><sc-for list="{{ pts.p.tips }}" as="ptt" hint-placeholder-count="2"><li>{{ ptt.text }}</li></sc-for></ul></div>
 </section>
 <button type="button" onClick="{{ pts.rules }}" class="pkm-pa-sheet-rules pkm-pts-rules">Règles complètes des PK et PA</button>
+</section>
+</div>
+</sc-if>
+
+<!-- fragment: setpart-sheet -->
+<sc-if value="{{ svp.open }}" hint-placeholder-val="{{ false }}">
+<div class="pkm-pts-veil">
+<button type="button" aria-label="Fermer le détail de la série" onClick="{{ svp.close }}" class="pkm-pts-shut"></button>
+<section aria-label="Détail de la valeur de la série" role="dialog" aria-modal="true" class="pkm-sheet pkm-pa-sheet pkm-pts-sheet pkm-dark">
+<div aria-hidden="true" class="pkm-pa-sheet-grip"></div>
+<div class="pkm-pts-head"><span class="pkm-vp-head"><h2>{{ svp.title }}</h2><small>{{ svp.setName }}</small></span><button type="button" onClick="{{ svp.close }}" aria-label="Fermer" class="pkm-pa-sheet-x"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div role="img" aria-label="{{ svp.aria }}" class="pkm-vp-top">
+<span class="pkm-vp-ring"><svg viewBox="0 0 116 116" aria-hidden="true"><circle class="pkm-vr-track" cx="58" cy="58" r="48"></circle><sc-for list="{{ svp.segs }}" as="svs" hint-placeholder-count="3"><circle class="pkm-vp-seg" cx="58" cy="58" r="48" style="stroke: {{ svs.color }}; stroke-dasharray: {{ svs.dash }}; stroke-dashoffset: {{ svs.off }}"></circle></sc-for></svg><span class="pkm-vr-pct"><b>{{ svp.pct }}</b><span>de la série</span></span></span>
+<span class="pkm-vp-sum"><span>Tu as</span><b>{{ svp.mine }}</b><small>sur {{ svp.total }}</small><small>Il te manque {{ svp.miss }}</small></span>
+</div>
+<sc-if value="{{ svp.hasRows }}" hint-placeholder-val="{{ true }}"><h3 class="pkm-vp-h">{{ svp.lead }}</h3>
+<ul class="pkm-vp-list"><sc-for list="{{ svp.rows }}" as="svq" hint-placeholder-count="3"><li class="{{ svq.cls }}"><i class="pkm-vp-dot" style="background: {{ svq.color }}"></i><sc-if value="{{ svq.hasIc }}" hint-placeholder-val="{{ true }}"><span class="pkm-vp-ic" aria-hidden="true"><span class="{{ svq.icCls }}">{{ svq.glyph }}</span></span></sc-if><sc-if value="{{ svq.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ svq.photo }}" alt="" loading="lazy" class="pkm-vp-ph"></sc-if><span class="pkm-vp-t"><b>{{ svq.name }}</b><small>{{ svq.sub }}</small><span class="pkm-vp-bar" aria-hidden="true"><span style="width: {{ svq.bar }}; background: {{ svq.color }}"></span></span></span><b class="pkm-vp-pct">{{ svq.pct }}</b></li></sc-for></ul></sc-if>
+<sc-if value="{{ svp.none }}" hint-placeholder-val="{{ false }}"><p class="pkm-vp-none">{{ svp.noneText }}</p></sc-if>
+<sc-if value="{{ svp.hasRest }}" hint-placeholder-val="{{ true }}"><h3 class="pkm-vp-h">{{ svp.restTitle }}</h3>
+<ul class="pkm-vp-list"><sc-for list="{{ svp.rest }}" as="svw" hint-placeholder-count="3"><li class="{{ svw.cls }}"><i class="pkm-vp-dot" style="background: {{ svw.color }}"></i><sc-if value="{{ svw.hasIc }}" hint-placeholder-val="{{ true }}"><span class="pkm-vp-ic" aria-hidden="true"><span class="{{ svw.icCls }}">{{ svw.glyph }}</span></span></sc-if><sc-if value="{{ svw.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ svw.photo }}" alt="" loading="lazy" class="pkm-vp-ph"></sc-if><span class="pkm-vp-t"><b>{{ svw.name }}</b><small>{{ svw.sub }}</small><span class="pkm-vp-bar" aria-hidden="true"><span style="width: {{ svw.bar }}; background: {{ svw.color }}"></span></span></span><b class="pkm-vp-pct">{{ svw.pct }}</b></li></sc-for></ul></sc-if>
 </section>
 </div>
 </sc-if>

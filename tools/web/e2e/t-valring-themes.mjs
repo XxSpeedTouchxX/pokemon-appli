@@ -10,8 +10,8 @@ await Promise.all([0, 1, 2].map(async w => { for (const [name, q, comp] of T.fil
   await page.goto(E2E + '/?today=2026-12-28&start=home&debug&' + q, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__pkm && window.__pkm.catalog, null, { timeout: 30000 });
   await page.evaluate(c => window.__pkm.setState(Object.assign({ onb: 0, tuto: 'done', tutoStep: -2 }, c ? { buddy: { sea: 382, lava: 383, storm: 384 }[c] } : {})), comp);
-  await page.evaluate(() => { const k = window.__pkm; const b = k.compute; k.compute = function (s) { const c = b.call(this, s); return Object.assign({}, c, { stock: new Proxy(c.stock, { get: (t, i) => t[i] || (/[0-4]$/.test(String(i)) ? { qty: 1 } : undefined) }) }); }; k.openSet ? k.openSet('30th') : k.push('set', { setId: '30th' }); });
-  await page.locator('main .pkm-vr').waitFor(); await page.waitForTimeout(1500);
+  await page.evaluate(() => { const k = window.__pkm; const b = k.compute; k.compute = function (s) { const c = b.call(this, s); return Object.assign({}, c, { stock: new Proxy(c.stock, { get: (t, i) => t[i] || (/[0-4]$|30th.*(bundle|etb)/.test(String(i)) ? { qty: 1 } : undefined) }) }); }; k.openSet ? k.openSet('30th') : k.push('set', { setId: '30th' }); });
+  await page.locator('main .pkm-vr').first().waitFor(); await page.waitForTimeout(1500);
   if (comp) { await page.evaluate(c => { document.documentElement.classList.remove('pkm-theme-night', 'pkm-theme-day'); document.documentElement.classList.add('pkm-theme-' + c); }, comp); await page.waitForTimeout(400); }
   await page.screenshot({ path: shot('vrt-' + name + '.png') });
   // Couleur du fond : pixel de l'image à l'intérieur de l'encadré, dans le trou de l'anneau et à droite du titre.
@@ -24,10 +24,10 @@ await Promise.all([0, 1, 2].map(async w => { for (const [name, q, comp] of T.fil
     const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
     const col = s => getComputedStyle(document.querySelector(s)).color.match(/[\d.]+/g).slice(0, 3).map(Number);
     const [rx, ry, rw] = box.ring, [sx, sy, sw] = box.side, cx = rx + rw / 2, cy = ry + rw / 2, R = rw * 48 / 116;
-    const hole = px(cx, cy + rw * 0.29), side = px(sx + sw - 4, sy + 4), at = d => px(cx + R * Math.sin(d), cy - R * Math.cos(d));
-    return { bg: side, total: cr(col('.pkm-vr-total'), side), titre: cr(col('.pkm-vr-h'), side), ligne: cr(col('.pkm-vr-row'), side), pct: cr(col('.pkm-vr-pct b'), hole), atoi: cr(col('.pkm-vr-pct'), hole), arc: cr(at(0.06), side), piste: cr(at(-0.1), side), arcPiste: cr(at(0.06), at(-0.1)) };
+    const hole = px(cx, cy + rw * 0.29), side = px(sx + sw - 4, sy + 4), I = document.querySelector('.pkm-vr-sealed .pkm-vr-ring').getBoundingClientRect(), iarc = px(I.left + I.width / 2 + R * Math.sin(0.06), I.top + I.width / 2 - R * Math.cos(0.06)), at = d => px(cx + R * Math.sin(d), cy - R * Math.cos(d));
+    return { bg: side, total: cr(col('.pkm-vr-total'), side), titre: cr(col('.pkm-vr-h'), side), ligne: cr(col('.pkm-vr-row'), side), pct: cr(col('.pkm-vr-pct b'), hole), atoi: cr(col('.pkm-vr-pct'), hole), arc: cr(at(0.06), side), piste: cr(at(-0.1), side), arcPiste: cr(at(0.06), at(-0.1)), arcItems: cr(iarc, side) };
   }, { png, box });
-  const min = { total: 4.5, titre: 4.5, ligne: 4.5, pct: 4.5, atoi: 4.5, arc: 3, piste: 1.5, arcPiste: 3 };
+  const min = { total: 4.5, titre: 4.5, ligne: 4.5, pct: 4.5, atoi: 4.5, arc: 3, piste: 1.5, arcPiste: 3, arcItems: 3 };
   ok(name + ' [' + (await page.evaluate(() => document.documentElement.className)) + '] fond ' + out.bg + ' : ' + Object.keys(min).map(k => k + ' ' + out[k].toFixed(1)).join(', '), Object.keys(min).every(k => out[k] >= min[k]));
   await ctx.close(); } }));
 console.log(res.join('\n')); await browser.close(); process.exit(res.some(l => l.startsWith('✗')) ? 1 : 0);

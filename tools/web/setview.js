@@ -40,11 +40,15 @@
     else if (k === 'none') glyph = '—';
     return { none: k === 'none', k: k, tag: m[2] || '', glyph: glyph, cls: 'pkm-rs pkm-rs-' + k };
   };
+  // Couleurs des parts de l'anneau détaillé, de la plus grosse part à la plus petite (gris au-delà de huit).
+  const SV_COLORS = ['#FFD60A', '#5CC8FF', '#FF7AB6', '#3DDC97', '#B794FF', '#FF9F45', '#4FD1C5', '#F87171'];
+  const svRarName = n => (/^illustration spéciale rare$/i.test(n) ? 'ALT · ' + n : /^illustration rare$/i.test(n) ? 'AR · ' + n : /^collection classique$/i.test(n) ? 'Réimpressions' : n || 'Sans rareté');
+  const SVP_NONE = { open: false, segs: [], rows: [], rest: [] };
   const SV_SIZES = [['s', 'Petit', 4], ['m', 'Moyen', 3], ['l', 'Grand', 2]];
   const SV_EAGER = 12;
   const SV_SORTS = [['num', 'numéro'], ['cote', 'prix'], ['name', 'nom']];
   const SV_TABS = [['cards', 'Cartes'], ['items', 'Items']];
-  const SV_EMPTY = { v2: false, dateText: '', setFlag: '', hasDate: false, progLabel: '', sortAria: '', hasRing: false, ringLabel: '', ringCls: 'pkm-vr', ringPct: '', ringDash: '0 302', ringTotal: '', ringMine: '', ringMiss: '', ringTitle: '', hasProg: false, progText: '', pct: '', progW: '0%', tabs: [], hasTabs: false, onCards: true, onItems: false, items: [], itemsEmpty: false, itemsCount: '', sizes: [], q: '', onQ: null,
+  const SV_EMPTY = { v2: false, dateText: '', setFlag: '', hasDate: false, progLabel: '', sortAria: '', hasRing: false, rings: [], ringsCls: 'pkm-vrs', ringDuo: false, ringSum: '', menuOpen: false, menuClose: null, menuShow: [], menuSort: [], sortCls: 'pkm-sv-sort', hasProg: false, progText: '', pct: '', progW: '0%', tabs: [], hasTabs: false, onCards: true, onItems: false, items: [], itemsEmpty: false, itemsCount: '', sizes: [], q: '', onQ: null,
     sortLabel: '', sortNext: null, rars: [], rarsCls: 'pkm-rps', hasRars: false, hasRarClear: false, rarClear: null, cols: 'repeat(3, minmax(0, 1fr))', gridCls: 'pkm-sv-grid pkm-sv-m', cards: [] };
 
   // Cœur (favori) retiré le 2026-11-01 (porteur) : seul le « + » reste sur chaque carte.
@@ -80,11 +84,13 @@
     const mine = all.filter(p => qty(p) > 0), wants = new Set(s.wants || []);
     // Réglages propres à l'extension ouverte : recherche et raretés repartent de zéro sur une autre extension.
     const here = s.setKey === s.setId, q = here ? String(s.setQ || '') : '', rarOn = here && !top && Array.isArray(s.setRar) ? s.setRar : [];
+    // « Possédées » (2026-12-28, porteur) : filtre du menu, propre à l'extension ouverte comme la recherche.
+    const ownOn = here && s.setOwn === true;
     const tab = !top && s.setFilter === 'items' ? 'items' : 'cards';
     const size = SV_SIZES.find(z => z[0] === s.setSize) || SV_SIZES[1];
     const big = size[0] === 'l';
     const sort = SV_SORTS.find(z => z[0] === s.setSort) || (top ? SV_SORTS[1] : SV_SORTS[0]);
-    const setHere = patch => this.setState(Object.assign({ setKey: s.setId }, here ? {} : { setQ: '', setRar: [] }, patch));
+    const setHere = patch => this.setState(Object.assign({ setKey: s.setId }, here ? {} : { setQ: '', setRar: [], setOwn: false }, patch));
     // Raretés de l'extension, dans l'ordre où elles apparaissent (des communes aux plus rares).
     // Avec la valeur totale de chaque rareté (2026-12-27, porteur) : somme des cotes affichées sous les cartes.
     const rarCount = new Map(), rarSum = new Map();
@@ -94,16 +100,10 @@
     const rarVal = r => (rarSum.has(r) ? this.eur(coteRound(rarSum.get(r))) : '—');
     const words = fold(q).split(/\s+/).filter(Boolean);
     const match = p => !words.length || words.every(w => fold([p.name, p.num, p.numShort].join(' ')).indexOf(w) >= 0);
-    const shown = all.filter(p => match(p) && (!rarOn.length || rarOn.indexOf(p.rarity || '') >= 0));
+    const shown = all.filter(p => match(p) && (!ownOn || qty(p) > 0) && (!rarOn.length || rarOn.indexOf(p.rarity || '') >= 0));
     const order = { num: (a, b) => rank.get(a.id) - rank.get(b.id), cote: (a, b) => (this.cote(b) || 0) - (this.cote(a) || 0) || rank.get(a.id) - rank.get(b.id),
       name: (a, b) => String(a.name).localeCompare(String(b.name), 'fr') || rank.get(a.id) - rank.get(b.id) }[sort[0]];
     shown.sort(order);
-    // Anneau de la valeur (2026-12-28, porteur : « un truc plus visuel sur la valeur totale en euro de la série et ce que
-    // toi tu as ») : un exemplaire de chaque carte, à la cote affichée dessous ; les doublons ne remplissent pas l'anneau.
-    const sumOf = l => l.reduce((t, p) => t + (this.cote(p) || 0), 0), valAll = sumOf(all), valMine = sumOf(mine);
-    const ringT = coteRound(valAll), ringM = valMine > 0 ? coteRound(valMine) : 0, ringLeft = Math.max(0, valAll - valMine), ringL = ringLeft > 0.005 ? coteRound(ringLeft) : 0;
-    const ratio = valAll > 0 ? valMine / valAll : 0, full = all.length > 0 && mine.length === all.length;
-    const ringP = full ? '100 %' : ratio > 0 && ratio < 0.01 ? '< 1 %' : Math.min(99, Math.floor(ratio * 100)) + ' %';
     const pct = all.length ? Math.round(mine.length / all.length * 100) : 0;
     // Les 3 cartes les plus chères de l'extension (2026-11-19, porteur : propositions de la frise du calendrier JCC),
     // en tête de l'onglet « Cartes » ; un appui ouvre leur fiche.
@@ -117,16 +117,60 @@
     const serieAt = d => Object.keys(serStart).filter(k => serStart[k] <= d).sort((a, b) => (serStart[a] < serStart[b] ? 1 : -1))[0] || '';
     const others = top || !e.serie || SEALED.status !== 'ready' ? [] : SEALED.list().filter(p => !p.setId && serieAt(relKey(p)) === e.serie)
       .sort((a, b) => (relKey(a) < relKey(b) ? 1 : relKey(a) > relKey(b) ? -1 : 0));
+    // Anneaux de la valeur (2026-12-28, porteur : « un truc plus visuel sur la valeur totale en euro de la série et ce que
+    // toi tu as », puis « la séparation entre cartes et items scellés, un camembert pour chaque partie ») : un exemplaire
+    // de chaque article, au prix affiché dessous ; les doublons ne remplissent pas l'anneau. Un article sans prix ne compte
+    // pas ; une extension sans item coté garde le seul anneau des cartes.
+    const ringOf = (list, title, name, sealed) => {
+      const own = list.filter(p => qty(p) > 0), sum = l => l.reduce((t, p) => t + (this.cote(p) || 0), 0), T = sum(list), M = sum(own);
+      if (!(T > 0)) return null;
+      const left = Math.max(0, T - M), t = coteRound(T), m = M > 0 ? coteRound(M) : 0, l = left > 0.005 ? coteRound(left) : 0;
+      const full = own.length === list.length, ratio = M / T, pc = full ? '100 %' : ratio > 0 && ratio < 0.01 ? '< 1 %' : Math.min(99, Math.floor(ratio * 100)) + ' %';
+      return { t: t, kind: sealed ? 'items' : 'cards', T: T, M: M, list: list, open: () => this.setState({ svPart: s.setId + '|' + (sealed ? 'items' : 'cards') }), title: title, pct: pc, cls: 'pkm-vr' + (sealed ? ' pkm-vr-sealed' : '') + (full ? ' pkm-vr-full' : ''), dash: (ratio > 0 ? Math.max(3, ratio * 301.6).toFixed(1) : '0') + ' 302',
+        total: this.eur(t), mine: this.eur(m), miss: this.eur(l),
+        label: name + ', valeur totale : ' + this.eur(t) + '. Tu as ' + this.eur(m) + ', soit ' + pc.replace('< 1', 'moins de 1') + '. Il te manque ' + this.eur(l) + '. Toucher pour voir le détail.' };
+    };
+    const ringI = ringOf(items, 'Items scellés', 'Items scellés', true);
+    const ringC = ringOf(all, ringI ? 'Cartes' : top ? 'Valeur des ' + all.length + ' cartes' : 'Valeur de la série', 'Cartes', false);
+    const rings = [ringC, ringI].filter(Boolean), duo = rings.length > 1;
     const plural = (n, one, many) => n + ' ' + (n > 1 ? many : one);
+    // Détail d'un anneau touché (2026-12-28, porteur : « dans les x % que l'on a, combien concernent les ALT, les AR… ») :
+    // part de chaque rareté (ou de chaque type de produit) dans la valeur possédée ; les parts font 100 %.
+    const partOf = r => {
+      const groups = new Map(), sealed = r.kind === 'items';
+      r.list.forEach(p => {
+        const key = sealed ? String(p.sub || '').split(' · ')[0] || 'Produit scellé' : p.rarity || '', k = this.cote(p) || 0, n = qty(p) > 0;
+        const g = groups.get(key) || { key: key, first: p, n: 0, own: 0, T: 0, M: 0 };
+        g.n++; g.T += k; if (n) { g.own++; g.M += k; } groups.set(key, g);
+      });
+      const L = [...groups.values()], mineG = L.filter(g => g.own > 0).sort((a, b) => b.M - a.M || b.own - a.own), rest = L.filter(g => !g.own).sort((a, b) => b.T - a.T);
+      // Pourcentages entiers dont la somme fait 100 (les plus grands restes prennent les points manquants).
+      const raw = mineG.map(g => (r.M > 0 ? g.M / r.M * 100 : 0)), pcs = raw.map(Math.floor);
+      if (r.M > 0) raw.map((v, i) => [v - pcs[i], i]).sort((a, b) => b[0] - a[0]).slice(0, 100 - pcs.reduce((t, v) => t + v, 0)).forEach(x => { pcs[x[1]]++; });
+      let at = 0;
+      const row = (g, i) => {
+        const ic = sealed ? { none: true, cls: '', glyph: '' } : svRar(g.key, g.first.set, String(g.first.numShort || '').split('/')[0]), pc = i < 0 ? 0 : pcs[i], color = i < 0 ? '#5B6A90' : SV_COLORS[i] || '#9AA8C3';
+        const len = i < 0 ? 0 : raw[i] / 100 * 301.6, gap = mineG.length > 1 && len > 4 ? 1.6 : 0;
+        const o = { name: sealed ? g.key : svRarName(g.key), color: color, hasIc: !ic.none, icCls: ic.cls, glyph: ic.glyph, hasPhoto: sealed && !!g.first.photo, photo: sealed ? g.first.photo || '' : '',
+          pct: i >= 0 && pc === 0 && g.M > 0 ? '< 1 %' : pc + ' %', cls: 'pkm-vp-row' + (i < 0 ? ' pkm-vp-off' : ''),
+          sub: g.own + ' sur ' + plural(g.n, sealed ? 'item' : 'carte', sealed ? 'items' : 'cartes') + ' · ' + (g.T > 0 ? (g.own ? this.eur(coteRound(g.M)) + ' sur ' : '') + this.eur(coteRound(g.T)) : 'sans prix'),
+          bar: g.T > 0 ? Math.round(g.M / g.T * 100) + '%' : '0%', dash: Math.max(0.6, len - gap).toFixed(2) + ' 302', off: (-at).toFixed(2) };
+        at += len;
+        return o;
+      };
+      const rows = mineG.map(row);
+      return { open: true, close: () => this.setState({ svPart: null }), title: sealed ? 'Tes items scellés' : 'Tes cartes', setName: base.title, pct: r.pct, mine: r.mine, total: r.total, miss: r.miss,
+        aria: r.label.replace(' Toucher pour voir le détail.', ''), rows: rows, segs: rows.filter((x, i) => mineG[i].M > 0), hasRows: rows.length > 0, none: rows.length === 0,
+        noneText: sealed ? 'Tu n’as pas encore d’item scellé de cette série.' : 'Tu n’as pas encore de carte de cette série.',
+        lead: 'De quoi sont faits tes ' + this.eur(r.M > 0 ? coteRound(r.M) : 0), rest: rest.map(g => row(g, -1)), hasRest: rest.length > 0, restTitle: rows.length ? 'Pas encore dans ta collection' : 'Ce que contient la série' };
+    };
+    const partR = rings.find(r => s.svPart === s.setId + '|' + r.kind);
     return Object.assign({}, base, {
       v2: true,
       dateText: top ? '' : [setDateText(e.date), e.serie ? 'Série ' + e.serie : ''].filter(Boolean).join(' · '),
       setFlag: top ? '' : this.flag(e.lang === 'EN' ? 'EN' : 'FR'), hasDate: !top,
-      valueText: valAll > 0 ? '' : base.valueText,
-      hasRing: valAll > 0, ringPct: ringP, ringCls: 'pkm-vr' + (full ? ' pkm-vr-full' : ''),
-      ringDash: (ratio > 0 ? Math.max(3, ratio * 301.6).toFixed(1) : '0') + ' 302',
-      ringTitle: top ? 'Valeur des ' + all.length + ' cartes' : 'Valeur de la série', ringTotal: this.eur(ringT), ringMine: this.eur(ringM), ringMiss: this.eur(ringL),
-      ringLabel: 'Valeur totale : ' + this.eur(ringT) + '. Tu as ' + this.eur(ringM) + ', soit ' + ringP.replace('< 1', 'moins de 1') + '. Il te manque ' + this.eur(ringL) + '.',
+      valueText: rings.length ? '' : base.valueText,
+      part: partR ? partOf(partR) : SVP_NONE, hasRing: rings.length > 0, rings: rings, ringsCls: 'pkm-vrs' + (duo ? ' pkm-vrs-duo' : ''), ringDuo: duo, ringSum: this.eur(rings.reduce((t, r) => t + r.t, 0)),
       hasProg: true, progText: mine.length + ' / ' + plural(all.length, 'carte possédée', 'cartes possédées'), pct: pct + ' %', progW: pct + '%',
       progLabel: mine.length + ' cartes possédées sur ' + all.length + ', ' + pct + ' pour cent',
       tabs: SV_TABS.map(([k, label]) => Object.assign({ label: label + ' (' + (k === 'items' ? items.length + others.length : all.length) + ')', on: tab === k,
@@ -140,8 +184,15 @@
       itemsNote: SEALED.status === 'ready' ? 'Pas d’items sortis pour cette extension.' : 'Chargement des produits scellés…',
       sizes: SV_SIZES.map(([k, label]) => ({ label: label, on: size[0] === k, cls: 'pkm-sv-size' + (size[0] === k ? ' pkm-sv-size-on' : ''), pick: () => this.setState({ setSize: k }) })),
       q: q, onQ: ev => setHere({ setQ: ev.target.value }),
-      sortLabel: 'Tri : ' + sort[1], sortAria: 'Trier les cartes, actuellement par ' + sort[1] + '. Toucher pour changer',
-      sortNext: () => this.setState({ setSort: SV_SORTS[(SV_SORTS.indexOf(sort) + 1) % SV_SORTS.length][0] }),
+      // Menu déroulant (2026-12-28, porteur ; avant, chaque appui passait au tri suivant) : cartes à afficher et tri.
+      sortLabel: ownOn ? 'Possédées' : 'Tri : ' + sort[1], sortCls: 'pkm-sv-sort' + (ownOn ? ' pkm-sv-sort-on' : ''),
+      sortAria: 'Filtrer et trier : ' + (ownOn ? 'cartes possédées' : 'toutes les cartes') + ', par ' + sort[1],
+      menuOpen: s.svMenu === s.setId, menuCls: 'pkm-sv-menu pkm-dark' + (s.svMenuUp ? ' pkm-sv-menu-up' : ''),
+      // Pas la place sous le bouton (barre du bas) : le menu s'ouvre vers le haut.
+      sortNext: ev => { const b = ev && ev.currentTarget && ev.currentTarget.getBoundingClientRect ? ev.currentTarget.getBoundingClientRect() : null;
+        this.setState({ svMenu: this.st().svMenu === s.setId ? null : s.setId, svMenuUp: !!b && b.bottom + 310 > innerHeight - 84 && b.top > 320 }); }, menuClose: () => this.setState({ svMenu: null }),
+      menuShow: [[false, 'Toutes les cartes', all.length], [true, 'Possédées', mine.length]].map(([k, label, n]) => ({ label: label, n: String(n), on: ownOn === k, cls: 'pkm-sv-mi' + (ownOn === k ? ' pkm-sv-mi-on' : ''), pick: () => setHere({ setOwn: k, svMenu: null }) })),
+      menuSort: SV_SORTS.map(z => ({ label: { num: 'Numéro', cote: 'Prix', name: 'Nom' }[z[0]], on: sort === z, cls: 'pkm-sv-mi' + (sort === z ? ' pkm-sv-mi-on' : ''), pick: () => this.setState({ setSort: z[0], svMenu: null }) })),
       rars: [...rarCount.entries()].map(([name, n]) => {
         const on = rarOn.indexOf(name) >= 0, ic = svRar(name, s.setId), v = rarVal(name), twin = rarTwin(name);
         return Object.assign({ glyph: ic.glyph, cls: ic.cls, tag: twin ? ic.tag : '', hasTag: twin && ic.tag !== '', n: '×' + n, val: v, on: on, label: (name || 'Sans rareté') + ', ' + plural(n, 'carte', 'cartes') + (v === '—' ? ', sans prix' : ', valeur totale ' + v) + (on ? ', filtre actif' : ''),
@@ -149,12 +200,12 @@
       }),
       hasRars: !top && rarCount.size > 0, // 2026-11-15 (porteur) : pas de pastilles de rareté dans « Les plus chères »
       rarsCls: 'pkm-rps' + (rarCount.size > 9 ? ' pkm-rps-st pkm-rps-q' : rarNamed ? ' pkm-rps-st' : ''),
-      hasRarClear: rarOn.length > 0, rarClear: () => setHere({ setRar: [] }),
+      hasRarClear: rarOn.length > 0 || ownOn, rarClear: () => setHere({ setRar: [], setOwn: false }),
       cols: 'repeat(' + size[2] + ', minmax(0, 1fr))', gridCls: 'pkm-sv-grid pkm-sv-' + size[0],
       // Une rareté choisie : son nom en toutes lettres, pour savoir ce que veut dire le symbole.
-      count: plural(shown.length, 'carte', 'cartes') + (rarOn.length ? ' · ' + rarOn.map(r => r || 'Sans rareté').join(', ') : '') + ' · par ' + sort[1],
+      count: plural(shown.length, 'carte', 'cartes') + (ownOn ? (shown.length > 1 ? ' possédées' : ' possédée') : '') + (rarOn.length ? ' · ' + rarOn.map(r => r || 'Sans rareté').join(', ') : '') + ' · par ' + sort[1],
       empty: tab === 'cards' && shown.length === 0,
-      emptyText: words.length || rarOn.length ? 'Aucune carte ne correspond.' : 'Aucune carte.',
+      emptyText: ownOn && !mine.length ? 'Tu n’as pas encore de carte de cette extension.' : words.length || rarOn.length ? 'Aucune carte ne correspond.' : 'Aucune carte.',
       cards: shown.map((p, i) => {
         const k = this.cote(p), n = qty(p), ic = svRar(p.rarity, p.set, p.numShort.split('/')[0]), setName = top ? (setOf(p.set) || [])[0] || '' : '';
         return {
@@ -180,4 +231,10 @@
         };
       })
     });
+  };
+  const svBaseRender = svProto.renderVals;
+  svProto.renderVals = function () {
+    const r = svBaseRender.call(this);
+    r.svp = r.ui && r.ui.isSet && r.cset && r.cset.part || SVP_NONE;
+    return r;
   };
