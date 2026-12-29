@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-29 — Plus de rappel de fin d'essai dans l'app** (porteur). Le message jaune de l'accueil, 2 jours avant le premier paiement, est retiré ; le petit graphique sous « Essayer 14 jours gratuits » et les CGV n'annoncent plus que l'e-mail. L'e-mail de rappel reste prévu (clé `BREVO_API_KEY` à ajouter dans Coolify avant le 10 janvier ; **à garder ou non, réponse du porteur attendue**). Date et prix du premier paiement restent sur l'écran du DropiPass. Le même jour, offre de lancement créée chez Apple sur les 4 formules : 2 semaines gratuites jusqu'au 6 janvier 2027, puis 1 semaine dès le 7 janvier, sans fin. Cache v490.
 - **2026-12-29 — Radar net sur le site** (porteur). Flou du 21 décembre retiré des 3 images du radar de `/decouvrir/` (film, écran des boutiques, « L'app en images »). Rien ne change dans l'app : le Radar reste réservé au DropiPass.
 - **2026-12-29 — Image « Monte en grade » du site** (porteur). « L'app en images » de `/decouvrir/` : même image que la plaquette V5 (calendrier JCC Pokémon et nouveaux items rares à la place du radar des boutiques).
 - **2026-12-29 — « Version Proto » pour le multi-scan sur le site** (porteur). Badge à côté des scans de 9 et 12 cartes, aux 4 endroits de la vitrine `/decouvrir/` qui en parlent, comme pour la pré-gradation et l'écran du multi-scan de l'app.

@@ -2825,8 +2825,7 @@ PKCOUNTER
 
 <!-- fragment: trial-home -->
 <sc-if value="{{ tr.home.show }}" hint-placeholder-val="{{ false }}"><section aria-label="Mon essai du DropiPass" class="{{ tr.home.cls }}"><h2>{{ tr.home.title }}</h2><p>{{ tr.home.text }}</p>
-<sc-if value="{{ tr.home.hasGo }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ tr.home.go }}" class="pkm-tr-home-go">{{ tr.home.goLabel }}</button></sc-if>
-<sc-if value="{{ tr.home.hasX }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ tr.home.off }}" aria-label="Masquer ce message pendant 7 jours" class="pkm-tr-home-x"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if></section></sc-if>
+<button type="button" onClick="{{ tr.home.off }}" aria-label="Masquer ce message pendant 7 jours" class="pkm-tr-home-x"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></section></sc-if>
 
 <!-- fragment: premium-sheet -->
 <sc-if value="{{ prem.open }}" hint-placeholder-val="{{ false }}">

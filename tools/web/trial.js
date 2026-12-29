@@ -6,8 +6,8 @@
   //     et prix du premier paiement. Règle d'Apple : le montant débité (69,99 €) reste le prix le plus visible.
   //  2. Après la valeur des 3 premières cartes scannées : une proposition, une seule fois. Fenêtre « Accès verrouillé » et
   //     bannière : même bouton.
-  //  3. Pendant l'essai, sur l'accueil : rappel 2 jours avant le premier paiement, sinon variation de la valeur de la
-  //     collection sur 7 jours (hausse comme baisse, à partir de 1 €). L'e-mail de rappel part du serveur (061, « notify »).
+  //  3. Pendant l'essai, sur l'accueil : variation de la valeur de la collection sur 7 jours (hausse comme baisse, à partir
+  //     de 1 €). Pas de rappel de fin d'essai dans l'app (porteur, 2026-12-29) : seul l'e-mail part, du serveur (061, « notify »).
   // Ce module partage la portée des autres : ses noms commencent par TR_ ou tr.
   const trProto = Component.prototype;
   const TR_KEY = 'pkm-trial-v1', TR_SEEN = 3, TR_DAY = 86400000;
@@ -100,22 +100,15 @@
   const trBaseClose = trProto.premClose;
   trProto.premClose = function () { if (this.st().screen === 'scan') trHold(false); return trBaseClose.apply(this, arguments); };
 
-  // Bandeau de l'accueil pendant l'essai.
+  // Bandeau de l'accueil pendant l'essai (valeur de la semaine).
   trProto.trHome = function (s) {
     const t = trOn(s), now = Date.now();
     if (!t || !(t.end > now)) return { show: false };
-    const formule = PREM_PLANS.find(p => p.id === t.plan) || PREM_PLANS[0];
-    if (!t.stop && t.end - now <= 2 * TR_DAY) {
-      const price = iap.prices[IAP_SUBS[formule.id]] || formule.price;
-      return { show: true, cls: 'pkm-tr-home pkm-tr-home-pay', title: trNb('Ton essai gratuit se termine le ' + trDate(t.end)),
-        text: trNb('Premier paiement ce jour-là : ' + price + ' ' + formule.per + '. Pour ne rien payer, arrête au moins 24 heures avant.'),
-        hasGo: true, go: () => this.iapManage(), goLabel: 'Gérer mon abonnement', hasX: false };
-    }
     const wk = Math.round((trForce === null ? trWeek : trForce) * 100) / 100, off = Number(trMem.weekOff) || 0;
     if (Math.abs(wk) < 1 || now - off < 7 * TR_DAY || s.mask) return { show: false };
     return { show: true, cls: 'pkm-tr-home', title: trNb('Ta collection a ' + (wk > 0 ? 'pris ' : 'perdu ') + this.eur(Math.abs(wk)) + ' cette semaine'),
       text: wk > 0 ? 'Avec le DropiPass, regarde quelles cartes ont monté dans l’historique des prix.' : 'Les prix bougent. Avec le DropiPass, suis chaque carte dans l’historique des prix.',
-      hasGo: false, hasX: true, off: () => { trSave({ weekOff: now }); this.setState({ iapTick: now }); } };
+      off: () => { trSave({ weekOff: now }); this.setState({ iapTick: now }); } };
   };
 
   const trBaseRender = trProto.renderVals;
@@ -153,7 +146,7 @@
         cta: busy ? 'Connexion à l’App Store…' : trLabel(days), go: () => this.iapBuy('sub', plan),
         steps: [
           { when: 'Aujourd’hui', text: 'Tout le DropiPass est débloqué. Tu ne paies rien.' },
-          { when: 'Le ' + trDate(end - 2 * TR_DAY), text: 'On te rappelle la fin de l’essai, par e-mail et dans l’app.' },
+          { when: 'Le ' + trDate(end - 2 * TR_DAY), text: 'On te rappelle la fin de l’essai, par e-mail.' },
           { when: 'Le ' + trDate(end), text: trNb('Premier paiement : ' + price + '. Rien à payer si tu arrêtes au plus tard le ' + trDate(end - TR_DAY - 3600000) + '.') }
         ]
       };

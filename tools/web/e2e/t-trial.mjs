@@ -1,7 +1,7 @@
 // Essai gratuit du DropiPass dans l'app iPhone (2026-12-28, stratégie du porteur ; trial.js, iap.js). App Store et serveur
 // imités : jamais le vrai serveur, ni Apple. Offre de 14 jours, puis de 7 jours, joueur qui n'y a plus droit, aucune offre ;
 // proposition après la valeur des 3 premières cartes scannées (une fois) ; fenêtre « Accès verrouillé » ; achat ; essai en
-// cours, arrêté, rappel 2 jours avant le paiement ; variation de la semaine ; site inchangé.
+// cours, arrêté, aucun rappel dans l'app avant le paiement ; variation de la semaine ; site inchangé.
 process.env.E2E_GRADE = '0';
 const { launch, BASE: E2E, shot } = await import('./helpers.mjs');
 const FAKE = 'http://127.0.0.1:59996', Q = '&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test';
@@ -67,7 +67,7 @@ jobs.push(async () => {
   await page.screenshot({ path: shot('trial-1-offre-14.png') });
   ok('14 jours : un seul gros bouton « Essayer 14 jours gratuits »', (await sh.locator('.pkm-prem-cta').count()) === 1 && N(await sh.locator('.pkm-prem-cta').innerText()) === 'Essayer 14 jours gratuits');
   ok('0 € aujourd’hui, prix et date du premier paiement (11 janvier 2027)', /0 € aujourd’hui, puis 69,99 € par an à partir du 11 janvier 2027\./.test(t));
-  ok('étapes : rappel le 9 janvier, arrêt au plus tard le 10 janvier', /Le 9 janvier On te rappelle/.test(t) && /arrêtes au plus tard le 10 janvier/.test(t));
+  ok('étapes : rappel le 9 janvier, arrêt au plus tard le 10 janvier', /Le 9 janvier On te rappelle la fin de l.essai, par e-mail\./.test(t) && !/dans l.app/.test(t.split('Le 9 janvier')[1]) && /arrêtes au plus tard le 10 janvier/.test(t));
   ok('annuel en avant avec 5,83 € par mois, mensuel juste dessous, autres formules repliées', /Annuel soit 5,83 € par mois 69,99 € par an Mensuel sans engagement 9,99 € par mois Voir les autres formules/.test(t) && (await sh.locator('.pkm-tr-plan').count()) === 2);
   ok('montant débité = prix le plus visible (règle d’Apple)', (await size(sh.locator('.pkm-tr-plan-xl .pkm-tr-plan-r b'))) >= 28 && (await size(sh.locator('.pkm-tr-pay'))) <= 15 && (await size(sh.locator('.pkm-tr-plan-xl .pkm-tr-plan-l small'))) <= 14);
   ok('offre de fêtes jusqu’au 6 janvier, une fois par identifiant Apple, renouvellement automatique', /14 jours au lieu de 7, jusqu’au 6 janvier/.test(t) && /une seule fois par identifiant Apple/.test(t) && /commence automatiquement/.test(t));
@@ -141,11 +141,10 @@ for (const [l, since, intro, want] of [['nouveau joueur', '2026-12-29', W2, fals
 const trial = (days, cancel) => ({ on: true, plan: 'year', status: 'trialing', until: new Date(NOW + days * DAY).toISOString(), cancel: !!cancel, customer: false });
 jobs.push(async () => {
   const { ctx, page } = await open({ premium: trial(1.9), start: 'home' });
-  const t = N(await page.locator(HOME).innerText());
-  ok('2 jours avant : date, prix, « Gérer mon abonnement » (« ' + t + ' »)', /se termine le 30 décembre/.test(t) && /69,99 € par an/.test(t) && /24 heures avant/.test(t));
-  await page.screenshot({ path: shot('trial-7-rappel.png') });
-  await page.locator('.pkm-tr-home-go').click(); await page.waitForTimeout(200);
-  ok('« Gérer mon abonnement » → abonnements d’Apple', await page.evaluate(() => window.__iapLog.some(l => l[0] === 'manage')));
+  ok('2 jours avant : aucun rappel dans l’app', !/essai gratuit se termine|Premier paiement/i.test(N(await page.locator('body').innerText())) && (await page.locator('.pkm-tr-home-pay').count()) === 0);
+  await page.screenshot({ path: shot('trial-7-sans-rappel.png') });
+  const u = N(await (await offer(page)).innerText());
+  ok('2 jours avant : date et prix toujours lisibles sur l’écran du DropiPass', /Premier paiement le/.test(u) && /69,99 €/.test(u));
   await ctx.close();
 });
 jobs.push(async () => {
