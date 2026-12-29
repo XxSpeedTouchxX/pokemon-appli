@@ -5486,6 +5486,20 @@ html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-pgh-sub, html[class*="pkm-theme
 .pkm-ms-lay b { font-size: 13px; line-height: 1; }
 .pkm-ms-lay small { font-size: 11.5px; line-height: 1; opacity: 0.8; }
 .pkm-ms-lay-on { border-color: var(--pkm-accent); box-shadow: inset 0 0 0 1px var(--pkm-accent); }
+/* « Version Proto » au-dessus des grilles 3 × 3 et 4 × 3 (2026-12-29, porteur) : comme la pré-gradation. */
+.pkm-ms-proto { display: inline-flex; align-items: center; height: 20px; padding: 0 9px; border-radius: 999px; background: #111; color: #FFD60A; font-size: 11px; font-weight: 800; letter-spacing: 0.03em; line-height: 1; white-space: pre; }
+.pkm-ms-proto em { font-style: normal; }
+.pkm-ms-layrow { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+/* Écran court (iPhone SE) : badge à côté des bulles, grille un peu réduite, pour ne rien recouvrir. */
+@media (max-height: 740px) {
+  .pkm-ms-layrow { flex-direction: row; gap: 6px; }
+  .pkm-ms-layrow .pkm-ms-lays { gap: 6px; }
+  .pkm-ms-layrow .pkm-ms-lay { min-width: 0; padding: 0 9px; }
+  .pkm-ms-layrow .pkm-ms-proto { padding: 0 7px; font-size: 10px; letter-spacing: 0; }
+  .pkm-ms-proto em { display: none; }
+  .pkm-ms-bar { padding: 8px 8px 6px; }
+  .pkm-ms-frame { max-height: 43dvh; }
+}
 
 /* Grille de la page : une case par pochette, de la forme d'une carte. */
 .pkm-ms-frame { position: relative; flex: none; max-width: 100%; border-radius: 14px; box-shadow: 0 0 0 200vmax rgba(var(--pkm-scrim-rgb), 0.5); }
@@ -6492,6 +6506,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=b2bc410f"></script>
+<script src="app.js?v=95b19767"></script>
 </body>
 </html>

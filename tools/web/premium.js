@@ -37,7 +37,7 @@
     { kind: 'vit', ico: '', title: 'Ta vitrine débloquée', text: 'Pour pouvoir échanger ou vendre tes cartes avec d’autres dresseurs de l’app.' },
     // PK shop (2026-12-28, porteur : « Tous les items du PK shop débloqués », juste sous la vitrine) : tous les grades
     // passés d'un coup (pkshop.js, shopOpen ; serveur 064) ; les prix en PK, le stock et les limites ne changent pas.
-    { kind: 'shop', ico: '', title: 'Tous les items du PK shop débloqués', text: 'Tickets Bronze, Argent et Or, booster, item au choix et ETB, sans attendre le grade. Les prix en PK ne changent pas.' },
+    { kind: 'shop', ico: '', title: 'Tous les items du PK shop débloqués', text: 'Tickets Bronze, Argent et Or, booster, item au choix et ETB, sans attendre le grade.' },
     // Calendrier JCC (2026-11-20, porteur : « Le calendrier JCC Pokémon mis à jour régulièrement avec les toutes dernières
     // sorties », juste sous l'historique des prix, avec un calendrier aux dates cochées).
     { kind: 'cal', ico: '', title: 'Le calendrier JCC Pokémon', text: 'Mis à jour régulièrement avec les toutes dernières sorties.' },

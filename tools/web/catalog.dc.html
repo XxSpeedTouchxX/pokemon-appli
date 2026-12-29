@@ -1761,7 +1761,7 @@
 </div>
 <div class="pkm-ms-bar">
 <div role="tablist" aria-label="Mode du scan" class="pkm-ms-tabs"><sc-for list="{{ ms.tabs }}" as="mt" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ mt.on }}" onClick="{{ mt.pick }}" class="{{ mt.cls }}">{{ mt.label }}</button></sc-for></div>
-<sc-if value="{{ ms.live }}" hint-placeholder-val="{{ false }}"><div role="radiogroup" aria-label="Taille de la page du classeur" class="pkm-ms-lays"><sc-for list="{{ ms.layouts }}" as="ml" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ ml.on }}" aria-label="{{ ml.aria }}" onClick="{{ ml.pick }}" class="{{ ml.cls }}"><b>{{ ml.label }}</b><small>{{ ml.sub }}</small></button></sc-for></div></sc-if>
+<sc-if value="{{ ms.live }}" hint-placeholder-val="{{ false }}"><div class="pkm-ms-layrow"><div role="radiogroup" aria-label="Taille de la page du classeur" class="pkm-ms-lays"><sc-for list="{{ ms.layouts }}" as="ml" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ ml.on }}" aria-label="{{ ml.aria }}" onClick="{{ ml.pick }}" class="{{ ml.cls }}"><b>{{ ml.label }}</b><small>{{ ml.sub }}</small></button></sc-for></div><span class="pkm-ms-proto">Version Proto<em> pour l’instant</em></span></div></sc-if>
 </div>
 
 <sc-if value="{{ scan.modeCard }}" hint-placeholder-val="{{ true }}">

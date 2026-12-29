@@ -53,6 +53,9 @@ ok('5 avantages', ['Scans illimités', 'Cartes et items scellés illimités', 'R
 ok('formules : Annuel 69,99 € par an (choisie, meilleure offre), Semestriel 39,99 €, Trimestriel 24,99 € et Mensuel 9,99 €', /69,99 €/.test(t) && /39,99 €/.test(t) && /24,99 €/.test(t) && /9,99 €/.test(t) && (await sh.locator('button[role=radio][aria-checked=true]').innerText()).includes('Annuel') && /Meilleure offre/.test(t));
 ok('règles : renouvellement automatique, arrêt à tout moment, période commencée due', /Renouvellement automatique chaque année/.test(t) && /arrêter à tout moment/.test(t) && /période déjà commencée reste due/.test(t));
 await page.screenshot({ path: shot('premium.png') });
+const shopLi = sh.locator('li', { has: page.locator('img[src="img/brand/pkshop.svg"]') });
+ok('ligne du PK shop sans « Les prix en PK ne changent pas » (2026-12-29, porteur)', !/prix en PK/.test(await shopLi.innerText()));
+await shopLi.screenshot({ path: shot('premium-shop.png') });
 await sh.locator('button[role=radio]:has-text("Mensuel")').click(); await page.waitForTimeout(300);
 ok('Mensuel choisi : « Devenir Premium · 9,99 € par mois », « chaque mois »', /Prendre le DropiPass · 9,99 € par mois/.test(await sh.innerText()) && /Renouvellement automatique chaque mois/.test(await sh.innerText()));
 ok('paiement sécurisé par Stripe annoncé, bouton actif', !(await sh.locator('button.pkm-prem-cta').isDisabled()) && /Paiement sécurisé par Stripe/.test(await sh.innerText()));
