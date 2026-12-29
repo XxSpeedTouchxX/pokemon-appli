@@ -1,0 +1,18 @@
+# Essai des prix japonais dans les fichiers publics Cardmarket (2026-12-29, « go » du porteur) : n'écrit rien.
+name: Essai prix japonais (Cardmarket)
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [tools/cardmarket/recon_jp.py]
+
+permissions:
+  contents: read
+
+jobs:
+  recon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/cardmarket/recon_jp.py
