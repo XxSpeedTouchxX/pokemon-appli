@@ -301,6 +301,8 @@
 @keyframes onde { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(4.2); opacity: 0; } }
 /* badge « Version Proto » */
 .proto { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 3px 8px 2px; border-radius: 999px; font: 700 10px/1.2 var(--fd); letter-spacing: .06em; text-transform: uppercase; color: #111; background: linear-gradient(90deg, #FF9AD5, #9CC8FF, #9BFFD0, #FFF19A); white-space: nowrap; }
+dd .proto, .step__dur .proto { margin-left: 0; }
+.step__dur b { white-space: nowrap; }
 /* fiche « Le vrai prix » (Pikachu-ex et son historique) dans le téléphone */
 .pfiche { aspect-ratio: 645 / 1398; border-radius: 12.5% / 5.8%; overflow: hidden; background: #0d0e10; color: #fff; display: flex; flex-direction: column; padding: 13% 6% 6%; gap: 3.2%; font-family: var(--fd); }
 .pfiche__top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(255,255,255,.7); }
