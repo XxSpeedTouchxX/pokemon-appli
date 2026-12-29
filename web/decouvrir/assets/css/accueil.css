@@ -301,6 +301,8 @@
 @keyframes onde { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(4.2); opacity: 0; } }
 /* badge « Version Proto » */
 .proto { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 3px 8px 2px; border-radius: 999px; font: 700 10px/1.2 var(--fd); letter-spacing: .06em; text-transform: uppercase; color: #111; background: linear-gradient(90deg, #FF9AD5, #9CC8FF, #9BFFD0, #FFF19A); white-space: nowrap; }
+dd .proto, .step__dur .proto { margin-left: 0; }
+.step__dur b { white-space: nowrap; }
 /* fiche « Le vrai prix » (Pikachu-ex et son historique) dans le téléphone */
 .pfiche { aspect-ratio: 645 / 1398; border-radius: 12.5% / 5.8%; overflow: hidden; background: #0d0e10; color: #fff; display: flex; flex-direction: column; padding: 13% 6% 6%; gap: 3.2%; font-family: var(--fd); }
 .pfiche__top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: rgba(255,255,255,.7); }
@@ -599,10 +601,6 @@ html.lenis, html.lenis body { height: auto; }
 .ticks li.ticks__one { white-space: nowrap; }
 @media (max-width: 420px) { .ticks li.ticks__one { font-size: 14.5px; } }
 
-/* Radar flouté (demande du porteur, 21 déc.) : on devine l'écran sans le voir en détail */
-.flou { filter: blur(3px); }
-figure:has(> img.flou) { overflow: hidden; }
-figure > img.flou { transform: scale(1.04); }
 
 /* DropiPass : tout le gratuit est compris, plus les 12 avantages (2026-12-24, porteur). */
 .tarif__inclus { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28); }

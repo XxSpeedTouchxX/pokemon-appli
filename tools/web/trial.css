@@ -33,7 +33,5 @@
 .pkm-tr-home { position: relative; flex: none; display: flex; flex-direction: column; gap: 6px; padding: 14px 52px 14px 16px; border-radius: 20px; border: 1px solid #5B3FA0; background: #1B1233; color: #F3F6FC; }
 .pkm-tr-home h2 { margin: 0; font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600; line-height: 1.3; color: #F3F6FC; }
 .pkm-tr-home p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #D9D0EE; }
-.pkm-tr-home-pay { padding-right: 16px; border: 2px solid #FFD60A; }
-.pkm-tr-home-go { align-self: flex-start; min-height: 44px; margin-top: 4px; padding: 0 18px; border: 0; border-radius: 999px; background: #FFD60A; color: #2B124C; font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
 .pkm-tr-home-x { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: #CFC4F5; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .pkm-tr-home-x svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
