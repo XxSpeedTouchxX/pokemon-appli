@@ -18,6 +18,7 @@ Sortie : web/data/cards-jp.json {"day", "prices": {id carte: [idProduct, tendanc
 Usage : python3 tools/cardmarket/jp_prices.py [--report]. Tests : test_jp_prices.py.
 """
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -30,6 +31,8 @@ OUT = ROOT / "web" / "data" / "cards-jp.json"
 PARTNER, OWN = 0.2, 0.6
 # Extensions formées seulement de versions spéciales (numéros TG, GG, SV).
 GALLERY = {"swsh9tg", "swsh10tg", "swsh11tg", "swsh12tg", "swsh12.5gg", "swsh4.5sv", "sma"}
+FULL_ART = {"Ultra Rare", "Magnifique rare"}  # Épée et Bouclier : pleines illustrations numérotées dans l'extension
+PROMO = re.compile(r"^(basep|np|dpp|hgssp|bwp|xyp|smp|swshp|svp|mep|pop\d|sve|mee|miscp|bog|sp|\d{4})")  # autres dessins : pas de prix
 EXTRA = {"30th-c": [6602]}  # Collection Classique : rangée avec le 30e anniversaire japonais
 # Extensions japonaises de Cardmarket (relevé du 2026-12-29, recon_jp.py). Ajouter ici chaque nouvelle extension japonaise.
 JP = {
@@ -118,19 +121,19 @@ def build(files, doc):
             continue
         num, total = str(r[F["num"]]), doc["sets"][r[F["set"]]][3]
         total = int(total) if str(total).isdigit() else doc["sets"][r[F["set"]]][4] if len(doc["sets"][r[F["set"]]]) > 4 else 0
-        special = r[F["set"]] in GALLERY or (not num.isdigit() and r[F["set"]] == "30th") or (num.isdigit() and bool(total) and int(num) > int(total))
+        special = (r[F["set"]][:4] == "swsh" and r[F["rarity"]] in FULL_ART) or r[F["set"]] in GALLERY or (not num.isdigit() and r[F["set"]] == "30th") or (num.isdigit() and bool(total) and int(num) > int(total))
         order = (0, int(num), 0) if num.isdigit() else (1, 0, r[F["cmid"]])
         sets[r[F["set"]]][p["idMetacard"]].append((order, r[0], special))
     out, links = {}, {}
     for sid, metas in sets.items():
-        links[sid] = EXTRA.get(sid) or partners(set(metas), jp_metas)
+        links[sid] = [] if PROMO.match(sid) else EXTRA.get(sid) or partners(set(metas), jp_metas)
         for m, cards in metas.items():
             ours = [(c, k) for _, c, k in sorted(cards)]
             for e in links[sid]:
                 if m not in jp[e]:
                     continue
                 theirs = jp[e][m]
-                if len(ours) == len(theirs) and not (sid[:2] in ("sv", "me", "30") or sid[:4] == "swsh"):
+                if len(ours) == len(theirs) and (len(ours) > 1 or not ours[0][1]) and not (sid[:2] in ("sv", "me") or sid == "30th" or sid[:4] == "swsh"):
                     got = dict(zip((c for c, _ in ours), (p for p, _ in theirs)))  # Ultra Rares numérotées dans l'extension
                 else:
                     got = pair(ours, theirs, sid[:3] in ("bas", "gym", "neo"))
@@ -139,9 +142,9 @@ def build(files, doc):
     return out, links
 
 
-def suspect(west, japan, special):
+def suspect(west, japan, plain):
     """Écart impossible à expliquer par la langue : versions sans doute différentes, prix écarté."""
-    return (west >= 10 and japan < 0.05 * west) or (not special and japan >= 10 and japan > 40 * max(west, 0.05))
+    return (west >= 10 and japan < 0.05 * west) or (plain and japan >= 10 and japan > 40 * max(west, 0.05))
 
 
 def row(files, pid):
@@ -155,10 +158,11 @@ def main():
     pairs, links = build(files, doc)
     F = {k: i for i, k in enumerate(doc["fields"])}
     west = {r[0]: max([x for x in (r[F["cm"]], r[F["avg30"]], r[F["avg7"]]) if isinstance(x, (int, float))] or [0]) for r in doc["cards"]}
+    rare = {r[0]: r[F["rarity"]] for r in doc["cards"]}
     prices, dropped = {}, []
     for c, pid in sorted(pairs.items()):
         v = row(files, pid)
-        if v and suspect(west[c], max(v[1:]), max(v[1:]) >= 20 and int("0" + "".join(filter(str.isdigit, c.rsplit("-", 1)[-1]))) > 60):
+        if v and not c.startswith("base1-") and suspect(west[c], max(v[1:]), rare[c] in ("Commune", "Peu Commune", "Rare")):
             dropped.append((c, west[c], v))
         elif v:
             prices[c] = v
@@ -179,7 +183,10 @@ def main():
                 q = max(j[1:]) / w if w else 0
                 print(f"PRIX {r[0]} {r[1]} | {r[4]} | {w} | {j} | {q:.2f}{' !!' if q > 5 or q < .2 else ''}")
             elif not j and w >= 100:
-                print(f"SANS {r[0]} {r[1]} | {r[4]} | {w}")
+                m = (files.prod.get(r[F["cmid"]]) or {}).get("idMetacard")
+                us = [(x[0], x[F["cmid"]], x[F["cm"]]) for x in doc["cards"] if m and x[F["set"]] == r[F["set"]] and (files.prod.get(x[F["cmid"]]) or {}).get("idMetacard") == m]
+                them = [(e, p["idProduct"], (row(files, p["idProduct"]) or [0, 0])[1]) for e in sorted(JP) for p in files.by_exp.get(e, []) if m and p.get("idMetacard") == m]
+                print(f"SANS {r[0]} {r[1]} | {r[4]} | {w} | {us} | {them}")
     if len(prices) < 0.8 * len(old["prices"]):
         print("::error::beaucoup moins de prix que la veille : fichier gardé.")
         return 1

@@ -41,8 +41,9 @@ class Pairing(unittest.TestCase):
         self.assertIsNone(J.boundary(L[:30]))
 
     def test_suspect(self):
-        self.assertTrue(J.suspect(200, 1, True))
-        self.assertFalse(J.suspect(34, 3400, True))
+        self.assertTrue(J.suspect(200, 1, False))
+        self.assertFalse(J.suspect(34, 3400, False))
+        self.assertTrue(J.suspect(0.7, 300, True))
 
     def test_missing_version_keeps_only_the_plain_one(self):
         got = self.go([("a", "050", 1, 7), ("b", "183", 2, 7), ("c", "199", 3, 7)], [(11, 7), (12, 7)])
