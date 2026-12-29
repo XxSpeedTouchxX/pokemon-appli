@@ -131,6 +131,13 @@ jobs:
         continue-on-error: true
         run: python3 tools/check_data.py cards --revert ${{ inputs.force && '--force' || '' }}
 
+      # Prix des versions japonaises (2026-12-29, porteur) : fichiers publics de Cardmarket ; en cas de panne ou de forte baisse,
+      # le fichier de la veille est gardé.
+      - name: Prix des versions japonaises
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 tools/cardmarket/test_jp_prices.py && python3 tools/cardmarket/jp_prices.py
+
       # Archive quotidienne de la cote de chaque carte (2026-10-31, historique du prix de la fiche) : le jour du
       # catalogue publié (après le contrôle, qui peut avoir gardé celui de la veille) est ajouté à web/data/hist/.
       - name: Archiver la cote du jour
@@ -141,7 +148,7 @@ jobs:
       - name: Publier sur la branche
         if: ${{ !cancelled() }}
         run: |
-          tools/publish_data.sh cards "Met à jour le catalogue TCGdex ($(date -u +%Y-%m-%d))" web/data/cards.json web/data/cards-base.json web/data/cards-prices.json web/data/status.json web/data/hist tools/tcgdex/ptcg_images.json
+          tools/publish_data.sh cards "Met à jour le catalogue TCGdex ($(date -u +%Y-%m-%d))" web/data/cards.json web/data/cards-base.json web/data/cards-prices.json web/data/cards-jp.json web/data/status.json web/data/hist tools/tcgdex/ptcg_images.json
 
       - name: Échec signalé (échecs restants, catalogue refusé ou anomalie)
         if: ${{ !cancelled() && (steps.failures.outcome == 'failure' || steps.build.outcome == 'failure' || steps.check.outcome == 'failure') }}
