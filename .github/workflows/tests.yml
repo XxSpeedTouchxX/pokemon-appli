@@ -66,7 +66,8 @@ jobs:
     # équiper (« Playwright does not support chromium on ubuntu26.04-x64 ») ; tous les tests échouaient à l'installation.
     runs-on: ubuntu-24.04
     # 60 minutes (2026-11-21) : la suite prenait déjà ≈ 44 min et dépassait les 45 min avec t-parrain.mjs (lancements coupés).
-    timeout-minutes: 60
+    # 90 minutes (2026-12-29) : à 60 min pile, le lancement 52614339291 a été coupé avant les 15 dernières suites.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
