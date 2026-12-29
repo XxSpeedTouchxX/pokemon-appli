@@ -28,7 +28,7 @@ const when = iso => {
   if (!iso) return '';
   try { return new Date(iso).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }); } catch (e) { return String(iso); }
 };
-const NAMES = { 'ticket-bronze': 'Ticket Bronze', 'ticket-argent': 'Ticket Argent', 'ticket-or': 'Ticket Or', 'achat-booster': 'Booster de la série du moment', 'achat-rare': 'Item au choix', 'achat-etb-30': 'ETB 30 ans' };
+const NAMES = { 'ticket-bronze': 'Ticket Bronze', 'ticket-argent': 'Ticket Argent', 'ticket-or': 'Ticket Or', 'achat-booster': 'Booster de la série du moment', 'achat-rare': 'Item semi-rare', 'achat-etb-30': 'Item rare' };
 const nameOf = p => NAMES[p.item] || p.label || p.item;
 
 // Une ligne par achat : ce qu'il faut pour ajouter un ticket au tirage, ou préparer un envoi.
@@ -50,8 +50,8 @@ const SITE = 'https://dropicards.fr';
 // dans tools/web/pkshop.js). Visuels en PNG (lus par tous les logiciels d'e-mail), publiés sur dropicards.fr/email/lots/.
 const LOTS = {
   'achat-booster': { name: 'Booster Pokémon Règne Delta', short: 'ton booster Règne Delta', line: 'Booster de la série du moment, avec Méga-Rayquaza', img: 'booster-regne-delta.png', w: 88, h: 160 },
-  'achat-rare': { name: 'Item au choix', short: 'ton item', line: 'De la série 30ᵉ anniversaire', img: 'item-rare-30-ans.png', w: 240, h: 135 },
-  'achat-etb-30': { name: 'ETB 30ᵉ anniversaire', short: 'ton ETB 30 ans', line: 'Coffret Dresseur d’élite 30ᵉ anniversaire', img: 'etb-30-ans.png', w: 240, h: 135 }
+  'achat-rare': { name: 'Item semi-rare', short: 'ton item semi-rare', line: 'De la série 30ᵉ anniversaire', img: 'item-rare-30-ans.png', w: 240, h: 135 },
+  'achat-etb-30': { name: 'Item rare', short: 'ton item rare', line: 'Coffret Dresseur d’élite 30ᵉ anniversaire', img: 'etb-30-ans.png', w: 240, h: 135 }
 };
 // Référence courte, la même dans l'e-mail du joueur et dans celui de Dropicards (DC- et les 8 premiers caractères).
 export const refOf = p => 'DC-' + String(p.id || '').replace(/-/g, '').slice(0, 8).toUpperCase();

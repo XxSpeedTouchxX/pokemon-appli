@@ -86,7 +86,7 @@ const orF = await tks.locator('.pkm-shop-tk').nth(2).locator('.pkm-shop-ticket')
 ok('ticket Or verrouillé, toujours dans sa couleur (filtre : ' + orF + ')', orF === 'none');
 ok('Recrue : ticket Bronze « Chasseur », logo du DropiPass sur les 3 tickets', /Chasseur/.test(tkTxt) && (await tks.locator('.pkm-shop-lockdp').count()) === 3);
 ok('Recrue : Argent et Or « Collectionneur » et « Dresseur Pokémon » avec leur emblème', /Collectionneur/.test(tkTxt) && /Dresseur Pokémon/.test(tkTxt) && (await tks.locator('img[src="img/grades/grade-3.svg"]').count()) === 1 && (await tks.locator('img[src="img/grades/grade-4.svg"]').count()) === 1);
-const lot = page.locator('section[aria-label="ETB 30 ans"]');
+const lot = page.locator('section[aria-label="Item rare"]');
 const shopTxt = (await page.locator('main').innerText()).replace(/[\u202f\u00a0]/g, ' ');
 ok('achats directs : booster 10 000, item rare 25 000, ETB 30 ans 50 000 PK, avec visuels', ['10000PK', '25000PK', '50000PK'].every(t => shopTxt.replace(/\s/g, '').includes(t)) && (await lot.locator('img[src="img/products/30th-celebration-elite-trainer-box.webp"]').count()) === 1);
 ok('Recrue : ETB « Déverrouillé au grade Maître Pokémon ou avec le DropiPass »', /Déverrouillé au grade Maître Pokémon ou avec le DropiPass/.test(await lot.innerText()));

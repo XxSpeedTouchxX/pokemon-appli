@@ -41,13 +41,15 @@
       // kit presse de The Pokémon Company (version anglaise, comme l'ancien), fond rendu transparent.
       img: 'img/shop-booster-regne-delta.webp', imgAlt: 'Booster Méga-Évolution Règne Delta avec Méga-Rayquaza',
       note: 'Achat direct, sans tirage.', head: 'Achat direct', headSub: 'Sans tirage : l’article est pour toi. Quantités limitées, réassort le 1er de chaque mois à 20 h ; 1 achat direct par compte et par mois, pour donner sa chance à tout le monde. Envoi après vérification de ton identité.' },
+    // Noms affichés (2026-12-29, porteur) : achat-rare = « Item semi-rare » (« Item au choix » avant), achat-etb-30 =
+    // « Item rare » (« ETB 30 ans » avant). Les identifiants du serveur ne changent pas.
     // Item rare et ETB « Bientôt disponible » (2026-11-25, porteur : « remplace "Épuisé" sur l'item rare au choix et l'ETB
     // 30 ans par "Bientôt disponible" ») : plus d'achat ni de stock affiché, ni « Épuisé » ; le serveur les ferme aussi
     // (042_shop_bientot.sql : active = false). Rouvrir : retirer soon ici et passer active à true (requetes_boutique.sql).
-    { id: 'achat-rare', kind: 'lot', soon: true, name: 'Item au choix', prize: 'Coffret, classeur… de la série du moment, envoyé chez toi', value: 'Valeur : 20 à 60 €', price: 25000, minGrade: 3,
+    { id: 'achat-rare', kind: 'lot', soon: true, name: 'Item semi-rare', prize: 'Coffret, classeur… de la série du moment, envoyé chez toi', value: 'Valeur : 20 à 60 €', price: 25000, minGrade: 3,
       img: 'img/products/30th-celebration-binder-collection.webp', imgAlt: 'Coffret classeur 30ᵉ anniversaire Pokémon', wide: true, choices: SHOP_RARE,
       note: 'Tu choisis le type d’item à l’achat ; le modèle dépend de la série du moment.' },
-    { id: 'achat-etb-30', kind: 'lot', soon: true, name: 'ETB 30 ans', prize: 'Coffret Dresseur d’élite 30ᵉ anniversaire, envoyé chez toi', value: 'Valeur : 60 à 200 €', price: 50000, minGrade: 4,
+    { id: 'achat-etb-30', kind: 'lot', soon: true, name: 'Item rare', prize: 'Coffret Dresseur d’élite 30ᵉ anniversaire, envoyé chez toi', value: 'Valeur : 60 à 200 €', price: 50000, minGrade: 4,
       img: 'img/products/30th-celebration-elite-trainer-box.webp', imgAlt: 'Coffret Dresseur d’élite 30ᵉ anniversaire', wide: true,
       note: 'Achat direct, sans tirage.' },
     // Item « Deluxe » retiré du shop le 2026-11-06 (porteur).
@@ -369,8 +371,8 @@
   const shopLotText = (it, choice) => {
     const mail = ' Tu vas recevoir très prochainement un e-mail t’indiquant la démarche à suivre pour réceptionner ';
     if (it.id === 'achat-booster') return 'Tu viens d’acheter un booster Pokémon ' + SHOP_BOOSTER_SERIES + '.' + mail + 'ton booster directement à ton domicile.';
-    if (it.id === 'achat-rare') return 'Tu viens d’acheter un item' + (choice ? ' : ' + choice : '') + ' de la série ' + SHOP_SERIES + '.' + mail + 'ton item directement à ton domicile.';
-    if (it.id === 'achat-etb-30') return 'Tu viens d’acheter l’ETB ' + SHOP_SERIES + ' (Coffret Dresseur d’élite).' + mail + 'ton ETB directement à ton domicile.';
+    if (it.id === 'achat-rare') return 'Tu viens d’acheter un item semi-rare' + (choice ? ' : ' + choice : '') + ' de la série ' + SHOP_SERIES + '.' + mail + 'ton item directement à ton domicile.';
+    if (it.id === 'achat-etb-30') return 'Tu viens d’acheter un item rare : le Coffret Dresseur d’élite ' + SHOP_SERIES + '.' + mail + 'ton item directement à ton domicile.';
     return 'Tu viens d’acheter ' + it.name + '.' + mail + 'ton article directement à ton domicile.';
   };
   const shopLotFx = (it, choice) => {

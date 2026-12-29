@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-29 — Noms des lots du PK shop** (porteur) : « Item semi-rare » (« Item au choix » avant) et « Item rare » (« ETB 30 ans » avant), partout. Cache v484.
 - **2026-12-29 — DropiPass, ligne du PK shop** (porteur) : phrase sur les prix en PK et cadenas retirés, jeton PK centré sur le sac. Multi-scan : badge « Version Proto pour l’instant ». Cache v482.
 - **2026-12-29 — Emblèmes de grade agrandis au PK shop** (porteur) : bulles de déblocage plus lisibles, symbole de rareté aligné sur le texte. Cache v481.
 - **2026-12-29 — Tuiles des tickets allégées** (porteur) : plus d'étoiles ni de « chaque mois » ; symboles de rareté exacts des cartes dans la fiche de chaque ticket. Cache v480.

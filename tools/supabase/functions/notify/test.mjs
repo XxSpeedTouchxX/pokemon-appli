@@ -65,14 +65,14 @@ ok('Brevo en panne : erreur 502, achat gardé', r.status === 502 && sql("select 
 B.down = false;
 r = await call('tok-ok'); j = await r.json();
 const m2 = B.mails[1] || {};
-ok('au prochain appel : l’achat direct part (« Achat direct : ETB 30 ans »)', j.sent === 1 && /^\[Dropicards\] Achat direct : ETB 30 ans · Ondine$/.test(m2.subject || '') && /adresse de livraison/.test(m2.textContent || ''));
+ok('au prochain appel : l’achat direct part (« Achat direct : Item rare »)', j.sent === 1 && /^\[Dropicards\] Achat direct : Item rare · Ondine$/.test(m2.subject || '') && /adresse de livraison/.test(m2.textContent || ''));
 // E-mail de félicitations au joueur (043, 2026-11-25).
 const m3 = B.mails[2] || {};
 ok('ticket de tirage : jamais d’e-mail au joueur', !B.mails.slice(0, 2).some(m => (m.tags || []).includes('pk-shop-joueur')));
 ok('achat direct : e-mail de félicitations au joueur, à l’adresse de son compte', j.players === 1 && m3.to && m3.to[0].email === email && (m3.tags || []).includes('pk-shop-joueur') && m3.sender.email === 'noreply@dropicards.fr');
 ok('« Répondre » écrit à contact@dropicards.fr', !!m3.replyTo && m3.replyTo.email === 'contact@dropicards.fr');
-ok('objet : « Félicitations Ondine ! Ton ETB 30 ans t’attend 🎉 »', m3.subject === 'Félicitations Ondine ! Ton ETB 30 ans t’attend 🎉');
-ok('le lot remontré : visuel, nom, PK, référence', /https:\/\/dropicards\.fr\/email\/lots\/etb-30-ans\.png/.test(m3.htmlContent || '') && /ETB 30ᵉ anniversaire/.test(m3.htmlContent || '')
+ok('objet : « Félicitations Ondine ! Ton item rare t’attend 🎉 »', m3.subject === 'Félicitations Ondine ! Ton item rare t’attend 🎉');
+ok('le lot remontré : visuel, nom, PK, référence', /https:\/\/dropicards\.fr\/email\/lots\/etb-30-ans\.png/.test(m3.htmlContent || '') && /Item rare/.test(m3.htmlContent || '')
   && /Obtenu avec 50 000 PK/.test(m3.htmlContent || '') && /Référence&nbsp;: <b[^>]*>DC-[0-9A-F]{8}<\/b>/.test(m3.htmlContent || ''));
 ok('fiche : nom, prénom, adresse, code postal, ville, e-mail, téléphone', ['Nom', 'Prénom', 'Adresse', 'Code postal', 'Ville', 'Adresse e-mail', 'Numéro de téléphone']
   .every(f => (m3.htmlContent || '').includes('>' + f + '&nbsp;:<') && (m3.textContent || '').includes('\n' + f + ' : ')));
@@ -93,7 +93,7 @@ ok('043 là : le joueur reçoit l’e-mail de son booster', j.sent === 0 && j.pl
 // Modèle seul : achat en mode Admin (0 PK), item rare choisi, caractères spéciaux.
 const pm = buildPlayerMail({ id: '1234abcd-0000-0000-0000-000000000000', item: 'achat-rare', cost_pk: 0, price_pk: 25000, choice: 'Poster', pseudo: '<b>Sacha</b>', email: 'a@b.fr', bought_at: '2026-11-25T20:04:00Z' });
 ok('achat d’admin (0 PK) : prix réel affiché', /Obtenu avec 25 000 PK/.test(pm.html) && /Obtenu avec 25 000 PK/.test(pm.text));
-ok('item rare : choix affiché', /Ton choix&nbsp;: <b>Poster<\/b>/.test(pm.html) && /Item au choix \(Poster\)/.test(pm.text));
+ok('item rare : choix affiché', /Ton choix&nbsp;: <b>Poster<\/b>/.test(pm.html) && /Item semi-rare \(Poster\)/.test(pm.text));
 ok('pseudo échappé, référence DC-1234ABCD, date de Paris', /Félicitations &lt;b&gt;Sacha&lt;\/b&gt;/.test(pm.html) && !/<b>Sacha<\/b>/.test(pm.html) && pm.text.includes('DC-1234ABCD') && /mercredi 25 novembre 2026 à 21:04/.test(pm.text));
 ok('sans pseudo : « Félicitations dresseur »', /^Félicitations dresseur ! /.test(buildPlayerMail({ id: 'x', item: 'achat-booster', cost_pk: 10000 }).subject));
 delete env.BREVO_API_KEY;
