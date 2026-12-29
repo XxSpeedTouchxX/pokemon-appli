@@ -2,8 +2,8 @@
   // 14 jours pour les fêtes (jusqu'au 6 janvier 2027), puis 7 jours en permanence. La durée n'est jamais écrite ici : elle
   // vient de l'offre de lancement réglée dans App Store Connect (introductoryPrice, module natif), et l'essai n'est proposé
   // que si Apple dit que cet identifiant Apple y a droit (introEligibility). Sans offre chez Apple, l'app est inchangée.
-  //  1. Écran du DropiPass : un seul gros bouton « Essayer N jours gratuits », annuel en avant, mensuel juste dessous, date
-  //     et prix du premier paiement. Règle d'Apple : le montant débité (69,99 €) reste le prix le plus visible.
+  //  1. Écran du DropiPass : un seul gros bouton « Essayer N jours gratuits », trimestriel en avant (porteur, 2026-12-29 ; annuel avant), mensuel juste dessous, date
+  //     et prix du premier paiement. Règle d'Apple : le montant débité (24,99 €) reste le prix le plus visible.
   //  2. Après la valeur des 3 premières cartes scannées : une proposition, une seule fois. Fenêtre « Accès verrouillé » et
   //     bannière : même bouton.
   //  3. Pendant l'essai, sur l'accueil : variation de la valeur de la collection sur 7 jours (hausse comme baisse, à partir
@@ -26,6 +26,11 @@
   const trNb = t => t.replace(/ ([:;!?])/g, '\u00a0$1');
   // Jours d'essai de la formule pour ce joueur (0 : pas d'essai).
   trProto.trDays = function (plan) { return storeIap && !this.premOn() ? iap.trial[IAP_SUBS[plan]] || 0 : 0; };
+  // Formule mise en avant et choisie d'office : trimestrielle avec l'essai, annuelle sans essai.
+  const TR_LEAD = 'quarter';
+  const trLead = () => (storeIap && iap.trial[IAP_SUBS[TR_LEAD]] ? TR_LEAD : 'year');
+  // « 24,99 € tous les 3 mois », « 69,99 € par an ».
+  const trPer = P => (P.id === 'quarter' || P.id === 'semester' ? P.renew : P.per);
   const trLabel = n => 'Essayer ' + n + ' jours gratuits';
   // Essai en cours : date de fin et arrêt demandé ou non.
   const trOn = s => { const p = premInfo(s); return p && p.on && p.status === 'trialing' && p.until ? { end: Date.parse(p.until), stop: !!p.cancel, plan: p.plan } : null; };
@@ -65,7 +70,7 @@
   const trHold = on => { SCAN.pauseUntil = Date.now() + (on ? 3600000 : SCAN.PAUSE_MS); };
   const trAsk = (inst, n) => {
     const s = inst.st();
-    if (trMem.asked || s.screen !== 'scan' || !inst.trDays('year')) return;
+    if (trMem.asked || s.screen !== 'scan' || !inst.trDays(TR_LEAD)) return;
     // Une autre carte est ouverte, ou l'animation d'ajout au classeur n'est pas finie : on attend la fin.
     if (s.scanPid) return;
     if (document.querySelector('.pkm-afx')) { if (n < 20) setTimeout(() => trAsk(inst, n + 1), 400); return; }
@@ -80,14 +85,14 @@
   const trNewsForce = /[?&]trnews=1/.test(location.search); // lu au chargement : l'app nettoie ensuite l'adresse
   let trNewsAt = 0;
   const trNews = inst => {
-    if (trNewsAt || trMem.asked || !(TR_NEWS || trNewsForce) || inst.trDays('year') !== 14 || trIso(Date.now()) > TR_FETES) return;
+    if (trNewsAt || trMem.asked || !(TR_NEWS || trNewsForce) || inst.trDays(TR_LEAD) !== 14 || trIso(Date.now()) > TR_FETES) return;
     const s = inst.st();
     if (!(s.since && s.since < TR_NEWS_FROM) || s.screen !== 'home') return;
     trNewsAt = setTimeout(() => {
       trNewsAt = 0;
       if (trMem.asked) return;
       if (!ugQuiet(inst.st())) { trNews(inst); return; } // une fenêtre est ouverte : on attend l'accueil calme
-      if (!inst.trDays('year')) return;
+      if (!inst.trDays(TR_LEAD)) return;
       trSave({ asked: trIso(Date.now()) });
       inst.setState({ trAsk: 'news' });
     }, 1500);
@@ -115,7 +120,7 @@
   trProto.renderVals = function () {
     const r = trBaseRender.call(this), s = this.st();
     if (typeof SCAN !== 'undefined' && storeIap) { trWatch(this); trNews(this); }
-    const plan = premPlanOf(s), days = this.trDays(plan), best = this.trDays('year') || days, now = Date.now();
+    const plan = premPlanOf(s), days = this.trDays(plan), best = this.trDays(TR_LEAD) || days, now = Date.now();
     r.tr = { ask: { open: false }, home: storeIap ? this.trHome(s) : { show: false } };
     if (r.lockw) r.lockw.premLabel = best ? trLabel(best) : 'Découvrir le DropiPass';
     const pr = r.prem;
@@ -125,24 +130,24 @@
       pr.banner = Object.assign({}, pr.banner, { text: best + ' jours gratuits pour tout essayer : scans illimités, Radar des boutiques, historique des prix et plein d’autres avantages…' });
       if (s.trAsk) {
         const news = s.trAsk === 'news', vals = news ? [] : Object.values(trMem.seen || {}), sum = vals.reduce((a, b) => a + b, 0);
-        const P = PREM_PLANS[0], price = iap.prices[IAP_SUBS.year] || P.price;
+        const P = PREM_PLANS.find(p => p.id === TR_LEAD), price = iap.prices[IAP_SUBS[TR_LEAD]] || P.price;
         r.tr.ask = { open: true, hasSum: sum > 0, sum: this.eur(sum), title: news ? 'Cadeau de fêtes : 14 jours de DropiPass gratuits' : sum > 0 ? 'Tes ' + vals.length + ' premières cartes valent' : 'Et si tu scannais tout ton classeur ?',
           text: news ? 'Scans illimités, Radar des boutiques et historique des prix. À prendre jusqu’au 6 janvier.' : 'Scanne le reste de ton classeur sans limite, et suis la valeur de chaque carte.', go: () => this.trGo(), label: trLabel(best),
-          pay: '0 € aujourd’hui, puis ' + price + ' ' + P.per + ' à partir du ' + trDate(now + best * TR_DAY) + '. Tu peux arrêter avant.',
+          pay: '0 € aujourd’hui, puis ' + price + ' ' + trPer(P) + ' à partir du ' + trDate(now + best * TR_DAY) + '. Tu peux arrêter avant.',
           later: news ? 'Plus tard' : 'Continuer à scanner', close: () => { if (!news) trHold(false); this.setState({ trAsk: false }); } };
       }
     }
     if (days && pr.buy) {
       const P = PREM_PLANS.find(p => p.id === plan), price = iap.prices[IAP_SUBS[plan]] || P.price, end = now + days * TR_DAY, busy = s.premBusy === 'checkout';
-      const more = !!s.trMore || plan === 'semester' || plan === 'quarter';
-      const line = id => { const i = PREM_PLANS.findIndex(p => p.id === id); return Object.assign({}, pr.plans[i], { cls: 'pkm-tr-plan' + (id === 'year' ? ' pkm-tr-plan-xl' : '') + (id === plan ? ' pkm-tr-plan-on' : '') }); };
+      const more = !!s.trMore || plan === 'semester' || plan === 'year';
+      const line = id => { const i = PREM_PLANS.findIndex(p => p.id === id); return Object.assign({}, pr.plans[i], { cls: 'pkm-tr-plan' + (id === TR_LEAD ? ' pkm-tr-plan-xl' : '') + (id === plan ? ' pkm-tr-plan-on' : '') }); };
       const fetes = days === 14 && trIso(now) <= TR_FETES;
       pr.buy = false;
       pr.trial = {
         on: true, fetes: fetes, fetesText: 'Offre de fêtes : 14 jours au lieu de 7, jusqu’au 6 janvier',
-        plans: ['year', 'month'].concat(more ? ['semester', 'quarter'] : []).map(line),
+        plans: [TR_LEAD, 'month'].concat(more ? ['semester', 'year'] : []).map(line),
         hasMore: !more, more: () => this.setState({ trMore: true }),
-        pay: '0 € aujourd’hui, puis ' + price + ' ' + P.per + ' à partir du ' + trDate(end, true) + '.',
+        pay: '0 € aujourd’hui, puis ' + price + ' ' + trPer(P) + ' à partir du ' + trDate(end, true) + '.',
         cta: busy ? 'Connexion à l’App Store…' : trLabel(days), go: () => this.iapBuy('sub', plan),
         steps: [
           { when: 'Aujourd’hui', text: 'Tout le DropiPass est débloqué. Tu ne paies rien.' },
@@ -162,7 +167,7 @@
       const F = PREM_PLANS.find(p => p.id === t.plan) || PREM_PLANS[0], price = iap.prices[IAP_SUBS[F.id]] || F.price;
       pr.mine = { title: 'Essai gratuit jusqu’au ' + trDate(t.end), text: t.stop
         ? 'Tu as arrêté ton abonnement : rien ne sera débité. Tu gardes tous les avantages jusqu’à la fin de l’essai.'
-        : 'Premier paiement le ' + trDate(t.end, true) + ' : ' + price + ' ' + F.per + '. Pour ne rien payer, arrête au moins 24 heures avant.' };
+        : 'Premier paiement le ' + trDate(t.end, true) + ' : ' + price + ' ' + trPer(F) + '. Pour ne rien payer, arrête au moins 24 heures avant.' };
       pr.banner = Object.assign({}, pr.banner, { text: 'Essai gratuit jusqu’au ' + trDate(t.end) + ' · voir ou gérer mon abonnement.' });
     }
     if (days || t) pr.perks = pr.perks.map(p => (p.kind === 'xppk' ? Object.assign({}, p, { title: '2XP PK offert au 1er paiement' }) : p));
