@@ -30,6 +30,13 @@ from cmfiles import CmFiles  # noqa: E402
 
 NUM = Path(__file__).with_name("jp-numbers.json")
 OUT = ROOT / "web" / "data" / "cards-jp.json"
+# Total imprimé des extensions japonaises que TCGdex ne détaille pas (sa liste d'extensions, 2026-12-29).
+TOTAL = {
+    3289: 60, 3294: 60, 3284: 70, 3279: 96, 3219: 70, 3274: 100, 3384: 76, 3479: 100, 3580: 190, 3751: 70, 4239: 69, 4330: 67,
+    4345: 28, 4786: 71, 4059: 60, 4064: 60, 4054: 80, 4049: 96, 4044: 88, 4034: 70, 4039: 70, 4029: 78, 4024: 81, 4014: 59,
+    4019: 59, 4009: 80, 4094: 32, 4004: 78, 3994: 54, 3999: 54, 3989: 87, 4213: 53, 4214: 53, 4210: 66, 4208: 52, 4209: 52,
+    4204: 69, 4200: 50, 4201: 50, 4194: 59, 4195: 59, 4193: 70, 4185: 51, 4182: 76, 4180: 96,
+}
 PARTNER, OWN = 0.2, 0.6
 # Extensions formées seulement de versions spéciales (numéros TG, GG, SV).
 GALLERY = {"swsh9tg", "swsh10tg", "swsh11tg", "swsh12tg", "swsh12.5gg", "swsh4.5sv", "sma"}
@@ -182,8 +189,20 @@ def numbers(files, known):
         totals = {t for _, (_, t) in have}
         if len(have) >= 20 and len(totals) == 1 and sum(i == int(n) for i, (n, _) in have) >= 0.95 * len(have):
             total = totals.pop()
+        elif not have and e in TOTAL:
+            # Extension dont TCGdex n'a que le total imprimé : le rang est le numéro si les cartes spéciales (hors numérotation)
+            # commencent exactement après ce total.
+            lim, n = boundary([p for p in files.by_exp[e]]), TOTAL[e]
+            total = f"{n:03d}" if (lim in prods and prods.index(lim) == n) or len(prods) == n else ""
+        else:
+            total = ""
+        if total:
             for i, p in enumerate(prods, 1):
                 out.setdefault(p, f"{i:03d}/{total}")
+        if "--report" in sys.argv:
+            lim = boundary(files.by_exp.get(e, []))
+            print("NUM", e, len(prods), "connus", len(have), "au bon rang", sum(i == int(n) for i, (n, _) in have), "total", total or "-",
+                  "| prévu", TOTAL.get(e), "| spéciales après", prods.index(lim) if lim in prods else None)
     return out
 
 
