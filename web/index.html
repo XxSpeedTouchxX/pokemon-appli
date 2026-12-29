@@ -2480,6 +2480,12 @@ nav[aria-label="Navigation principale"] > button[aria-current] > svg { transform
 .pkm-sv-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid #2A3A5C; background: #111A2C; }
 /* Onglet Items d'une extension : « Autres items de la série » (2026-11-15, porteur). */
 .pkm-sv-others-h { flex: none; margin: 10px 0 0; font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700; color: var(--pkm-t1); }
+.pkm-sv-isearch { flex: none; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 4px 0 16px; border-radius: 999px; border: 1px solid var(--pkm-line-2); background: var(--pkm-card-2); }
+.pkm-sv-isearch svg { flex: none; fill: none; stroke: var(--pkm-t2); stroke-width: 2; stroke-linecap: round; }
+.pkm-sv-isearch input { flex: 1; min-width: 0; height: 42px; padding: 0; border: 0; outline: none; background: transparent; color: var(--pkm-t1); font: inherit; font-size: 16px; }
+.pkm-sv-isearch:focus-within { border-color: var(--pkm-accent); box-shadow: 0 0 0 1px var(--pkm-accent); }
+.pkm-sv-isearch input::-webkit-search-cancel-button { display: none; }
+.pkm-sv-isearch button { flex: none; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: var(--pkm-t2); cursor: pointer; }
 .pkm-more { flex: none; align-self: center; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--pkm-line-2); background: transparent; color: var(--pkm-t1); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 
 /* ——— Ajout au classeur animé (2026-11-15, porteur ; fiche.js, addFx) ———
@@ -6507,6 +6513,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=c6b10122"></script>
+<script src="app.js?v=b226607f"></script>
 </body>
 </html>

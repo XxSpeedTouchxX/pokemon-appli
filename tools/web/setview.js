@@ -90,7 +90,7 @@
     const size = SV_SIZES.find(z => z[0] === s.setSize) || SV_SIZES[1];
     const big = size[0] === 'l';
     const sort = SV_SORTS.find(z => z[0] === s.setSort) || (top ? SV_SORTS[1] : SV_SORTS[0]);
-    const setHere = patch => this.setState(Object.assign({ setKey: s.setId }, here ? {} : { setQ: '', setRar: [], setOwn: false, setOwnI: false }, patch));
+    const setHere = patch => this.setState(Object.assign({ setKey: s.setId }, here ? {} : { setQ: '', setQI: '', setRar: [], setOwn: false, setOwnI: false }, patch));
     // Raretés de l'extension, dans l'ordre où elles apparaissent (des communes aux plus rares).
     // Avec la valeur totale de chaque rareté (2026-12-27, porteur) : somme des cotes affichées sous les cartes.
     const rarCount = new Map(), rarSum = new Map();
@@ -108,7 +108,7 @@
     // Les 3 cartes les plus chères de l'extension (2026-11-19, porteur : propositions de la frise du calendrier JCC),
     // en tête de l'onglet « Cartes » ; un appui ouvre leur fiche.
     // Items de l'extension : produits scellés rattachés à cette extension (setId), le plus récent d'abord.
-    const items = top || SEALED.status !== 'ready' ? [] : SEALED.list().filter(p => p.setId === e.id).sort((a, b) => (relKey(a) < relKey(b) ? 1 : relKey(a) > relKey(b) ? -1 : 0));
+    const items = top || SEALED.status !== 'ready' ? [] : SEALED.list().filter(p => p.setId === e.id || (SL_SAME[e.id] || []).indexOf(p.setId) >= 0).sort((a, b) => (relKey(a) < relKey(b) ? 1 : relKey(a) > relKey(b) ? -1 : 0));
     // Autres items de la série (2026-11-15, porteur : « tous les items par série et par extension ») : produits sans
     // extension précise (coffrets, boîtes, decks, calendriers…) sortis pendant la série de l'extension (de la première
     // sortie de la série à celle de la série suivante).
@@ -140,7 +140,10 @@
     // Onglet « Items » : filtre « Possédés » (2026-12-28, porteur) et « + » avec le classeur en haut à droite, comme les
     // cartes ; l'item se range tout de suite dans la vitrine (svQuickAdd, addFx). « + Ajouter » et son formulaire retirés.
     const nItems = items.length + others.length, ownN = items.concat(others).filter(p => qty(p) > 0).length, keepI = l => (ownI ? l.filter(p => qty(p) > 0) : l);
-    const itemsS = keepI(items), othersS = keepI(others), othMax = s.svOth && s.svOth.k === s.setId ? s.svOth.n : 24;
+    // Recherche des items (2026-12-29, porteur) : mots du nom, du type ou de l'extension, sans accents.
+    const qi = here ? String(s.setQI || '') : '', wordsI = fold(qi).split(/\s+/).filter(Boolean);
+    const hitI = l => (wordsI.length ? l.filter(p => { const h = fold([p.name, p.sub, p.setName, p.code].join(' ')); return wordsI.every(w => h.indexOf(w) >= 0); }) : l);
+    const itemsS = hitI(keepI(items)), othersS = hitI(keepI(others)), othMax = s.svOth && s.svOth.k === s.setId ? s.svOth.n : 24;
     const itemTile = p => Object.assign(this.slTile(p, c), { quick: () => this.svQuickAdd(p), quickLabel: 'Ranger ' + p.name + ' dans ma vitrine' + (this.cote(p) !== null ? ', au prix de sa cote, ' + this.eur(this.cote(p)) : '') });
     // Détail d'un anneau touché (2026-12-28, porteur : « dans les x % que l'on a, combien concernent les ALT, les AR… ») :
     // part de chaque rareté (ou de chaque type de produit) dans la valeur possédée ; les parts font 100 %.
@@ -191,7 +194,8 @@
       itemsCount: itemsS.length ? plural(itemsS.length, 'produit', 'produits') + (ownI ? (itemsS.length > 1 ? ' possédés' : ' possédé') : ' · du plus récent au plus ancien') : '',
       // Par tranches de 24 (2026-12-29) : jusqu'à 180 produits pour une série.
       hasOthersMore: tab === 'items' && othersS.length > othMax, othersMoreText: 'Afficher plus (' + (othersS.length - othMax) + ')', othersMore: () => this.setState({ svOth: { k: s.setId, n: othMax + 24 } }),
-      itemsNote: SEALED.status !== 'ready' ? 'Chargement des produits scellés…' : ownI ? 'Tu n’as pas encore d’item de cette extension.' : 'Pas d’items sortis pour cette extension.',
+      itemsNote: SEALED.status !== 'ready' ? 'Chargement des produits scellés…' : wordsI.length ? 'Aucun item ne correspond à « ' + qi.trim() + ' ».' : ownI ? 'Tu n’as pas encore d’item de cette extension.' : 'Pas d’items connus pour cette extension.',
+      qi: qi, onQI: ev => setHere({ setQI: ev.target.value }), hasQI: qi !== '', clearQI: () => setHere({ setQI: '' }),
       hasItemsBar: tab === 'items' && nItems > 0, itemsLabel: ownI ? 'Possédés' : 'Tous les items', itemsCls: 'pkm-sv-sort' + (ownI ? ' pkm-sv-sort-on' : ''), itemsAria: 'Filtrer les items : ' + (ownI ? 'possédés' : 'tous'),
       menuItems: [[false, 'Tous les items', nItems], [true, 'Possédés', ownN]].map(([k, label, n]) => ({ label: label, n: String(n), on: ownI === k, cls: 'pkm-sv-mi' + (ownI === k ? ' pkm-sv-mi-on' : ''), pick: () => setHere({ setOwnI: k, svMenu: null }) })),
       sizes: SV_SIZES.map(([k, label]) => ({ label: label, on: size[0] === k, cls: 'pkm-sv-size' + (size[0] === k ? ' pkm-sv-size-on' : ''), pick: () => this.setState({ setSize: k }) })),

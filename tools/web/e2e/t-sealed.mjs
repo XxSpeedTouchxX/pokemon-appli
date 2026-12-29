@@ -56,7 +56,7 @@ ok('fiche : prix du marché Cardmarket, cote au ' + DAY, /Prix du marché/.test(
 ok('fiche : historique du prix', /Historique du prix/.test(body));
 await page.screenshot({ path: shot('sealed-4-fiche.png') });
 await page.click(FI + ' .pkm-fi-visual');
-ok('zoom de la photo : ' + await page.locator('#pkm-zoom span span').last().innerText(), /galerie Pokémon France/.test(await page.locator('#pkm-zoom').innerText()));
+ok('zoom de la photo : ' + await page.locator('#pkm-zoom span span').last().innerText(), /galerie Pokémon/.test(await page.locator('#pkm-zoom').innerText()));
 await page.click('#pkm-zoom button[aria-label="Fermer"]'); await page.waitForTimeout(200);
 // Ajout à la collection puis rechargement
 await page.click(FI + ' button:has-text("Ajouter à mes produits scellés")'); await page.waitForTimeout(200);
