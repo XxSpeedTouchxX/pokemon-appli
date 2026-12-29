@@ -2199,6 +2199,7 @@ nav[aria-label="Navigation principale"] > button[aria-current] > svg { transform
 .pkm-sv-tabs { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid #2A3A5C; background: #111A2C; }
 /* Onglet Items d'une extension : « Autres items de la série » (2026-11-15, porteur). */
 .pkm-sv-others-h { flex: none; margin: 10px 0 0; font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 700; color: var(--pkm-t1); }
+.pkm-more { flex: none; align-self: center; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--pkm-line-2); background: transparent; color: var(--pkm-t1); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 
 /* ——— Ajout au classeur animé (2026-11-15, porteur ; fiche.js, addFx) ———
    3,3 s (2,3 s puis 1 s de plus, porteur, 2026-11-15) : la carte (ou le produit) apparaît, s'envole dans le classeur, qui l'avale en rebondissant avec des éclats ;

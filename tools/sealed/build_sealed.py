@@ -6,6 +6,8 @@ un commit, l'historique git sert d'archive quotidienne des prix (comme pour les 
 
 Entrées :
   - tools/sealed/products.json : liste figée des produits (nom, type, extension, sortie, ids Cardmarket) ;
+  - tools/sealed/archive-products.json : produits d'avant Écarlate et Violet (archive.py, 2026-12-29), même format, avec
+    leur série ; leurs prix passent un contrôle de vraisemblance (sane) : peu de ventes, tendances parfois absurdes ;
   - guide des prix public Cardmarket (price_guide_6.json) : tendance, moyennes 30, 7 et 1 jours, plus bas ;
     le guide public ne donne pas encore de moyennes pour le scellé : la tendance du jour est donc archivée ici,
     31 jours glissants (en-tête « days », colonne « hist » alignée sur ces jours) ;
@@ -33,11 +35,12 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCTS = Path(__file__).with_name("products.json")
+ARCHIVE = Path(__file__).with_name("archive-products.json")
 OUT = ROOT / "web" / "data" / "sealed.json"
 IMG = ROOT / "web" / "img" / "products"
 PRICES = "https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_6.json"
 FIELDS = ["id", "name", "type", "set", "release", "releaseText", "year", "photo", "trend", "avg30", "low", "variants",
-          "amazon", "msrp", "msrpSource", "q", "dateSource", "avg7", "avg1", "hist", "imgUrl"]
+          "amazon", "msrp", "msrpSource", "q", "dateSource", "avg7", "avg1", "hist", "imgUrl", "serie"]
 # Visuel officiel affiché directement depuis le site de Pokémon quand l'image n'a pas pu être enregistrée dans
 # web/img/products (2026-11-15 : le CDN officiel ne répond pas aux téléchargements depuis GitHub). Hôtes officiels seulement.
 OFFICIAL_IMG = re.compile(r"^https://(d1i787aglh9bmb\.cloudfront\.net|www\.pokemon\.com/static-assets)/[^\s\"'<>]+\.(png|jpe?g|webp)$", re.I)
@@ -81,11 +84,35 @@ def median(values):
     return round(statistics.median(xs), 2) if xs else None
 
 
+FLOORS = {"DSP": 40, "ETB": 20, "UPC": 40, "BDL": 8, "BST": 0.8, "TIN": 6, "CFT": 8, "DCK": 4, "BLI": 3}
+
+
+def sane(code, g):
+    """Prix d'un vieux produit scellé, nettoyé : il se vend rarement, et la tendance Cardmarket garde parfois une valeur
+    absurde (0,02 € pour un coffret, 121 € pour un display dont l'annonce la moins chère est à 35 000 €). Tendance et
+    moyennes sous le plancher du type, ou plus de 7 fois sous l'annonce la moins chère, sont retirées : l'app écrit alors
+    « ~ prix demandé », jamais compté dans la valeur. Une annonce sous le plancher, ou en contradiction avec une tendance
+    elle-même plausible, est retirée aussi : « Sans prix »."""
+    floor, low, out = FLOORS.get(code, 1), g.get("low"), dict(g)
+    low = low if isinstance(low, (int, float)) and low >= floor else None
+    for k in ("trend", "avg30", "avg7", "avg1"):
+        v = g.get(k)
+        if not isinstance(v, (int, float)) or v < floor or (low and v < low / 7):
+            out[k] = None
+    was = g.get("trend")
+    if low and out["trend"] is None and isinstance(was, (int, float)) and was >= floor:
+        low = None  # tendance et annonce se contredisent : ni l'une ni l'autre n'est sûre
+    out["low"] = low
+    return out
+
+
 def build(products, guide, previous):
     prices = {g["idProduct"]: g for g in (guide or {}).get("priceGuides", [])}
     rows, priced = [], 0
     for p in products:
         found = [prices[i] for i in p.get("cm", []) if i in prices]
+        if p.get("en"):  # produit d'archive.py
+            found = [sane(p["type"], g) for g in found]
         if guide is not None:
             trend, avg30, low, avg7, avg1 = (median(g.get(k) for g in found) for k in PRICED)
         else:
@@ -95,7 +122,8 @@ def build(products, guide, previous):
         rows.append([p["id"], p["name"], p["type"], p.get("set") or "", p.get("release") or "", p.get("releaseText") or "",
                      p.get("year") or 0, 1 if photo else 0, trend, avg30, low, len(p.get("cm", [])),
                      asin(p), price, p.get("msrpSource") if price else None, p.get("q") or None, p.get("dateSource") or None,
-                     avg7, avg1, None, None if photo or not OFFICIAL_IMG.match(p.get("img") or "") else p["img"]])
+                     avg7, avg1, None, None if photo or not OFFICIAL_IMG.match(p.get("img") or "") else p["img"],
+                     p.get("serie") or None])
         priced += trend is not None
     return rows, priced
 
@@ -151,7 +179,8 @@ def archive(rows, old, day):
         h = prev.get(r[f["id"]]) or {}  # nouveau produit : jours d'avant sans valeur
         if day:
             h[day] = r[f["trend"]]
-        r[f["hist"]] = [h.get(d) for d in days]
+        hist = [h.get(d) for d in days]
+        r[f["hist"]] = hist if any(v is not None for v in hist) else None  # rien à dessiner : fichier plus léger
     return days
 
 
@@ -161,6 +190,7 @@ def main():
     ap.add_argument("--offline", action="store_true", help="sans guide des prix : garde les prix de sealed.json")
     args = ap.parse_args()
     manifest = json.loads(PRODUCTS.read_text("utf-8"))
+    products = manifest["products"] + (json.loads(ARCHIVE.read_text("utf-8"))["products"] if ARCHIVE.exists() else [])
     guide = json.loads(Path(args.prices).read_text("utf-8")) if args.prices else (None if args.offline else fetch_prices())
     previous, stamp, old, previous_priced = {}, "", None, 0
     if OUT.exists():
@@ -169,7 +199,7 @@ def main():
         f = {k: i for i, k in enumerate(old["fields"])}
         previous = {r[f["id"]]: [r[f[k]] if k in f else None for k in PRICED] for r in old["products"]}  # anciens fichiers : sans avg7, avg1
         previous_priced = sum(1 for v in previous.values() if v[0] is not None)
-    rows, priced = build(manifest["products"], guide, previous)
+    rows, priced = build(products, guide, previous)
     refused = False
     if guide is not None:
         problems = check_guide(guide, priced, previous_priced)
@@ -179,7 +209,7 @@ def main():
             # Prix de la veille gardés, mais la liste et les visuels sont mis à jour (2026-11-09 : l'ETB et le display de
             # Règne Delta restaient « sans visuel » alors que leurs images étaient arrivées, le guide étant refusé).
             refused, guide = True, None
-            rows, priced = build(manifest["products"], None, previous)
+            rows, priced = build(products, None, previous)
     else:
         print("::warning::Guide des prix Cardmarket injoignable : prix de la veille gardés.")
     days = archive(rows, old, guide.get("createdAt", "")[:10] or None if guide is not None else None)

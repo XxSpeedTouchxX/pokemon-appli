@@ -149,7 +149,7 @@ def check_sealed(cur, prev, now):
     days = doc.get("days") or []
     if not contiguous(days):
         errors.append("archive : jours non consécutifs (un jour manquant doit valoir null)")
-    if f and any(len(r[f["hist"]] or []) != len(days) for r in rows if len(r) == len(doc["fields"])):
+    if f and any(r[f["hist"]] is not None and len(r[f["hist"]]) != len(days) for r in rows if len(r) == len(doc["fields"])):
         errors.append("archive : historique d'un produit non aligné sur les jours")
     age = hours_since(doc.get("prices"), now)
     if age is None:

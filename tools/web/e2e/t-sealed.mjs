@@ -17,16 +17,16 @@ await page.click('button:has-text("Produits scellés")');
 await page.waitForSelector('[role="tablist"][aria-label="Parcourir le scellé"]');
 const TILE = 'main article:has(button[aria-label^="Détails de"])';
 const tiles = await page.locator(TILE).count();
-ok('écran Produits scellés : ' + tiles + ' produits, grille de 3', tiles === JSON.parse(readDay(ROOT + 'web/data/sealed.json', 'utf8')).count && (await page.locator('main div:has(> article)').first().evaluate(e => getComputedStyle(e).gridTemplateColumns.split(' ').length)) === 3);
-const types = await page.locator('[aria-label="Type de produit"] button').allInnerTexts();
-ok('filtres : ' + types.join(', '), types.join('|') === 'Tout|ETB|Display|UPC|Boosters|Mini tin|Bundle|Autres items');
+ok('écran Produits scellés : ' + tiles + ' produits, grille de 3', tiles === Math.min(60, JSON.parse(readDay(ROOT + 'web/data/sealed.json', 'utf8')).count) && (await page.locator('main div:has(> article)').first().evaluate(e => getComputedStyle(e).gridTemplateColumns.split(' ').length)) === 3);
+const types = await page.locator('[aria-label="Type de produit"] button').allInnerTexts(); // par tranches de 60 et « Blisters » depuis le 2026-12-29
+ok('filtres : ' + types.join(', '), types.join('|') === 'Tout|ETB|Display|UPC|Boosters|Mini tin|Bundle|Blisters|Autres items');
 await page.waitForTimeout(400);
 await page.screenshot({ path: shot('sealed-2-grille.png') });
 await page.click('[aria-label="Type de produit"] button:has-text("ETB")');
 const etb = await page.locator(TILE).count();
 // Autant d'ETB que dans le catalogue du jour (8 jusqu'au 2026-11-15, puis les ETB officiels de chaque extension).
 const etbData = JSON.parse(readDay(ROOT + 'web/data/sealed.json', 'utf8')), etbWant = etbData.products.filter(r => r[etbData.fields.indexOf('type')] === 'ETB').length;
-ok('filtre ETB : ' + etb + ' sur ' + etbWant + ' au catalogue', etb === etbWant && etb >= 14);
+ok('filtre ETB : ' + etb + ' sur ' + etbWant + ' au catalogue', etb === Math.min(60, etbWant) && etb >= 14);
 ok('ETB Règne Delta : sortie à venir, pas de « + Ajouter »', /Sortie le/.test(await page.locator(TILE + ':has-text("Règne Delta")').first().innerText()) && (await page.locator(TILE + ':has-text("Règne Delta") button:has-text("+ Ajouter")').count()) === 0);
 await page.screenshot({ path: shot('sealed-3-etb.png') });
 // Par série : séries et extensions avec logo ; une extension ouvre ses produits.
