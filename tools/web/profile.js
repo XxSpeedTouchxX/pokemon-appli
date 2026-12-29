@@ -123,7 +123,7 @@
       r.trainer.delIdle = !!(ses && !s.pfDelAsk);
       r.trainer.delLabel = s.pfDelBusy ? 'Suppression…' : 'Oui, supprimer définitivement';
       const paying = !!(this.premPaying && this.premPaying());
-      r.trainer.delText = 'Ton compte Dropicards sera supprimé pour de bon : adresse, pseudo, PK, PA, Pokédex, tickets, avatar, et ta collection sur cet appareil.'
+      r.trainer.delText = 'Ton compte Dropicards sera supprimé pour de bon : adresse, pseudo, PK, PA, Pokédex, tickets, avatar et collection.'
         + (paying ? ' Ton abonnement ' + PREM_NAME + ' sera arrêté tout de suite : plus aucun prélèvement.' : '') + ' Impossible de revenir en arrière.';
       r.trainer.delOpen = () => this.setState({ pfDelAsk: true });
       r.trainer.delCancel = () => this.setState({ pfDelAsk: false, pfDelBusy: false });

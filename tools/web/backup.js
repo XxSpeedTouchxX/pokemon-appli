@@ -125,7 +125,8 @@
         pkSeen: Array.from(new Set((cur.pkSeen || []).concat(data.pkSeen || []).concat(add.reduce((t, a) => t.concat((a.lines || []).map(l => l.pid)), []))))
       });
     }
-    next = Object.assign({}, next, { v: 1, savedAt: new Date().toISOString(), backupAt: realToday() });
+    // Marque du classeur en ligne (binder.js) : celle du moment, pour que cette restauration parte aussi sur le serveur.
+    next = Object.assign({}, next, { v: 1, savedAt: new Date().toISOString(), backupAt: realToday(), binder: this.st().binder });
     try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(next)); } catch (e) { this.setState({ bkMsg: 'Impossible d’écrire sur cet appareil (navigation privée ?).' }); return; }
     DEVICE.enabled = false; // le rechargement relit la sauvegarde ; rien ne doit l'écraser d'ici là
     location.reload();
