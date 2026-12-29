@@ -1,6 +1,7 @@
   // ——— Produits scellés : catalogue réel, vraies photos ———
   // web/data/sealed.json (GitHub Actions, chaque jour) : produits sortis en France depuis l'automne 2025 ou
-  // annoncés (galerie officielle Pokémon France), avec la cote Cardmarket du jour (guide des prix public).
+  // annoncés (galerie officielle Pokémon France), et tous ceux des séries d'avant, du Set de Base à Épée et Bouclier
+  // (2026-12-29, porteur ; tools/sealed/archive.py, presque tous sans visuel officiel), avec la cote Cardmarket du jour (guide des prix public).
   // Visuels officiels dans web/img/products/ ; sans visuel (displays…), logo de l'extension sur son fond.
   // - Marché : recherche dans le scellé, prochains produits dans « Sorties », écran « Produits scellés ».
   // - Produits de la démo (p1…m4) : vraie photo et vrai prix quand le produit est au catalogue.
@@ -8,7 +9,7 @@
   const SEALED = { status: 'loading', doc: null, F: null, rows: [], byId: {}, items: {} };
   const SP = 'sp-';
   const TYPE_LABEL = { ETB: 'Coffret Dresseur d’élite', UPC: 'Collection Ultra-Premium', DSP: 'Display', BDL: 'Lot de boosters',
-    TIN: 'Boîte', BST: 'Booster', DCK: 'Deck', CFT: 'Coffret' };
+    TIN: 'Boîte', BST: 'Booster', DCK: 'Deck', CFT: 'Coffret', BLI: 'Blister' };
   // Fond (setArt de la maquette) et logo de démo des extensions connues de la maquette.
   const SET_ART = { me05: 'nuit', me04: 'chaos', '30th': 'anniv', me01: 'megaEvo', me06: 'delta' };
   const SET_NAMES = { me06: 'Règne Delta' };
@@ -19,7 +20,7 @@
   SEALED.load = function (doc) {
     const F = {};
     doc.fields.forEach((k, i) => { F[k] = i; });
-    SEALED.doc = doc; SEALED.F = F; SEALED.items = {}; SEALED.byId = {};
+    SEALED.doc = doc; SEALED.F = F; SEALED.items = {}; SEALED.byId = {}; SEALED.sorted = null;
     SEALED.rows = doc.products.map(r => ({ r: r, hay: fold([r[F.name], TYPE_LABEL[r[F.type]] || '', r[F.type], setLabel(r[F.set])].join(' ')) }));
     SEALED.rows.forEach(x => { SEALED.byId[SP + x.r[F.id]] = x; });
     SEALED.status = 'ready';
@@ -34,12 +35,14 @@
     const set = r[F.set] || '', setName = setLabel(set), code = r[F.type], rel = r[F.release] || '';
     const tset = TCG.doc && TCG.doc.sets[set], logo = tset ? setLogo(set, tset[3]) : SET_ART[set] ? IMG[SET_ART[set]] : '';
     const upcoming = rel > TODAY, trend = r[F.trend], low = r[F.low];
+    // Extension jamais sortie en français (Gym Heroes, Skyridge…) : produit en anglais.
+    const lang = tset && String(tset[5]).toLowerCase() === 'en' ? 'EN' : 'FR';
     let seed = 0;
     for (let i = 0; i < id.length; i++) seed = (seed * 31 + id.charCodeAt(i)) % 9973;
     return {
       id: id, real: true, type: 'sealed', code: code, name: r[F.name], rarity: '', ur: false,
-      sub: [TYPE_LABEL[code] || 'Produit scellé', setName].filter(Boolean).join(' · ') + ' · FR',
-      img: '', logo: logo, set: SET_ART[set] || set, setId: set, setName: setName, lang: 'FR', grade: null,
+      sub: [TYPE_LABEL[code] || 'Produit scellé', setName].filter(Boolean).join(' · ') + ' · ' + lang,
+      img: '', logo: logo, set: SET_ART[set] || set, setId: set, setName: setName, serie: r[F.serie] || (tset ? tset[1] : ''), lang: lang, grade: null,
       // Avant la sortie, pas de cote : le prix Cardmarket des précommandes est affiché comme prix demandé.
       cm: upcoming ? null : trend, low: upcoming ? (low || trend) : low, avg30: upcoming ? null : r[F.avg30], avg7: upcoming || F.avg7 === undefined ? null : r[F.avg7], ebay: null, tcp: null, seed: seed,
       release: upcoming ? rel : null, released: rel, releaseText: r[F.releaseText] || '', year: r[F.year],
@@ -69,10 +72,11 @@
     const x = SEALED.byId[id];
     return x ? { s: x.r, f: SEALED.doc.fields } : (TCG.saved[id] && TCG.saved[id].s ? TCG.saved[id] : null);
   };
-  TCG.load = function (doc) { tcgLoad(doc); SEALED.items = {}; }; // logos des extensions désormais connus
+  TCG.load = function (doc) { tcgLoad(doc); SEALED.items = {}; SEALED.sorted = null; }; // logos des extensions désormais connus
   // Produits triés : à venir d'abord, puis du plus récent au plus ancien.
   const relKey = p => p.released || (p.releaseText ? String(p.year) + '-12-31' : String(p.year) + '-06-30');
-  SEALED.list = function () { return SEALED.rows.map(x => SEALED.item(SP + x.r[SEALED.F.id])).sort((a, b) => (relKey(a) < relKey(b) ? 1 : relKey(a) > relKey(b) ? -1 : 0)); };
+  // Près de 2 000 produits (2026-12-29) : liste triée une seule fois, copie à chaque appel.
+  SEALED.list = function () { return (SEALED.sorted = SEALED.sorted || SEALED.rows.map(x => SEALED.item(SP + x.r[SEALED.F.id])).sort((a, b) => (relKey(a) < relKey(b) ? 1 : relKey(a) > relKey(b) ? -1 : 0))).slice(); };
   SEALED.search = function (q) {
     const words = fold(q).split(/\s+/).filter(Boolean);
     return words.length ? SEALED.rows.filter(x => words.every(w => x.hay.indexOf(w) >= 0)).map(x => SEALED.item(SP + x.r[SEALED.F.id])) : [];
@@ -205,7 +209,7 @@
       const all = SEALED.list(), photos = all.filter(p => p.photo).slice(0, 3);
       r.sealedBrowse = {
         show: true, open: () => this.openSealedList(),
-        sub: all.length + ' produits · visuels officiels · cote Cardmarket',
+        sub: all.length + ' produits · cote Cardmarket',
         fan: photos.map((p, i) => {
           const l = this.look(p);
           return { photo: l.hasPhoto ? l.photo : l.logo, bg: l.hasPhoto ? 'var(--pkm-photo-mat)' : l.bg, top: ['10px', '4px', '10px'][i], left: ['0px', '16px', '32px'][i], rot: ['-9deg', '0deg', '9deg'][i] };
@@ -221,7 +225,10 @@
     if (q.length < 2) return r;
     const hits = SEALED.search(q).filter(p => !mapped.has(p.id));
     if (hits.length) {
-      r.list = hits.map((p, i) => row(p, i)).concat(r.list).map((l, i) => Object.assign(l, { border: x.line(i) }));
+      // Un nom de Pokémon trouve aussi des dizaines de vieux coffrets (2026-12-29) : 4 produits d'abord, puis les cartes,
+      // puis les autres produits ; tous d'abord si la recherche nomme un produit (display, coffret, deck…).
+      const cut = SL_WORDS.test(fold(q)) || !r.list.length ? hits.length : 4, rows = hits.map((p, i) => row(p, i));
+      r.list = rows.slice(0, cut).concat(r.list, rows.slice(cut)).map((l, i) => Object.assign(l, { border: x.line(i) }));
       r.empty = false;
       r.count = hits.length + (hits.length > 1 ? ' produits scellés · ' : ' produit scellé · ') + r.count;
       if (typeof r.total === 'number') r.total += hits.length;
@@ -238,7 +245,7 @@
     res.groups = [{
       name: 'Produits scellés', hasNote: false, note: '',
       sets: [{
-        name: 'Produits scellés', sub: all.length + ' produits sortis depuis l’automne 2025 · visuels officiels', logo: first ? first.photo : '', hasLogo: !!first, noLogo: !first,
+        name: 'Produits scellés', sub: all.length + ' produits, du Set de Base à aujourd’hui', logo: first ? first.photo : '', hasLogo: !!first, noLogo: !first,
         code: 'SCELLÉ', owned: false, ownedText: '', border: 'none', label: 'Produits scellés, ' + all.length + ' produits', open: () => this.openSealedList()
       }]
     }].concat(res.groups);
@@ -252,12 +259,14 @@
   // (formulaire d'ajout : quantité, prix, date) et « Détails » (fiche avec prix du marché et historique, fiche.js).
   // « Autres items » (2026-10-22, demande du porteur ; « Pokébox » avant) : tout ce qui n'est pas dans les autres types
   // (Pokébox, coffrets, collections, classeurs, decks…).
-  const SL_TYPES = [['all', 'Tout'], ['ETB', 'ETB'], ['DSP', 'Display'], ['UPC', 'UPC'], ['BST', 'Boosters'], ['TIN', 'Mini tin'], ['BDL', 'Bundle'], ['other', 'Autres items']];
-  const SL_MAIN = new Set(['ETB', 'DSP', 'UPC', 'BST', 'TIN', 'BDL']);
+  const SL_TYPES = [['all', 'Tout'], ['ETB', 'ETB'], ['DSP', 'Display'], ['UPC', 'UPC'], ['BST', 'Boosters'], ['TIN', 'Mini tin'], ['BDL', 'Bundle'], ['BLI', 'Blisters'], ['other', 'Autres items']];
+  const SL_MAIN = new Set(['ETB', 'DSP', 'UPC', 'BST', 'TIN', 'BDL', 'BLI']);
   const slIs = (p, f) => f === 'all' || (f === 'other' ? !SL_MAIN.has(p.code) : p.code === f);
+  const SL_STEP = 60;
+  const SL_WORDS = /\b(etb|upc|display|demi|boosters?|coffrets?|boites?|boitier|pokebox|mini|decks?|blisters?|collections?|lots?|kits?|packs?|tins?|bundle|elite|premium|scelles?)\b/;
   const SL_OTHER = 'Autres produits';
   const EMPTY_SEALED = { ready: false, status: '', modes: [], byType: true, bySerie: false, q: '', onQ: null, hasQ: false, clear: null, types: [], showTypes: false,
-    groups: [], showSeries: false, hasSet: false, set: {}, count: '', empty: false, showGrid: false, items: [], note: '' };
+    groups: [], showSeries: false, hasSet: false, set: {}, count: '', empty: false, showGrid: false, items: [], hasMore: false, moreText: '', more: null, note: '' };
   proto.slAdd = function (id) {
     const ex = this.st().extra || [];
     if (!this.catalog().some(q => q.id === id)) this.setState({ extra: ex.indexOf(id) >= 0 ? ex : ex.concat([id]) });
@@ -267,8 +276,8 @@
   proto.slTile = function (p, c) {
     const l = this.look(p), k = this.cote(p), st = c.stock[p.id], n = st ? st.qty : 0;
     return Object.assign(l, {
-      name: p.name, sub: TYPE_LABEL[p.code] || 'Produit scellé', flag: this.flag('FR'),
-      price: k !== null ? this.eur(k) : (typeof p.low === 'number' ? '~' + this.eur(p.low) : 'Prix à venir'),
+      name: p.name, sub: TYPE_LABEL[p.code] || 'Produit scellé', flag: this.flag(p.lang === 'EN' ? 'EN' : 'FR'),
+      price: k !== null ? this.eur(k) : (typeof p.low === 'number' ? '~' + this.eur(p.low) : p.release ? 'Prix à venir' : 'Sans prix'),
       owned: n > 0, qty: '×' + n, soon: !!p.release, canAdd: !p.release, soonText: p.release ? 'Sortie le ' + this.d2(p.release) : '',
       label: p.name + (k !== null ? ', cote ' + this.eur(k) : '') + (n ? ', ' + n + ' dans ta collection' : ''),
       add: () => this.slAdd(p.id), addLabel: 'Ajouter ' + p.name + ' à mes produits scellés',
@@ -286,7 +295,8 @@
     if (SEALED.status !== 'ready') return Object.assign({}, EMPTY_SEALED, { status: SEALED.status === 'error' ? 'Catalogue scellé indisponible pour le moment · nouvel essai automatique.' : 'Chargement du catalogue scellé…' });
     const c = this.compute(s), all = SEALED.list(), mode = s.smode === 'serie' ? 'serie' : 'type';
     const f = SL_TYPES.some(d => d[0] === s.sfilter) ? s.sfilter : 'all', q = String(s.sq || '').trim();
-    const setOf = p => p.setId || '', setName = id => (id ? setLabel(id) || id : SL_OTHER);
+    // Produits d'une série sans extension précise (coffrets, Pokébox…, 2026-12-29) : rangés dans leur série, « Autres items ».
+    const setOf = p => p.setId || (p.serie ? '~' + p.serie : ''), setName = id => (id[0] === '~' ? 'Autres items' : id ? setLabel(id) || id : SL_OTHER);
     const set = mode === 'serie' && s.sset !== undefined && s.sset !== null && all.some(p => setOf(p) === s.sset) ? s.sset : null;
     const words = fold(q).split(/\s+/).filter(Boolean);
     let shown = all.filter(p => slIs(p, f) && (set === null || setOf(p) === set));
@@ -297,7 +307,7 @@
     all.forEach(p => { const k = setOf(p); (sets[k] = sets[k] || []).push(p); });
     const groupsMap = {};
     Object.keys(sets).forEach(k => {
-      const t = TCG.doc && TCG.doc.sets[k], serie = k ? (t ? t[1] : 'Méga-Évolution') : SL_OTHER;
+      const t = TCG.doc && TCG.doc.sets[k], serie = k[0] === '~' ? k.slice(1) : k ? (t ? t[1] : 'Méga-Évolution') : SL_OTHER;
       const latest = sets[k].reduce((m, p) => (relKey(p) > m ? relKey(p) : m), '');
       (groupsMap[serie] = groupsMap[serie] || []).push({ k: k, latest: latest });
     });
@@ -316,6 +326,8 @@
     const tile = p => this.slTile(p, c);
     const showGrid = mode === 'type' || set !== null || words.length > 0;
     const setLogoImg = set !== null && set ? logoOf(set) : '';
+    // Grille par tranches de 60 (2026-12-29) : « Tout » compte près de 2 000 produits.
+    const gridKey = [mode, f, set, q].join('|'), max = s.slMore && s.slMore.k === gridKey ? s.slMore.n : SL_STEP;
     return {
       ready: true, status: '',
       modes: [['type', 'Par type'], ['serie', 'Par série']].map(([k, label]) => Object.assign({ label: label, on: mode === k, pick: () => this.setState({ smode: k, sset: null }) }, this.chip(mode === k))),
@@ -328,8 +340,9 @@
       set: set !== null ? { name: setName(set), logo: setLogoImg, hasLogo: !!setLogoImg, back: () => this.setState({ sset: null, sfilter: 'all' }) } : {},
       count: showGrid ? shown.length + (shown.length > 1 ? ' produits' : ' produit') + ' · du plus récent au plus ancien' : groups.length + ' séries · ' + all.length + ' produits',
       empty: showGrid && shown.length === 0, showGrid: showGrid,
-      items: showGrid ? shown.map(tile) : [],
-      note: 'Galerie officielle Pokémon France · prix = cote Cardmarket' + (pricesDay() ? ' du ' + this.d2(pricesDay()) : '') + '.'
+      items: showGrid ? shown.slice(0, max).map(tile) : [],
+      hasMore: showGrid && shown.length > max, moreText: 'Afficher plus (' + (shown.length - max) + ')', more: () => this.setState({ slMore: { k: gridKey, n: max + SL_STEP } }),
+      note: 'Visuels : galerie officielle Pokémon France ; sans visuel officiel, logo de l’extension. Prix = cote Cardmarket' + (pricesDay() ? ' du ' + this.d2(pricesDay()) : '') + '.'
     };
   };
 
@@ -343,7 +356,7 @@
       const day = pricesDay();
       Object.assign(ui, {
         headerHome: false, headerBig: false, headerDetail: true, hasSubRow: true, title: 'Produits scellés',
-        subtitle: SEALED.status === 'ready' ? SEALED.rows.length + ' produits · visuels officiels' : '',
+        subtitle: SEALED.status === 'ready' ? SEALED.rows.length + ' produits, du Set de Base à aujourd’hui' : '',
         syncText: day ? 'Prix Cardmarket · mis à jour le ' + this.d2(day) : 'Prix Cardmarket'
       });
       ui.hasSubtitle = ui.subtitle !== '';

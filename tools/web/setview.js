@@ -115,7 +115,7 @@
     const serStart = {};
     TCG.setList.forEach(z => { if (z.serie && z.date && (!serStart[z.serie] || z.date < serStart[z.serie])) serStart[z.serie] = z.date; });
     const serieAt = d => Object.keys(serStart).filter(k => serStart[k] <= d).sort((a, b) => (serStart[a] < serStart[b] ? 1 : -1))[0] || '';
-    const others = top || !e.serie || SEALED.status !== 'ready' ? [] : SEALED.list().filter(p => !p.setId && serieAt(relKey(p)) === e.serie)
+    const others = top || !e.serie || SEALED.status !== 'ready' ? [] : SEALED.list().filter(p => !p.setId && (p.serie || serieAt(relKey(p))) === e.serie)
       .sort((a, b) => (relKey(a) < relKey(b) ? 1 : relKey(a) > relKey(b) ? -1 : 0));
     // Anneaux de la valeur (2026-12-28, porteur : « un truc plus visuel sur la valeur totale en euro de la série et ce que
     // toi tu as », puis « la séparation entre cartes et items scellés, un camembert pour chaque partie ») : un exemplaire
@@ -140,7 +140,7 @@
     // Onglet « Items » : filtre « Possédés » (2026-12-28, porteur) et « + » avec le classeur en haut à droite, comme les
     // cartes ; l'item se range tout de suite dans la vitrine (svQuickAdd, addFx). « + Ajouter » et son formulaire retirés.
     const nItems = items.length + others.length, ownN = items.concat(others).filter(p => qty(p) > 0).length, keepI = l => (ownI ? l.filter(p => qty(p) > 0) : l);
-    const itemsS = keepI(items), othersS = keepI(others);
+    const itemsS = keepI(items), othersS = keepI(others), othMax = s.svOth && s.svOth.k === s.setId ? s.svOth.n : 24;
     const itemTile = p => Object.assign(this.slTile(p, c), { quick: () => this.svQuickAdd(p), quickLabel: 'Ranger ' + p.name + ' dans ma vitrine' + (this.cote(p) !== null ? ', au prix de sa cote, ' + this.eur(this.cote(p)) : '') });
     // Détail d'un anneau touché (2026-12-28, porteur : « dans les x % que l'on a, combien concernent les ALT, les AR… ») :
     // part de chaque rareté (ou de chaque type de produit) dans la valeur possédée ; les parts font 100 %.
@@ -185,10 +185,12 @@
         pick: () => this.setState({ setFilter: k, svMenu: null }) }, this.chip(tab === k))),
       hasTabs: !top, onCards: tab === 'cards', onItems: tab === 'items',
       items: tab === 'items' ? itemsS.map(itemTile) : [], itemsEmpty: tab === 'items' && !itemsS.length && !othersS.length,
-      hasOthers: tab === 'items' && othersS.length > 0, others: tab === 'items' ? othersS.map(itemTile) : [],
+      hasOthers: tab === 'items' && othersS.length > 0, others: tab === 'items' ? othersS.slice(0, othMax).map(itemTile) : [],
       othersTitle: 'Autres items de la série ' + (e && e.serie || ''),
       othersNote: plural(othersS.length, 'produit', 'produits') + ' de la série, sans extension précise',
       itemsCount: itemsS.length ? plural(itemsS.length, 'produit', 'produits') + (ownI ? (itemsS.length > 1 ? ' possédés' : ' possédé') : ' · du plus récent au plus ancien') : '',
+      // Par tranches de 24 (2026-12-29) : jusqu'à 180 produits pour une série.
+      hasOthersMore: tab === 'items' && othersS.length > othMax, othersMoreText: 'Afficher plus (' + (othersS.length - othMax) + ')', othersMore: () => this.setState({ svOth: { k: s.setId, n: othMax + 24 } }),
       itemsNote: SEALED.status !== 'ready' ? 'Chargement des produits scellés…' : ownI ? 'Tu n’as pas encore d’item de cette extension.' : 'Pas d’items sortis pour cette extension.',
       hasItemsBar: tab === 'items' && nItems > 0, itemsLabel: ownI ? 'Possédés' : 'Tous les items', itemsCls: 'pkm-sv-sort' + (ownI ? ' pkm-sv-sort-on' : ''), itemsAria: 'Filtrer les items : ' + (ownI ? 'possédés' : 'tous'),
       menuItems: [[false, 'Tous les items', nItems], [true, 'Possédés', ownN]].map(([k, label, n]) => ({ label: label, n: String(n), on: ownI === k, cls: 'pkm-sv-mi' + (ownI === k ? ' pkm-sv-mi-on' : ''), pick: () => setHere({ setOwnI: k, svMenu: null }) })),

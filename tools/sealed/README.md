@@ -1,6 +1,6 @@
 # Catalogue scellé
 
-Produits scellés réels de l'app : ETB, UPC, displays, lots de boosters, coffrets, boîtes, decks. Ce sont les produits sortis en France depuis l'automne 2025, ou annoncés.
+Produits scellés réels de l’app : ETB, UPC, displays, lots de boosters, boosters, coffrets, boîtes, decks, blisters. Les plus récents viennent de sources officielles ; ceux d’avant Écarlate et Violet, de la liste publique de Cardmarket (§ 2 ter).
 
 ## Les étapes
 
@@ -79,9 +79,16 @@ Demande du porteur : « le visuel de tous absolument TOUS LES ITEMS par série e
 - **Booster 30ᵉ Anniversaire :** son visuel est celui déjà utilisé dans l'app (`web/img/shop-booster-30-anniversaire.webp`).
 - **Produits sans extension précise** (coffrets, boîtes, decks, calendriers) : l'app les montre dans l'onglet Items de
   chaque extension de leur série, sous « Autres items de la série » (série déduite de la date de sortie).
-- **Pas encore couvert :** les séries d'avant Écarlate et Violet (Épée et Bouclier, Soleil et Lune, XY, et avant).
-  La galerie officielle Pokémon France remonte à 2014 et pourra servir pour Épée et Bouclier, Soleil et Lune et XY ;
-  avant 2014, aucune source officielle de visuels n'est connue.
+
+### 2 ter. Séries d'avant Écarlate et Violet (`archive.py`, 2026-12-29, porteur)
+
+- **1 873 produits**, du Set de Base à Zénith Suprême, dans `archive-products.json` (fichier produit, ne pas le modifier à la main).
+- **Source :** liste publique des produits de Cardmarket, relevée par `archive_sources.py` (workflow « Sources des archives du scellé », à la main) dans `archive-sources.json`. `python3 tools/sealed/archive.py` refait la liste ; les identifiants (`cm-…`) ne changent pas.
+- **Rangement :** extension Cardmarket → extension de l'app (`EXPANSIONS`) ; coffrets et Pokébox sans extension précise → série (`SERIES`, champ `serie`), dans « Autres items de la série » ; série incertaine → « Autres produits », jamais devinée.
+- **Noms :** en français (Pokémon d'après les cartes) ; noms des decks à thème et de quelques gammes gardés en anglais, comme chez Cardmarket.
+- **Écartés :** pièces, boîtes vides, cartes en vrac, produits japonais, chinois ou coréens, versions américaines, magasins américains.
+- **Prix :** ces produits se vendent rarement. `sane` (`build_sealed.py`) retire chaque jour les prix invraisemblables : l'app écrit « ~ prix demandé » ou « Sans prix ».
+- **Visuels :** 6 visuels officiels français encore en ligne (10 produits) ; sinon le logo de l'extension.
 
 ### 3. Visuels (`fetch_images.py`)
 

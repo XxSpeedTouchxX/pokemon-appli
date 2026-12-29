@@ -1,0 +1,29 @@
+# Sources des produits scellés d'avant Écarlate et Violet (2026-12-29, porteur) : lit le catalogue public Cardmarket et
+# les pages officielles Pokémon, et publie le rapport de travail tools/sealed/archive-sources.json. Rien dans l'app.
+name: Archives du scellé (sources)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths:
+      - tools/sealed/archive_sources.py
+      - .github/workflows/sealed-archive.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sealed-archive
+  cancel-in-progress: true
+
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - run: python3 tools/sealed/archive_sources.py
+      - run: tools/publish_data.sh sealed "Sources des archives du scellé ($(date -u +%Y-%m-%d))" tools/sealed/archive-sources.json

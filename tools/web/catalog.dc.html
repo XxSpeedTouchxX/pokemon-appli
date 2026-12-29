@@ -181,6 +181,7 @@
 </article>
 </sc-for>
 </div>
+<sc-if value="{{ cset.hasOthersMore }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ cset.othersMore }}" class="pkm-more">{{ cset.othersMoreText }}</button></sc-if>
 </sc-if>
 </sc-if>
 <sc-if value="{{ cset.onCards }}" hint-placeholder-val="{{ true }}">
@@ -313,6 +314,7 @@
 </article>
 </sc-for>
 </div>
+<sc-if value="{{ sl.hasMore }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ sl.more }}" class="pkm-more">{{ sl.moreText }}</button></sc-if>
 </sc-if>
 <p style="flex: none; margin: 0; font-size: 12px; line-height: 1.45; color: #7D8BA8">{{ sl.note }}</p>
 </sc-if>

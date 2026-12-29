@@ -19,6 +19,7 @@ on:
       - tools/sealed/fetch_images.py
       - tools/sealed/build_sealed.py
       - tools/sealed/products.json
+      - tools/sealed/archive-products.json
       - tools/sealed/expansions.py
 
 permissions:

@@ -157,7 +157,38 @@ class Guard(unittest.TestCase):
             after = json.loads(out.read_text("utf-8"))
             self.assertNotEqual(out.read_text("utf-8"), before)
             self.assertNotEqual(after["prices"], "2026-01-01T02:00:00+0100")  # le guide refusé n'est pas daté comme utilisé
-            self.assertEqual(after["count"], len(json.loads(build_sealed.PRODUCTS.read_text("utf-8"))["products"]))
+            self.assertEqual(after["count"], sum(len(json.loads(f.read_text("utf-8"))["products"]) for f in (build_sealed.PRODUCTS, build_sealed.ARCHIVE)))
+
+
+class Archive(unittest.TestCase):
+    """Produits d'avant Écarlate et Violet (archive.py, 2026-12-29)."""
+
+    def setUp(self):
+        self.rows = json.loads(build_sealed.ARCHIVE.read_text("utf-8"))["products"]
+
+    def test_every_series(self):
+        sets = json.loads((build_sealed.ROOT / "web" / "data" / "cards.json").read_text("utf-8"))["sets"]
+        have = {r["set"] for r in self.rows}
+        for prefix, n in {"base": 5, "gym": 2, "neo": 4, "ecard": 3, "ex": 16, "dp": 7, "pl": 4, "hgss": 4, "bw": 11, "xy": 12, "sm": 12, "swsh": 12}.items():
+            for k in range(1, n + 1):
+                if prefix + str(k) in sets:
+                    self.assertIn(prefix + str(k), have)
+
+    def test_rows(self):
+        ids = [r["id"] for r in self.rows]
+        self.assertEqual(len(ids), len(set(ids)))
+        cur = {i for p in json.loads(build_sealed.PRODUCTS.read_text("utf-8"))["products"] for i in p.get("cm", [])}
+        self.assertFalse([r["id"] for r in self.rows if cur & set(r["cm"])])
+        bad = [r["name"] for r in self.rows if "coin" in r["en"].lower().split() or "empty" in r["en"].lower() or r["type"] not in build_sealed.FLOORS]
+        self.assertEqual(bad, [])
+
+    def test_sane(self):
+        g = lambda t, low: {"trend": t, "low": low, "avg30": None, "avg7": None, "avg1": None}
+        self.assertEqual(build_sealed.sane("DSP", g(1757.92, 2000))["trend"], 1757.92)
+        s = build_sealed.sane("CFT", g(0.02, 40))
+        self.assertEqual((s["trend"], s["low"]), (None, 40))
+        s = build_sealed.sane("DSP", g(121.34, 35000))
+        self.assertEqual((s["trend"], s["low"]), (None, None))
 
 
 if __name__ == "__main__":
