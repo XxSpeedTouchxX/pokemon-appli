@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-29 — Radar net sur le site** (porteur). Flou du 21 décembre retiré des 3 images du radar de `/decouvrir/` (film, écran des boutiques, « L'app en images »). Rien ne change dans l'app : le Radar reste réservé au DropiPass.
 - **2026-12-29 — Image « Monte en grade » du site** (porteur). « L'app en images » de `/decouvrir/` : même image que la plaquette V5 (calendrier JCC Pokémon et nouveaux items rares à la place du radar des boutiques).
 - **2026-12-29 — « Version Proto » pour le multi-scan sur le site** (porteur). Badge à côté des scans de 9 et 12 cartes, aux 4 endroits de la vitrine `/decouvrir/` qui en parlent, comme pour la pré-gradation et l'écran du multi-scan de l'app.
 - **2026-12-29 — Annonces et recherches par langue, lien Vinted** (porteur). Anglais et japonais ont la même interface que le français, annonces eBay et Vinted comprises ; recherches « nom numéro/total English » ou « Japanese », avec le vrai numéro japonais (Dracaufeu-ex 151 : 199/165 en anglais, 201/165 en japonais) ; drapeau du Royaume-Uni. Lien Vinted récrit en caractères simples après le signalement « il charge mais la page ne s'ouvre pas » (cause exacte non prouvée : le lien répondait bien hors de l'iPhone). Cache v489.
