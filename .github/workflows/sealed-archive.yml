@@ -7,7 +7,7 @@ on:
   push:
     branches: [claude/pokemon-app-mockup-1mxt7p]
     paths:
-      - tools/sealed/gallery_us.py
+      - tools/sealed/wiki_probe.py
 
 permissions:
   contents: write
@@ -24,10 +24,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: claude/pokemon-app-mockup-1mxt7p
-      # À la main : liste Cardmarket relue. Quand gallery_us.py change : galerie officielle américaine (visuels).
+      # À la main : liste Cardmarket relue. Sinon, essai des wikis publics (visuels des anciens produits).
       - if: github.event_name == 'workflow_dispatch'
         run: python3 tools/sealed/archive_sources.py
-      - run: |
-          pip install -q pillow
-          python3 tools/sealed/gallery_us.py --sheets
-      - run: tools/publish_data.sh sealed "Sources des archives du scellé ($(date -u +%Y-%m-%d))" tools/sealed/archive-sources.json tools/sealed/gallery-us.json tools/sealed/gallery-us
+      - run: python3 tools/sealed/wiki_probe.py
+      - run: tools/publish_data.sh sealed "Sources des archives du scellé ($(date -u +%Y-%m-%d))" tools/sealed/archive-sources.json tools/sealed/wiki-probe.json
