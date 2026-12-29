@@ -26,12 +26,14 @@
   // - achats directs en quantité limitée, réassort le 1er du mois à 20 h : booster 10 par mois, item rare 3 par mois,
   //   ETB 30 ans 1 tous les 2 mois ; « Plus que N ce mois-ci », puis « Épuisé · retour le 1er … à 20 h » et un compte à
   //   rebours ; un seul achat direct par compte et par mois (« pour donner la chance à tout le monde »).
+  // starsCls : symbole de rareté exact des cartes (rarity.css, comme dans « Toutes les séries » ; 2026-12-29, porteur),
+  // dans la fiche du ticket ; la tuile n'a plus ni étoiles ni « chaque mois ».
   const SHOP_ITEMS = [
-    { id: 'ticket-bronze', kind: 'ticket', tier: 'bronze', tag: 'BRONZE', name: 'Ticket Bronze', prize: 'Une carte ultra rare', lot: 'une carte ultra rare', rarity: 'Ultra Rare', starsN: 2, starsCls: 'pkm-shop-stars pkm-shop-stars-silver',
+    { id: 'ticket-bronze', kind: 'ticket', tier: 'bronze', tag: 'BRONZE', name: 'Ticket Bronze', prize: 'Une carte ultra rare', lot: 'une carte ultra rare', rarity: 'Ultra Rare', starsCls: 'pkm-rs pkm-rs-ur pkm-tks-rs',
       starsText: 'Double étoile argentée', price: 500, minGrade: 1, cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte ultra rare (double étoile argentée). Les cartes à gagner changent chaque mois.' },
-    { id: 'ticket-argent', kind: 'ticket', tier: 'argent', tag: 'ARGENT', name: 'Ticket Argent', prize: 'Une carte AR', lot: 'une carte AR', rarity: 'Illustration rare', starsN: 1, starsCls: 'pkm-shop-stars pkm-shop-stars-gold',
+    { id: 'ticket-argent', kind: 'ticket', tier: 'argent', tag: 'ARGENT', name: 'Ticket Argent', prize: 'Une carte AR', lot: 'une carte AR', rarity: 'Illustration rare', starsCls: 'pkm-rs pkm-rs-ir pkm-tks-rs',
       starsText: 'Une étoile dorée', price: 1500, minGrade: 2, cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte AR, illustration rare (une étoile dorée). Les cartes à gagner changent chaque mois.' },
-    { id: 'ticket-or', kind: 'ticket', tier: 'or', tag: 'OR', name: 'Ticket Or', prize: 'Une carte ALT', lot: 'une carte ALT', rarity: 'Illustration spéciale rare', starsN: 2, starsCls: 'pkm-shop-stars pkm-shop-stars-gold',
+    { id: 'ticket-or', kind: 'ticket', tier: 'or', tag: 'OR', name: 'Ticket Or', prize: 'Une carte ALT', lot: 'une carte ALT', rarity: 'Illustration spéciale rare', starsCls: 'pkm-rs pkm-rs-sir pkm-tks-rs',
       starsText: 'Deux étoiles dorées', price: 5000, minGrade: 3, cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte ALT, illustration spéciale rare (deux étoiles dorées). Les cartes à gagner changent chaque mois.' },
     // Prix du booster : 10 000 PK depuis le 2026-11-25 (porteur ; 7 500 avant), comme le serveur (042_shop_bientot.sql).
     { id: 'achat-booster', kind: 'lot', name: 'Booster de la série du moment', prize: 'Booster Règne Delta, envoyé chez toi', value: 'Valeur : 5 à 15 €', price: 10000, minGrade: 1,
@@ -561,7 +563,6 @@
     const lockLabel = it => 'Déverrouillé au grade ' + shopGradeName(it.minGrade) + (lockDp ? ' ou avec le DropiPass' : '');
     const tks = SHOP_ITEMS.filter(it => it.kind === 'ticket');
     const cur = tks.find(it => it.id === s.shopTk);
-    const stars = it => Array.from({ length: it.starsN || 0 }, () => ({}));
     shopCdStart(this);
     // Fiche d'un ticket (appui sur un ticket) : lot du mois, cartes à choisir, achat.
     const sheet = (() => {
@@ -578,7 +579,7 @@
         cdLast: cd.ms < 86400000, cdAria: SHOP_DRAW_SOON ? 'Le prochain tirage arrive bientôt' : 'Temps restant avant le tirage : ' + cd.d + ' jours, ' + Number(cd.h) + ' heures et ' + Number(cd.m) + ' minutes. Tirage le ' + draw + '.',
         cdShow: !SHOP_DRAW_SOON, soon: SHOP_DRAW_SOON, cdRole: SHOP_DRAW_SOON ? 'status' : 'timer', soonText: 'Le prochain tirage arrive bientôt',
         open: true, name: it.name, tag: it.tag, ticketCls: 'pkm-shop-ticket pkm-shop-ticket-xl pkm-shop-t-' + it.tier, prize: it.prize, value: '1 carte ce mois-ci',
-        stars: stars(it), starsCls: it.starsCls, starsText: it.starsText,
+        starsCls: it.starsCls, starsText: it.starsText,
         every: SHOP_DRAW_SOON ? it.every.replace(/, le 1er à 20 h$/, '') : it.every, draw: draw, price: price, priceN: it.price.toLocaleString('fr-FR'), note: it.note,
         use: 'Ce ticket te donne une chance de gagner la carte que tu as choisie ci-dessus, ' + (SHOP_DRAW_SOON ? 'au prochain tirage' : 'au tirage du ' + draw) + '. Un seul ticket par catégorie et par mois, un seul gagnant par tirage. Un ticket ne sert que pour ce tirage ; le gagnant est prévenu par e-mail et reçoit sa carte chez lui, après vérification de son identité.',
         // Cartes à gagner ce mois-ci.
@@ -624,8 +625,8 @@
         const open = this.shopOpen(it), n = this.shopBought(s, it.id), tkSoon = shopSoon(it) && !n;
         return {
           soon: tkSoon, soonText: 'Bientôt disponible',
-          name: it.name, tag: it.tag, ticketCls: 'pkm-shop-ticket pkm-shop-t-' + it.tier, price: it.price.toLocaleString('fr-FR') + ' PK', priceN: it.price.toLocaleString('fr-FR'), every: it.everyShort,
-          stars: stars(it), starsCls: it.starsCls, prize: it.prize,
+          name: it.name, tag: it.tag, ticketCls: 'pkm-shop-ticket pkm-shop-t-' + it.tier, price: it.price.toLocaleString('fr-FR') + ' PK', priceN: it.price.toLocaleString('fr-FR'),
+          prize: it.prize,
           locked: !open, gradeOk: open, ...okView(it), lockName: shopGradeName(it.minGrade), lockDp: lockDp, lockImg: emblem(it.minGrade), owned: n > 0, ownedText: this.shopRedo(s, it.id) ? 'Carte à rechoisir' : 'Acheté',
           cls: 'pkm-shop-tk' + (open ? '' : ' pkm-shop-tk-off'), aria: it.name + ', ' + it.prize + ' (' + it.starsText.toLowerCase() + '), ' + it.price + ' PK, tirage ' + it.everyShort + (open ? ', ' + okView(it).okLabel.toLowerCase().replace('dropipass', 'DropiPass') : ', déverrouillé au grade ' + shopGradeName(it.minGrade) + (lockDp ? ' ou avec le DropiPass' : '')) + (tkSoon ? ', bientôt disponible' : '') + '. Voir le ticket',
           pick: () => { this.setState({ shopTk: it.id, shopAsk: null, shopCard: null }); if (shopOnline()) this.shopSync(); requestAnimationFrame(() => requestAnimationFrame(() => { const sh = document.querySelector('.pkm-tks-sheet'); if (sh) sh.scrollTop = 0; })); }

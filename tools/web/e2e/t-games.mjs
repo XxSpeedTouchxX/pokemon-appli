@@ -81,7 +81,7 @@ await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(
 // item au choix 25 000 (Dresseur Pokémon), ETB 30 ans 50 000 (Maître Pokémon) ; « Déverrouillé au grade … » et fenêtre.
 const tks = page.locator('section[aria-label="Tickets du tirage au sort"]');
 const tkTxt = (await tks.innerText()).replace(/[\u202f\u00a0]/g, ' ');
-ok('3 tickets dans une seule rubrique : Bronze 500, Argent 1 500, Or 5 000 PK', (await tks.locator('.pkm-shop-tk').count()) === 3 && ['500PK', '1500PK', '5000PK'].every(t => tkTxt.replace(/\s/g, '').includes(t)) && (tkTxt.match(/chaque mois/g) || []).length === 3);
+ok('3 tickets dans une seule rubrique : Bronze 500, Argent 1 500, Or 5 000 PK', (await tks.locator('.pkm-shop-tk').count()) === 3 && ['500PK', '1500PK', '5000PK'].every(t => tkTxt.replace(/\s/g, '').includes(t)) && !/chaque mois/.test(tkTxt));
 const orF = await tks.locator('.pkm-shop-tk').nth(2).locator('.pkm-shop-ticket').evaluate(e => getComputedStyle(e).filter);
 ok('ticket Or verrouillé, toujours dans sa couleur (filtre : ' + orF + ')', orF === 'none');
 ok('Recrue : ticket Bronze « Chasseur », logo du DropiPass sur les 3 tickets', /Chasseur/.test(tkTxt) && (await tks.locator('.pkm-shop-lockdp').count()) === 3);

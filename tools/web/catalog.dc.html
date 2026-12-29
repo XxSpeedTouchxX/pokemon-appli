@@ -1983,8 +1983,6 @@
 <span class="{{ stk.ticketCls }}" aria-hidden="true"><span class="pkm-shop-ticket-in">{{ stk.tag }}</span></span>
 <sc-if value="{{ stk.owned }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-n">{{ stk.ownedText }}</span></sc-if>
 <b class="pkm-shop-price pkm-shop-price-sm"><img src="img/brand/pk.svg" alt="" width="20" height="20">{{ stk.priceN }}<small>PK</small></b>
-<span class="{{ stk.starsCls }}" aria-hidden="true"><sc-for list="{{ stk.stars }}" as="sst" hint-placeholder-count="2"><svg viewBox="0 0 24 24" width="13" height="13"><path d="M12 2.6l2.8 6.1 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.8 3.3 1.4-6.6-5-4.5 6.6-.7z"></path></svg></sc-for></span>
-<span class="pkm-shop-tk-every">{{ stk.every }}</span>
 <sc-if value="{{ stk.soon }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-soon">{{ stk.soonText }}</span></sc-if>
 <sc-if value="{{ stk.gradeOk }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-ok"><img src="{{ stk.lockImg }}" alt="" width="22" height="22"><b>{{ stk.okName }}</b><i class="pkm-ok-pad" aria-hidden="true"></i></span></sc-if>
 <sc-if value="{{ stk.locked }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-lock"><img src="{{ stk.lockImg }}" alt="" width="22" height="22"><b>{{ stk.lockName }}</b><sc-if value="{{ stk.lockDp }}" hint-placeholder-val="{{ true }}"><img src="img/brand/dropipass-2b.svg" alt="" width="18" height="18" class="pkm-shop-lockdp"></sc-if></span></sc-if>
@@ -2070,7 +2068,7 @@
 <sc-if value="{{ pks.sheet.cdLast }}" hint-placeholder-val="{{ false }}"><span class="pkm-tks-cd-last">Dernière ligne droite : le tirage a lieu dans moins de 24 h !</span></sc-if>
 </sc-if>
 </div>
-<div class="pkm-tks-lines"><div><span>Lot à gagner</span><b>{{ pks.sheet.prize }} <span class="{{ pks.sheet.starsCls }}" role="img" aria-label="{{ pks.sheet.starsText }}"><sc-for list="{{ pks.sheet.stars }}" as="sst2" hint-placeholder-count="2"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2.6l2.8 6.1 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.8 3.3 1.4-6.6-5-4.5 6.6-.7z"></path></svg></sc-for></span></b></div><div><span>Lots</span><b>{{ pks.sheet.value }}</b></div><div><span>Tirage</span><b>{{ pks.sheet.every }}</b></div></div>
+<div class="pkm-tks-lines"><div><span>Lot à gagner</span><b>{{ pks.sheet.prize }} <i class="{{ pks.sheet.starsCls }}" role="img" aria-label="{{ pks.sheet.starsText }}"></i></b></div><div><span>Lots</span><b>{{ pks.sheet.value }}</b></div><div><span>Tirage</span><b>{{ pks.sheet.every }}</b></div></div>
 <section aria-label="{{ pks.sheet.cardsHead }}" class="pkm-tkcs">
 <h3 class="pkm-tks-h">{{ pks.sheet.cardsHead }}</h3>
 <sc-if value="{{ pks.sheet.hasCards }}" hint-placeholder-val="{{ true }}"><p class="pkm-tks-note">{{ pks.sheet.cardsSub }}</p>

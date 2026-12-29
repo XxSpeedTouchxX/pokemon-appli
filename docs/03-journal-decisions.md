@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-29 — Tuiles des tickets allégées** (porteur) : plus d'étoiles ni de « chaque mois » ; symboles de rareté exacts des cartes dans la fiche de chaque ticket. Cache v480.
 - **2026-12-28 — Booster du PK shop dès le grade Chasseur** (porteur) : Recrue avant ; serveur 064 à relancer. Cache v478.
 - **2026-12-28 — Site, tarif à 0 €** (porteur) : ligne « Tous les items du PK shop (selon ton grade) » ajoutée, encadré « Le PK shop » du bas retiré.
 - **2026-12-28 — Grade nécessaire toujours affiché au PK shop** (porteur) : bulle verte avec une coche une fois le grade atteint ou l'article débloqué par le DropiPass. Cache v477.
