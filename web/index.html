@@ -1811,7 +1811,8 @@ html:has(.pkm-lockw-wrap), html:has(.pkm-lockw-wrap) body { overflow: hidden; ov
 
 /* ——— Lots limités et tirage mensuel d'une carte (2026-11-09, porteur) ——— */
 /* Étoiles de rareté : double étoile argentée (ultra rare), une ou deux étoiles dorées (AR, ALT). */
-.pkm-tks-rs { font-size: 17px; vertical-align: middle; margin-left: 4px; }
+.pkm-tks-lines b:has(> .pkm-tks-rs) { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
+.pkm-tks-rs { font-size: 17px; }
 /* Cartes à gagner dans la fiche d'un ticket. */
 .pkm-tkcs { display: flex; flex-direction: column; gap: 8px; }
 .pkm-tkc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
@@ -2783,10 +2784,10 @@ html, body { touch-action: pan-x pan-y; }
    grade en dessous, sur toute la largeur de la tuile. */
 .pkm-shop-tk-ok, .pkm-shop-tk-lock { align-self: stretch; max-width: none; flex-wrap: wrap; justify-content: center; gap: 3px 6px; padding: 6px 2px 7px; border-radius: 12px; font-size: 12px; letter-spacing: -0.2px; line-height: 1.15; text-align: center; }
 .pkm-shop-tk-ok b, .pkm-shop-tk-lock b { order: 5; flex: 0 0 100%; min-width: 0; font-weight: 800; }
-.pkm-shop-tk-ok img, .pkm-shop-tk-lock img { width: 26px; height: 26px; }
+.pkm-shop-tk-ok img, .pkm-shop-tk-lock img { width: 38px; height: 38px; margin: -3px 0; }
 .pkm-shop-tk-ok .pkm-ok-pad { width: 18px; height: 18px; }
 .pkm-shop-tk-ok .pkm-ok-pad::before { border-width: 0 2px 2px 0; }
-.pkm-shop-tk-lock .pkm-shop-lockdp { width: 20px; height: 20px; }
+.pkm-shop-tk-lock .pkm-shop-lockdp { width: 24px; height: 24px; margin: 0; }
 @media (max-width: 359px) { .pkm-shop-tk-ok, .pkm-shop-tk-lock { font-size: 11px; } }
 @media (min-width: 380px) { .pkm-shop-tk-ok, .pkm-shop-tk-lock { font-size: 13px; } }
 
@@ -6491,6 +6492,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=eb75dead"></script>
+<script src="app.js?v=b2bc410f"></script>
 </body>
 </html>
