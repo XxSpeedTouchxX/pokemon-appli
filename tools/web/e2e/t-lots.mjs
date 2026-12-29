@@ -61,6 +61,8 @@ for (const [i, k, n] of [[0, 'ur', 'Bronze'], [1, 'ir', 'Argent'], [2, 'sir', 'O
   await tiles.nth(i).click(); await page.waitForTimeout(800);
   const r = page.locator('.pkm-tks-lines .pkm-rs-' + k), g = await r.evaluate(e => ({ w: e.offsetWidth, h: e.offsetHeight, bg: getComputedStyle(e).backgroundImage.slice(0, 24) })).catch(() => ({}));
   ok('fiche ' + n + ' : symbole de rareté des cartes (' + JSON.stringify(g) + ')', g.w > 12 && g.h > 12 && /data:image\/svg/.test(g.bg));
+  const dy = await r.evaluate(e => { const b = e.parentElement, t = document.createRange(); t.selectNodeContents([...b.childNodes].find(x => x.textContent.trim())); const a = t.getBoundingClientRect(), c = e.getBoundingClientRect(); return Math.abs((a.top + a.bottom) / 2 - (c.top + c.bottom) / 2); }).catch(() => 99);
+  ok('fiche ' + n + ' : logo de rareté centré sur le texte (écart ' + dy.toFixed(1) + ' px)', dy < 1.2);
   await page.screenshot({ path: shot('ticket-rs-' + k + '.png') });
   await page.locator('.pkm-tks-sheet button:has-text("Fermer")').last().click(); await page.waitForTimeout(800);
 }
