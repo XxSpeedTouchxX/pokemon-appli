@@ -62,6 +62,18 @@
     if (!/[0-9]/.test(num)) num = '';
     return { q: q, all: all, none: none, fr: fr, num: num };
   };
+  // Carte anglaise ou japonaise (2026-12-29, porteur : même interface que le français) : numéro de cette version, nom du
+  // Pokémon et mot de la langue exigés dans le titre. Le mot de la langue n'est pas envoyé à eBay (les vendeurs écrivent
+  // « EN », « Anglais », « JAP »…) : il sert au tri. Numéro japonais inconnu : pas d'annonce au hasard, seulement le lien.
+  const EB_LANG = { en: ['english', 'eng', 'en', 'anglais', 'anglaise', 'uk', 'us', 'usa'], ja: ['japanese', 'jap', 'jp', 'jpn', 'japonais', 'japonaise', 'japan', 'japon'] };
+  EB.specLang = function (p, lang, jnum) {
+    const s = EB.spec(Object.assign({}, p, lang === 'ja' ? { numShort: jnum || '', reprintOf: '', id: '', set: 'jp' } : {}), false);
+    if (lang === 'ja') s.none = [];
+    s.q = langSearch(p, lang, jnum).replace(/ (English|Japanese)$/, '');
+    s.all = s.all.concat([EB_LANG[lang]]); s.none = s.none.concat(EB_LANG[lang === 'ja' ? 'en' : 'ja'].filter(w => w.length > 2)); s.fr = false;
+    s.link = langSearch(p, lang, jnum); s.skip = lang === 'ja' && !jnum;
+    return s;
+  };
   EB.query = (p, sealed) => String(EB.spec(p, sealed).q || '').replace(/\s+/g, ' ').trim();
   EB.params = s => '&num=' + encodeURIComponent(s.num || '') + '&all=' + encodeURIComponent(s.all.map(g => g.join('|')).join(';'))
     + '&none=' + encodeURIComponent(s.none.join('|')) + (s.fr ? '&fr=1' : '');
@@ -83,16 +95,17 @@
   };
   // Vue du bloc pour la fiche (fiView, fiche.js). Rien pour les articles de démo sans vraie référence.
   // open : bloc déplié sous la ligne eBay du prix du marché (2026-12-14). Fermé, rien n'est demandé au serveur.
-  EB.view = function (app, p, sealed, open) {
+  EB.view = function (app, p, sealed, open, lang, jnum) {
     const off = { show: false, items: [] };
     if (!p || (!sealed && !p.tcg) || (sealed && !p.real)) return off;
-    const spec = EB.spec(p, sealed), q = String(spec.q || '').replace(/\s+/g, ' ').trim(), extra = EB.params(spec);
+    const other = !sealed && (lang === 'en' || lang === 'ja'), spec = other ? EB.specLang(p, lang, jnum) : EB.spec(p, sealed), q = String(spec.q || '').replace(/\s+/g, ' ').trim(), extra = EB.params(spec);
     if (q.length < 2) return off;
     const kind = sealed ? 'sealed' : 'card', key = kind + '|' + q.toLowerCase() + extra;
     let m = EB.memo.get(key);
     if (m && Date.now() - m.at > (m.err ? EB.ERR_TTL : EB.TTL)) { EB.memo.delete(key); m = null; }
     // Demandé dès l'ouverture de la fiche, même replié (2026-12-18) : nombre d'annonces sur la flèche, bloc caché si la fonction manque.
-    if (!m) EB.load(app, key, kind, q, extra);
+    if (spec.skip) m = { items: [], at: Date.now() };
+    else if (!m) EB.load(app, key, kind, q, extra);
     // Serveur sans la fonction « ebay » (pas encore installée) : bloc caché plutôt qu'une erreur.
     if (m && m.off) return off;
     const items = m && m.items ? m.items.slice(0, EB.MAX).map(it => ({
@@ -102,8 +115,8 @@
       aria: 'Voir l’annonce ' + it.title + ' sur eBay, ' + ebEur(it.price, it.cur) + ' (nouvelle page)'
     })) : [];
     const loading = !m;
-    const empty = loading ? 'Recherche des annonces eBay…' : m.err ? m.err : !items.length ? 'Aucune annonce eBay correspondant exactement à ' + (sealed ? 'ce produit' : 'cette carte') + ' en ce moment.' : '';
-    const more = (m && m.more) || 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q + (/pok[eé]mon/i.test(q) ? '' : ' pokemon'));
+    const empty = spec.skip ? 'Numéro de la carte japonaise inconnu : ouvre la recherche eBay ci-dessous.' : loading ? 'Recherche des annonces eBay…' : m.err ? m.err : !items.length ? 'Aucune annonce eBay correspondant exactement à ' + (sealed ? 'ce produit' : other ? (lang === 'ja' ? 'la carte japonaise' : 'la carte anglaise') : 'cette carte') + ' en ce moment.' : '';
+    const more = other ? 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(spec.link) : (m && m.more) || 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q + (/pok[eé]mon/i.test(q) ? '' : ' pokemon'));
     const nb = m && m.items ? Math.min(m.items.length, EB.MAX) : -1;
     return {
       show: true, open: !!open, items: items, hasCount: nb > 0, count: nb + (nb > 1 ? ' annonces' : ' annonce'),
@@ -124,10 +137,10 @@
   // de la carte (ou du produit) et chacune ouvre une recherche exacte sur Vinted (vintedLink, catalog.js) : toutes les
   // annonces, puis, pour une carte, les versions gradées PSA, PCA et CCC (2 × 2). Aucun prix affiché : rien n'est mêlé à la cote.
   const VT = {};
-  VT.view = function (p, sealed, img, open) {
+  VT.view = function (p, sealed, img, open, lang, jnum) {
     const off = { show: false, tiles: [] };
     if (!p || (!sealed && !p.tcg) || (sealed && !p.real)) return off;
-    const base = String(p.tcg ? cardSearch(p) : p.name || '').replace(/\s+/g, ' ').trim();
+    const base = String(p.tcg ? (lang === 'en' || lang === 'ja' ? langSearch(p, lang, jnum) : cardSearch(p)) : p.name || '').replace(/\s+/g, ' ').trim();
     if (base.length < 2) return off;
     const what = sealed ? 'ce produit' : 'cette carte';
     const list = [{ k: 'all', label: 'Toutes', sub: 'Recherche exacte', q: base, badge: '' }];
