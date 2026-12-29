@@ -56,7 +56,14 @@ await boosterCard.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('
 // C. Tickets : carte choisie dans la fiche.
 await page.evaluate(() => window.__pkm.setState({ shopLots: [] }));
 const tiles = page.locator('.pkm-shop-tkrow .pkm-shop-tk');
-ok('tickets : étoiles de rareté (2 argentées, 1 dorée, 2 dorées)', (await tiles.nth(0).locator('.pkm-shop-stars-silver svg').count()) === 2 && (await tiles.nth(1).locator('.pkm-shop-stars-gold svg').count()) === 1 && (await tiles.nth(2).locator('.pkm-shop-stars-gold svg').count()) === 2);
+ok('tuiles des tickets : ni étoiles ni « chaque mois » (2026-12-29, porteur)', (await tiles.count()) === 3 && (await tiles.locator('.pkm-rs, .pkm-shop-stars').count()) === 0 && !/chaque mois/i.test((await tiles.allInnerTexts()).join(' ')));
+for (const [i, k, n] of [[0, 'ur', 'Bronze'], [1, 'ir', 'Argent'], [2, 'sir', 'Or']]) {
+  await tiles.nth(i).click(); await page.waitForTimeout(800);
+  const r = page.locator('.pkm-tks-lines .pkm-rs-' + k), g = await r.evaluate(e => ({ w: e.offsetWidth, h: e.offsetHeight, bg: getComputedStyle(e).backgroundImage.slice(0, 24) })).catch(() => ({}));
+  ok('fiche ' + n + ' : symbole de rareté des cartes (' + JSON.stringify(g) + ')', g.w > 12 && g.h > 12 && /data:image\/svg/.test(g.bg));
+  await page.screenshot({ path: shot('ticket-rs-' + k + '.png') });
+  await page.locator('.pkm-tks-sheet button:has-text("Fermer")').last().click(); await page.waitForTimeout(800);
+}
 await tiles.first().click(); await page.waitForTimeout(800);
 let sheet = page.locator('.pkm-tks-sheet');
 t = N(await sheet.innerText());
