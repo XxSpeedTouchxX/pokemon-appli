@@ -1,0 +1,189 @@
+{
+ "pokepedia": {
+  "robots": [
+   200,
+   "User-agent: *\n\nDisallow: /Special:Random\nDisallow: /Special:Search\nDisallow: /Special:UserLogin\nDisallow: /Special:CreateAccount\nDisallow: /Special:Upload\nDisallow: /Special:AbuseLog\nDisallow: /Special:AbuseFilter\nDisallow: /Special:NewItem\nDisallow: /Special:SetLabelDescriptionAliases\n\nDisallow: /Sp%C3%A9cial:Page_au_hasard\nDisallow: /Sp%C3%A9cial:Recherche\nDisallow: /Sp%C3%A9cial:Connexion\nDisallow: /Sp%C3%A9cial:Cr%C3%A9er_un_compte\nDisallow: /Sp%C3%A9cial:T%C3%A9l%C3%A9verser\nDisallow: /Sp%C3%A9cial:Journal_du_filtre_antiabus\nDisallow: /Sp%C3%A9cial:Filtre_antiabus\nDisallow: /Sp%C3%A9cial:SetLabelDescriptionAliases\n\nDisallow: /index.php?title=Special:Search\nDisallow: /index.php?title=Special:RecentChanges\nDisallow: /index.php?title=Special:UserLogin\nDisallow: /index.php?title=Special:CreateAccount\nDisallow: /index.php?title=Sp%C3%A9cial:Connexion\nDisallow: /index.php?title=Sp%C3%A9cial:Cr%C3%A9er_un_compte\nDisallow: /index.php?title=Sp%C3%A9cial:Journal_du_filtre_antiabus\nDisallow: /index.php?title=Sp%C3%A9cial:Filtre_antiabus\n\nDisallow: /*?oldid=\nDisallow: /*&oldid=\nDisallow: /*?diff=\nDisallow: /*&diff=\nDisallow: /*?mobileaction=\nDisallow: /*&mobileaction=\n"
+  ],
+  "info": {
+   "batchcomplete": true,
+   "query": {
+    "general": {
+     "mainpage": "Portail:Accueil",
+     "base": "https://www.pokepedia.fr/Portail:Accueil",
+     "sitename": "Poképédia",
+     "mainpageisdomainroot": false,
+     "logo": "//www.pokepedia.fr/wiki-logos/wiki-30-ans-pokemon.png",
+     "generator": "MediaWiki 1.46.3",
+     "phpversion": "8.4.29",
+     "phpsapi": "fpm-fcgi",
+     "dbtype": "mysql",
+     "dbversion": "11.8.10-MariaDB-0+deb13u1 from Debian",
+     "imagewhitelistenabled": false,
+     "langconversion": true,
+     "linkconversion": true,
+     "titleconversion": true,
+     "linkprefixcharset": "",
+     "linkprefix": "",
+     "linktrail": "/^([a-zàâçéèêîôûäëïöüùÇÉÂÊÎÔÛÄËÏÖÜÀÈÙ]+)(.*)$/sDu",
+     "legaltitlechars": " %!\"$&'()*,\\-.\\/0-9:;=?@A-Z\\\\^_`a-z~\\x80-\\xFF+",
+     "invalidusernamechars": "@:>=",
+     "allunicodefixes": false,
+     "case": "first-letter",
+     "lang": "fr",
+     "fallback": [
+      {
+       "code": "en"
+      }
+     ],
+     "rtl": false,
+     "fallback8bitEncoding": "windows-1252",
+     "readonly": false,
+     "writeapi": true,
+     "maxarticlesize": 2097152,
+     "timezone": "UTC",
+     "timeoffset": 0,
+     "articlepath": "/$1",
+     "scriptpath": "",
+     "script": "/index.php",
+     "variantarticlepath": false,
+     "server": "//www.pokepedia.fr",
+     "servername": "www.pokepedia.fr",
+     "wikiid": "pokepedia-pw_",
+     "time": "2026-12-29T12:52:31Z",
+     "misermode": false,
+     "uploadsenabled": true,
+     "maxuploadsize": 104857600,
+     "minuploadchunksize": 1024,
+     "galleryoptions": {
+      "imagesPerRow": 0,
+      "imageWidth": 120,
+      "imageHeight": 120,
+      "captionLength": true,
+      "showBytes": true,
+      "showDimensions": true,
+      "mode": "traditional"
+     },
+     "thumblimits": {
+      "0": 120,
+      "1": 150,
+      "2": 180,
+      "3": 200,
+      "4": 220,
+      "5": 250,
+      "6": 300,
+      "7": 400
+     },
+     "imagelimits": {
+      "0": {
+       "width": 320,
+       "height": 240
+      },
+      "1": {
+       "width": 640,
+       "height": 480
+      },
+      "2": {
+       "width": 800,
+       "height": 600
+      },
+      "3": {
+       "width": 1024,
+       "height": 768
+      },
+      "4": {
+       "width": 1280,
+       "height": 1024
+      },
+      "5": {
+       "width": 2560,
+       "height": 2048
+      }
+     },
+     "favicon": "https://www.pokepedia.fr/wiki-logos/favicon.ico",
+     "centralidlookupprovider": "local",
+     "allcentralidlookupproviders": [
+      "local"
+     ],
+     "interwikimagic": true,
+     "magiclinks": {
+      "ISBN": false,
+      "PMID": false,
+      "RFC": false
+     },
+     "categorycollation": "uca-fr",
+     "nofollowlinks": false,
+     "nofollownsexceptions": [],
+     "nofollowdomainexceptions": [
+      "mediawiki.org"
+     ],
+     "externallinktarget": false,
+     "citeresponsivereferences": true,
+     "wikibase-propertytypes": {
+      "wikibase-item": {
+       "valuetype": "wikibase-entityid"
+      },
+      "quantity": {
+       "valuetype": "quantity"
+      },
+      "string": {
+       "valuetype": "string"
+      },
+      "time": {
+       "valuetype": "time"
+      }
+     },
+     "wikibase-conceptbaseuri": "//www.pokepedia.fr/entity/",
+     "wikibase-geoshapestoragebaseurl": "https://commons.wikimedia.org/wiki/",
+     "wikibase-tabulardatastoragebaseurl": "https://commons.wikimedia.org/wiki/"
+    },
+    "rightsinfo": {
+     "url": "https://www.pokepedia.fr/Pok%C3%A9p%C3%A9dia:Copyrights",
+     "text": "Paternité-Pas d'Utilisation Commerciale-Partage des Conditions Initiales à l'Identique 3.0"
+    }
+   }
+  },
+  "Coffret Dresseur d'élite JCC": {
+   "batchcomplete": true,
+   "query": {
+    "searchinfo": {
+     "totalhits": 0
+    },
+    "search": []
+   }
+  },
+  "Display booster Noir & Blanc": {
+   "batchcomplete": true,
+   "query": {
+    "searchinfo": {
+     "totalhits": 0
+    },
+    "search": []
+   }
+  },
+  "Deck à thème": [
+   "Deck à thème",
+   "Fichier:Icône Deck à Thème JCCO.png",
+   "Fichier:Miniature Deck à thème JCCP.png"
+  ]
+ },
+ "bulbapedia": {
+  "robots": [
+   403,
+   ""
+  ],
+  "info": {
+   "status": 403,
+   "text": ""
+  }
+ },
+ "archives": {
+  "robots": [
+   403,
+   ""
+  ],
+  "info": {
+   "status": 403,
+   "text": ""
+  }
+ }
+}
