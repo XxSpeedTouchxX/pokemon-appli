@@ -10,9 +10,9 @@ attaques) le même numéro « idMetacard ».
 Rapprochement (dans le doute, aucun prix) :
   1. extensions japonaises : liste JP ci-dessous, relevée et vérifiée à la main (ni chinoises, ni thaïes, ni coréennes) ;
   2. extension(s) japonaise(s) d'une extension du catalogue : celles dont au moins PARTNER des cartes s'y retrouvent ;
-  3. même idMetacard : autant de versions des deux côtés → appariées dans l'ordre (ordinaire, Ultra Rare, illustration
-     spéciale, or) ; sinon les versions ordinaires (première de chaque carte) entre elles et les versions spéciales entre
-     elles, seulement si leur nombre est égal.
+  3. même idMetacard : versions ordinaires entre elles, versions spéciales (Art Rare, Ultra Rare, illustration spéciale, or)
+     entre elles, dans l'ordre et seulement si leur nombre est égal ;
+  4. écart de prix invraisemblable (suspect) : prix écarté.
 
 Sortie : web/data/cards-jp.json {"day", "prices": {id carte: [idProduct, tendance, moyenne 30 j, moyenne 7 j]}}.
 Usage : python3 tools/cardmarket/jp_prices.py [--report]. Tests : test_jp_prices.py.
@@ -27,7 +27,10 @@ sys.path.insert(0, str(ROOT / "tools" / "tcgdex"))
 from cmfiles import CmFiles  # noqa: E402
 
 OUT = ROOT / "web" / "data" / "cards-jp.json"
-PARTNER = 0.3
+PARTNER, OWN = 0.2, 0.6
+# Extensions formées seulement de versions spéciales (numéros TG, GG, SV).
+GALLERY = {"swsh9tg", "swsh10tg", "swsh11tg", "swsh12tg", "swsh12.5gg", "swsh4.5sv", "sma"}
+EXTRA = {"30th-c": [6602]}  # Collection Classique : rangée avec le 30e anniversaire japonais
 # Extensions japonaises de Cardmarket (relevé du 2026-12-29, recon_jp.py). Ajouter ici chaque nouvelle extension japonaise.
 JP = {
     # Expansion Pack à Darkness, and to Light ; VS ; e-Card
@@ -54,66 +57,91 @@ JP = {
 }
 
 
-def split(ids_in_order):
-    """Première version (ordinaire) et suivantes (spéciales)."""
-    return ids_in_order[:1], ids_in_order[1:]
+def boundary(products):
+    """Premier produit « spécial » d'une extension japonaise (Art Rare, Ultra Rare…) : à partir de lui, les produits sont
+    presque tous une nouvelle version d'une carte déjà passée. Produits dans l'ordre des numéros. None : pas de cartes
+    spéciales repérées (anciennes extensions)."""
+    seen, again = set(), []
+    for p in products:
+        again.append(p["idMetacard"] in seen)
+        seen.add(p["idMetacard"])
+    for i, p in enumerate(products):
+        nxt = again[i:i + 10]
+        if i >= 20 and again[i] and sum(nxt) >= 0.7 * len(nxt):
+            while i > 0 and not again[i - 1] and sum(again[max(0, i - 6):i]) >= 3:
+                i -= 1
+            return products[i]["idProduct"]
+    return None
 
 
 def partners(set_metas, jp_metas):
-    """Extensions japonaises d'une extension du catalogue, de la plus proche à la moins proche."""
+    """Extensions japonaises d'une extension du catalogue, de la plus proche à la moins proche : une bonne part de l'extension
+    japonaise s'y retrouve, ou presque toute l'extension du catalogue vient d'elle (galeries, coffres étincelants)."""
     out = []
     for e, ms in jp_metas.items():
-        share = len(ms & set_metas) / len(ms) if ms else 0
-        if share >= PARTNER and len(ms & set_metas) >= 5:
+        n = len(ms & set_metas)
+        share = max(n / len(ms), n / len(set_metas) if n >= OWN * len(set_metas) else 0) if ms and set_metas else 0
+        if share >= PARTNER and n >= 5:
             out.append((share, e))
     return [e for _, e in sorted(out, reverse=True)]
 
 
-def pair(ours, theirs, special):
-    """ours : cartes du catalogue d'un même idMetacard, dans l'ordre des numéros ; theirs : produits japonais dans l'ordre ;
-    special(id) : carte hors numérotation (secrète). Renvoie {carte: produit}."""
-    if len(ours) == len(theirs) and (len(ours) > 1 or not special(ours[0])):
-        return dict(zip(ours, theirs))
-    base, spec = [c for c in ours if not special(c)], [c for c in ours if special(c)]
-    jb, js = split(theirs)
+def pair(ours, theirs, old=False):
+    """ours : cartes du catalogue d'un même idMetacard, dans l'ordre, [(carte, spéciale ?)] ; theirs : produits japonais, de même.
+    Versions ordinaires entre elles, versions spéciales entre elles, seulement si leur nombre est égal.
+    old : avant 2003, la carte holo existait aussi sans holo hors du Japon ; la japonaise est la holo (premier numéro)."""
     out = {}
-    if len(base) == 1:
-        out[base[0]] = jb[0]
-    if spec and len(spec) == len(js):
-        out.update(zip(spec, js))
+    for kind in (False, True):
+        a, b = [c for c, k in ours if k == kind], [p for p, k in theirs if k == kind]
+        if old and not kind and len(b) == 1:
+            a = a[:1]
+        if a and len(a) == len(b):
+            out.update(zip(a, b))
     return out
 
 
 def build(files, doc):
     F = {k: i for i, k in enumerate(doc["fields"])}
-    jp = defaultdict(lambda: defaultdict(list))
+    jp = {}
     for e in JP:
-        for p in files.by_exp.get(e, []):
-            if p.get("idMetacard"):
-                jp[e][p["idMetacard"]].append(p["idProduct"])
+        prods = [p for p in files.by_exp.get(e, []) if p.get("idMetacard")]
+        lim, m = boundary(prods), defaultdict(list)
+        for p in prods:
+            again = p["idMetacard"] in m
+            m[p["idMetacard"]].append((p["idProduct"], p["idProduct"] >= lim if lim else again))
+        jp[e] = m
     jp_metas = {e: set(m) for e, m in jp.items()}
     sets = defaultdict(lambda: defaultdict(list))
-    secret = {}
     for r in doc["cards"]:
         p = files.prod.get(r[F["cmid"]]) if len(r) > F["cmid"] and r[F["cmid"]] else None
         if not p or not p.get("idMetacard"):
             continue
         num, total = str(r[F["num"]]), doc["sets"][r[F["set"]]][3]
-        secret[r[0]] = bool(num.isdigit() and str(total).isdigit() and int(total) and int(num) > int(total))
-        sets[r[F["set"]]][p["idMetacard"]].append((num.zfill(6), r[0]))
+        total = int(total) if str(total).isdigit() else doc["sets"][r[F["set"]]][4] if len(doc["sets"][r[F["set"]]]) > 4 else 0
+        special = r[F["set"]] in GALLERY or (not num.isdigit() and r[F["set"]] == "30th") or (num.isdigit() and bool(total) and int(num) > int(total))
+        order = (0, int(num), 0) if num.isdigit() else (1, 0, r[F["cmid"]])
+        sets[r[F["set"]]][p["idMetacard"]].append((order, r[0], special))
     out, links = {}, {}
     for sid, metas in sets.items():
-        links[sid] = partners(set(metas), jp_metas)
+        links[sid] = EXTRA.get(sid) or partners(set(metas), jp_metas)
         for m, cards in metas.items():
-            ours = [c for _, c in sorted(cards)]
+            ours = [(c, k) for _, c, k in sorted(cards)]
             for e in links[sid]:
-                if m in jp[e]:
-                    got = pair(ours, jp[e][m], lambda c: secret[c])
-                    if got:
-                        for c, pid in got.items():
-                            out.setdefault(c, pid)
-                        break
+                if m not in jp[e]:
+                    continue
+                theirs = jp[e][m]
+                if len(ours) == len(theirs) and not (sid[:2] in ("sv", "me", "30") or sid[:4] == "swsh"):
+                    got = dict(zip((c for c, _ in ours), (p for p, _ in theirs)))  # Ultra Rares numérotées dans l'extension
+                else:
+                    got = pair(ours, theirs, sid[:3] in ("bas", "gym", "neo"))
+                for c, pid in got.items():
+                    out.setdefault(c, pid)
     return out, links
+
+
+def suspect(west, japan, special):
+    """Écart impossible à expliquer par la langue : versions sans doute différentes, prix écarté."""
+    return (west >= 10 and japan < 0.05 * west) or (not special and japan >= 10 and japan > 40 * max(west, 0.05))
 
 
 def row(files, pid):
@@ -125,12 +153,19 @@ def main():
     files = CmFiles.download()
     doc = json.loads((ROOT / "web" / "data" / "cards.json").read_text("utf-8"))
     pairs, links = build(files, doc)
-    prices = {c: r for c, r in ((c, row(files, pid)) for c, pid in sorted(pairs.items())) if r}
+    F = {k: i for i, k in enumerate(doc["fields"])}
+    west = {r[0]: max([x for x in (r[F["cm"]], r[F["avg30"]], r[F["avg7"]]) if isinstance(x, (int, float))] or [0]) for r in doc["cards"]}
+    prices, dropped = {}, []
+    for c, pid in sorted(pairs.items()):
+        v = row(files, pid)
+        if v and suspect(west[c], max(v[1:]), max(v[1:]) >= 20 and int("0" + "".join(filter(str.isdigit, c.rsplit("-", 1)[-1]))) > 60):
+            dropped.append((c, west[c], v))
+        elif v:
+            prices[c] = v
     old = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {"prices": {}}
     print(f"{len(pairs)} cartes reliées à leur version japonaise, {len(prices)} avec un prix (avant : {len(old['prices'])})")
     if "--report" in sys.argv:
-        F = {k: i for i, k in enumerate(doc["fields"])}
-        name = lambda e: next((p["name"][:18] for p in files.by_exp.get(e, [])), "?")
+        print("ECARTES", len(dropped), dropped)
         n = defaultdict(lambda: [0, 0])
         for r in doc["cards"]:
             n[r[F["set"]]][0] += 1

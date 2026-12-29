@@ -15,7 +15,7 @@ def world(ours, theirs, chinese=()):
     prods += [{"idProduct": c, "idMetacard": m, "idExpansion": 5328, "name": "x"} for c, m in theirs]
     prods += [{"idProduct": c, "idMetacard": m, "idExpansion": 6099, "name": "x"} for c, m in chinese]
     files = J.CmFiles(prods, [{"idProduct": c, "trend": c / 10, "avg30": 1, "avg7": 2} for c, _ in theirs])
-    doc = {"fields": FIELDS, "sets": {"s": ["S", "", "", 100]}, "cards": [[i, "n", "s", n, c, 1, 1, 1, ""] for i, n, c, _ in ours]}
+    doc = {"fields": FIELDS, "sets": {"s": ["S", "", "", "", 100]}, "cards": [[i, "n", "s", n, c, 1, 1, 1, ""] for i, n, c, _ in ours]}
     return files, doc
 
 
@@ -30,6 +30,19 @@ class Pairing(unittest.TestCase):
     def test_same_count_in_order(self):
         got = self.go([("a", "050", 1, 7), ("b", "183", 2, 7), ("c", "199", 3, 7)], [(11, 7), (12, 7), (13, 7)])
         self.assertEqual((got["a"], got["b"], got["c"]), (11, 12, 13))
+
+    def test_old_holo_first(self):
+        self.assertEqual(J.pair([("h", False), ("n", False)], [(5, False)], old=True), {"h": 5})
+        self.assertEqual(J.pair([("h", False), ("n", False)], [(5, False)]), {})
+
+    def test_boundary(self):
+        L = [{"idProduct": i, "idMetacard": i} for i in range(1, 31)] + [{"idProduct": 30 + i, "idMetacard": i} for i in range(1, 15)]
+        self.assertEqual(J.boundary(L), 31)
+        self.assertIsNone(J.boundary(L[:30]))
+
+    def test_suspect(self):
+        self.assertTrue(J.suspect(200, 1, True))
+        self.assertFalse(J.suspect(34, 3400, True))
 
     def test_missing_version_keeps_only_the_plain_one(self):
         got = self.go([("a", "050", 1, 7), ("b", "183", 2, 7), ("c", "199", 3, 7)], [(11, 7), (12, 7)])
