@@ -10,6 +10,15 @@ await page.goto(E2E + '/?debug', { waitUntil: 'load' }); await page.waitForTimeo
 await page.evaluate(() => { window.__pkm.setState({ pa: 3000, pk: 0, pkOwn: [1, 4, 7, 25] }); window.__pkm.tab('pkshop'); }); await page.waitForTimeout(700);
 // Boîte mystère (2026-11-09) : les 2XP ne s'achètent plus, ils se gagnent dans la boîte (1 000 PA).
 const sec = page.locator('section[aria-label="Boîte mystère"]');
+// Boîte payée en PA réservée au DropiPass (2026-12-29, porteur) ; une boîte offerte s'ouvre sans.
+await page.evaluate(() => window.__pkm.setState({ myFree: 1 })); await page.waitForTimeout(200);
+ok('sans DropiPass : boîte mystère « Réservé au DropiPass », pas de bouton d’achat, boîte offerte ouvrable', (await sec.locator('button:has-text("Réservé au DropiPass")').count()) === 1 && (await sec.locator('.pkm-my-buy').count()) === 0 && (await sec.locator('button:has-text("Ouvrir ma boîte offerte")').count()) === 1);
+await sec.locator('.pkm-shop-lockbtn').click(); await page.waitForTimeout(500);
+const lwT = N(await page.locator('section[aria-label="Accès verrouillé"]').innerText());
+ok('fenêtre « La boîte mystère est réservée au DropiPass », sans grade', /La boîte mystère est réservée au DropiPass/.test(lwT) && !/grade/i.test(lwT));
+await page.screenshot({ path: shot('mystery-verrou.png') });
+await page.locator('section[aria-label="Accès verrouillé"] button:has-text("Compris")').click();
+await page.evaluate(() => { window.__pkm.dpOpen = () => true; window.__pkm.setState({ myFree: 0 }); }); await page.waitForTimeout(300);
 ok('plus d’offres 2XP à acheter ; boîte mystère à 1 000 PA, coffre en bois et fer, choix du porteur (2026-11-10)', (await page.locator('.pkm-xp-offer').count()) === 0 && (await sec.count()) === 1 && /1 000 PA/.test(N(await sec.innerText())) && (await sec.locator('img.pkm-my-art-b[src="img/mybox/coffre-bois-base.svg"]').count()) === 1 && (await sec.locator('img.pkm-my-art-l').count()) === 1);
 // Liste repliée à l'arrivée (2026-12-28, porteur), ouverte par « Voir les lots et leurs chances ».
 ok('à l’arrivée : chances repliées, bouton « Voir les lots et leurs chances »', (await sec.locator('.pkm-my-odds').count()) === 0 && (await sec.locator('button:has-text("Voir les lots et leurs chances")').count()) === 1);

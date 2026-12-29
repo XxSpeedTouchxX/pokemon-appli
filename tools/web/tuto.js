@@ -51,7 +51,7 @@
     { tab: 'market', dex: true, tree: true, sel: '[aria-label="Route d’évolution"]', pad: 4, under: true, small: true, tabs: true, text: 'Ici, tu trouveras l’arbre d’évolution de ton Pokémon : plus tu obtiens de PA, plus tu as de chances de faire évoluer ton compagnon.' },
     { tab: 'market', sel: 'header .pkm-pa-bar', text: 'Chaque jour, touche ton solde de PA pour récupérer tes PA : tu peux en obtenir jusqu’à 80 quotidiennement !' }, // texte du porteur, 2026-11-01 ; 80 depuis le 2026-11-09 (avant : 70) ; 70 depuis les gains du 2026-11-02
     { tab: 'market', sel: 'header button[aria-label^="Mes PK"]', inner: true, pad: 3, text: 'Ici, tu retrouveras tes PK : ils te serviront à acheter des items, mais aussi à monter en grade pour profiter de plein d’avantages.' },
-    { tab: 'home', sel: TUTO_NAV + 'button[aria-label="PK shop"]', ico: 42, text: 'Dans l’onglet PK shop, tu pourras acheter plein d’items grâce à tes PK et PA gagnés !' },
+    { tab: 'home', sel: TUTO_NAV + 'button[aria-label="PK shop"]', ico: 42, get text() { return 'Dans l’onglet PK shop, tu pourras acheter plein d’items' + (typeof storeApp !== 'undefined' && storeApp ? '' : ' avec le DropiPass,') + ' grâce à tes PK et PA gagnés !'; } },
     // Étape du bandeau « Comment gagner des points ? » retirée le 2026-11-26 (porteur : « elle ne sert à rien ») ;
     // le bandeau reste sur l'accueil.
     // Cadre serré (« snug ») depuis le 2026-12-04 (porteur, capture d'iPhone : les 2 coins du haut passaient sous la barre

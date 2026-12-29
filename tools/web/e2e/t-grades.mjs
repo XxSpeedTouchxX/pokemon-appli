@@ -27,10 +27,8 @@ await page.screenshot({ path: shot('grades-recrue-jeux.png'), fullPage: true });
 const toShop = async () => { await go('start=market'); await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(700); };
 await toShop();
 const shop = await text('main');
-// PK shop par grades (2026-11-06, porteur) : rien à la Recrue ; ticket Bronze et booster dès Chasseur (2026-12-28) ; Argent dès Collectionneur ;
-// Or et item au choix dès Dresseur Pokémon ; ETB dès Maître Pokémon (2026-12-28).
-ok('Recrue : booster (Chasseur), item au choix et ETB « Déverrouillé au grade … »', /Déverrouillé au grade Chasseur/.test(await text('section[aria-label="Booster de la série du moment"]'))
-  && /Déverrouillé au grade Dresseur Pokémon/.test(await text('section[aria-label="Item semi-rare"]')) && /Déverrouillé au grade Maître Pokémon/.test(await text('section[aria-label="Item rare"]')));
+// PK shop réservé au DropiPass (2026-12-29, porteur) : plus aucun grade n'ouvre un article.
+ok('Recrue : tout le PK shop « Réservé au DropiPass », aucun grade', (await page.locator('.pkm-shop-lockbtn:visible').count()) === 4 && (await page.locator('.pkm-shop-tk-lock:visible').count()) === 3 && !/grade/i.test(shop));
 ok('item Deluxe retiré du shop (2026-11-06)', (await page.locator('section[aria-label="Item Deluxe"]').count()) === 0);
 await page.screenshot({ path: shot('grades-recrue-shop.png'), fullPage: true });
 // Radar dès Maître Pokémon (2026-11-07, avantages des grades du porteur) : en dessous, la fenêtre « Accès verrouillé ».
@@ -50,7 +48,7 @@ ok('collection gardée telle quelle', (await page.evaluate(k => JSON.parse(local
 await go('debug&start=home');
 await page.evaluate(() => window.__pkm.push('grade', { gradeIx: 4 })); await page.waitForTimeout(700);
 const gs = await text('main');
-ok('fiche du grade : conditions et avantages du porteur (classeur illimité, calendrier JCC, ni Radar ni vitrine)', /50[   ]000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(gs) && /200 scans disponibles par jour/.test(gs) && /« Booster PK » toutes les 6 h/.test(gs) && /Accès illimité à ton classeur/.test(gs) && /Le calendrier JCC Pokémon/.test(gs) && !/Radar|vitrine/i.test(gs));
+ok('fiche du grade : conditions et avantages du porteur (classeur illimité, calendrier JCC, ni Radar ni vitrine)', /50[   ]000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(gs) && /200 scans disponibles par jour/.test(gs) && /« Booster PK » toutes les 6 h/.test(gs) && /Accès illimité à ton classeur/.test(gs) && /Le calendrier JCC Pokémon/.test(gs) && !/Radar|vitrine|Ticket|« item/i.test(gs));
 await page.screenshot({ path: shot('grades-fiche-maitre.png'), fullPage: true });
 await seed({ scanDay: DAY, scanN: 10 });
 await go('start=scan');
@@ -61,7 +59,7 @@ await seed({ pkEarned: 7500, pk: 2500, pkOwn: PAID.slice(0, 26), scanN: 0 });
 await go('start=market');
 ok('Collectionneur : booster toutes les 12 h, Cartes éclair toutes les 24 h', /1 offert toutes les 12 h/.test(await text('section[aria-label="Booster PK"]')) && /1 partie toutes les 24 h/.test(await text('section[aria-label="Cartes éclair"]')));
 await toShop();
-ok('Collectionneur : ticket Argent ouvert, Or et item au choix « Dresseur Pokémon », ETB « Maître Pokémon »', (await page.locator('.pkm-shop-tk-ok').count()) === 2 && /Dresseur Pokémon/.test(await text('.pkm-shop-tk-lock')) && /Déverrouillé au grade Dresseur Pokémon/.test(await text('section[aria-label="Item semi-rare"]')) && /Déverrouillé au grade Maître Pokémon/.test(await text('section[aria-label="Item rare"]')));
+ok('Collectionneur : le grade n’ouvre plus rien au PK shop', (await page.locator('.pkm-shop-tk-ok').count()) === 0 && (await page.locator('.pkm-shop-tk-lock:visible').count()) === 3 && (await page.locator('.pkm-shop-lockbtn:visible').count()) === 4);
 ok('emblème Collectionneur dans l’en-tête', (await page.locator('header img[src="img/grades/grade-3.svg"]').count()) > 0);
 
 // 3. Méga-évolution avec des PA, dans le Pokédex (2026-10-28) : route d'évolution de la famille, méga au bout

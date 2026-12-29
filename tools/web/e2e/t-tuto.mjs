@@ -110,7 +110,7 @@ ok('cadre jamais sur l’anneau (' + steps.map(x => x.ringHit).join(',') + ')', 
 ok('bouton « Étape précédente » caché à la 1re étape, visible ensuite', !steps[0].prev && steps.slice(1).every(x => x.prev));
 ok('cadre du solde de PK sans mordre sur le solde de PA (' + steps[11].paGap + ' px) et ovale comme celui des PA (' + steps[11].rad + ' / ' + steps[10].rad + ' px)', steps[11].paGap >= 0 && steps[11].rad >= 20 && steps[10].rad >= 20);
 ok('solde de PA, puis solde de PK : « ' + steps[11].t + ' »', /récupérer tes PA/.test(steps[10].t) && /tes PK : ils te serviront à acheter des items/.test(steps[11].t));
-ok('PK shop (cadre ' + steps[12].fw + ' × ' + steps[12].fh + ', écart au centre de l’icône ' + steps[12].off + ' px)', /Dans l’onglet PK shop, tu pourras acheter plein d’items grâce à tes PK et PA gagnés/.test(steps[12].t) && steps[12].nav === 'Accueil' && steps[12].fw <= 60 && steps[12].fh <= 60 && steps[12].off <= 2);
+ok('PK shop (cadre ' + steps[12].fw + ' × ' + steps[12].fh + ', écart au centre de l’icône ' + steps[12].off + ' px)', /Dans l’onglet PK shop, tu pourras acheter plein d’items avec le DropiPass, grâce à tes PK et PA gagnés/.test(steps[12].t) && steps[12].nav === 'Accueil' && steps[12].fw <= 60 && steps[12].fh <= 60 && steps[12].off <= 2);
 ok('plus d’étape « Comment gagner des points ? » (porteur, 2026-11-26)', !steps.some(x => /comment gagner tes PK/.test(x.t)));
 // Grade (2026-11-26, porteur) : l'emblème du haut encadré, juste avant la fin ; cadre serré de 46 px depuis le 2026-12-04
 // (les coins du haut passaient sous la barre d'état de l'iPhone).

@@ -2005,6 +2005,8 @@
 </span><span class="pkm-my-lbl">{{ myl.label }}<sc-if value="{{ myl.owned }}" hint-placeholder-val="{{ false }}"><small> · {{ myl.ownedText }}</small></sc-if><sc-if value="{{ myl.up }}" hint-placeholder-val="{{ false }}"><small class="pkm-my-uptxt"> · {{ myl.upText }}</small></sc-if></span><b>{{ myl.pct }}</b></li></sc-for></ul><p class="pkm-my-oddsnote">{{ xp.oddsNote }}</p></sc-if></sc-if>
 <sc-if value="{{ xp.hasFree }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ xp.openFree }}" aria-disabled="{{ xp.busy }}" class="pkm-tks-buy pkm-my-free">🎁 {{ xp.freeLabel }}</button></sc-if>
 <sc-if value="{{ xp.idle }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ xp.gradeOk }}" hint-placeholder-val="{{ false }}"><div role="status" class="pkm-shop-okbar"><img src="{{ xp.lockImg }}" alt="" width="44" height="44"><span>{{ xp.okLabel }}</span><i class="pkm-ok-pad" aria-hidden="true"></i></div></sc-if>
+<sc-if value="{{ xp.locked }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ xp.lock }}" class="pkm-shop-lockbtn"><img src="{{ xp.lockImg }}" alt="" width="44" height="44"><span>{{ xp.lockLabel }}</span><i class="pkm-lock-pad" aria-hidden="true"></i></button></sc-if>
 <sc-if value="{{ xp.can }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ xp.openAsk }}" class="pkm-tks-buy pkm-my-buy">{{ xp.buyLabel }}</button></sc-if>
 <sc-if value="{{ xp.miss }}" hint-placeholder-val="{{ false }}"><p class="pkm-xp-miss">{{ xp.missText }}</p></sc-if>
 <sc-if value="{{ xp.soon }}" hint-placeholder-val="{{ false }}"><p class="pkm-xp-miss pkm-my-soon">Bientôt disponible : la boîte mystère arrive très vite !</p></sc-if>

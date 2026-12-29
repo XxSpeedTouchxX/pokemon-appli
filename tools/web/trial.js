@@ -121,7 +121,9 @@
     const r = trBaseRender.call(this), s = this.st();
     if (typeof SCAN !== 'undefined' && storeIap) { trWatch(this); trNews(this); }
     const plan = premPlanOf(s), days = this.trDays(plan), best = this.trDays(TR_LEAD) || days, now = Date.now();
-    r.tr = { ask: { open: false }, home: storeIap ? this.trHome(s) : { show: false } };
+    // « tr » porte déjà la page « Information sur les grades » (échelle des grades) : complété, jamais remplacé (2026-12-29 : la
+    // page était vide depuis l'essai gratuit).
+    r.tr = Object.assign({}, r.tr, { ask: { open: false }, home: storeIap ? this.trHome(s) : { show: false } });
     if (r.lockw) r.lockw.premLabel = best ? trLabel(best) : 'Découvrir le DropiPass';
     const pr = r.prem;
     if (!pr) return r;
