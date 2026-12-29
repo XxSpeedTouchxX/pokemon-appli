@@ -1,0 +1,14 @@
+# Sonde (2026-12-29) : numéros des cartes japonaises dans TCGdex. N'écrit rien.
+name: Sonde cartes japonaises
+on:
+  push:
+    paths: [tools/cardmarket/probe_ja.py]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/cardmarket/probe_ja.py
