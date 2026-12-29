@@ -40,6 +40,11 @@ class Pairing(unittest.TestCase):
         self.assertEqual(J.boundary(L), 31)
         self.assertIsNone(J.boundary(L[:30]))
 
+    def test_by_rank(self):
+        ours = [("sir", "Illustration spéciale rare"), ("gold", "Méga Hyper Rare")]
+        self.assertEqual(J.by_rank(ours, [1, 2, 3], 6636), {"sir": 2, "gold": 3})
+        self.assertEqual(J.by_rank(ours, [1, 2], 5928), {})
+
     def test_suspect(self):
         self.assertTrue(J.suspect(200, 1, False))
         self.assertFalse(J.suspect(34, 3400, False))

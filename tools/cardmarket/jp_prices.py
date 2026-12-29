@@ -13,6 +13,7 @@ Rapprochement (dans le doute, aucun prix) :
   3. même idMetacard : versions ordinaires entre elles, versions spéciales (Art Rare, Ultra Rare, illustration spéciale, or)
      entre elles, dans l'ordre et seulement si leur nombre est égal ;
   4. écart de prix invraisemblable (suspect) : prix écarté.
+Cartes promo : pas de prix (dessins différents d'un pays à l'autre).
 
 Sortie : web/data/cards-jp.json {"day", "prices": {id carte: [idProduct, tendance, moyenne 30 j, moyenne 7 j]}}.
 Usage : python3 tools/cardmarket/jp_prices.py [--report]. Tests : test_jp_prices.py.
@@ -103,6 +104,21 @@ def pair(ours, theirs, old=False):
     return out
 
 
+RANK = {"Ultra Rare": 0, "Illustration spéciale rare": 1, "Hyper rare": 2, "Méga Hyper Rare": 2}
+
+
+def by_rank(ours, theirs, exp):
+    """Pokémon-ex qui n'a pas chez nous toutes les versions japonaises (Méga-Rayquaza-ex de Règne Delta) : 3 versions spéciales
+    japonaises = pleine illustration, illustration spéciale, or, toujours dans cet ordre. 2 versions : ordre connu seulement
+    pour Shiny Treasure ex (5519), pleine illustration puis illustration spéciale."""
+    if len(theirs) != 3 and not (len(theirs) == 2 and exp == 5519):
+        return {}
+    ranks = [RANK.get(k) for _, k in ours]
+    if None in ranks or len(set(ranks)) != len(ranks):
+        return {}
+    return {c: theirs[k] for (c, _), k in zip(ours, ranks) if k < len(theirs)}
+
+
 def build(files, doc):
     F = {k: i for i, k in enumerate(doc["fields"])}
     jp = {}
@@ -113,6 +129,7 @@ def build(files, doc):
             again = p["idMetacard"] in m
             m[p["idMetacard"]].append((p["idProduct"], p["idProduct"] >= lim if lim else again))
         jp[e] = m
+    rarity = {r[0]: r[F["rarity"]] for r in doc["cards"]}
     jp_metas = {e: set(m) for e, m in jp.items()}
     sets = defaultdict(lambda: defaultdict(list))
     for r in doc["cards"]:
@@ -137,6 +154,8 @@ def build(files, doc):
                     got = dict(zip((c for c, _ in ours), (p for p, _ in theirs)))  # Ultra Rares numérotées dans l'extension
                 else:
                     got = pair(ours, theirs, sid[:3] in ("bas", "gym", "neo"))
+                    if sid[:2] in ("sv", "me"):
+                        got = {**by_rank([(c, rarity[c]) for c, k in ours if k], [p for p, k in theirs if k], e), **got}
                 for c, pid in got.items():
                     out.setdefault(c, pid)
     return out, links
