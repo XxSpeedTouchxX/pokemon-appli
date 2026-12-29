@@ -427,6 +427,11 @@ def tile_names(name):
     return out
 
 
+# Vignette de la gamme qui montre un autre produit (vérifié à l'œil le 2026-12-29) : la boîte de Raichu-GX seule pour les trois
+# collections Destinées Occultes, les Pokébox GX pour les anciennes Pokébox EX. Ces produits gardent le dessin.
+WRONG_PHOTO = {560793, 570350, 367773, 367774, 367775}
+
+
 def gallery_images(rows):
     """Visuel officiel de chaque produit : une vignette est prise si ses mots sont exactement ceux du nom Cardmarket, entier
     ou sans sa variante (« Kalos Power Tins: Greninja Tin » → « Kalos Power Tin »). Dans le doute, pas de photo."""
@@ -441,6 +446,8 @@ def gallery_images(rows):
     for r in rows:
         if r.get("img"):
             n += 1
+            continue
+        if WRONG_PHOTO & set(r["cm"]):
             continue
         en = r["en"].replace("\u2019", "'")
         forms = [en, re.sub(r"\s*[\[(].*?[\])]", "", en)]
