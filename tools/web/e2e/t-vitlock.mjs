@@ -146,7 +146,7 @@ await page.locator('.pkm-shop-tk').nth(1).click(); await page.waitForTimeout(700
 ok('fiche du ticket Argent : « Grade Collectionneur atteint »', /Grade Collectionneur atteint/.test(N(await page.locator('section[aria-label="Ticket Argent"]').innerText())));
 await page.locator('section[aria-label="Ticket Argent"] .pkm-shop-okbar').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('shop-ok-fiche.png') });
 await page.locator('section[aria-label="Ticket Argent"] button:has-text("Fermer")').last().click(); await page.waitForTimeout(700);
-await page.locator('section[aria-label="Item au choix"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await page.screenshot({ path: shot('shop-ok-items.png') });
+await page.locator('section[aria-label="Item semi-rare"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await page.screenshot({ path: shot('shop-ok-items.png') });
 ok('PK shop, Recrue : 6 articles verrouillés sans DropiPass, aucun avec (' + lk0 + ', ' + lk1 + ')', lk0 === 6 && lk1 === 0);
 // Offre DropiPass : « Ta vitrine débloquée » entre l'historique et le calendrier.
 await page.evaluate(() => window.__pkm.setState({ fiId: null })); await page.waitForTimeout(250);
