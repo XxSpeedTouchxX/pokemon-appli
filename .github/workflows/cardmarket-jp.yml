@@ -1,0 +1,28 @@
+# Prix des versions japonaises (2026-12-29, « go » du porteur). Mis à jour chaque jour par « Catalogue TCGdex » ; ce workflow sert
+# après un changement du rapprochement, ou à la main : rapport détaillé dans le journal, puis publication.
+name: Prix japonais (Cardmarket)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths: [tools/cardmarket/jp_prices.py]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cardmarket-jp
+  cancel-in-progress: false
+
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - run: python3 tools/cardmarket/test_jp_prices.py
+      - run: python3 tools/cardmarket/jp_prices.py --report
+      - run: tools/publish_data.sh cards "Prix des versions japonaises ($(date -u +%Y-%m-%d))" web/data/cards-jp.json

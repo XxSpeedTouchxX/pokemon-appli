@@ -2342,6 +2342,9 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-lockable > :not(.pkm-lock-veil), .pkm-cal-locked > :not(.pkm-lock-veil) { filter: blur(6px); opacity: 0.75; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .pkm-lock-veil { top: 0; border-radius: inherit; }
 .pkm-fm-lang-fixed { cursor: default; }
+/* Menu des langues (2026-12-29, porteur) : drapeau, nom de la langue et flèche, à droite du titre. */
+.pkm-fm-lang-btn { min-height: 40px; margin-left: auto; padding: 6px 12px; gap: 8px; font-size: 14px; font-weight: 700; color: #F3F6FC; }
+.pkm-fm-lang-btn ~ .pkm-fm-langs { left: auto; right: 0; }
 
 /* Étui de gradation (2026-12-04, porteur : « une petite animation, comme quoi la carte rentre dans une sorte d'étui de
    gradation ») : graded.js, gradeSlabFx. 0-0,35 s étui vide ; 0,35-1 s la carte monte dans l'étui ; 1 s clic et éclat ;
