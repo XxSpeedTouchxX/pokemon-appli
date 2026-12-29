@@ -192,7 +192,7 @@ def numbers(files, known):
         elif not have and e in TOTAL:
             # Extension dont TCGdex n'a que le total imprimé : le rang est le numéro si les cartes spéciales (hors numérotation)
             # commencent exactement après ce total.
-            lim, n = boundary([p for p in files.by_exp[e]]), TOTAL[e]
+            lim, n = boundary(files.by_exp.get(e, [])), TOTAL[e]
             total = f"{n:03d}" if (lim in prods and prods.index(lim) == n) or len(prods) == n else ""
         else:
             total = ""
