@@ -525,6 +525,9 @@
     const all = pgThumbsAll(); all[t] = { f: f, b: b };
     const keys = Object.keys(all).sort((a, z) => z - a);
     keys.slice(12).forEach(k => delete all[k]);
+    // 1,2 million de caractères au plus (2026-12-28) : 12 pré-gradations pouvaient prendre plus de la moitié de l'espace
+    // de l'app et empêcher l'enregistrement du classeur ; les plus anciennes partent d'abord.
+    let size = 0; Object.keys(all).sort((a, z) => z - a).forEach((k, i) => { size += JSON.stringify(all[k]).length; if (i && size > 1200000) delete all[k]; });
     for (let n = keys.length; n > 0; n--) { try { localStorage.setItem(PG_THUMBS, JSON.stringify(all)); return; } catch (e) { const ks = Object.keys(all).sort((a, z) => a - z); if (ks.length) delete all[ks[0]]; } }
   };
 

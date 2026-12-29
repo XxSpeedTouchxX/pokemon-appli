@@ -1,18 +1,28 @@
   // ——— Collection enregistrée sur l'appareil ———
   // Achats, ventes et réglages sont enregistrés dans le navigateur (localStorage) à chaque changement,
-  // puis relus à l'ouverture. Rien n'est envoyé en ligne. Les cartes du catalogue citées par la
+  // puis relus à l'ouverture. Joueur connecté : le classeur est aussi gardé avec son compte (binder.js, 2026-12-28). Les cartes du catalogue citées par la
   // collection sont enregistrées avec elle (ligne brute du catalogue), pour s'afficher avant le
   // chargement du catalogue complet.
   // PK (pk.js) : solde, compagnons débloqués, articles déjà récompensés, dernier jour d'ouverture, version des règles, partage récompensé.
   // Les liens de démonstration (#novice, ?demo=…) montrent la démo sans toucher à la collection.
   const SAVE_KEY = 'pkm-collection-v1';
-  const SAVED_KEYS = ['purchases', 'sales', 'platforms', 'lotMethod', 'valuation', 'split', 'seq', 'masked', 'answers', 'declared', 'alerts', 'buddy', 'pk', 'pkOwn', 'pkSeen', 'pkDay', 'pkV', 'pkShared', 'since', 'admin', 'backupAt', 'backupSnooze', 'valAdj', 'bgFx', 'orphans', 'alertsDone', 'games', 'tickets', 'avatarImg', 'trainer', 'pkEarned', 'referrals', 'gradeSeen', 'favs', 'setSize', 'setSort', 'hvr', 'valDays', 'pa', 'paDay', 'paAt', 'paStreak', 'evo', 'tuto', 'megas', 'scanDay', 'scanN', 'dexSeen', 'dexTips', 'notif', 'notifDone', 'account', 'look', 'avatarCfg', 'avatarPng', 'avatarFg', 'avOwned', 'xpUntil', 'shopLots', 'shopPicks', 'shopPrizes', 'scanBonus', 'scanExtraDay', 'scanExtra', 'paXpUntil', 'paRun', 'myFree', 'ligueTuto', 'pgLast', 'pgMonth', 'pgUsed', 'pgHist', 'pgCost', 'hvFold', 'hkFold', 'hbSort', 'vit', 'wants', 'tradeAdult', 'vtEver', 'ptsSeen', 'ptsLast', 'scanMulti', 'msLayout', 'bRun', 'bDay'];
+  const SAVED_KEYS = ['purchases', 'sales', 'platforms', 'lotMethod', 'valuation', 'split', 'seq', 'masked', 'answers', 'declared', 'alerts', 'buddy', 'pk', 'pkOwn', 'pkSeen', 'pkDay', 'pkV', 'pkShared', 'since', 'admin', 'backupAt', 'backupSnooze', 'valAdj', 'bgFx', 'orphans', 'alertsDone', 'games', 'tickets', 'avatarImg', 'trainer', 'pkEarned', 'referrals', 'gradeSeen', 'favs', 'setSize', 'setSort', 'hvr', 'valDays', 'pa', 'paDay', 'paAt', 'paStreak', 'evo', 'tuto', 'megas', 'scanDay', 'scanN', 'dexSeen', 'dexTips', 'notif', 'notifDone', 'account', 'look', 'avatarCfg', 'avatarPng', 'avatarFg', 'avOwned', 'xpUntil', 'shopLots', 'shopPicks', 'shopPrizes', 'scanBonus', 'scanExtraDay', 'scanExtra', 'paXpUntil', 'paRun', 'myFree', 'ligueTuto', 'pgLast', 'pgMonth', 'pgUsed', 'pgHist', 'pgCost', 'hvFold', 'hkFold', 'hbSort', 'vit', 'wants', 'tradeAdult', 'vtEver', 'ptsSeen', 'ptsLast', 'scanMulti', 'msLayout', 'bRun', 'bDay', 'binder'];
   const DEVICE = { enabled: true, ok: null, timer: null, kept: '' };
   const SAVE_V = 1;
+  // Écriture importante (collection, session). Espace de l'app plein (2026-12-28) : les vignettes des pré-gradations, les
+  // seules grosses données dont l'app peut se passer (pregrade.js), laissent leur place, puis nouvel essai.
+  const lsPut = (k, text) => {
+    try { window.localStorage.setItem(k, text); return true; } catch (e) { /* plein ou refusé */ }
+    try {
+      if (window.localStorage.getItem('pkm-pgd-thumbs') === null) return false;
+      window.localStorage.removeItem('pkm-pgd-thumbs');
+      window.localStorage.setItem(k, text); return true;
+    } catch (e) { return false; }
+  };
   const storage = {
     raw() { try { return window.localStorage.getItem(SAVE_KEY); } catch (e) { return null; } },
     read() { try { const t = storage.raw(); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
-    write(v) { try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(v)); return true; } catch (e) { return false; } },
+    write(v) { return lsPut(SAVE_KEY, JSON.stringify(v)); },
     // Copie de secours d'un enregistrement illisible ou d'une autre version, avant toute nouvelle écriture
     // (2026-10-11) : sans elle, la collection de démo le remplaçait au lancement suivant.
     keep(t, why) {
@@ -44,20 +54,21 @@
     // l’état et la langue).
     SAVED_KEYS.forEach(k => { if (saved[k] !== undefined && saved[k] !== null && k !== 'valuation' && k !== 'valAdj') st[k] = saved[k]; });
     this.state = Object.assign({}, this.state || {}, st);
-    // Ce qui vise un article inconnu est mis de côté (sinon le calcul de la collection échoue), mais gardé et
-    // enregistré (« orphans ») : il revient dès que l'article est de nouveau connu (2026-10-11 ; avant, supprimé).
-    const known = new Set(this.catalog().map(p => p.id)), old = st.orphans || { purchases: [], sales: [] };
-    const all = { purchases: st.purchases.concat(old.purchases || []), sales: st.sales.concat(old.sales || []) };
-    const keep = { purchases: [], sales: [] }, purchases = [];
-    all.purchases.forEach(a => {
+    const old = st.orphans || { purchases: [], sales: [] };
+    this.state = Object.assign({}, this.state, this.splitKnown(st.purchases.concat(old.purchases || []), st.sales.concat(old.sales || [])));
+    return true;
+  };
+  // Ce qui vise un article inconnu est mis de côté (sinon le calcul de la collection échoue), mais gardé et
+  // enregistré (« orphans ») : il revient dès que l'article est de nouveau connu (2026-10-11 ; avant, supprimé).
+  proto.splitKnown = function (allPurchases, allSales) {
+    const known = new Set(this.catalog().map(p => p.id)), keep = { purchases: [], sales: [] }, purchases = [];
+    allPurchases.forEach(a => {
       const ok = (a.lines || []).filter(l => known.has(l.pid)), ko = (a.lines || []).filter(l => !known.has(l.pid));
       if (ok.length) purchases.push(Object.assign({}, a, { lines: ok }));
       if (ko.length) keep.purchases.push(Object.assign({}, a, { lines: ko }));
     });
-    const sales = all.sales.filter(v => known.has(v.pid));
-    keep.sales = all.sales.filter(v => !known.has(v.pid));
-    this.state = Object.assign({}, this.state, { purchases: purchases, sales: sales, orphans: keep });
-    return true;
+    keep.sales = allSales.filter(v => !known.has(v.pid));
+    return { purchases: purchases, sales: allSales.filter(v => known.has(v.pid)), orphans: keep };
   };
   // Enregistrement immédiat quand l'app passe en arrière-plan ou se ferme (sinon les 300 ms d'attente pouvaient
   // perdre la dernière modification).
