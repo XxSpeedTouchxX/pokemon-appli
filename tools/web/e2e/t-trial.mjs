@@ -35,7 +35,7 @@ const open = async ({ intro = null, premium = NONE, start = 'market', store = '&
     const p = new URL(route.request().url()).pathname, send = (status, j) => route.fulfill({ status: status, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
     if (p === '/rest/v1/rpc/game_state') return send(200, { unlimited: false, admin_until: null, next_draw: null, shop_draw: {}, pk: 300, pa: 120, pk_earned: 300, pa_day: '2026-12-28', pa_streak: 1, pa_gain: null, today: '2026-12-28', grade: 0, booster_last: null, coin_last: null, shared: false, unlocked: [], shop: {}, buddy: 25, premium: S.premium });
     if (p === '/rest/v1/rpc/apple_state') return send(200, { store: S.premium.on ? 'apple' : null, first: true, products: [] });
-    if (p === '/functions/v1/apple/verify') { S.premium = { on: true, plan: 'year', status: 'trialing', until: new Date(now + 14 * DAY).toISOString(), cancel: false, customer: false }; return send(200, { ok: true, kind: 'sub', premium: true, plan: 'year' }); }
+    if (p === '/functions/v1/apple/verify') { S.premium = { on: true, plan: 'quarter', status: 'trialing', until: new Date(now + 14 * DAY).toISOString(), cancel: false, customer: false }; return send(200, { ok: true, kind: 'sub', premium: true, plan: 'year' }); }
     if (p === '/rest/v1/profiles') return send(200, [{ pseudo: 'Ondine', age_range: '25-35', starter: 7, news_optin: false, role: 'user', status: 'active' }]);
     if (p === '/auth/v1/token') return send(200, { access_token: TOKEN, refresh_token: 'r', expires_in: 3600, user: { id: UID, email: EMAIL } });
     return p.startsWith('/rest/v1/rpc/') ? send(200, null) : send(404, {});
@@ -66,9 +66,9 @@ jobs.push(async () => {
   const sh = await offer(page), t = N(await sh.innerText());
   await page.screenshot({ path: shot('trial-1-offre-14.png') });
   ok('14 jours : un seul gros bouton « Essayer 14 jours gratuits »', (await sh.locator('.pkm-prem-cta').count()) === 1 && N(await sh.locator('.pkm-prem-cta').innerText()) === 'Essayer 14 jours gratuits');
-  ok('0 € aujourd’hui, prix et date du premier paiement (11 janvier 2027)', /0 € aujourd’hui, puis 69,99 € par an à partir du 11 janvier 2027\./.test(t));
+  ok('0 € aujourd’hui, prix et date du premier paiement (11 janvier 2027)', /0 € aujourd’hui, puis 24,99 € tous les 3 mois à partir du 11 janvier 2027\./.test(t));
   ok('étapes : rappel le 9 janvier, arrêt au plus tard le 10 janvier', /Le 9 janvier On te rappelle la fin de l.essai, par e-mail\./.test(t) && !/dans l.app/.test(t.split('Le 9 janvier')[1]) && /arrêtes au plus tard le 10 janvier/.test(t));
-  ok('annuel en avant avec 5,83 € par mois, mensuel juste dessous, autres formules repliées', /Annuel soit 5,83 € par mois 69,99 € par an Mensuel sans engagement 9,99 € par mois Voir les autres formules/.test(t) && (await sh.locator('.pkm-tr-plan').count()) === 2);
+  ok('trimestriel en avant avec 8,33 € par mois, mensuel juste dessous, autres formules repliées', /Trimestriel soit 8,33 € par mois 24,99 € pour 3 mois Mensuel sans engagement 9,99 € par mois Voir les autres formules/.test(t) && (await sh.locator('.pkm-tr-plan').count()) === 2);
   ok('montant débité = prix le plus visible (règle d’Apple)', (await size(sh.locator('.pkm-tr-plan-xl .pkm-tr-plan-r b'))) >= 28 && (await size(sh.locator('.pkm-tr-pay'))) <= 15 && (await size(sh.locator('.pkm-tr-plan-xl .pkm-tr-plan-l small'))) <= 14);
   ok('offre de fêtes jusqu’au 6 janvier, une fois par identifiant Apple, renouvellement automatique', /14 jours au lieu de 7, jusqu’au 6 janvier/.test(t) && /une seule fois par identifiant Apple/.test(t) && /commence automatiquement/.test(t));
   ok('2XP PK annoncé au premier paiement, plus « 1er mois »', /2XP PK offert au 1er paiement/.test(t) && !/1er mois/.test(t));
@@ -78,10 +78,12 @@ jobs.push(async () => {
   ok('mensuel choisi : date et prix suivent', /puis 9,99 € par mois à partir du 11 janvier 2027/.test(N(await sh.innerText())));
   await sh.locator('.pkm-tr-more').click(); await page.waitForTimeout(300);
   ok('« Voir les autres formules » : 4 formules', (await sh.locator('.pkm-tr-plan').count()) === 4);
+  await sh.locator('.pkm-tr-plan').nth(3).click(); await page.waitForTimeout(300);
+  ok('annuel toujours proposé dans les autres formules', /puis 69,99 € par an à partir du 11 janvier 2027/.test(N(await sh.innerText())));
   await sh.locator('.pkm-tr-plan').nth(0).click(); await sh.locator('.pkm-prem-cta').click(); await page.waitForTimeout(1500);
   const u = N(await sh.innerText());
-  ok('achat : formule annuelle demandée à Apple', (await page.evaluate(() => window.__iapLog.filter(l => l[0] === 'buy').map(l => l[1]).join())) === 'fr.dropicards.app.dropipass.annuel');
-  ok('essai commencé : date de fin, premier paiement, gérer', /Essai gratuit jusqu’au 11 janvier/.test(u) && /Premier paiement le 11 janvier 2027 : 69,99 € par an/.test(u) && /Gérer mon abonnement/.test(u) && !/Essayer/.test(u));
+  ok('achat : formule trimestrielle demandée à Apple', (await page.evaluate(() => window.__iapLog.filter(l => l[0] === 'buy').map(l => l[1]).join())) === 'fr.dropicards.app.dropipass.trimestriel');
+  ok('essai commencé : date de fin, premier paiement, gérer', /Essai gratuit jusqu’au 11 janvier/.test(u) && /Premier paiement le 11 janvier 2027 : 24,99 € tous les 3 mois/.test(u) && /Gérer mon abonnement/.test(u) && !/Essayer/.test(u));
   await sh.locator('.pkm-prem-mine').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('trial-5-en-cours.png') });
   await ctx.close();
 });
@@ -114,7 +116,7 @@ jobs.push(async () => {
   ok('2 cartes vues : rien n’est proposé', (await page.locator(ASK).count()) === 0);
   await see(ids[2], true); await page.waitForTimeout(6000);
   const t = N(await page.locator(ASK).innerText().catch(() => ''));
-  ok('3ᵉ carte : « ' + t + ' »', /Tes 3 premières cartes valent [\d ,]+ €/.test(t) && /Essayer 14 jours gratuits/.test(t) && /puis 69,99 € par an à partir du 11 janvier/.test(t) && /Continuer à scanner/.test(t));
+  ok('3ᵉ carte : « ' + t + ' »', /Tes 3 premières cartes valent [\d ,]+ €/.test(t) && /Essayer 14 jours gratuits/.test(t) && /puis 24,99 € tous les 3 mois à partir du 11 janvier/.test(t) && /Continuer à scanner/.test(t));
   await page.screenshot({ path: shot('trial-3-apres-scan.png') });
   await page.locator(ASK + ' .pkm-prem-cta').click(); await page.waitForTimeout(900);
   ok('bouton → écran de l’offre', (await page.locator(SH).isVisible()) && (await page.locator(ASK).count()) === 0);

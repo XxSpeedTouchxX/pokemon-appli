@@ -59,14 +59,15 @@
     { id: 'quarter', name: 'Trimestriel', price: '24,99 €', per: 'pour 3 mois', sub: 'soit 8,33 € par mois', tag: '−17 %', save: '4,98 € d’économie', renew: 'tous les 3 mois', next: 'prochaine période de 3 mois', formule: 'Formule trimestrielle' },
     { id: 'month', name: 'Mensuel', price: '9,99 €', per: 'par mois', sub: 'sans engagement', tag: '', save: '', renew: 'chaque mois', next: 'prochaine mensualité', formule: 'Formule mensuelle' }
   ];
-  const premPlanOf = s => (PREM_PLANS.some(p => p.id === s.premPlan) ? s.premPlan : 'year');
+  // Formule choisie d'office : annuelle, ou trimestrielle quand un essai gratuit est possible (porteur, 2026-12-29 ; trial.js).
+  const premPlanOf = s => (PREM_PLANS.some(p => p.id === s.premPlan) ? s.premPlan : trLead());
   // Ouverture et retour animés comme les pages de l'app (2026-11-07, porteur : « le retour est trop brusque ») : l'offre
   // glisse depuis la droite, et repart vers la droite au retour (courbe d'iOS, comme nav.js), le fond s'éclaircit.
   const PREM_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)', PREM_MS = 420;
   const premStill = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
   const premEls = () => ({ sheet: document.querySelector('.pkm-prem-sheet'), scrim: document.querySelector('.pkm-prem-wrap .pkm-pas-scrim') });
   premProto.premOpen = function () {
-    this.setState({ premOpen: true, premPlan: this.st().premPlan || 'year' });
+    this.setState({ premOpen: true, premPlan: this.st().premPlan || '' });
     if (premStill()) return;
     requestAnimationFrame(() => {
       const e = premEls();
