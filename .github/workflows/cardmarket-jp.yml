@@ -4,7 +4,7 @@ name: Essai prix japonais (Cardmarket)
 on:
   workflow_dispatch:
   push:
-    paths: [tools/cardmarket/recon_jp.py]
+    paths: [tools/cardmarket/jp_prices.py]
 
 permissions:
   contents: read
@@ -15,4 +15,4 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/cardmarket/recon_jp.py
+      - run: python3 tools/cardmarket/jp_prices.py --report
