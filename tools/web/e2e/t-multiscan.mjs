@@ -46,6 +46,15 @@ let grid = null;
   ok('page de 12 : 4 colonnes et 3 lignes, grille large (' + Math.round(geo12.w) + ' px)', geo12.cols === 4 && geo12.rows === 3 && geo12.w >= 330);
   const lays = await page.evaluate(() => [...document.querySelectorAll('.pkm-ms-lay')].map(b => { const r = b.getBoundingClientRect(), k = [...b.children].map(e => e.getBoundingClientRect()), l = Math.min(...k.map(x => x.left)), rr = Math.max(...k.map(x => x.right)), t = Math.min(...k.map(x => x.top)), bt = Math.max(...k.map(x => x.bottom)); return { dx: Math.abs((l + rr) / 2 - (r.left + r.right) / 2), dy: Math.abs((t + bt) / 2 - (r.top + r.bottom) / 2), txt: b.innerText.replace(/\s+/g, ' ') }; }));
   ok('bulles « ' + lays.map(l => l.txt).join(' / ') + ' » : texte centré', lays.length === 2 && lays.every(l => l.dx <= 1.5 && l.dy <= 1.5) && /4 × 3/.test(lays[1].txt));
+  const proto = async h => { await page.setViewportSize({ width: h < 700 ? 360 : 390, height: h }); await page.waitForTimeout(300); return page.evaluate(() => { const e = document.querySelector('.pkm-ms-proto'), f = document.getElementById('pkm-ms-frame'); return e && f ? { t: e.textContent, side: e.getBoundingClientRect().right <= innerWidth - 4 && document.querySelector('.pkm-ms-lay').getBoundingClientRect().left >= 4, gap: f.getBoundingClientRect().top - e.getBoundingClientRect().bottom, down: document.querySelector('.pkm-ms-shoot').getBoundingClientRect().bottom <= innerHeight } : null; }); };
+  for (const [n, h] of [[12, 844], [9, 844], [9, 667]]) {
+    await page.locator('button[role="radio"]:has-text("' + n + ' cartes")').click();
+    const g = await proto(h);
+    ok('« Version Proto » au-dessus de la grille de ' + n + ', écran de ' + h + ' px (' + JSON.stringify(g) + ')', g && /Version Proto/.test(g.t) && g.gap >= 0 && g.side && g.down);
+    await page.screenshot({ path: shot('multiscan-proto-' + n + '-' + h + '.png') });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('button[role="radio"]:has-text("12 cartes")').click(); await page.waitForTimeout(200);
   await page.screenshot({ path: shot('multiscan-grille-12.png') });
   await page.locator('button[role="radio"]:has-text("9 cartes")').click(); await page.waitForTimeout(200);
   ok('déclencheur « Scanner la page » au milieu de la barre du bas', (await page.locator('button.pkm-ms-shoot').count()) === 1);
