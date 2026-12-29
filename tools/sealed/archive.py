@@ -40,13 +40,22 @@ EXPANSIONS = {
     4328: "swsh7", 4347: "cel25", 4382: "swsh8", 4434: "swsh9", 4979: "swsh10", 5051: "swsh10.5", 5093: "swsh11", 5142: "swsh12",
     5201: "swsh12.5",
     1613: "pop1", 1614: "pop2", 1615: "pop3", 1616: "pop4", 1617: "pop5", 1618: "pop6", 1619: "pop7", 1620: "pop8", 1621: "pop9",
+    # Écarlate et Violet et petites extensions restées vides (2026-12-29, porteur : « complète toutes les extensions à 0 »).
+    5223: "sv01", 5318: "sv02", 5385: "sv03", 5402: "sv03.5", 5444: "sv04", 5546: "sv04.5", 5589: "sv05", 5691: "sv06",
+    5760: "sv06.5", 5802: "sv07", 5879: "sv08", 5944: "sv08.5", 6006: "sv09", 6096: "sv10", 6134: "sv10.5b", 6135: "sv10.5w",
+    5526: "mfb", 4505: "ex5.5", 1634: "ru1", 5430: "2023sv", 5978: "2024sv",
     2361: "2018sm", 3354: "2019sm", 3738: "2021swsh", 5135: "2022swsh",
 }
 # Extensions de Cardmarket sans extension dans l'app : série seulement.
-SERIES_ONLY = {1626: "EX", 1627: "EX", 1628: "Diamant & Perle", 1629: "HeartGold SoulSilver", 1630: "Noir & Blanc",
-               1631: "XY", 1632: "XY", 1683: "XY", 1707: "XY", 1758: "Soleil et Lune", 2070: "Soleil et Lune",
-               3389: "Épée et Bouclier", 5138: "Épée et Bouclier", 6200: "Épée et Bouclier", 6199: "Épée et Bouclier"}
-WORLDS = {1753: "EX", 1754: "EX", 1755: "EX", 1756: "EX", 2027: "Diamant & Perle", 2028: "Platine", 2026: "HeartGold SoulSilver",
+SERIES_ONLY = {2070: "Soleil et Lune",
+               3389: "Épée et Bouclier", 5138: "Épée et Bouclier", 5798: "Épée et Bouclier", 5335: "Écarlate et Violet",
+               5405: "Écarlate et Violet", 5796: "Écarlate et Violet", 6200: "Épée et Bouclier", 6199: "Épée et Bouclier"}
+# Kits du dresseur (deux decks chacun) : extension Cardmarket → extension de l'app et nom.
+KITS = {1626: ("tk-ex-latia", "EX · Latias et Latios"), 1627: ("tk-ex-m", "EX 2 · Posipi et Négapi"), 1628: ("tk-dp-l", "Diamant & Perle · Lucario et Manaphy"),
+        1629: ("tk-hs-g", "HeartGold SoulSilver · Léviator et Raichu"), 1630: ("tk-bw-e", "Noir & Blanc · Minotaupe et Zoroark"),
+        1631: ("tk-xy-n", "XY · Nymphali et Bruyverne"), 1632: ("tk-xy-b", "XY · Scalproie et Grodoudou"), 1683: ("tk-xy-latia", "XY · Latias et Latios"),
+        1707: ("tk-xy-p", "XY · Pikachu Catcheur et Suicune"), 1758: ("tk-sm-l", "Soleil et Lune · Lougaroc et Raichu d’Alola")}
+WORLDS = {5241: "Écarlate et Violet", 5992: "Écarlate et Violet", 6194: "Écarlate et Violet", 1753: "EX", 1754: "EX", 1755: "EX", 1756: "EX", 2027: "Diamant & Perle", 2028: "Platine", 2026: "HeartGold SoulSilver",
           2395: "Noir & Blanc", 2749: "Noir & Blanc", 2744: "Noir & Blanc", 2754: "Noir & Blanc", 2029: "XY", 2394: "XY",
           2393: "Soleil et Lune", 2396: "Soleil et Lune", 2739: "Soleil et Lune", 6203: "Épée et Bouclier"}
 GENERIC = 1645  # « Pokémon Products » : coffrets, boîtes et decks vendus sans extension précise
@@ -85,6 +94,10 @@ SERIES = [
           698561, 722922, 756286, 757830, 761359, 747245]),
 ]
 SPECIAL_SET = {287096: "bw2"}
+# Produits de Cardmarket à ne pas reprendre dans les séries récentes : éditions japonaises, accessoires, lots de magasin,
+# ou produits déjà au catalogue avec leur visuel officiel (products.json, sans prix relié).
+DROP_IDS = {740323, 708470, 740476, 749457, 776349, 814296, 810625, 877297, 882851,
+            719696, 719697, 719699, 719700, 798945, 798946, 798947, 798948, 834800}
 DROP_GENERIC = {916477, 902395, 550936, 750062, 522575, 551000, 552031, 552099, 552394, 552399, 552404, 557100, 561404,
                 564427, 565093, 565947, 565952, 566288, 566290, 566291, 566292, 566483, 566492, 570260, 571386, 580605, 586709,
                 650460, 657079, 681145, 687412, 687414, 687415, 687416, 687417, 722923, 523830, 526330, 526335, 534127, 327210,
@@ -93,13 +106,18 @@ DROP_GENERIC = {916477, 902395, 550936, 750062, 522575, 551000, 552031, 552099, 
 DROP = re.compile(r"\bcoins?\b|\bempty\b|dollar tree|\bUS version\b|north american|\brandom\b|full set|charizard promos|"
                   r"gold dialga|klappblister|bonus pack|demo game|WCD \d+ display|entei & suicune alt art|illustrated booklet|50 cards|jumbo|playmat set|sealed case", re.I)
 
+OWNERS = {"Team Rocket's": "de la Team Rocket", "Cynthia's": "de Cynthia", "Iono's": "de Mashynn", "Hop's": "de Nabil",
+          "Marnie's": "de Rosemary", "Steven's": "de Pierre Rochard", "Larry's": "d’Okuba", "Erika's": "d’Erika", "Lillie's": "de Lilie"}
 TYPE_WORDS = [  # (type, modèle anglais du nom, nom français) : le premier qui correspond l'emporte.
     ("ETB", r"^(.+) Elite Trainer Box$", "Coffret Dresseur d’élite {set}{x}"),
     ("ETB", r"^Elite Trainer Box Plus:? ?(.*)$", "Coffret Dresseur d’élite Plus {set}{x}"),
     ("ETB", r"^Elite Trainer Box(?: [\[(]?(.*?)[\])]?)?$", "Coffret Dresseur d’élite {set}{x}"),
     ("DSP", r"^Booster Box \(18 Boosters\)$", "Demi-display {set} (18 boosters)"),
     ("DSP", r"^Booster Box$", "Display {set}{n36}"),
-    ("BDL", r"^Booster Bundle$", "Lot de boosters {set}"),
+    ("DSP", r"^Enhanced Booster Box$", "Display amélioré {set}"),
+    ("BDL", r"^Booster Bundle Display$", "Display de lots de boosters {set}"),
+    ("BDL", r"^Booster Bundle(?: Version (\d))?$", "Lot de boosters {set}{v}"),
+    ("DCK", r"^Build & Battle Box Display$", "Display de Boîtiers Stratégies et Combats {set}"),
     ("BST", r"^Sleeved Booster$", "Booster sous pochette {set}"),
     ("BST", r"^(?:Sampling|Fun) Pack \((\d) Cards\)$", "Mini-booster {set} ({0} cartes)"),
     ("BST", r"^Booster \((\d+) Cards\)$", "Booster {set} ({0} cartes)"),
@@ -111,6 +129,27 @@ TYPE_WORDS = [  # (type, modèle anglais du nom, nom français) : le premier qui
 ]
 # Fins de noms anglaises → françaises (coffrets, boîtes, blisters) ; {p} : ce qui précède, traduit.
 TAILS = [
+    ("CFT", r"^(.*?) ?Tech Sticker Collection Display$", "Display de collections avec autocollants {set}{x}"),
+    ("CFT", r"^(.*?) ?Tech Sticker Collection$", "Collection avec autocollants {set}{x}"),
+    ("CFT", r"^(.*?) ?Binder Collection$", "Collection classeur {set}{x}"),
+    ("CFT", r"^(.*?) ?Premium Poster Collection$", "Collection Premium avec poster {set}{x}"),
+    ("CFT", r"^(.*?) ?Poster Collection$", "Collection poster {set}{x}"),
+    ("CFT", r"^(.*?) ?Surprise Box$", "Boîte surprise {set}{x}"),
+    ("CFT", r"^(.*?) ?Special Illustration Collection$", "Collection illustration spéciale {set}{x}"),
+    ("CFT", r"^(.*?) ?Illustration Collection$", "Collection illustration {set}{x}"),
+    ("CFT", r"^(.*?) ?Super-Premium Collection$", "Collection Super Premium {set}{x}"),
+    ("CFT", r"^(.*?) ?(?:Pokémon )?(?:TCG: )?(Holiday Calendar \d{4})$", "{x}"),
+    ("DCK", r"^Deluxe Battle Deck: (.*)$", "Deck Combat Deluxe {x}"),
+    ("DCK", r"^(.*) Rival Battle Deck$", "Deck Combat de Rival {x}"),
+    ("DCK", r"^(.*?) Battle Deck Display$", "Display de Decks Combat {x}"),
+    ("DCK", r"^My First Battle: (.*)$", "Mon Premier Combat {x}"),
+    ("DCK", r"^Poké Card Creator Pack$", "Poké Card Creator Pack"),
+    ("DCK", r"^Pokémon Trading Card Game Classic$", "JCC Pokémon Classique"),
+    ("CFT", r"^Paldea Adventures Chest$", "Coffre Aventures à Paldea"),
+    ("CFT", r"^(?:Pokémon Rumble: )?Game Box$", "Coffret du jeu Pokémon Rumble"),
+    ("CFT", r"^(?:Scarlet & Violet Products: )?(2025 Stacking Tin: .*)$", "{x}"),
+    ("TIN", r"^2025 Stacking Tin Display$", "Display de boîtes empilables 2025"),
+    ("TIN", r"^(?:Pokémon TCG )?(2023 Collector Chest)$", "Coffre du collectionneur 2023"),
     ("CFT", r"^BREAK Evolution Box: (.*)$", "Coffret Évolution TURBO {x}"),
     ("CFT", r"^Mythical (?:Pokémon )?Collection: (.*)$", "Collection Pokémon fabuleux {set}{x}"),
     ("CFT", r"^Red & Blue Collections: (.*?) Collection$", "Collection Rouge et Bleu {set}{x}"),
@@ -120,8 +159,8 @@ TAILS = [
     ("DCK", r"^Battle Academy ?(\d*)$", "Académie de Combat {x}"),
     ("DCK", r"^Trainer's Toolkit (\d+)$", "Boîte à outils du Dresseur {x}"),
     ("BST", r"^First Partner Pack EU Version \((.*)\)$", "Pack Premier Partenaire {x}"),
-    ("BST", r"^Trick or Trade BOOster$", "Booster Trick or Trade"),
-    ("BDL", r"^Trick or Trade BOOster Bundle(?: \((\d+) Packs\))?$", "Lot de boosters Trick or Trade {x}"),
+    ("BST", r"^Trick or Trade( \d{4})? BOOster$", "Booster Trick or Trade {x}"),
+    ("BDL", r"^Trick or Trade( \d{4})? BOOster Bundle(?: \((\d+) Packs\))?$", "Lot de boosters Trick or Trade {x}"),
     ("CFT", r"^Player's Pack: (.*) Pack$", "Pack du joueur {x}"),
     ("CFT", r"^(?:Pokémon )?(?:TCG: )?((?:Holiday|Advent Countdown) Calendar)$", "{x}"),
     ("CFT", r"^(.*?) ?Premium Figure Collection(?:: )?(.*)$", "Collection Premium avec figurine {set}{x}"),
@@ -181,7 +220,7 @@ TAILS = [
 ]
 WORDS = [  # mots anglais restants → français
     ("Shiny Mega", "Méga-~ chromatique"), ("Primal", "Primo-~"), ("Mega", "Méga-~"), ("Shiny", "~ chromatique"),
-    ("Alolan", "~ d’Alola"), ("Galarian", "~ de Galar"), ("Hisuian", "~ de Hisui"),
+    ("Alolan", "~ d’Alola"), ("Paldean", "~ de Paldea"), ("Tera", "~ Téracristal"), ("Galarian", "~ de Galar"), ("Hisuian", "~ de Hisui"),
     ("Single Strike", "~ Mono-Coup"), ("Rapid Strike", "~ Multi-Coups"), ("Origin Forme", "~ Forme Originelle"),
     ("Ice Rider", "~ Cavalier du Froid"), ("Shadow Rider", "~ Cavalier d’Effroi"),
     ("Dawn Wings", "~ Ailes de l’Aurore"), ("Dusk Mane", "~ Crinière du Couchant"), ("Radiant", "~ Radieux"), ("Dark", "~ obscur"), ("Plasma", "~ Plasma"),
@@ -206,6 +245,14 @@ PHRASES = {
     "2022 Darkness": "Ténèbres 2022", "2022 Fighting": "Combat 2022", "2022 Fire": "Feu 2022", "2022 Grass": "Plante 2022",
     "2022 Lightning": "Électrique 2022", "2022 Water": "Eau 2022", "2022 Fire, Fighting & Darkness Stacking": "empilables Feu, Combat et Ténèbres 2022",
     "Mewtwo Promo Version": "promo Mewtwo", "2021 Eevee": "Évoli 2021", "Dragon-Type": "type Dragon",
+    **{f"Holiday Calendar {y}": f"Calendrier des fêtes {y}" for y in (2023, 2024, 2025)},
+    "2025 Stacking Tin: Treasures of Ruin": "Boîte empilable 2025 · Trésors du Fléau", "2025 Stacking Tin: Paradox Pokémon": "Boîte empilable 2025 · Pokémon Paradoxe",
+    "2025 Stacking Tin: Ogerpon": "Boîte empilable 2025 · Ogerpon", "2024 Psychic": "Psy 2024", "2024 Dragon": "Dragon 2024", "2024 Metal": "Métal 2024",
+    "2024 Psychic & Dragon & Metal Stacking": "empilables Psy, Dragon et Métal 2024", "Team Rocket": "Team Rocket", "Iono": "Mashynn",
+    "Lillie": "Lilie", "Steven": "Pierre Rochard", "Trainer's": "Dresseur",
+    **{f"Unova {en}": f"Unys · {fr}" for en, fr in {"Alomomola": "Mamanbo", "Chandelure": "Lugulabre", "Eelektross": "Ohmassacre", "Garbodor": "Miasmax",
+       "Krookodile": "Crocorible", "Lilligant": "Fragilady", "Mienshao": "Shaofouine", "Volcarona": "Pyrax", "Victini": "Victini"}.items()},
+    "Tera Brawlers": "Tera Brawlers", "Tera Team": "Tera Team", "Dark Powers ex": "Dark Powers ex", "Unova Heavy Hitters": "Unova Heavy Hitters",
     "Sea": "Mer", "Sky": "Ciel",
     "Legendary Beasts": "Bêtes légendaires", "Legendary Birds": "Oiseaux légendaires", "Collector's Album": "Album de collection",
     "Swords of Justice": "Lames de la Justice", "Genie Trio": "Trio des génies", "Galarian Birds": "Oiseaux de Galar",
@@ -215,7 +262,7 @@ PHRASES = {
 }
 BALLS = {"Poké Ball": "Poké Ball", "Great Ball": "Super Ball", "Ultra Ball": "Hyper Ball", "Quick Ball": "Rapide Ball", "Luxury Ball": "Luxe Ball",
          "Premier Ball": "Honor Ball", "Dive Ball": "Scuba Ball", "Dusk Ball": "Sombre Ball", "Level Ball": "Niveau Ball",
-         "Love Ball": "Love Ball", "Repeat Ball": "Bis Ball"}
+         "Love Ball": "Love Ball", "Repeat Ball": "Bis Ball", "Lure Ball": "Appât Ball", "Moon Ball": "Lune Ball"}
 ORDER = ["DSP", "ETB", "UPC", "BDL", "BST", "TIN", "CFT", "DCK", "BLI"]
 
 
@@ -250,6 +297,9 @@ def make_translator(names):
         if part in PHRASES:
             return PHRASES[part]
         wrap = "~"
+        for en, fr in OWNERS.items():
+            if part.startswith(en + " "):
+                part, wrap = part[len(en) + 1:], "~ " + fr
         for en, fr in WORDS:
             if part.startswith(en + " "):
                 part, wrap = part[len(en) + 1:], wrap.replace("~", fr)
@@ -311,7 +361,7 @@ def series_of(pid):
 
 def product_name(en, set_en, set_fr, serie, tr, first):
     """(type, nom français) d'un produit, ou None si son nom n'est pas compris."""
-    t = en.replace("“", '"').replace("”", '"').replace('"', "").replace("’", "'").replace("Pokémon Products: ", "")
+    t = en.replace("“", '"').replace("”", '"').replace('"', "").replace("’", "'").replace("Pokémon Products: ", "").replace("Scarlet & Violet Products: ", "").replace("Black Bolt & White Flare: Unova ", "Unova ")
     t = re.sub(r"\s+", " ", t).strip()
     if set_en:
         t = re.sub(r"^" + re.escape(set_en) + r"(?::|—| |$)\s*", "", t).strip()
@@ -322,7 +372,7 @@ def product_name(en, set_en, set_fr, serie, tr, first):
         if m and (set_fr or code in ("ETB",)):
             g = (m.group(1) or "") if m.groups() else ""
             x = tr(g) if code == "ETB" else ""
-            return code, tidy(fr.format(g, set=of, x=" · " + x if x else "", deck=g, n36="" if first in ("dc1",) else " (36 boosters)"))
+            return code, tidy(fr.format(g, set=of, x=" · " + x if x else "", deck=g, n36=" (36 boosters)", v=f" (version {g})" if g else ""))
     for code, rx, fr in TAILS:
         m = re.match(rx, t)
         if not m or fr is None:
@@ -331,7 +381,7 @@ def product_name(en, set_en, set_fr, serie, tr, first):
         if "{ball}" in fr:
             return code, tidy(fr.format(ball=BALLS.get(g[0], g[0]) + " ", set=of, x=""))
         if "Trick or Trade {x}" in fr:
-            return code, tidy(fr.format(x="(" + g[0] + " boosters)" if g[0] else ""))
+            return code, tidy(fr.format(x=g[0].strip() + (f" ({g[1]} boosters)" if len(g) > 1 and g[1] else "")))
         parts = [tr(x.strip(" ()")) for x in g]
         x = " · ".join(p for p in parts if p)
         if "Mini-boîte" in fr and len(parts) == 2 and parts[0]:
@@ -344,6 +394,66 @@ def tidy(name):
     name = re.sub(r"\s+", " ", name).strip(" ·")
     name = re.sub(r"\bpin’s pin’s\b", "pin’s", name)
     return name.replace("( ", "(").replace(" )", ")")
+
+
+def words(name):
+    """Mots d'un nom anglais, au singulier, sans marque ni série : de quoi comparer galerie officielle et Cardmarket."""
+    t = unicodedata.normalize("NFD", str(name).replace("\u2014", "-").replace("\u2013", "-").replace("\u2019", "'")).encode("ascii", "ignore").decode().lower().replace("'s", "")
+    t = re.sub(r"\bm(?=(?:metagross|rayquaza|charizard|blastoise|blaziken|swampert|diancie|gyarados|salamence|tyranitar|garchomp|beedrill|mawile|camerupt|sharpedo|aerodactyl)\b)", "mega ", t)
+    t = re.sub(r"^.*?pokemon (?:tcg|trading card game)\s*:?", "", t)
+    t = re.sub(r"\b(?:xy|sun & moon|sword & shield|scarlet & violet|black & white)\s*(?:-|:)+\s*", " ", t)
+    out = re.findall(r"[a-z0-9]+", t)
+    return frozenset(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w for w in out if w not in ("and", "or", "the", "of", "pokemon", "tcg", "vs"))
+
+
+TYPE_TAIL = re.compile(r"((?:(?:Ultra-|Super-|Super )?Premium|Special|Pin|Figure|Challenge|Battle|Theme|Poké Ball|League|Mini|V) )*(?:Collections?|Box(?:es)?|Tins?|Decks?|Blisters?)$")
+
+
+def tile_names(name):
+    """Noms des produits montrés par une vignette : « Xerneas or Yveltal Collection » en montre deux."""
+    out = [name] + re.split(r"\s+(?:\||/)\s+", name)
+    split = lambda t: [x.strip() for x in re.split(r",? or |,? and |\s*/\s*|, | \| ", t) if x.strip()]
+    body = re.sub(r"^.*?Pokémon TCG:\s*", "", name).strip()
+    m = TYPE_TAIL.search(body)
+    if m and "\u2014" not in body and len(split(body[:m.start()])) > 1:
+        out += [x + " " + m.group(0) for x in split(body[:m.start()])]
+    if "\u2014" in body:
+        head, tail = body.rsplit("\u2014", 1)
+        if TYPE_TAIL.search(head) and len(split(tail)) > 1:
+            out += [head + " " + x for x in split(tail)]
+        t = TYPE_TAIL.search(tail)
+        if t and len(split(tail[:t.start()])) > 1:
+            out += [head + "\u2014" + x + " " + t.group(0) for x in split(tail[:t.start()])]
+    return out
+
+
+def gallery_images(rows):
+    """Visuel officiel de chaque produit : une vignette est prise si ses mots sont exactement ceux du nom Cardmarket, entier
+    ou sans sa variante (« Kalos Power Tins: Greninja Tin » → « Kalos Power Tin »). Dans le doute, pas de photo."""
+    path = HERE / "gallery-us.json"
+    if not path.exists():
+        return 0
+    by = {}
+    for t in json.loads(path.read_text("utf-8"))["tiles"]:
+        for name in tile_names(t["name"]):
+            by.setdefault(words(name), t["img"])
+    n = 0
+    for r in rows:
+        if r.get("img"):
+            n += 1
+            continue
+        en = r["en"].replace("\u2019", "'")
+        forms = [en, re.sub(r"\s*[\[(].*?[\])]", "", en)]
+        head = en.split(": ", 1)[0]
+        if head != en and re.search(r"\b(?:tins?|collections?|box|decks)$", head, re.I):
+            forms.append(head)  # gamme entière sur la vignette ; jamais le nom de l'extension seul ni un autre kit
+        for f in forms:
+            w = words(f)
+            if len(w) >= 2 and w in by:
+                r["img"] = by[w]
+                n += 1
+                break
+    return n
 
 
 def main():
@@ -359,11 +469,13 @@ def main():
         if ex in EXPANSIONS and m and (ex not in set_en or len(m.group(1)) < len(set_en[ex])) and "Sleeved" not in name:
             set_en[ex] = m.group(1).replace("’", "'")
     for pid, name, cat, ex, *_ in src["cm"]:
-        if pid in curated or "Coin" in cat or DROP.search(name):
+        if pid in curated or pid in DROP_IDS or "Coin" in cat or DROP.search(name):
             continue
         set_id, serie = "", ""
         if ex in EXPANSIONS:
             set_id = EXPANSIONS[ex]
+        elif ex in KITS:
+            set_id = KITS[ex][0]
         elif ex in SERIES_ONLY:
             serie = SERIES_ONLY[ex]
         elif ex in WORLDS:
@@ -376,7 +488,9 @@ def main():
             unknown.append((pid, name, "extension absente " + set_id))
             continue
         info = sets.get(set_id)
-        if ex in WORLDS:
+        if ex in KITS:
+            got = ("DCK", "Kit du dresseur " + KITS[ex][1])
+        elif ex in WORLDS:
             m = re.match(r"^WCD (\d{4}): (.*?)(?: Deck)?$", name.replace('"', ""))
             got = ("DCK", f"Deck des Championnats du monde {m.group(1)} · {m.group(2)}") if m else None
         else:
@@ -398,9 +512,11 @@ def main():
         rows.append(row)
     set_order = {k: v[2] for k, v in sets.items()}
     rows.sort(key=lambda r: (r["set"] == "", set_order.get(r["set"], ""), r["set"], r["serie"], ORDER.index(r["type"]), r["name"].startswith("Demi"), r["name"]))
+    photos = gallery_images(rows)
     head = {"about": "Produits scellés d’avant Écarlate et Violet, produits par tools/sealed/archive.py (ne pas modifier à la main)."}
     OUT.write_text(json.dumps(head, ensure_ascii=False)[:-1] + ',\n"products": [\n'
                    + ",\n".join(json.dumps(r, ensure_ascii=False) for r in rows) + "\n]}\n", "utf-8")
+    print(f"{photos} produits avec un visuel officiel")
     print(f"{len(rows)} produits, {len(unknown)} écartés faute d'être compris")
     for u in unknown:
         print("  ", *u)

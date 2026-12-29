@@ -20,6 +20,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCTS = Path(__file__).with_name("products.json")
+ARCHIVE = Path(__file__).with_name("archive-products.json")
 OUT = ROOT / "web" / "img" / "products"
 UA = "Mozilla/5.0 (compatible; PKM-App/1.0; +https://github.com/XxSpeedTouchxX/pokemon-appli)"
 MAX_SIDE = 800
@@ -84,6 +85,8 @@ def to_webp(data, path):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     products = json.loads(PRODUCTS.read_text("utf-8"))["products"]
+    if ARCHIVE.exists():  # produits des séries passées (archive.py)
+        products += json.loads(ARCHIVE.read_text("utf-8"))["products"]
     done, missing = 0, []
     for p in products:
         if not p.get("img"):

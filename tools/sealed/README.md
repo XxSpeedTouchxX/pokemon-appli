@@ -80,15 +80,18 @@ Demande du porteur : « le visuel de tous absolument TOUS LES ITEMS par série e
 - **Produits sans extension précise** (coffrets, boîtes, decks, calendriers) : l'app les montre dans l'onglet Items de
   chaque extension de leur série, sous « Autres items de la série » (série déduite de la date de sortie).
 
-### 2 ter. Séries d'avant Écarlate et Violet (`archive.py`, 2026-12-29, porteur)
+### 2 ter. Produits des séries passées (`archive.py`, 2026-12-29, porteur)
 
-- **1 873 produits**, du Set de Base à Zénith Suprême, dans `archive-products.json` (fichier produit, ne pas le modifier à la main).
+- **2 314 produits**, du Set de Base à Écarlate et Violet, kits du dresseur et McDonald's compris, dans `archive-products.json` (fichier produit, ne pas le modifier à la main).
 - **Source :** liste publique des produits de Cardmarket, relevée par `archive_sources.py` (workflow « Sources des archives du scellé », à la main) dans `archive-sources.json`. `python3 tools/sealed/archive.py` refait la liste ; les identifiants (`cm-…`) ne changent pas.
 - **Rangement :** extension Cardmarket → extension de l'app (`EXPANSIONS`) ; coffrets et Pokébox sans extension précise → série (`SERIES`, champ `serie`), dans « Autres items de la série » ; série incertaine → « Autres produits », jamais devinée.
 - **Noms :** en français (Pokémon d'après les cartes) ; noms des decks à thème et de quelques gammes gardés en anglais, comme chez Cardmarket.
 - **Écartés :** pièces, boîtes vides, cartes en vrac, produits japonais, chinois ou coréens, versions américaines, magasins américains.
 - **Prix :** ces produits se vendent rarement. `sane` (`build_sealed.py`) retire chaque jour les prix invraisemblables : l'app écrit « ~ prix demandé » ou « Sans prix ».
-- **Visuels :** 6 visuels officiels français encore en ligne (10 produits) ; sinon le logo de l'extension.
+- **Sous-ensembles** (Galerie de Dresseurs, Coffre Étincelant…) : ils montrent les items de l'extension dont ils sortent (`SL_SAME`, `tools/web/sealed.js`).
+- **Visuels officiels (`gallery_us.py`) :** la galerie américaine de Pokémon garde ses produits année par année. Le site refuse les lectures répétées : deux pages par jour, arrêt à la première page refusée, puis `archive.py` relie chaque vignette au produit dont le nom est exactement le même. 2013 et 2014 sont lues ; il en reste 11.
+- **Sans photo officielle :** forme du produit dessinée par Dropicards (`tools/brand/sealed/make_sealed.mjs`, `web/img/sealed/`) avec le logo de l'extension.
+- **Sources écartées (2026-12-29) :** TCGplayer (ses conditions interdisent de réutiliser ses photos), Bulbapedia (refuse les programmes), Poképédia (pas d'usage commercial, presque aucun produit scellé).
 
 ### 3. Visuels (`fetch_images.py`)
 

@@ -41,7 +41,7 @@ ok('recherche limitée à ses cartes : « ' + ((/\d[\d\s\u202f\u00a0]* cartes de
 const cardRows = await page.$$eval('main .pkm-dark > button', bs => bs.map(b => b.innerText.replace(/\s+/g, ' ')).filter(t => /cote|sans prix/.test(t)));
 ok('cartes de Pikachu seulement (' + cardRows.length + ' lignes : ' + cardRows.slice(0, 2).join(' / ').slice(0, 90) + '…)', cardRows.length === 40 && cardRows.every(t => /pikachu/i.test(t)));
 await page.click('[aria-label="Filtre du marché"] button:has-text("Items")'); await page.waitForTimeout(500);
-ok('« Items » de Pikachu : « Pas d’items disponibles »', (await page.locator('main p:has-text("Pas d’items disponibles")').count()) === 1);
+ok('« Items » de Pikachu : ses coffrets, decks et Pokébox (2026-12-29)', /items liés à Pikachu/.test(await page.locator('main').innerText()));
 await page.click('[aria-label="Filtre du marché"] button:has-text("Cartes")'); await page.waitForTimeout(400);
 await page.screenshot({ path: shot('dexcards-recherche.png') });
 // Une carte de la liste : fiche en panneau, puis l'ajout avec l'état ou la carte gradée.

@@ -782,7 +782,7 @@ if (brokenMarks !== 64) throw new Error('Photos et logos repérés : ' + brokenM
     .replace(/\bPalier\b/g, 'Grade').replace(/\bpalier\b/g, 'grade');
   tpl = regrade(tpl); logic = regrade(logic);
 }
-const BRAND = 'Dropicards', REBRANDED = 51; // −1 : texte d’« À propos » retiré des Réglages (2026-11-14) ; « Cote PKM » de la fiche du scan remplacée par « Valeur Cardmarket » (2026-10-25) ; +2 pour les items d'un Pokémon (dex.js, 2026-10-31)
+const BRAND = 'Dropicards', REBRANDED = 50; // −1 : texte d’« À propos » retiré des Réglages (2026-11-14) ; « Cote PKM » de la fiche du scan remplacée par « Valeur Cardmarket » (2026-10-25) ; +2 pour les items d'un Pokémon (dex.js, 2026-10-31)
 let rebranded = 0;
 const rebrand = t => t.replace(/PKM-App|\bPKM\b/g, () => { rebranded++; return BRAND; });
 tpl = rebrand(tpl);

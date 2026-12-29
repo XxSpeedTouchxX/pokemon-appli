@@ -133,6 +133,8 @@
     const l = baseSealedLook.call(this, p);
     if (p.type !== 'sealed') return Object.assign(l, { photo: '', hasPhoto: false, sealedArt: false });
     const photo = p.photo && !BROKEN.has(p.photo) ? p.photo : '';
+    // Sans photo officielle : forme du produit dessinée (booster, display, coffret…, tools/brand/sealed), logo dessus.
+    if (!photo && TYPE_LABEL[p.code]) l.bg = 'url(img/sealed/' + p.code.toLowerCase() + '.svg) center / contain no-repeat, ' + (l.bg || '#16213A');
     return Object.assign(l, { photo: photo, hasPhoto: !!photo, sealedArt: !photo, logo: l.logo && !BROKEN.has(l.logo) ? l.logo : plaque(p) });
   };
   const baseSealedParent = proto.parentOf;
@@ -164,7 +166,7 @@
       it.zoomImg = it.photo;
       it.fallbackHi = '';
       it.zoomLabel = 'Agrandir la photo : ' + p.name;
-      it.zoomCredit = 'Visuel officiel du produit · galerie Pokémon France';
+      it.zoomCredit = 'Visuel officiel du produit · galerie Pokémon';
       it.zoomVersion = '';
     }
     const real = p.real ? p : (p.realId ? SEALED.item(p.realId) : null);
@@ -174,7 +176,7 @@
       const notes = [];
       if (real.variants > 1) notes.push('Plusieurs versions de ce produit : la cote est la médiane des ' + real.variants + ' versions vendues sur Cardmarket.');
       if (!real.variants) notes.push('Pas encore de prix Cardmarket pour ce produit.');
-      if (!real.photo) notes.push('Pas de visuel officiel pour ce produit : PKM affiche le logo de l’extension.');
+      if (!real.photo) notes.push('Pas de visuel officiel pour ce produit : dessin de Dropicards au logo de l’extension.');
       if (!real.release && real.releaseText) notes.push('Sortie : ' + real.releaseText + ' (galerie officielle Pokémon France).');
       if (p.real) {
         if (it.hasCote) it.change = 'Courbe après quelques jours d’archivage';
@@ -262,6 +264,13 @@
   const SL_TYPES = [['all', 'Tout'], ['ETB', 'ETB'], ['DSP', 'Display'], ['UPC', 'UPC'], ['BST', 'Boosters'], ['TIN', 'Mini tin'], ['BDL', 'Bundle'], ['BLI', 'Blisters'], ['other', 'Autres items']];
   const SL_MAIN = new Set(['ETB', 'DSP', 'UPC', 'BST', 'TIN', 'BDL', 'BLI']);
   const slIs = (p, f) => f === 'all' || (f === 'other' ? !SL_MAIN.has(p.code) : p.code === f);
+  // Sous-ensembles sans produit à eux (2026-12-29, porteur : « toutes les extensions où il y a 0 item ») : leurs cartes
+  // sortent des boosters d'une autre extension, dont ils montrent les items. Un kit du dresseur
+  // réunit deux decks : le même produit pour les deux.
+  const SL_SAME = { exu: ['ex10'], rc: ['bw11'], sma: ['sm115'], 'swsh4.5sv': ['swsh4.5'], cel25cc: ['cel25'], swsh9tg: ['swsh9'], swsh10tg: ['swsh10'],
+    swsh11tg: ['swsh11'], swsh12tg: ['swsh12'], 'swsh12.5gg': ['swsh12.5'], '30th-c': ['30th'], '2018sm-fr': ['2018sm'], '2019sm-fr': ['2019sm'], sve: ['sv01'], mee: ['me01'],
+    'tk-ex-latio': ['tk-ex-latia'], 'tk-ex-p': ['tk-ex-m'], 'tk-dp-m': ['tk-dp-l'], 'tk-hs-r': ['tk-hs-g'], 'tk-bw-z': ['tk-bw-e'], 'tk-xy-sy': ['tk-xy-n'],
+    'tk-xy-w': ['tk-xy-b'], 'tk-xy-latio': ['tk-xy-latia'], 'tk-xy-su': ['tk-xy-p'], 'tk-sm-r': ['tk-sm-l'] };
   const SL_STEP = 60;
   const SL_WORDS = /\b(etb|upc|display|demi|boosters?|coffrets?|boites?|boitier|pokebox|mini|decks?|blisters?|collections?|lots?|kits?|packs?|tins?|bundle|elite|premium|scelles?)\b/;
   const SL_OTHER = 'Autres produits';
@@ -342,7 +351,7 @@
       empty: showGrid && shown.length === 0, showGrid: showGrid,
       items: showGrid ? shown.slice(0, max).map(tile) : [],
       hasMore: showGrid && shown.length > max, moreText: 'Afficher plus (' + (shown.length - max) + ')', more: () => this.setState({ slMore: { k: gridKey, n: max + SL_STEP } }),
-      note: 'Visuels : galerie officielle Pokémon France ; sans visuel officiel, logo de l’extension. Prix = cote Cardmarket' + (pricesDay() ? ' du ' + this.d2(pricesDay()) : '') + '.'
+      note: 'Visuels : galerie officielle Pokémon France ; sans photo officielle, dessin de Dropicards. Prix = cote Cardmarket' + (pricesDay() ? ' du ' + this.d2(pricesDay()) : '') + '.'
     };
   };
 
