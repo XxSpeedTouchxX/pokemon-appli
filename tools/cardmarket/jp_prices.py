@@ -15,7 +15,7 @@ Rapprochement (dans le doute, aucun prix) :
   4. écart de prix invraisemblable (suspect) : prix écarté.
 Cartes promo : pas de prix (dessins différents d'un pays à l'autre).
 
-Sortie : web/data/cards-jp.json {"day", "prices": {id carte: [idProduct, tendance, moyenne 30 j, moyenne 7 j]}}.
+Sortie : web/data/cards-jp.json {"day", "prices": {id carte: [idProduct, tendance, moyenne 30 j, moyenne 7 j, numéro imprimé japonais s'il est connu]}}.
 Usage : python3 tools/cardmarket/jp_prices.py [--report]. Tests : test_jp_prices.py.
 """
 import json
@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "tcgdex"))
 from cmfiles import CmFiles  # noqa: E402
 
+NUM = Path(__file__).with_name("jp-numbers.json")
 OUT = ROOT / "web" / "data" / "cards-jp.json"
 PARTNER, OWN = 0.2, 0.6
 # Extensions formées seulement de versions spéciales (numéros TG, GG, SV).
@@ -166,9 +167,24 @@ def suspect(west, japan, plain):
     return (west >= 10 and japan < 0.05 * west) or (plain and japan >= 10 and japan > 40 * max(west, 0.05))
 
 
-def row(files, pid):
+def row(files, pid, num=""):
     v = files.prices(pid)
-    return [pid, v[0] or 0, v[2] or 0, v[3] or 0] if v else None
+    return [pid, v[0] or 0, v[2] or 0, v[3] or 0] + ([num] if num else []) if v else None
+
+
+def numbers(files, known):
+    """Numéro imprimé de chaque produit japonais : celui de TCGdex (jp-numbers.json) ; pour les produits qu'il ne relie pas, leur
+    rang dans l'extension Cardmarket, seulement si ce rang est le numéro d'au moins 95 % des cartes connues (20 au moins)."""
+    out = {int(k): v for k, v in known.items()}
+    for e in JP:
+        prods = [p["idProduct"] for p in files.by_exp.get(e, [])]
+        have = [(i, out[p].split("/")) for i, p in enumerate(prods, 1) if p in out]
+        totals = {t for _, (_, t) in have}
+        if len(have) >= 20 and len(totals) == 1 and sum(i == int(n) for i, (n, _) in have) >= 0.95 * len(have):
+            total = totals.pop()
+            for i, p in enumerate(prods, 1):
+                out.setdefault(p, f"{i:03d}/{total}")
+    return out
 
 
 def main():
@@ -178,15 +194,17 @@ def main():
     F = {k: i for i, k in enumerate(doc["fields"])}
     west = {r[0]: max([x for x in (r[F["cm"]], r[F["avg30"]], r[F["avg7"]]) if isinstance(x, (int, float))] or [0]) for r in doc["cards"]}
     rare = {r[0]: r[F["rarity"]] for r in doc["cards"]}
+    nums = json.loads(NUM.read_text("utf-8"))["num"] if NUM.exists() else {}
+    nums = numbers(files, nums)
     prices, dropped = {}, []
     for c, pid in sorted(pairs.items()):
-        v = row(files, pid)
-        if v and not c.startswith("base1-") and suspect(west[c], max(v[1:]), rare[c] in ("Commune", "Peu Commune", "Rare")):
+        v = row(files, pid, nums.get(pid, ""))
+        if v and not c.startswith("base1-") and suspect(west[c], max(v[1:4]), rare[c] in ("Commune", "Peu Commune", "Rare")):
             dropped.append((c, west[c], v))
         elif v:
             prices[c] = v
     old = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {"prices": {}}
-    print(f"{len(pairs)} cartes reliées à leur version japonaise, {len(prices)} avec un prix (avant : {len(old['prices'])})")
+    print(f"{len(pairs)} cartes reliées à leur version japonaise, {len(prices)} avec un prix (avant : {len(old['prices'])}), {sum(len(r) > 4 for r in prices.values())} avec leur numéro japonais")
     if "--report" in sys.argv:
         print("ECARTES", len(dropped), dropped)
         n = defaultdict(lambda: [0, 0])
@@ -198,8 +216,8 @@ def main():
         for r in doc["cards"]:
             w = max([x for x in (r[F["cm"]], r[F["avg30"]], r[F["avg7"]]) if isinstance(x, (int, float))] or [0])
             j = prices.get(r[0])
-            if j and max(w, max(j[1:])) >= 60:
-                q = max(j[1:]) / w if w else 0
+            if j and max(w, max(j[1:4])) >= 60:
+                q = max(j[1:4]) / w if w else 0
                 print(f"PRIX {r[0]} {r[1]} | {r[4]} | {w} | {j} | {q:.2f}{' !!' if q > 5 or q < .2 else ''}")
             elif not j and w >= 100:
                 m = (files.prod.get(r[F["cmid"]]) or {}).get("idMetacard")
