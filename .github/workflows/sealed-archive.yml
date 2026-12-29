@@ -7,8 +7,7 @@ on:
   push:
     branches: [claude/pokemon-app-mockup-1mxt7p]
     paths:
-      - tools/sealed/archive_sources.py
-      - .github/workflows/sealed-archive.yml
+      - tools/sealed/gallery_us.py
 
 permissions:
   contents: write
@@ -20,10 +19,15 @@ concurrency:
 jobs:
   sources:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
           ref: claude/pokemon-app-mockup-1mxt7p
-      - run: python3 tools/sealed/archive_sources.py
-      - run: tools/publish_data.sh sealed "Sources des archives du scellé ($(date -u +%Y-%m-%d))" tools/sealed/archive-sources.json
+      # À la main : liste Cardmarket relue. Quand gallery_us.py change : galerie officielle américaine (visuels).
+      - if: github.event_name == 'workflow_dispatch'
+        run: python3 tools/sealed/archive_sources.py
+      - run: |
+          pip install -q pillow
+          python3 tools/sealed/gallery_us.py --sheets
+      - run: tools/publish_data.sh sealed "Sources des archives du scellé ($(date -u +%Y-%m-%d))" tools/sealed/archive-sources.json tools/sealed/gallery-us.json tools/sealed/gallery-us
