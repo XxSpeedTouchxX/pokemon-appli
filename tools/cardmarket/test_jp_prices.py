@@ -67,6 +67,13 @@ class Pairing(unittest.TestCase):
         got = J.build(*world([("a", "050", 1, 7)], [(11, 7)] + [(100 + n, 500 + n) for n in range(50)]))[0]
         self.assertEqual(got, {})
 
+    def test_numbers(self):
+        files, _ = world([], [(100 + i, i) for i in range(1, 31)])
+        known = {str(100 + i): f"{i:03d}/020" for i in range(1, 26)}
+        self.assertEqual(J.numbers(files, known)[130], "030/020")
+        self.assertNotIn(130, J.numbers(files, {**known, "101": "009/020", "102": "010/020"}))
+        self.assertEqual(J.row(files, 101, "001/020")[4], "001/020")
+
     def test_row(self):
         files, _ = world([], [(110, 7)])
         self.assertEqual(J.row(files, 110), [110, 11.0, 1, 2])

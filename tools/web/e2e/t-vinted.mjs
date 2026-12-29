@@ -24,7 +24,7 @@ const n = await box.count();
 ok('bloc « Annonces Vinted » présent', n === 1);
 const tiles = await box.locator('a.pkm-vtl-card').evaluateAll(as => as.map(a => ({ href: a.href, t: a.innerText })));
 ok('4 vignettes : toutes, PSA, PCA, CCC', tiles.length === 4 && /Toutes/.test(tiles[0].t) && /PSA/.test(tiles[1].t) && /PCA/.test(tiles[2].t) && /CCC/.test(tiles[3].t));
-const q = tiles.map(x => decodeURIComponent(new URL(x.href).searchParams.get('search_text') || '').replace(/ /g, ' '));
+const q = tiles.map(x => decodeURIComponent(new URL(x.href).searchParams.get('search_text') || '').replace(/-/g, ' '));
 ok('recherche exacte nom + numéro (' + q[0] + ')', /138\/\d+/.test(q[0]) && /Rayquaza/i.test(q[0]) && / PSA$/.test(q[1]) && / PCA$/.test(q[2]) && / CCC$/.test(q[3]));
 ok('toutes vers vinted.fr, nouvelle page', tiles.every(x => x.href.startsWith('https://www.vinted.fr/catalog?search_text=')) && (await box.locator('a[target="_blank"]').count()) === 5);
 ok('même lien que la vignette 1 pour le gros bouton', (await box.locator('a.pkm-vtl-more').getAttribute('href')) === (await box.locator('a.pkm-vtl-card').first().getAttribute('href')));

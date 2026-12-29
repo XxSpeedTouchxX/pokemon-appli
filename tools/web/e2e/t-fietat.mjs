@@ -61,7 +61,7 @@ const linksOf = async loc => {
   const g = async c => loc.locator(c).getAttribute('href');
   const cm = await g('a.pkm-fm-cm'), eb = await g('a.pkm-fm-eb'), vt = await g('a.pkm-fm-vt');
   return { cm: cm, eb: new globalThis.URL(eb).searchParams.get('_nkw') || '', ebSold: /LH_Sold=1&LH_Complete=1/.test(eb) && /^https:\/\/www\.ebay\.fr\/sch\//.test(eb),
-    vt: (new globalThis.URL(vt).searchParams.get('search_text') || '').replace(/\u00A0/g, ' '), vu: vt, vtOk: /^https:\/\/www\.vinted\.fr\/catalog\?search_text=[^&\s+]+$/.test(vt) && !/%20/.test(vt) };
+    vt: (new globalThis.URL(vt).searchParams.get('search_text') || '').replace(/-/g, ' '), vu: vt, vtOk: /^https:\/\/www\.vinted\.fr\/catalog\?search_text=[^&\s+]+$/.test(vt) && !/%20/.test(vt) };
 };
 const fmRows = await rowsOf(fm);
 ok('prix du marché : 4 lignes Dropicards, Cardmarket, eBay, Vinted (« ' + fmRows.map(r => r.text).join(' | ') + ' »)', fmRows.length === 4 && /^Dropicards /.test(fmRows[0].text) && /^Cardmarket /.test(fmRows[1].text) && /^eBay /.test(fmRows[2].text) && /^Vinted /.test(fmRows[3].text));
@@ -95,14 +95,14 @@ ok('scellé (' + sname + ') : Vinted et eBay avec son nom (« ' + sl.vt + ' »)'
 await page.locator('section.pkm-fi button[aria-label="Fermer"]').click().catch(() => {}); await page.waitForTimeout(300);
 // Carte du catalogue (extension) : date de la cote dans la ligne Cardmarket.
 await page.goto(URL + '&debug&start=set&setId=sv08', { waitUntil: 'load' }); await page.waitForTimeout(3000);
-await page.locator('main button[aria-label]').filter({ hasText: /€|cote/i }).first().click().catch(() => {}); await page.waitForTimeout(900);
+await page.evaluate(() => window.__pkm.fiOpen('sv08-238')); await page.waitForTimeout(900);
 const fm3 = fi.locator('section.pkm-fm'), r3 = await rowsOf(fm3), l3 = await linksOf(fm3);
 ok('carte d’une extension : Cardmarket « Toutes langues · au jj/mm » (« ' + (r3[1] || {}).text + ' »)', r3.length === 4 && /^Cardmarket Toutes langues · au \d{2}\/\d{2}/.test((r3[1] || {}).text));
 ok('carte d’une extension : Dropicards avec sa confiance en % (« ' + (r3[0] || {}).text + ' »)', /^Dropicards /.test((r3[0] || {}).text) && (confBand(r3[0].text) || /Pas encore de cote/.test(r3[0].text)));
 // Recherche « nom imprimé + numéro/total » (2026-12-03, porteur : « Mega Rayquaza ex 138/102 »).
 ok('carte d’une extension : eBay et Vinted « ' + l3.eb + ' » (nom + numéro/total)', l3.ebSold && /^[^()]+ \d+\/\d+$/.test(l3.eb) && l3.eb === l3.vt && l3.vtOk);
 // Vinted (2026-12-03, porteur : « Mega+Rayquaza+ex+138/103 ») : barre laissée telle quelle, espaces en %20, jamais de « + ».
-ok('lien Vinted sans %2F ni « + » (' + l3.vu + ')', /search_text=[^&]*\d\/\d/.test(l3.vu) && /%C2%A0/.test(l3.vu) && !/%2F|\+/i.test(l3.vu));
+ok('lien Vinted : tirets et %2F, ni « + » ni espace (' + l3.vu + ')', /search_text=[^&]*\d%2F\d/.test(l3.vu) && !/%C2%A0|%20|\+/i.test(l3.vu));
 await fm3.scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await fm3.screenshot({ path: shot('fiche-marche-serie.png') });
 console.log(res.join('\n'));
 console.log(errors.length ? 'Erreurs : ' + errors.join(' | ') : 'aucune erreur');

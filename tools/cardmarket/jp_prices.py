@@ -15,7 +15,7 @@ Rapprochement (dans le doute, aucun prix) :
   4. écart de prix invraisemblable (suspect) : prix écarté.
 Cartes promo : pas de prix (dessins différents d'un pays à l'autre).
 
-Sortie : web/data/cards-jp.json {"day", "prices": {id carte: [idProduct, tendance, moyenne 30 j, moyenne 7 j]}}.
+Sortie : web/data/cards-jp.json {"day", "prices": {id carte: [idProduct, tendance, moyenne 30 j, moyenne 7 j, numéro imprimé japonais s'il est connu]}}.
 Usage : python3 tools/cardmarket/jp_prices.py [--report]. Tests : test_jp_prices.py.
 """
 import json
@@ -28,7 +28,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "tcgdex"))
 from cmfiles import CmFiles  # noqa: E402
 
+NUM = Path(__file__).with_name("jp-numbers.json")
 OUT = ROOT / "web" / "data" / "cards-jp.json"
+# Total imprimé des extensions japonaises que TCGdex ne détaille pas (sa liste d'extensions, 2026-12-29 ; 6932 : Aura Seeker).
+TOTAL = {
+    3289: 60, 3294: 60, 3284: 70, 3279: 96, 3219: 70, 3274: 100, 3384: 76, 3479: 100, 3580: 190, 3751: 70, 4239: 69, 4330: 67,
+    4345: 28, 4786: 71, 4059: 60, 4064: 60, 4054: 80, 4049: 96, 4044: 88, 4034: 70, 4039: 70, 4029: 78, 4024: 81, 4014: 59,
+    4019: 59, 4009: 80, 4094: 32, 4004: 78, 3994: 54, 3999: 54, 3989: 87, 4213: 53, 4214: 53, 4210: 66, 4208: 52, 4209: 52,
+    4204: 69, 4200: 50, 4201: 50, 4194: 59, 4195: 59, 4193: 70, 4185: 51, 4182: 76, 4180: 96, 6602: 103, 6932: 78,
+}
 PARTNER, OWN = 0.2, 0.6
 # Extensions formées seulement de versions spéciales (numéros TG, GG, SV).
 GALLERY = {"swsh9tg", "swsh10tg", "swsh11tg", "swsh12tg", "swsh12.5gg", "swsh4.5sv", "sma"}
@@ -166,9 +174,38 @@ def suspect(west, japan, plain):
     return (west >= 10 and japan < 0.05 * west) or (plain and japan >= 10 and japan > 40 * max(west, 0.05))
 
 
-def row(files, pid):
+def row(files, pid, num=""):
     v = files.prices(pid)
-    return [pid, v[0] or 0, v[2] or 0, v[3] or 0] if v else None
+    return [pid, v[0] or 0, v[2] or 0, v[3] or 0] + ([num] if num else []) if v else None
+
+
+def numbers(files, known):
+    """Numéro imprimé de chaque produit japonais : celui de TCGdex (jp-numbers.json) ; pour les produits qu'il ne relie pas, leur
+    rang dans l'extension Cardmarket, seulement si ce rang est le numéro d'au moins 95 % des cartes connues (20 au moins)."""
+    out = {int(k): v for k, v in known.items()}
+    for e in JP:
+        prods = [p["idProduct"] for p in files.by_exp.get(e, [])]
+        have = [(i, out[p].split("/")) for i, p in enumerate(prods, 1) if p in out]
+        totals = {t for _, (_, t) in have}
+        if len(have) >= 20 and len(totals) == 1 and sum(i == int(n) for i, (n, _) in have) >= 0.95 * len(have):
+            total = totals.pop()
+        elif not have and e in TOTAL:
+            # Extension dont TCGdex n'a que le total imprimé : le rang est le numéro si les cartes spéciales (hors numérotation)
+            # commencent exactement après ce total.
+            lim, n = boundary(files.by_exp.get(e, [])), TOTAL[e]
+            metas = [p["idMetacard"] for p in files.by_exp.get(e, [])]
+            few = n < len(prods) <= 1.15 * n and all(m in metas[:n] for m in metas[n:])  # Noir et Blanc : moins de 10 cartes spéciales
+            total = f"{n:03d}" if (lim in prods and prods.index(lim) == n) or len(prods) == n or few else ""
+        else:
+            total = ""
+        if total:
+            for i, p in enumerate(prods, 1):
+                out.setdefault(p, f"{i:03d}/{total}")
+        if "--report" in sys.argv:
+            lim = boundary(files.by_exp.get(e, []))
+            print("NUM", e, len(prods), "connus", len(have), "au bon rang", sum(i == int(n) for i, (n, _) in have), "total", total or "-",
+                  "| prévu", TOTAL.get(e), "| spéciales après", prods.index(lim) if lim in prods else None)
+    return out
 
 
 def main():
@@ -178,15 +215,17 @@ def main():
     F = {k: i for i, k in enumerate(doc["fields"])}
     west = {r[0]: max([x for x in (r[F["cm"]], r[F["avg30"]], r[F["avg7"]]) if isinstance(x, (int, float))] or [0]) for r in doc["cards"]}
     rare = {r[0]: r[F["rarity"]] for r in doc["cards"]}
+    nums = json.loads(NUM.read_text("utf-8"))["num"] if NUM.exists() else {}
+    nums = numbers(files, nums)
     prices, dropped = {}, []
     for c, pid in sorted(pairs.items()):
-        v = row(files, pid)
-        if v and not c.startswith("base1-") and suspect(west[c], max(v[1:]), rare[c] in ("Commune", "Peu Commune", "Rare")):
+        v = row(files, pid, nums.get(pid, ""))
+        if v and not c.startswith("base1-") and suspect(west[c], max(v[1:4]), rare[c] in ("Commune", "Peu Commune", "Rare")):
             dropped.append((c, west[c], v))
         elif v:
             prices[c] = v
     old = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {"prices": {}}
-    print(f"{len(pairs)} cartes reliées à leur version japonaise, {len(prices)} avec un prix (avant : {len(old['prices'])})")
+    print(f"{len(pairs)} cartes reliées à leur version japonaise, {len(prices)} avec un prix (avant : {len(old['prices'])}), {sum(len(r) > 4 for r in prices.values())} avec leur numéro japonais")
     if "--report" in sys.argv:
         print("ECARTES", len(dropped), dropped)
         n = defaultdict(lambda: [0, 0])
@@ -198,8 +237,8 @@ def main():
         for r in doc["cards"]:
             w = max([x for x in (r[F["cm"]], r[F["avg30"]], r[F["avg7"]]) if isinstance(x, (int, float))] or [0])
             j = prices.get(r[0])
-            if j and max(w, max(j[1:])) >= 60:
-                q = max(j[1:]) / w if w else 0
+            if j and max(w, max(j[1:4])) >= 60:
+                q = max(j[1:4]) / w if w else 0
                 print(f"PRIX {r[0]} {r[1]} | {r[4]} | {w} | {j} | {q:.2f}{' !!' if q > 5 or q < .2 else ''}")
             elif not j and w >= 100:
                 m = (files.prod.get(r[F["cmid"]]) or {}).get("idMetacard")

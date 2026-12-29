@@ -4,9 +4,11 @@ name: Prix japonais (Cardmarket)
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "23 9 * * 2" # chaque mardi : numéros des nouvelles extensions
   push:
     branches: [claude/pokemon-app-mockup-1mxt7p]
-    paths: [tools/cardmarket/jp_prices.py]
+    paths: [tools/cardmarket/jp_prices.py, tools/cardmarket/jp_numbers.py]
 
 permissions:
   contents: write
@@ -18,11 +20,13 @@ concurrency:
 jobs:
   prices:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           ref: claude/pokemon-app-mockup-1mxt7p
       - run: python3 tools/cardmarket/test_jp_prices.py
+      - run: python3 tools/cardmarket/jp_numbers.py # numéros imprimés des nouvelles extensions japonaises
+        continue-on-error: true
       - run: python3 tools/cardmarket/jp_prices.py --report
-      - run: tools/publish_data.sh cards "Prix des versions japonaises ($(date -u +%Y-%m-%d))" web/data/cards-jp.json
+      - run: tools/publish_data.sh cards "Prix des versions japonaises ($(date -u +%Y-%m-%d))" web/data/cards-jp.json tools/cardmarket/jp-numbers.json

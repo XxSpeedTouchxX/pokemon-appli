@@ -16,7 +16,8 @@
   const fold = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[-‐–]/g, ' ').toLowerCase();
   // Raretés comptées comme « ultra rares » pour le profil automatique (ultra rare et au-dessus).
   const UR_RARITY = /^(ultra rare|chromatique ultra rare|illustration spéciale rare|magnifique rare|hyper rare|méga hyper rare|couronne|rare secrète)$/i;
-  const FLAG_EN = 'linear-gradient(90deg, transparent 42%, #C8102E 42% 58%, transparent 58%), linear-gradient(180deg, #012169 38%, #C8102E 38% 62%, #012169 62%)';
+  // Drapeau du Royaume-Uni (2026-12-29, porteur) : image, les bandes diagonales ne se dessinent pas bien en dégradés.
+  const FLAG_EN = '#012169 url(img/brand/flag-uk.svg) center / cover no-repeat';
   const LIMIT = 40;
   // Adresses d'images qui n'ont pas chargé (photos et logos) : l'app affiche alors le visuel suivant.
   const BROKEN = new Set();
@@ -123,22 +124,23 @@
   // imprimé ; rien d'autre (plus de mots de langue, d'« Édition 1 » ni de « Promo »). ☆ devient « Star » (ebayWords).
   const cardSearch = p => [ebayWords(String(p.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-\u2010-\u2015]/g, ' ')),
     String(p.numShort || '')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  // Carte anglaise ou japonaise (2026-12-29, porteur) : « nom anglais numéro/total English » ou « … Japanese ». jnum : numéro
+  // imprimé japonais (data/cards-jp.json), différent du français ; inconnu (cartes d'avant 2001), la recherche s'en passe.
+  const langSearch = (p, lang, jnum) => [cardSearch({ name: p.en || p.name, numShort: lang === 'ja' ? jnum || '' : p.numShort }),
+    lang === 'ja' ? 'Japanese' : 'English'].join(' ').trim();
   // - Vinted (2026-11-14, « go » du porteur) : le fil d'annonces Vinted est bloqué par Vinted (403 anti-robot, docs/42),
   //   on ne contourne pas ce blocage ; à la place, un lien vers la recherche Vinted. Même recherche qu'eBay (carte) ou le
   //   nom (scellé), annonces les plus récentes d'abord. Lien sortant simple : pas d'affiliation, Dropicards ne vend rien.
   //   « pokemon » n'est plus ajouté à la recherche (2026-12-02, porteur : « cela fausse la recherche »).
   const vintedLink = q => {
     const s = String(q || '').replace(/\s+/g, ' ').trim();
-    // « / » du numéro laissé tel quel (2026-12-03, porteur : Vinted affichait « Mega+Rayquaza+ex+138/103 » avec %2F) ;
-    // une barre est permise dans la partie « ? » d'une adresse.
-    // Espaces insécables et tri de Vinted (2026-12-03, porteur, capture de l'app Vinted sur iPhone : « Mega+Rayquaza+ex+13… »
-    // et des cartes qui ne sont pas Mega Rayquaza ex) : l'app Vinted, ouverte d'office par le lien, change chaque espace
-    // ordinaire en « + » ; un espace insécable (U+00A0) reste un espace à l'écran et Vinted le lit comme un espace (même
-    // recherche que « %20 », vérifié). « order=newest_first » retiré : avec lui, Vinted mêlait des cartes sans rapport
-    // (Suicune, Akwakwak…) ; son tri par pertinence ne donne que la bonne carte (vérifié sur Mega Rayquaza ex 138/103).
-    return 'https://www.vinted.fr/catalog?search_text=' + encodeURIComponent(s.replace(/ /g, '\u00A0')).replace(/%2F/gi, '/');
+    // Adresse en caractères simples (2026-12-29, porteur : « il charge mais la page Vinted ne s'ouvre pas ») : mots séparés
+    // par des tirets et « / » écrit %2F, comme Vinted l'écrit lui-même. Vérifié chez Vinted : mêmes annonces qu'avec des
+    // espaces (« Charizard-ex-199/165-English », « Mega-Rayquaza-ex-138/103 »). Ni espace (l'app Vinted de l'iPhone les change
+    // en « + », et Vinted ne trouve alors plus rien), ni espace insécable (essayé du 3 au 29 décembre).
+    return 'https://www.vinted.fr/catalog?search_text=' + encodeURIComponent(s.replace(/[\s\u00A0-]+/g, '-'));
   };
-  const vintedQuery = url => { try { return (new URL(url, location.href).searchParams.get('search_text') || '').replace(/\u00A0/g, ' '); } catch (e) { return ''; } };
+  const vintedQuery = url => { try { return (new URL(url, location.href).searchParams.get('search_text') || '').replace(/-/g, ' '); } catch (e) { return ''; } };
   // - Cardmarket : page du produit quand le catalogue connaît son identifiant (cmid : celui de TCGdex ou des fichiers
   //   publics de Cardmarket ; lien officiel « Products?idProduct= », qui renvoie vers la page de la carte) ; sinon la
   //   recherche Cardmarket par le nom anglais (noms des produits Cardmarket : « Groudon Gold Star »).
