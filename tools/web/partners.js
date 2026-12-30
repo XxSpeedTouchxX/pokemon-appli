@@ -6,7 +6,7 @@
   // ouvre « Accès verrouillé » (dpLock 'prt', pkshop.js) ; ni lien, ni code, ni réseaux dans la page.
   // Liste tenue à la main dans web/data/partners.json (relue au plus une fois par 10 min, donc sans nouvelle version de
   // l'app) ; un partenaire n'y entre qu'avec un accord réel. Champs : id, name, type (« boutique » ou « createur »),
-  // tagline, url (https), logo, cover (images de web/img/partners/), offer { text, code }, socials { tiktok, instagram,
+  // tagline, url (https), logo, cover (images de web/img/partners/), offer { text, code, url, cta } (url et cta : lien d'invitation, par exemple le crédit de bienvenue de Whatnot, laissé tel quel), socials { tiktok, instagram,
   // youtube, twitch, discord, whatnot }, perks (points forts, 4 au plus), more { label, url } (2ᵉ bouton, par exemple ses
   // lives), hero (grande bannière où figure déjà le logo : la petite pastille du logo disparaît), featured, from et to
   // (dates AAAA-MM-JJ, facultatives).
@@ -58,6 +58,7 @@
         cta: p.cta || (shop ? 'Voir la boutique' : 'Découvrir'), aria: (shop ? 'Voir la boutique ' : 'Découvrir ') + p.name + ', partenaire de Dropicards (s’ouvre dans une nouvelle page)',
         // Le code part dans le presse-papiers en même temps que la boutique s'ouvre : il reste à le coller au paiement.
         go: () => { if (code) this.prtCopy(code); },
+        inv: locked ? '' : prtLink(p.offer && p.offer.url), hasInv: !locked && !!prtLink(p.offer && p.offer.url), invCta: (p.offer && p.offer.cta) || 'En profiter', invAria: ((p.offer && p.offer.cta) || 'En profiter') + ' : invitation de ' + p.name + ' (s’ouvre dans une nouvelle page)',
         hasOffer: !!(p.offer && p.offer.text), offer: (p.offer && p.offer.text) || '', hasCode: !!code && !locked, codeLock: !!code && locked, code: locked ? '' : code, copy: () => this.prtCopy(code), copyAria: 'Copier le code ' + code,
         nets: locked ? [] : PRT_NETS.map(([k, label]) => ({ label: label, href: prtLink((p.socials || {})[k]), aria: label + ' de ' + p.name })).filter(n => n.href)
       };

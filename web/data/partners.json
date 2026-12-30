@@ -21,6 +21,11 @@
         "Envois rapides",
         "Colis soignés"
       ],
+      "offer": {
+        "text": "Nouveau sur Whatnot ? Un crédit de bienvenue t’attend avec son invitation.",
+        "url": "https://www.whatnot.com/fr-FR/invite/lekingduwizard",
+        "cta": "M’inscrire"
+      },
       "socials": {
         "tiktok": "https://www.tiktok.com/@pokepepitesoff",
         "whatnot": "https://www.whatnot.com/fr-FR/user/pokepepites"
