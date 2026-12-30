@@ -23,7 +23,7 @@ async function fake(route) {
   if (fn === 'game_state') return send(200, { unlimited: false, pk: 8500, pa: 1500, pk_earned: 26000, pa_day: '2026-12-21', pa_streak: 6, today: '2026-12-21', grade: 4,
     unlocked: [1, 2, 4, 5, 7, 25, 133], shop: {}, buddy: 4, premium: { on: true, plan: 'mensuel', status: 'active' } });
   if (fn === 'season_board') return send(200, { unit: 'pl', season: { n: 1, start: '2026-12-01T23:00:00Z', end: '2027-01-30T23:00:00Z' }, players: 1284, ranked: 1284,
-    top: PSEUDOS.map((ps, i) => ({ id: 'u-' + i, rank: i + 1, pseudo: ps, grade: Math.max(0, 5 - Math.floor(i / 2)), pl: [4820, 4510, 4130, 3870, 3560, 3320, 3050, 2890, 2640, 2410, 2280, 2050][i], me: false, avatar: AVAS[i % AVAS.length] })),
+    top: PSEUDOS.map((ps, i) => ({ id: 'u-' + i, rank: i + 1, pseudo: ps, grade: Math.max(0, 5 - Math.floor(i / 2)), pl: [3240, 3060, 2910, 2760, 2640, 2560, 2470, 2390, 2310, 2240, 2180, 2120][i], me: false, avatar: AVAS[i % AVAS.length] })),
     me: { id: UID, rank: ME_RANK, pl: ME_PL }, pl_season: ME_PL, pl_total: 3100, pk_total: 26000, grade: 4 });
   if (fn === 'trade_state') return send(200, { adult: true, age_ok: true, mine: [], demand: {}, supply: {} });
   if (fn === 'quick_msg_state') return send(200, { unread: 0, left: 10, off: false });
@@ -163,7 +163,7 @@ if (ONLY === 'all' || ONLY === 'cal') {
   });
 }
 if (ONLY === 'all' || ONLY === 'ligue') {
-  await go('home'); await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.coinGo('lig'); }); await wait(3500);
+  await go('home'); await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.setState({ ligueTuto: 'done' }); window.__pkm.coinGo('lig'); }); await wait(3500);
   const FEU = 'data:image/svg+xml;base64,' + readFileSync(ROOT + 'web/decouvrir/assets/img/pl-feu.svg').toString('base64');
   // Écran plus petit (330 px) : tout paraît plus gros une fois dans le téléphone de la vitrine.
   await page.setViewportSize({ width: 360, height: 727 }); await wait(1500);
@@ -182,8 +182,8 @@ if (ONLY === 'all' || ONLY === 'ligue') {
       const setPl = v => { plB.lastChild.textContent = num(v); };
       card.style.position = 'relative'; card.style.transition = 'box-shadow .5s, outline-color .5s';
       // Rang : classement des 12 premiers (PL), puis 1 place pour 30 PL en dessous.
-      const TOP = [4820, 4510, 4130, 3870, 3560, 3320, 3050, 2890, 2640, 2410, 2280, 2050];
-      const rankOf = pl => { const i = TOP.findIndex(v => pl > v); return i >= 0 ? i + 1 : 13 + Math.max(0, Math.round((2050 - pl) / 40)); };
+      const TOP = [3240, 3060, 2910, 2760, 2640, 2560, 2470, 2390, 2310, 2240, 2180, 2120];
+      const rankOf = pl => { const i = TOP.findIndex(v => pl > v); return i >= 0 ? i + 1 : 13 + Math.max(0, Math.round((2120 - pl) / 49)); };
       const gains = [[120, 'Mission réussie · Suivre Dropicards sur TikTok'], [150, 'Mission réussie · 5 jours d’affilée'], [200, 'Parrainer un ami · Léo a rempli les conditions'],
         [240, 'Mission réussie · Partage validé'], [200, 'Parrainer un ami · Inès a rempli les conditions'], [160, 'Mission réussie · Suivre Dropicards sur Instagram']];
       let pl = 1580, rank = 24, zone = false, i = 0;
@@ -214,7 +214,7 @@ if (ONLY === 'all' || ONLY === 'ligue') {
         tag.style.cssText = 'position:absolute;left:50%;top:-13px;translate:-50% 0;z-index:6;padding:3px 12px;border-radius:999px;background:#0E2A2C;border:1.5px solid #3FE0CF;color:#3FE0CF;font:800 12px/1.5 Plus Jakarta Sans,sans-serif;white-space:nowrap;animation:zoneIn .5s ease-out';
         card.appendChild(tag); card.style.overflow = 'visible';
         plImg.src = FEU; plImg.width = 60; plImg.height = 60; plImg.style.width = '60px'; plImg.style.height = '60px'; plImg.style.animation = 'zoneIn .6s ease-out';
-        prize.textContent = 'Dans le top 10 : un lot t’attend si tu y restes'; prize.style.color = '#3FE0CF';
+        prize.textContent = 'Dans le top 5 : un lot t’attend si tu y restes'; prize.style.color = '#3FE0CF';
       };
       const step = async () => {
         if (i >= gains.length) return ok();
@@ -222,8 +222,8 @@ if (ONLY === 'all' || ONLY === 'ligue') {
         const to = pl + g, r1 = rankOf(to);
         await Promise.all([tween(pl, to, 900, v => setPl(v)), tween(rank, r1, 900, v => { if (rankB.textContent !== '#' + v) { rankB.textContent = '#' + v; } })]);
         pl = to; rank = r1; rankB.style.animation = 'none'; void rankB.offsetWidth; rankB.style.animation = 'rkBump .45s ease-out';
-        if (!zone) prize.textContent = rank <= 10 ? prize.textContent : 'Encore ' + (rank - 10) + ' place' + (rank - 10 > 1 ? 's' : '') + ' pour le top 10 : gagne des PL avec les défis';
-        if (!zone && rank <= 10) enterZone();
+        if (!zone) prize.textContent = rank <= 5 ? prize.textContent : 'Encore ' + (rank - 5) + ' place' + (rank - 5 > 1 ? 's' : '') + ' pour le top 5 : gagne des PL avec les défis';
+        if (!zone && rank <= 5) enterZone();
         setTimeout(step, 700);
       };
       step();

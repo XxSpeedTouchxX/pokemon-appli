@@ -27,8 +27,8 @@
   const coinAdmin = () => typeof Cloud !== 'undefined' && Cloud.on() && Cloud.isAdmin && Cloud.isAdmin();
   // Bulles : logos en couleur (2026-11-21, porteur : « mets-moi les 4 logos des 4 bulles en couleur ») dans le style du petit
   // magasin de « Ma vitrine » ; « Le calendrier JCC » devient « Calendrier JCC » (2 lignes au lieu de 3 : logo moins haut).
-  const COIN_TABS = [['lig', 'Ma ligue'], ['vit', 'Ma vitrine'], ['par', 'Parrainer un ami'], ['cal', 'Calendrier JCC']];
-  const COIN_ICO = { lig: 'img/brand/coin-ligue.svg', vit: 'img/brand/vitrine.svg', par: 'img/brand/coin-parrain.svg', cal: 'img/brand/coin-calendrier.svg' };
+  const COIN_TABS = [['lig', 'Ma ligue'], ['vit', 'La vitrine de nos partenaires'], ['par', 'Parrainer un ami'], ['cal', 'Calendrier JCC']];
+  const COIN_ICO = { lig: 'img/brand/coin-ligue.svg', vit: 'img/brand/coin-partenaires.svg', par: 'img/brand/coin-parrain.svg', cal: 'img/brand/coin-calendrier.svg' };
   const coinTabOf = s => (s.coinTab === 'vit' || s.coinTab === 'cal' || s.coinTab === 'par' ? s.coinTab : 'lig');
   const coinEnter = (inst, t, force) => (t === 'vit' ? inst.coinEnterVit(force) : t === 'par' ? (inst.plSync && inst.plSync(!!force))
     : t === 'lig' ? (inst.progLoad && inst.progLoad(!!force), inst.plSync && inst.plSync(false)) : inst.calLoad(false));
@@ -56,18 +56,20 @@
   // navigation ; une bulle ouverte (depuis une mission, une alerte, un lien ou au toucher) part toujours du haut.
   const coinTop = () => { try { const m = document.querySelector('#app main'); if (m && m.scrollTop) m.scrollTop = 0; } catch (e) { /* sans page */ } };
   coinProto.coinGo = function (t) {
-    this.setState(Object.assign({ calSel: null, calHelp: false }, t ? { coinTab: t } : {}));
+    // coinGo('vit') vient d'une alerte ou d'une carte cherchée : onglet « Échanges » ; au toucher, « Nos partenaires ».
+    this.setState(Object.assign({ calSel: null, calHelp: false }, t ? { coinTab: t } : {}, t === 'vit' ? { vitTab: 'ech' } : {}));
     this.tab('coin');
     const k = coinTabOf(Object.assign({}, this.st(), t ? { coinTab: t } : {}));
     coinTop(); setTimeout(() => { coinTop(); coinEnter(this, k, k === 'par'); }, 0);
   };
   coinProto.coinPick = function (t) {
     if (this.st().coinTab === t) return;
-    this.setState({ coinTab: t, calSel: null, calHelp: false });
+    this.setState({ coinTab: t, calSel: null, calHelp: false, vitTab: 'prt' });
     coinTop(); setTimeout(coinTop, 0);
     coinEnter(this, t, true);
   };
   coinProto.coinEnterVit = function (force) {
+    if (typeof this.prtLoad === 'function') this.prtLoad(false);
     if (typeof this.vtTabLoad === 'function') this.vtTabLoad(!!force);
     if (typeof this.qmLoadState === 'function') this.qmLoadState(!!force);
   };
@@ -568,9 +570,9 @@
       Object.assign(r.tab, { coinFg: sec ? 'var(--pkm-nav-on)' : 'var(--pkm-nav-off)', coinDot: sec ? 'var(--pkm-nav-dot)' : 'transparent', coinCur: sec ? 'page' : 'false' });
     }
     if (on) {
-      Object.assign(ui, { title: 'Le coin des dresseurs', subtitle: tab === 'cal' ? 'Calendrier JCC' : tab === 'par' ? 'Parrainer un ami' : tab === 'lig' ? 'Ma ligue' : 'Ma vitrine', hasSubtitle: true, hasSubRow: false, headerHome: false, headerBig: true, headerDetail: false });
+      Object.assign(ui, { title: 'Le coin des dresseurs', subtitle: tab === 'cal' ? 'Calendrier JCC' : tab === 'par' ? 'Parrainer un ami' : tab === 'lig' ? 'Ma ligue' : 'La vitrine de nos partenaires', hasSubtitle: true, hasSubRow: false, headerHome: false, headerBig: true, headerDetail: false });
       if (!this.__coinOnce) { this.__coinOnce = true; setTimeout(() => coinEnter(this, tab, false), 0); }
-      // Propositions d'échange non lues (qmsg.js) : pastille sur la bulle « Ma vitrine » (2026-11-21 ; avant : « Ma ligue »).
+      // Propositions d'échange non lues (qmsg.js) : pastille sur la 2ᵉ bulle (2026-11-21), et sur son onglet « Échanges » (partners.js).
       const qn = r.qmb && r.qmb.hasN ? r.qmb.n : '';
       r.coin = {
         tabs: COIN_TABS.map(([k, label]) => ({ label: label, on: tab === k, cls: 'pkm-shop-tab pkm-coin-tab' + (tab === k ? ' pkm-shop-tab-on' : ''), pick: () => this.coinPick(k),

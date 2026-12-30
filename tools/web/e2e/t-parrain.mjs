@@ -114,7 +114,7 @@ t = await toastsFor(4000);
 ok('200 PL du parrain arrivés en son absence : montrés avec l’animation (' + t.join(' | ') + ')', t.some(x => /\+200 PL · ton filleul Ondine a rempli les conditions/.test(x)));
 await page.evaluate(() => window.__pkm.coinGo('par')); await page.waitForTimeout(1500);
 const tabs = await page.locator('.pkm-coin-tabs button').allInnerTexts();
-ok('coin des dresseurs : 4 onglets « Ma ligue », « Ma vitrine », « Parrainer un ami », « Calendrier JCC »', tabs.length === 4 && /Ma ligue/.test(tabs[0]) && /Ma vitrine/.test(tabs[1]) && /Parrainer un ami/.test(tabs[2]) && /Calendrier JCC/.test(tabs[3]));
+ok('coin des dresseurs : 4 onglets « Ma ligue », « La vitrine de nos partenaires », « Parrainer un ami », « Calendrier JCC »', tabs.length === 4 && /Ma ligue/.test(tabs[0]) && /La vitrine de nos partenaires/.test(tabs[1]) && /Parrainer un ami/.test(tabs[2]) && /Calendrier JCC/.test(tabs[3]));
 ok('onglet « Parrainer un ami » choisi', /Parrainer un ami/.test(await page.locator('.pkm-coin-tabs button[aria-selected="true"]').innerText()));
 const stp = N(await page.locator('section[aria-label="Comment ça marche"]').innerText());
 ok('« Comment ça marche » en 3 étapes (partage, 50 PL de bienvenue, adresse validée = 200 PL, sans jours d’ouverture)', /Partage ton lien ou ton code/.test(stp) && /50 PL de bienvenue/.test(stp) && /valide son adresse e-mail/.test(stp) && !/3 jours/.test(stp) && /200 PL/.test(stp));
@@ -148,7 +148,7 @@ await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeo
 
 // E. Code d'un ami saisi sur la page (compte de moins de 14 jours) ; serveur avec 037 : bienvenue animée, pas de double message.
 S.parrain = null; S.me = null; S.canSet = true;
-await page.locator('.pkm-coin-tabs button', { hasText: 'Ma vitrine' }).click(); await page.waitForTimeout(400);
+await page.locator('.pkm-coin-tabs button', { hasText: 'La vitrine de nos partenaires' }).click(); await page.waitForTimeout(400);
 await page.locator('.pkm-coin-tabs button', { hasText: 'Parrainer un ami' }).click(); await page.waitForTimeout(1200);
 const codeIn = page.locator('section[aria-label="Mon parrain"] .pkm-ple-codein input');
 ok('compte récent sans parrain : « Un ami t’a invité ? » et la case du code', (await codeIn.count()) === 1 && /Un ami t’a invité/.test(N(await page.locator('section[aria-label="Mon parrain"]').innerText())));

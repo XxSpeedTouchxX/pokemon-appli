@@ -136,7 +136,7 @@ const newS = o => Object.assign({ calls: {}, left: 10, adult: false, ageOk: true
     ok('Je la cherche : animation partie toute seule, pas de message du bas', (await fx.count()) === 0);
   }
   ok('Je la cherche : wants_set [carte]', JSON.stringify(S.wants) === JSON.stringify([c5]) && (await W.locator('button').getAttribute('aria-pressed')) === 'true');
-  ok('Je la cherche : « Retrouve-la dans Le coin des dresseurs › Ma vitrine »', /Retrouve-la dans Le coin des dresseurs › Ma vitrine, rubrique « Je cherche »/.test(N(await W.innerText())) && !/Ajoute-la à ta liste/.test(await W.innerText()));
+  ok('Je la cherche : « Retrouve-la dans Le coin des dresseurs › Ma vitrine »', /Retrouve-la dans Le coin des dresseurs › La vitrine de nos partenaires › Échanges, rubrique « Je cherche »/.test(N(await W.innerText())) && !/Ajoute-la à ta liste/.test(await W.innerText()));
   await page.screenshot({ path: shot('want-sub.png') });
   await page.evaluate(() => window.__pkm.setState({ fiId: null })); await page.waitForTimeout(300);
   // Garde sur l'appareil.
@@ -147,7 +147,8 @@ const newS = o => Object.assign({ calls: {}, left: 10, adult: false, ageOk: true
   await page.evaluate(() => window.__pkm.coinGo('lig')); await page.waitForTimeout(1800);
   const tabs = await page.locator('.pkm-pg-tabs [role="tab"]').allInnerTexts();
   ok('Ma ligue : 2 onglets, plus d’« Échanges » (' + tabs.join(' | ') + ')', tabs.length === 2 && !tabs.some(t => /Échanges/.test(t)));
-  await page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'Ma vitrine' }).click(); await page.waitForTimeout(1600);
+  await page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'La vitrine de nos partenaires' }).click(); await page.waitForTimeout(900);
+  await page.locator('.pkm-pg-tabs [role="tab"]', { hasText: 'Échanges' }).click(); await page.waitForTimeout(1000);
   const T = page.locator('section.pkm-vt-tab');
   const tt = N(await T.innerText().catch(() => ''));
   ok('Échanges : mes cartes Pour trade et à vendre (1 carte, POUR TRADE et À VENDRE · 42,50 €)', (await T.locator('.pkm-vt-sec').first().locator('.pkm-vt-cd').count()) === 1 && /⇄ POUR TRADE/.test(tt) && /À VENDRE · 42,50 €/.test(tt));

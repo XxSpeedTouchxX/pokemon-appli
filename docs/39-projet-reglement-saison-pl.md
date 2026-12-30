@@ -62,23 +62,19 @@
 
 | Place | Lot |
 |---|---|
-| 1ʳᵉ | Un ETB (Elite Trainer Box) du moment |
-| 2ᵉ | Un coffret du moment |
-| 3ᵉ | 2 boosters du moment |
-| 4ᵉ et 5ᵉ | 1 mois de DropiPass ou 1 ticket Or du PK shop, au choix du gagnant |
-| 6ᵉ et 7ᵉ | 1 mois de DropiPass ou 1 ticket Argent du PK shop, au choix du gagnant |
-| 8ᵉ à 10ᵉ | 1 mois de DropiPass ou 1 ticket Bronze du PK shop, au choix du gagnant |
+| 1ʳᵉ | 3 boosters Règne Delta |
+| 2ᵉ | 2 boosters Règne Delta |
+| 3ᵉ | 1 booster Règne Delta |
+| 4ᵉ et 5ᵉ | 1 mois de DropiPass offert |
 
-- Les lots des 3 premières places ne sont remis que si au moins 50 joueurs ont des PL dans la saison. Sinon, chacun des 3 premiers reçoit 1 mois de DropiPass.
+- Aucun lot à partir de la 6ᵉ place (grille du 30 décembre 2026).
 - Les lots ne s'échangent pas contre de l'argent.
 - Si un produit n'est plus disponible, l'organisateur peut le remplacer par un produit Pokémon de valeur égale ou supérieure.
-- Un ticket du PK shop gagné participe au tirage suivant de sa catégorie, selon les règles du PK shop.
 
 **Article 8. Remise des lots.**
 - Dans les 7 jours qui suivent la fin de la saison, l'organisateur écrit à chaque gagnant, à l'adresse e-mail de son compte.
 - Le gagnant doit répondre dans les 14 jours avec :
   - son adresse postale ;
-  - son choix (DropiPass ou ticket) ;
   - une pièce d'identité, pour les lots physiques.
 - Sans réponse dans ce délai, le lot est perdu et n'est pas réattribué.
 - Les lots physiques sont envoyés en France métropolitaine, aux frais de l'organisateur.

@@ -45,7 +45,7 @@ from (values
   ('044_safari_delai', coalesce(obj_description(to_regprocedure('public._safari_free(uuid)'), 'pg_proc'), '') like '044%', 'Safari éclair : 1 partie toutes les X heures selon le grade, pour tous (admins compris)'),
   ('045_grade_admin', coalesce(obj_description(to_regprocedure('public.admin_force_grade(integer)'), 'pg_proc'), '') like '045%', 'mode Admin : le grade choisi vaut aussi sur le serveur (pièce, Safari)'),
   ('041_messages_modifier', to_regprocedure('public.quick_msg_sent(integer)') is not null and position('41' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.quick_msg_state()')), '')) > 0, 'Mes messages : messages envoyés, modifier ou supprimer un message'),
-  ('046_lots_saison', position('3 boosters Règne Delta' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.season_winners(integer)')), '')) > 0, 'Ma ligue : nouvelle grille des lots de la saison'),
+  ('067_lots_ligue', position('2 boosters Règne Delta' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.season_winners(integer)')), '')) > 0, 'Ma ligue : lots des 5 premiers (remplace 046)'),
   ('047_alerte_cherche', to_regclass('public.want_alerts') is not null, 'alerte « Je la cherche » : notification quand la carte arrive dans une vitrine'),
   ('048_paiements_apple', to_regclass('public.apple_pa') is not null, 'paiements Apple de l''app iPhone (DropiPass, recharges de PA ; fonction apple, docs/50)'),
   ('050_jeux_sans_hasard', to_regprocedure('public.skill_state()') is not null, 'jeux à PK sans hasard : booster 100 PK (300 au 6ᵉ d''affilée), Cartes éclair, Safari sans perte'),

@@ -13,7 +13,7 @@
     home: 'Accueil', series: 'Toutes les séries', extension: 'Une extension', fiche: 'Fiche d’une carte ou d’un produit', recherche: 'Recherche',
     scan: 'Scan', scelle: 'Catalogue du scellé', 'pre-gradation': 'Pré-gradation', jeux: 'Jeux à PK', safari: 'Safari éclair (partie)',
     'cartes-eclair': 'Cartes éclair (partie)', pokedex: 'Pokédex', pkshop: 'PK shop', dropipass: 'Offre DropiPass', 'recharge-pa': 'Recharger mes PA',
-    ligue: 'Ma ligue', vitrine: 'Ma vitrine', parrainage: 'Parrainer un ami', calendrier: 'Calendrier JCC', radar: 'Radar', points: 'Mes points',
+    ligue: 'Ma ligue', vitrine: 'Vitrine des partenaires et échanges', parrainage: 'Parrainer un ami', calendrier: 'Calendrier JCC', radar: 'Radar', points: 'Mes points',
     profil: 'Mon profil', avatar: 'Mon avatar', grades: 'Information sur les grades', reglages: 'Réglages', 'infos-legales': 'Informations légales',
     messages: 'Mes messages', dresseur: 'Carte d’un dresseur', didacticiel: 'Didacticiel', sorties: 'Sorties', boutiques: 'Boutiques', annonces: 'Annonces', classeur: 'Classeur en grand'
   };

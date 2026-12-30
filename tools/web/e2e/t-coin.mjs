@@ -98,19 +98,20 @@ const NAV = 'nav[aria-label="Navigation principale"]';
   ok('onglet : écran « Le coin des dresseurs » ouvert, bouton allumé (' + tabSt.join(' | ') + ')', tabSt[0] === 'coin' && tabSt[1] === 'page' && /Le coin des dresseurs/.test(tabSt[2]));
   const tabs = await page.locator('[aria-label="Le coin des dresseurs"][role="tablist"] button').allInnerTexts();
   // « Parrainer un ami » (t-parrain.mjs) et « Ma ligue », en 1ʳᵉ position, ajoutés le 2026-11-21 (porteur).
-  ok('4 sous-rubriques : « Ma ligue », « Ma vitrine », « Parrainer un ami » et « Calendrier JCC »', tabs.length === 4 && /Ma ligue/.test(tabs[0]) && /Ma vitrine/.test(tabs[1]) && /Parrainer un ami/.test(tabs[2]) && /Calendrier JCC/.test(tabs[3]));
+  ok('4 sous-rubriques : « Ma ligue », « La vitrine de nos partenaires », « Parrainer un ami » et « Calendrier JCC »', tabs.length === 4 && /Ma ligue/.test(tabs[0]) && /La vitrine de nos partenaires/.test(tabs[1]) && /Parrainer un ami/.test(tabs[2]) && /Calendrier JCC/.test(tabs[3]));
   // Logos en couleur et à la même hauteur (2026-11-21, porteur : « les 4 logos en couleur », « Calendrier JCC » pour
   // descendre son logo, trop haut quand le nom tenait sur 3 lignes).
   const icos = await page.evaluate(() => [...document.querySelectorAll('[aria-label="Le coin des dresseurs"][role="tablist"] button')].map(b => {
     const i = b.querySelector('img.pkm-coin-tab-img'), r = i ? i.getBoundingClientRect() : null, br = b.getBoundingClientRect(), sp = b.querySelector('span');
     return { src: i ? i.getAttribute('src') : '', top: r ? Math.round(r.top - br.top) : -1, ok: !!i && i.complete && i.naturalWidth > 0, lines: sp ? Math.round(sp.scrollHeight / parseFloat(getComputedStyle(sp).lineHeight)) : 0 }; }));
   ok('4 logos en couleur (coupe, petit magasin, cadeau, calendrier), tous chargés (' + icos.map(x => x.src.replace('img/brand/', '')).join(', ') + ')',
-    icos.map(x => x.src).join() === 'img/brand/coin-ligue.svg,img/brand/vitrine.svg,img/brand/coin-parrain.svg,img/brand/coin-calendrier.svg' && icos.every(x => x.ok)
+    icos.map(x => x.src).join() === 'img/brand/coin-ligue.svg,img/brand/coin-partenaires.svg,img/brand/coin-parrain.svg,img/brand/coin-calendrier.svg' && icos.every(x => x.ok)
     && (await page.locator('[aria-label="Le coin des dresseurs"][role="tablist"] svg.pkm-coin-tab-ico').count()) === 0);
   ok('logos à la même hauteur dans les 4 bulles (' + icos.map(x => x.top).join(', ') + ' px)', icos.every(x => x.top === icos[0].top && x.top >= 4 && x.top <= 10));
   ok('« Calendrier JCC » sur 2 lignes au plus', icos[3].lines <= 2);
   ok('ouverture sur « Ma ligue » (classement de la saison)', /Ma ligue/.test(await page.locator('[aria-label="Le coin des dresseurs"][role="tablist"] button[aria-selected="true"]').innerText()) && (await page.locator('section.pkm-pg-season').count()) === 1);
-  await page.locator('[aria-label="Le coin des dresseurs"][role="tablist"] button', { hasText: 'Ma vitrine' }).click(); await page.waitForTimeout(1200);
+  await page.locator('[aria-label="Le coin des dresseurs"][role="tablist"] button', { hasText: 'La vitrine de nos partenaires' }).click(); await page.waitForTimeout(1200);
+  await page.locator('.pkm-pg-tabs [role="tab"]', { hasText: 'Échanges' }).click(); await page.waitForTimeout(600);
 
   // B. Ma vitrine : même interface que l'onglet Échanges, « Mes messages », une seule recherche « une carte ou un
   // dresseur » (2026-11-21, porteur) ; « Voir ma vitrine » et « Vitrines des dresseurs » retirés.
@@ -121,7 +122,7 @@ const NAV = 'nav[aria-label="Navigation principale"]';
     && (await page.locator('section[aria-label="Vitrines des dresseurs"]').count()) === 0 && !(S.calls.player_search || []).some(b => b.q === ''));
   // « Mes messages » : par l'enveloppe de l'en-tête (2026-11-21, porteur : « enlève l'onglet Mes messages juste en dessous des 4 bulles »).
   ok('Ma vitrine : plus de bouton « Mes messages » sous les 4 bulles ; enveloppe dans l’en-tête', (await page.locator('button.pkm-qm-open').count()) === 0 && (await page.locator('button.pkm-hh-mail').count()) === 1);
-  ok('bulle « Ma vitrine » : le petit magasin de l’animation de la vitrine', (await page.locator('[role="tablist"] button', { hasText: 'Ma vitrine' }).locator('img[src*="brand/vitrine.svg"]').count()) === 1);
+  ok('bulle des partenaires : le petit magasin et une poignée de main', (await page.locator('[role="tablist"] button', { hasText: 'La vitrine de nos partenaires' }).locator('img[src*="brand/coin-partenaires.svg"]').count()) === 1);
   const IN = 'input[aria-label="Recherche une carte ou un dresseur"]', FS = 'section[aria-label="Rechercher une carte ou un dresseur"]';
   ok('barre « Recherche une carte ou un dresseur… »', (await page.getAttribute(IN, 'placeholder')) === 'Recherche une carte ou un dresseur…');
   // Sans saisie automatique (2026-11-21, porteur) : ni correction, ni majuscule, ni suggestions du navigateur.
@@ -322,7 +323,8 @@ const NAV = 'nav[aria-label="Navigation principale"]';
   const wide = await page.evaluate(() => { const m = document.querySelector('main'), mr = m.getBoundingClientRect(); return [...m.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > mr.right + 1; }).slice(0, 4).map(e => e.tagName + '.' + String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).slice(0, 60)).join(' ; '); });
   ok('320 px, Ma ligue : aucun débordement horizontal (' + over + ')', over <= 1, wide);
   await page.screenshot({ path: shot('coin-ligue-320.png') });
-  await page.locator('[aria-label="Le coin des dresseurs"][role="tablist"] button', { hasText: 'Ma vitrine' }).click(); await page.waitForTimeout(1200);
+  await page.locator('[aria-label="Le coin des dresseurs"][role="tablist"] button', { hasText: 'La vitrine de nos partenaires' }).click(); await page.waitForTimeout(1200);
+  await page.locator('.pkm-pg-tabs [role="tab"]', { hasText: 'Échanges' }).click(); await page.waitForTimeout(600);
   const overV = await page.evaluate(() => { const m = document.querySelector('main'); return m ? m.scrollWidth - m.clientWidth : 99; });
   ok('320 px, Ma vitrine : aucun débordement horizontal (' + overV + ')', overV <= 1);
   await page.fill('input[aria-label="Recherche une carte ou un dresseur"]', 'dracaufeu'); await page.waitForTimeout(1200);

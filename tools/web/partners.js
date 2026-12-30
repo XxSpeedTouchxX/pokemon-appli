@@ -1,0 +1,71 @@
+  // ——— « La vitrine de nos partenaires » (2026-12-30, porteur) ———
+  // 2ᵉ bulle du coin des dresseurs, à la place de « Ma vitrine » : les boutiques et créateurs qui collaborent avec
+  // Dropicards, un appui sur leur carte ouvre directement leur lien. Deux onglets : « Nos partenaires » (par défaut) et
+  // « Échanges » (l'ancienne « Ma vitrine », inchangée : recherche, mes cartes, Je cherche, échanges possibles).
+  // Liste tenue à la main dans web/data/partners.json (relue au plus une fois par 10 min, donc sans nouvelle version de
+  // l'app) ; un partenaire n'y entre qu'avec un accord réel. Champs : id, name, type (« boutique » ou « createur »),
+  // tagline, url (https), logo, cover (images de web/img/partners/), offer { text, code }, socials { tiktok, instagram,
+  // youtube, twitch, discord }, featured, from et to (dates AAAA-MM-JJ, facultatives).
+  // Chaque lien porte utm_source=dropicards : le partenaire voit dans ses statistiques les visites venues de l'app.
+  const PRT = { data: null, status: '', at: 0 };
+  const PRT_NETS = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['twitch', 'Twitch'], ['discord', 'Discord']];
+  const prtUrl = (u, id) => {
+    if (!/^https:\/\//i.test(String(u || ''))) return '';
+    try {
+      const x = new URL(u);
+      [['utm_source', 'dropicards'], ['utm_medium', 'app'], ['utm_campaign', 'partenaire-' + id]].forEach(([k, v]) => { if (!x.searchParams.has(k)) x.searchParams.set(k, v); });
+      return x.href;
+    } catch (e) { return ''; }
+  };
+  const prtLink = u => (/^https:\/\//i.test(String(u || '')) ? u : '');
+  const prtImg = u => (/^(img\/|https:\/\/)/.test(String(u || '')) ? u : '');
+  const prtProto = Component.prototype;
+  prtProto.prtLoad = function (force) {
+    if (PRT.status === 'busy' || (!force && PRT.status === 'ready' && Date.now() - PRT.at < 600000)) return;
+    PRT.status = 'busy';
+    calGet('data/partners.json').then(d => { PRT.data = d; PRT.status = 'ready'; PRT.at = Date.now(); this.setState({ prtTick: Date.now() }); },
+      () => { PRT.status = PRT.data ? 'ready' : 'error'; this.setState({ prtTick: Date.now() }); });
+  };
+  prtProto.prtCopy = function (code) {
+    const ok = () => this.setState({ toast: 'Code ' + code + ' copié' });
+    try { navigator.clipboard.writeText(code).then(ok, () => this.setState({ toast: 'Ton code : ' + code })); } catch (e) { this.setState({ toast: 'Ton code : ' + code }); }
+  };
+  prtProto.prtTab = function (t) { this.setState({ vitTab: t }); coinTop(); setTimeout(coinTop, 0); };
+  prtProto.vPartners = function (s) {
+    const day = new Date().toISOString().slice(0, 10);
+    const all = ((PRT.data && PRT.data.partners) || []).map(p => ({ p: p, url: prtUrl(p.url, p.id) }))
+      .filter(x => x.p.name && x.url && !(x.p.from && x.p.from > day) && !(x.p.to && x.p.to < day))
+      .sort((a, b) => (b.p.featured ? 1 : 0) - (a.p.featured ? 1 : 0));
+    const kinds = ['boutique', 'createur'].filter(k => all.some(x => x.p.type === k));
+    const f = kinds.length > 1 && all.length > 3 ? s.prtKind || '' : '';
+    const list = all.filter(x => !f || x.p.type === f).map(({ p, url }) => {
+      const shop = p.type !== 'createur', code = (p.offer && p.offer.code) || '', logo = prtImg(p.logo), cover = prtImg(p.cover);
+      return {
+        cls: 'pkm-prt-card pkm-dark' + (p.featured ? ' pkm-prt-top' : ''), name: p.name, kind: shop ? 'Boutique' : 'Créateur', tagline: p.tagline || '', hasTag: !!p.tagline, featured: !!p.featured,
+        url: url, logo: logo, hasLogo: !!logo, noLogo: !logo, initial: String(p.name).trim().charAt(0).toUpperCase(), cover: cover, hasCover: !!cover,
+        cta: p.cta || (shop ? 'Voir la boutique' : 'Découvrir'), aria: (shop ? 'Voir la boutique ' : 'Découvrir ') + p.name + ', partenaire de Dropicards (s’ouvre dans une nouvelle page)',
+        // Le code part dans le presse-papiers en même temps que la boutique s'ouvre : il reste à le coller au paiement.
+        go: () => { if (code) this.prtCopy(code); },
+        hasOffer: !!(p.offer && p.offer.text), offer: (p.offer && p.offer.text) || '', hasCode: !!code, code: code, copy: () => this.prtCopy(code), copyAria: 'Copier le code ' + code,
+        nets: PRT_NETS.map(([k, label]) => ({ label: label, href: prtLink((p.socials || {})[k]), aria: label + ' de ' + p.name })).filter(n => n.href)
+      };
+    });
+    return {
+      list: list, has: list.length > 0, empty: !all.length && PRT.status !== 'busy' && PRT.status !== '', busy: !PRT.data && (PRT.status === 'busy' || PRT.status === ''),
+      kinds: kinds.length > 1 && all.length > 3 ? [['', 'Tous'], ['boutique', 'Boutiques'], ['createur', 'Créateurs']].map(([k, label]) => ({ label: label, on: String(f === k), cls: 'pkm-prt-chip' + (f === k ? ' pkm-prt-chip-on' : ''), pick: () => this.setState({ prtKind: k }) })) : [],
+      hasKinds: kinds.length > 1 && all.length > 3,
+      mail: 'mailto:' + PF_MAIL + '?subject=' + encodeURIComponent('Devenir partenaire de Dropicards') + '&body=' + encodeURIComponent('Bonjour,\n\nJe souhaite rejoindre la vitrine des partenaires.\n\nNom de ma boutique ou de ma chaîne :\nLien :\nMes réseaux :\nMon idée de collaboration :\n')
+    };
+  };
+  const prtBaseRender = prtProto.renderVals;
+  prtProto.renderVals = function () {
+    const s = this.st(), r = prtBaseRender.call(this), on = s.screen === 'coin' && s.coinTab === 'vit';
+    const t = s.vitTab === 'ech' ? 'ech' : 'prt', qn = r.qmb && r.qmb.hasN ? r.qmb.n : '';
+    if (on) {
+      r.coin.isPrt = t === 'prt'; r.coin.isEch = t === 'ech';
+      r.coin.vtabs = [['prt', 'Nos partenaires'], ['ech', 'Échanges']].map(([k, label]) => ({ label: label, on: t === k, cls: 'pkm-pg-tab' + (t === k ? ' pkm-pg-tab-on' : ''), pick: () => this.prtTab(k), hasN: k === 'ech' && !!qn, n: qn }));
+      r.prt = this.vPartners(s);
+      if (!PRT.status) setTimeout(() => this.prtLoad(false), 0);
+    } else { r.coin.vtabs = []; r.prt = { list: [], kinds: [] }; }
+    return r;
+  };

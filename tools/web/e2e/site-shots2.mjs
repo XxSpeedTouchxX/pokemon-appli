@@ -75,7 +75,7 @@ await go('home');
 await page.evaluate(() => { window.__pkm.tab('collection'); window.scrollTo(0, 0); }); await page.waitForTimeout(3500);
 await snap('series.png', 1500);
 // 1. Ma ligue : classement de la saison, PL et lots.
-await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.coinGo('lig'); }); await page.waitForTimeout(3000);
+await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.setState({ ligueTuto: 'done' }); window.__pkm.coinGo('lig'); }); await page.waitForTimeout(3000);
 await page.evaluate(() => { const ps = document.querySelector('.pkm-pg-pseudo'); if (ps) ps.textContent = 'Sacha'; const st = document.querySelector('.pkm-pg-card .pkm-pg-stats'); const sm = st && st.querySelector('small'); if (sm) sm.remove();
   const b = st && st.querySelector('b'), im = b && b.querySelector('img');
   if (b) b.style.cssText = 'display:inline-flex;align-items:center;gap:8px;font-size:30px;line-height:1';

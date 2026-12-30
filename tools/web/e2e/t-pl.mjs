@@ -29,7 +29,7 @@ const ABORT = /fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg|scrydex
   }
   ok('étape 1 : un championnat chaque saison', /championnat/.test(steps[0] || '') && /60 jours/.test(steps[0] || ''));
   ok('étape 2 : la place au classement et les PL', /classement/.test(steps[1] || '') && /PL/.test(steps[1] || ''));
-  ok('étape 3 : les lots des 10 premiers', /10 premiers/.test(steps[2] || ''));
+  ok('étape 3 : les lots des 5 premiers', /5 premiers/.test(steps[2] || ''));
   ok('étape 4 : monter avec les missions de « Mes missions »', /onglet « Mes missions »/.test(steps[3] || ''));
   ok('étape 5 : l’onglet « Mes missions » s’ouvre, les missions sont présentées', /Mes missions/.test(steps[5] || '') && /Parraine tes amis/.test(steps[4] || ''));
   const lt = await page.evaluate(() => window.__pkm.st().ligueTuto);
@@ -42,8 +42,7 @@ const ABORT = /fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg|scrydex
   ok('2 onglets : « Classement et récompenses » et « Mes missions » (« Échanges » retiré le 2026-11-21)', tabs.length === 2 && /Classement et récompenses/.test(tabs[0]) && /Mes missions/.test(tabs[1]));
   ok('onglet du classement ouvert d’abord', (await page.locator('.pkm-pg-tab-on').innerText()) === tabs[0] && (await page.locator('section.pkm-pg-card').count()) === 1);
   const rw = N(await page.locator('section[aria-label="Lots de la saison"]').innerText());
-  ok('lots (2026-12-03) : 3 boosters, booster + DropiPass, DropiPass, tickets Or / Argent / Bronze', /1ʳᵉ place 3 boosters Règne Delta/.test(rw) && /2ᵉ place 1 booster Règne Delta \+ 1 mois de DropiPass/.test(rw) && /3ᵉ place 1 mois de DropiPass/.test(rw)
-    && /4ᵉ et 5ᵉ place 1 ticket Or offert/.test(rw) && /6ᵉ et 7ᵉ place 1 ticket Argent offert/.test(rw) && /8ᵉ à 10ᵉ place 1 ticket Bronze offert/.test(rw) && !/50 joueurs/.test(rw));
+  ok('lots (2026-12-30) : 3, 2, 1 boosters, puis DropiPass jusqu’à la 5ᵉ place', /1ʳᵉ place 3 boosters Règne Delta/.test(rw) && /2ᵉ place 2 boosters Règne Delta/.test(rw) && /3ᵉ place 1 booster Règne Delta/.test(rw) && /4ᵉ et 5ᵉ place 1 mois de DropiPass offert/.test(rw) && !/ticket/i.test(rw));
   await page.locator('.pkm-pg-tabs button').nth(1).click(); await page.waitForTimeout(500);
   ok('« Mes missions » sans compte : invitation à se connecter, classement caché', /Connecte-toi à ton compte Dropicards pour gagner des Points de loyauté/.test(await page.locator('.pkm-ple-msg').innerText()) && (await page.locator('section.pkm-pg-card').count()) === 0);
   ok('Le coin des dresseurs : bulle « Ma ligue » choisie, onglet « Mes missions »', /Ma ligue/.test(await page.locator('.pkm-coin-tabs [aria-selected="true"]').innerText()) && /Mes missions/.test(await page.locator('.pkm-pg-tab-on').innerText()));
@@ -154,7 +153,7 @@ const ABORT = /fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg|scrydex
   // Onglet du classement : en PL.
   await page.locator('.pkm-pg-tabs button').nth(0).click(); await page.waitForTimeout(1200);
   const card = N(await page.locator('section.pkm-pg-card').innerText());
-  ok('classement en PL : carte « PL de la saison » seulement (plus de total), 14ᵉ, « Encore 4 places pour le top 10 »', /PL de la saison/.test(card) && !/au total/.test(card) && /#14/.test(card) && /Encore 4 places pour le top 10/.test(card) && (await page.locator('section.pkm-pg-card img[src="img/brand/pl.svg"]').count()) === 1);
+  ok('classement en PL : carte « PL de la saison » seulement (plus de total), 14ᵉ, « Encore 9 places pour le top 5 »', !/au total/.test(card) && /#14/.test(card) && /Encore 9 places pour le top 5/.test(card) && (await page.locator('section.pkm-pg-card img[src="img/brand/pl.svg"]').count()) === 1);
   { const lt = N(await page.locator('ol.pkm-pg-list').innerText()), li = page.locator('ol.pkm-pg-list > li').first();
   const pos = await li.evaluate(r => { const n = r.querySelector('.pkm-pg-pk'), im = n && n.querySelector('img.pkm-pg-unit'); if (!im) return null; const a = n.getBoundingClientRect(), b = im.getBoundingClientRect(); return { right: b.left >= a.left + 10, src: im.getAttribute('src') }; });
   ok('classement : chaque ligne en PL, logo des PL à droite du score, sans les lettres « PL » (' + JSON.stringify(pos) + ')', /1 700/.test(lt) && !/\d PL\b/.test(lt) && !!pos && pos.right && pos.src === 'img/brand/pl.svg' && (await page.locator('ol.pkm-pg-list img.pkm-pg-unit').count()) === (await page.locator('ol.pkm-pg-list > li').count()));
@@ -220,7 +219,9 @@ const ABORT = /fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg|scrydex
   // « Mes missions » pour un admin quand 028 manque : aperçu avec le fichier à installer.
   await page.evaluate(() => window.__pkm.setState({ admSheet: false }));
   await page.goto(E2E + '/?start=progress&pgtab=earn&debug' + Q, { waitUntil: 'load' }); await page.waitForTimeout(2600);
-  ok('sans 028, admin : « install_024_a_034.sql » à coller dans Studio', /install_024_a_034\.sql/.test(await page.locator('.pkm-ple-msg').innerText().catch(() => '')));
+  // Message affiché après la réponse du serveur (404) ; relu jusqu'à ce qu'il arrive.
+  const m28 = await page.waitForFunction(() => [...document.querySelectorAll('.pkm-ple-msg')].some(e => /install_024_a_034\.sql/.test(e.textContent)), null, { timeout: 10000 }).then(() => true, () => false);
+  ok('sans 028, admin : « install_024_a_034.sql » à coller dans Studio', m28);
   await ctx.close();
 }
 
