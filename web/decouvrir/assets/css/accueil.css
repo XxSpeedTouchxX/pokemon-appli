@@ -623,3 +623,19 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 380px) { .gr .gr__c { font-size: 11.5px; } }
 @media (max-width: 760px) { .minis > .mini--duo { align-items: flex-start; } .mini--duo > .svc-i__ico { align-self: flex-start; } .mini--duo > .duo { align-self: stretch; } }
 @media (max-width: 480px) { .gr .gr__c { font-size: 11.5px; } .grades__l { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Bouton « Devenir partenaire » de la barre du haut (30 déc.) : contour noir ; dans le menu sur téléphone */
+.hdr .hdr__prt { border: 1.5px solid var(--noir); border-radius: 999px; padding: 0 16px; white-space: nowrap; }
+.hdr .hdr__prt:hover { color: var(--jaune); }
+.hdr .hdr__prt:hover::before { background: var(--noir); }
+@media (min-width: 901px) { .hdr .hdr__r { gap: 10px; } }
+/* Les onglets se resserrent pour laisser la place au bouton */
+@media (min-width: 961px) and (max-width: 1540px) { .pnav { gap: 0; } .pnav a { padding: 6px 8px; font-size: 13px; } .hdr { column-gap: 14px; } .hdr .btn { font-size: 13px; } .hdr .hdr__prt { padding: 0 13px; } }
+@media (max-width: 1420px) { .pnav li:nth-child(3) { display: none; } }
+@media (min-width: 1221px) and (max-width: 1320px) { .pnav li:last-child { display: none; } }
+@media (max-width: 1140px) { .pnav li:nth-child(6), .pnav li:nth-child(2) { display: none; } }
+/* Menu du téléphone : « Fermer » lisible, bouton Télécharger centré, lignes assez basses pour tout voir */
+.hdr .hdr__menu:hover, .hdr .hdr__menu[aria-expanded="true"] { color: var(--jaune); }
+.hdr .hdr__menu:hover::before, .hdr .hdr__menu[aria-expanded="true"]::before { background: var(--noir); }
+.mnav .btn { padding: 0 22px; justify-content: center; gap: 10px; }
+.mnav > a:not(.btn) { font-size: clamp(24px, 4.2vh, 38px); padding-top: 1.3vh; padding-bottom: 1.3vh; }
