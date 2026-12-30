@@ -43,3 +43,11 @@
 .pkm-prt-lockbar svg { flex: none; }
 .pkm-prt-codelock { display: inline-flex; align-items: center; gap: 7px; font-style: normal; font-size: 13px; font-weight: 700; white-space: nowrap; }
 span.pkm-prt-go svg { fill: none; }
+/* Fiche mise en avant (2026-12-30, porteur, PokéPépites) : grande bannière, points forts et 2ᵉ bouton (ses lives). */
+.pkm-prt-hero { aspect-ratio: 16 / 10; }
+.pkm-prt-perks { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.pkm-prt-perks li { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: #F3F6FC; }
+.pkm-prt-perks svg { flex: none; fill: none; stroke: #5EEAD4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-prt-more { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #FFD60A; color: #FFD60A; font-size: 15px; font-weight: 800; text-decoration: none; }
+.pkm-prt-more:active { transform: scale(0.98); }
+.pkm-prt-more svg { flex: none; fill: currentColor; }

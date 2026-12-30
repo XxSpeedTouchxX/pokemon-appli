@@ -5755,6 +5755,14 @@ html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-anh-sub, html[class*="pkm-theme
 .pkm-prt-lockbar svg { flex: none; }
 .pkm-prt-codelock { display: inline-flex; align-items: center; gap: 7px; font-style: normal; font-size: 13px; font-weight: 700; white-space: nowrap; }
 span.pkm-prt-go svg { fill: none; }
+/* Fiche mise en avant (2026-12-30, porteur, PokéPépites) : grande bannière, points forts et 2ᵉ bouton (ses lives). */
+.pkm-prt-hero { aspect-ratio: 16 / 10; }
+.pkm-prt-perks { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.pkm-prt-perks li { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: #F3F6FC; }
+.pkm-prt-perks svg { flex: none; fill: none; stroke: #5EEAD4; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-prt-more { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #FFD60A; color: #FFD60A; font-size: 15px; font-weight: 800; text-decoration: none; }
+.pkm-prt-more:active { transform: scale(0.98); }
+.pkm-prt-more svg { flex: none; fill: currentColor; }
 
 /* « Mon avatar » (2026-11-08, porteur, d'après sa vidéo) : aperçu, rubriques, styles PRO, choix du Pokémon. */
 .pkm-av-top { flex: none; position: relative; display: flex; justify-content: center; padding: 4px 0; }
@@ -6563,6 +6571,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=7cd4096c"></script>
+<script src="app.js?v=db6c3168"></script>
 </body>
 </html>
