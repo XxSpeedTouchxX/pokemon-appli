@@ -31,6 +31,13 @@
   const trLead = () => (storeIap && iap.trial[IAP_SUBS[TR_LEAD]] ? TR_LEAD : 'year');
   // « 24,99 € tous les 3 mois », « 69,99 € par an ».
   const trPer = P => (P.id === 'quarter' || P.id === 'semester' ? P.renew : P.per);
+  // « 0 € » dans la devise d'Apple (« 0 $US » sur un compte américain), jamais deux monnaies dans la même phrase.
+  const trZero = id => {
+    const m = iap.meta[IAP_SUBS[id]];
+    if (!m) return iap.prices[IAP_SUBS[id]] && !/€/.test(iap.prices[IAP_SUBS[id]]) ? 'Gratuit' : '0 €';
+    if (m.cur === 'EUR') return '0 €';
+    try { return new Intl.NumberFormat(iapLocale(), { style: 'currency', currency: m.cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(0).replace(/\u202f/g, '\u00a0'); } catch (e) { return 'Gratuit'; }
+  };
   const trLabel = n => 'Essayer ' + n + ' jours gratuits';
   // Essai en cours : date de fin et arrêt demandé ou non.
   const trOn = s => { const p = premInfo(s); return p && p.on && p.status === 'trialing' && p.until ? { end: Date.parse(p.until), stop: !!p.cancel, plan: p.plan } : null; };
@@ -135,7 +142,7 @@
         const P = PREM_PLANS.find(p => p.id === TR_LEAD), price = iap.prices[IAP_SUBS[TR_LEAD]] || P.price;
         r.tr.ask = { open: true, hasSum: sum > 0, sum: this.eur(sum), title: news ? 'Cadeau de fêtes : 14 jours de DropiPass gratuits' : sum > 0 ? 'Tes ' + vals.length + ' premières cartes valent' : 'Et si tu scannais tout ton classeur ?',
           text: news ? 'Scans illimités, Radar des boutiques et historique des prix. À prendre jusqu’au 6 janvier.' : 'Scanne le reste de ton classeur sans limite, et suis la valeur de chaque carte.', go: () => this.trGo(), label: trLabel(best),
-          pay: '0 € aujourd’hui, puis ' + price + ' ' + trPer(P) + ' à partir du ' + trDate(now + best * TR_DAY) + '. Tu peux arrêter avant.',
+          pay: trZero(TR_LEAD) + ' aujourd’hui, puis ' + price + ' ' + trPer(P) + ' à partir du ' + trDate(now + best * TR_DAY) + '. Tu peux arrêter avant.',
           later: news ? 'Plus tard' : 'Continuer à scanner', close: () => { if (!news) trHold(false); this.setState({ trAsk: false }); } };
       }
     }
@@ -149,7 +156,7 @@
         on: true, fetes: fetes, fetesText: 'Offre de fêtes : 14 jours au lieu de 7, jusqu’au 6 janvier',
         plans: [TR_LEAD, 'month'].concat(more ? ['semester', 'year'] : []).map(line),
         hasMore: !more, more: () => this.setState({ trMore: true }),
-        pay: '0 € aujourd’hui, puis ' + price + ' ' + trPer(P) + ' à partir du ' + trDate(end, true) + '.',
+        pay: trZero(plan) + ' aujourd’hui, puis ' + price + ' ' + trPer(P) + ' à partir du ' + trDate(end, true) + '.',
         cta: busy ? 'Connexion à l’App Store…' : trLabel(days), go: () => this.iapBuy('sub', plan),
         steps: [
           { when: 'Aujourd’hui', text: 'Tout le DropiPass est débloqué. Tu ne paies rien.' },

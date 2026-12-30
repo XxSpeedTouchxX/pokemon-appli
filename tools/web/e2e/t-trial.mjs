@@ -18,7 +18,7 @@ const PLUGIN = intro => {
     configure: async () => {}, finishTransaction: async () => {}, addListener: () => ({ remove() {} }), getUnfinishedTransactions: async () => ({ transactions: [] }), manageSubscriptions: async () => { L.push(['manage']); },
     getProducts: async o => { L.push(['products']); return { products: o.productIdentifiers.map(id => {
       const v = E[id.split('.').pop()], sub = /dropipass/.test(id);
-      return { identifier: id, priceString: v.toFixed(2).replace('.', ',') + ' €', price: v, currencyCode: 'EUR',
+      return { identifier: id, priceString: v.toFixed(2).replace('.', ',') + (intro && intro.usd ? ' $US' : ' €'), price: v, currencyCode: intro && intro.usd ? 'USD' : 'EUR',
         introductoryPrice: sub && intro ? { identifier: 'intro', type: 'introductory', price: 0, priceString: '0,00 €', currencyCode: 'EUR', paymentMode: 0, numberOfPeriods: 1, subscriptionPeriod: intro.period } : null,
         introEligibility: sub && intro ? intro.ok : 0 };
     }) }; },
@@ -60,6 +60,13 @@ const size = l => l.evaluate(e => parseFloat(getComputedStyle(e).fontSize));
 
 // Parcours indépendants, trois à la fois.
 const jobs = [];
+// 0. Compte Apple américain ou TestFlight : une seule monnaie dans toute l'offre (capture du porteur, 2026-12-30).
+jobs.push(async () => {
+  const { ctx, page } = await open({ intro: { period: W2, ok: 2, usd: true } });
+  const t = N(await (await offer(page)).innerText());
+  ok('prix en dollars : « 0 $US aujourd’hui, puis 24,99 $US… », aucun euro', /0 \$US aujourd’hui, puis 24,99 \$US tous les 3 mois/.test(t) && !/€/.test(t));
+  await ctx.close();
+});
 // 1. Fêtes : 14 jours.
 jobs.push(async () => {
   const { ctx, page } = await open({ intro: { period: W2, ok: 2 } });
