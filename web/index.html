@@ -1497,7 +1497,8 @@ section[aria-label^="Bienvenue"] img { -webkit-user-drag: none; user-select: non
 .pkm-shop-tk .pkm-shop-ticket { width: 74px; height: 50px; }
 .pkm-shop-tk .pkm-shop-ticket-in { font-size: 11px; }
 .pkm-shop-tk-price { font-size: 14px; font-weight: 800; }
-.pkm-shop-tk-n { position: absolute; top: 6px; right: 8px; padding: 1px 7px; border-radius: 999px; background: #5EE0CF; color: #0B1120; font-size: 11.5px; font-weight: 800; }
+/* « Ticket déjà acheté » (2026-12-30, porteur) : sous le ticket, sans le cacher. */
+.pkm-shop-tk-n { box-sizing: border-box; max-width: 100%; padding: 4px 6px; border-radius: 10px; background: #5EE0CF; color: #0B1120; font-size: 11px; font-weight: 800; line-height: 1.15; text-align: center; }
 /* Bulle rouge du grade demandé (2026-11-09, porteur) : un peu plus petite, toujours dans le cadre du ticket (marge de
    marge de chaque côté) ; le nom du grade passe sur deux lignes plutôt que d'être coupé. */
 /* « Bientôt disponible » sur les tickets de l'app iPhone (2026-12-28, porteur) : sous le rythme du tirage. */
@@ -1575,6 +1576,9 @@ html:has(.pkm-lockw-wrap), html:has(.pkm-lockw-wrap) body { overflow: hidden; ov
 .pkm-shop-price img { flex: none; }
 .pkm-shop-price-sm { align-self: center; gap: 4px; padding: 3px 9px 3px 4px; font-size: 16px; }
 .pkm-shop-price-sm small { font-size: 11px; }
+/* Tuiles des tickets : prix à 5 chiffres dans le cadre, même sur un petit écran (2026-12-30). */
+.pkm-shop-tk .pkm-shop-price-sm { padding: 3px 7px 3px 3px; gap: 3px; font-size: 14.5px; white-space: nowrap; } .pkm-shop-tk .pkm-shop-price-sm img { width: 17px; height: 17px; } .pkm-shop-tk .pkm-shop-price-sm small { font-size: 10px; }
+@media (max-width: 370px) { .pkm-shop-tk .pkm-shop-price-sm { padding: 3px 5px 3px 3px; gap: 2px; font-size: 12.5px; } .pkm-shop-tk .pkm-shop-price-sm img { width: 15px; height: 15px; } .pkm-shop-tk .pkm-shop-price-sm small { font-size: 8.5px; } }
 /* Ticket Or (2026-11-07, porteur) : autant de pointillés que Bronze et Argent (bande de même largeur, texte centré). */
 .pkm-shop-ticket .pkm-shop-ticket-in { width: 74%; box-sizing: border-box; text-align: center; white-space: nowrap; }
 
@@ -2704,11 +2708,13 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-my-odds-ask { margin-bottom: 4px; }
 /* Superbooster (2026-12-09, porteur : « un booster un peu arc-en-ciel comme le fond de la carte du DropiPass ») : quand
    5 jours d'affilée sont faits, le Booster PK prend les couleurs holo du logo du DropiPass (dropipass-2b.svg). */
-.pkm-gm-super .pkm-gm-body { background: linear-gradient(135deg, #FF9AD5 0%, #9CC8FF 28%, #9BFFD0 52%, #FFF19A 76%, #FFB592 100%); background-size: 220% 220%; animation: pkmGmHolo 4s ease-in-out infinite; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 26px rgba(186, 160, 255, 0.55), inset 0 0 0 2px rgba(255, 255, 255, 0.6); }
-.pkm-gm-super .pkm-gm-top { background: repeating-linear-gradient(90deg, #2A1A55 0 6px, #4A3488 6px 9px); }
+/* Argenté multicolore (2026-12-30, porteur : « la même couleur argentée un peu multicolore comme le DropiPass ») : reflet
+   blanc, couleurs holo du DropiPass par-dessus un métal argenté. */
+.pkm-gm-super .pkm-gm-body { border-color: #2A1A55; background: linear-gradient(115deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.85) 48%, rgba(255, 255, 255, 0) 58%), linear-gradient(135deg, rgba(255, 154, 213, 0.72) 0%, rgba(156, 200, 255, 0.72) 26%, rgba(155, 255, 208, 0.66) 50%, rgba(255, 241, 154, 0.68) 74%, rgba(255, 181, 146, 0.72) 100%), linear-gradient(160deg, #F7F9FC 0%, #B9C2D0 30%, #FFFFFF 52%, #A9B3C3 78%, #EEF1F6 100%); background-size: 260% 260%, 200% 200%, 100% 100%; animation: pkmGmHolo 4s ease-in-out infinite; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), 0 0 28px rgba(200, 190, 255, 0.6), inset 0 0 0 2px rgba(255, 255, 255, 0.85); }
+.pkm-gm-super .pkm-gm-top { background: repeating-linear-gradient(90deg, #E9EDF4 0 6px, #A9B3C3 6px 9px); box-shadow: 0 2px 0 rgba(42, 26, 85, 0.55), inset 0 0 0 2px #2A1A55; }
 .pkm-gm-super .pkm-gm-label { font-size: 15px; letter-spacing: 0.02em; color: #2A1A55; }
-.pkm-gm-super .pkm-gm-tag { background: #2A1A55; color: #FFF19A; }
-@keyframes pkmGmHolo { 0%, 100% { background-position: 0% 0%; } 50% { background-position: 100% 100%; } }
+.pkm-gm-super .pkm-gm-tag { background: #2A1A55; color: #FFFFFF; }
+@keyframes pkmGmHolo { 0%, 100% { background-position: 0% 0%, 0% 0%, 0 0; } 50% { background-position: 100% 100%, 100% 100%, 0 0; } }
 @media (prefers-reduced-motion: reduce) { .pkm-gm-super .pkm-gm-body { animation: none; } }
 
 /* Verrous sans filtre (2026-12-11, porteur : « fais pareil pour le calendrier JCC et l'historique du prix ») : le flou
@@ -6573,6 +6579,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=c3614358"></script>
+<script src="app.js?v=2ea3f2b3"></script>
 </body>
 </html>

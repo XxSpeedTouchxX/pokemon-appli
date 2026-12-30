@@ -28,29 +28,30 @@
   // starsCls : symbole de rareté exact des cartes (rarity.css, comme dans « Toutes les séries » ; 2026-12-29, porteur),
   // dans la fiche du ticket ; la tuile n'a plus ni étoiles ni « chaque mois ».
   const SHOP_ITEMS = [
-    { id: 'ticket-bronze', kind: 'ticket', tier: 'bronze', tag: 'BRONZE', name: 'Ticket Bronze', prize: 'Une carte ultra rare', lot: 'une carte ultra rare', rarity: 'Ultra Rare', starsCls: 'pkm-rs pkm-rs-ur pkm-tks-rs',
-      starsText: 'Double étoile argentée', price: 500, cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte ultra rare (double étoile argentée). Les cartes à gagner changent chaque mois.' },
-    { id: 'ticket-argent', kind: 'ticket', tier: 'argent', tag: 'ARGENT', name: 'Ticket Argent', prize: 'Une carte AR', lot: 'une carte AR', rarity: 'Illustration rare', starsCls: 'pkm-rs pkm-rs-ir pkm-tks-rs',
-      starsText: 'Une étoile dorée', price: 1500, cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte AR, illustration rare (une étoile dorée). Les cartes à gagner changent chaque mois.' },
+    // Tickets revus le 2026-12-30 (porteur ; serveur : 068_prix_shop.sql) : Bronze 3 000 PK, une AR (une étoile dorée) de 5 à
+    // 15 € ; Argent 5 000 PK, une ALT de 15 à 30 € ; Or 10 000 PK, une ALT de 30 à 50 €. « Valeur de la carte » remplace « Lots ».
+    { id: 'ticket-bronze', kind: 'ticket', tier: 'bronze', tag: 'BRONZE', name: 'Ticket Bronze', prize: 'Une carte AR', lot: 'une carte AR', rarity: 'Illustration rare', starsCls: 'pkm-rs pkm-rs-ir pkm-tks-rs',
+      starsText: 'Une étoile dorée', price: 3000, worth: 'Entre 5 et 15 €', cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte AR, illustration rare (une étoile dorée). Les cartes à gagner changent chaque mois.' },
+    { id: 'ticket-argent', kind: 'ticket', tier: 'argent', tag: 'ARGENT', name: 'Ticket Argent', prize: 'Une carte ALT', lot: 'une carte ALT', rarity: 'Illustration spéciale rare', starsCls: 'pkm-rs pkm-rs-sir pkm-tks-rs',
+      starsText: 'Deux étoiles dorées', price: 5000, worth: 'Entre 15 et 30 €', cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte ALT, illustration spéciale rare (deux étoiles dorées). Les cartes à gagner changent chaque mois.' },
     { id: 'ticket-or', kind: 'ticket', tier: 'or', tag: 'OR', name: 'Ticket Or', prize: 'Une carte ALT', lot: 'une carte ALT', rarity: 'Illustration spéciale rare', starsCls: 'pkm-rs pkm-rs-sir pkm-tks-rs',
-      starsText: 'Deux étoiles dorées', price: 5000, cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte ALT, illustration spéciale rare (deux étoiles dorées). Les cartes à gagner changent chaque mois.' },
-    // Prix du booster : 10 000 PK depuis le 2026-11-25 (porteur ; 7 500 avant), comme le serveur (042_shop_bientot.sql).
-    { id: 'achat-booster', kind: 'lot', name: 'Booster de la série du moment', prize: 'Booster Règne Delta, envoyé chez toi', value: 'Valeur : 5 à 15 €', price: 10000,
+      starsText: 'Deux étoiles dorées', price: 10000, worth: 'Entre 30 et 50 €', cycle: '1m', every: 'Chaque mois, le 1er à 20 h', everyShort: 'chaque mois', note: 'Carte ALT, illustration spéciale rare (deux étoiles dorées). Les cartes à gagner changent chaque mois.' },
+    // Prix depuis le 2026-12-30 (porteur ; serveur : 068) : booster 15 000 PK, item semi-rare 30 000 PK, item rare 60 000 PK
+    // (10 000, 25 000 et 50 000 avant). Plus aucun texte sous la bulle « Réservé au DropiPass ».
+    { id: 'achat-booster', kind: 'lot', name: 'Booster de la série du moment', prize: 'Booster Règne Delta, envoyé chez toi', value: 'Valeur : 5 à 15 €', price: 15000,
       // Booster Règne Delta au Méga-Rayquaza (2026-11-24, porteur) à la place du booster des 30 ans : visuel officiel du
       // kit presse de The Pokémon Company (version anglaise, comme l'ancien), fond rendu transparent.
       img: 'img/shop-booster-regne-delta.webp', imgAlt: 'Booster Méga-Évolution Règne Delta avec Méga-Rayquaza',
-      note: 'Achat direct, sans tirage.', head: 'Achat direct', headSub: 'Sans tirage : l’article est pour toi. Quantités limitées, réassort le 1er de chaque mois à 20 h ; 1 achat direct par compte et par mois, pour donner sa chance à tout le monde. Envoi après vérification de ton identité.' },
+      head: 'Achat direct', headSub: 'Sans tirage : l’article est pour toi. Quantités limitées ; 1 achat direct par compte et par mois, pour donner sa chance à tout le monde. Envoi après vérification de ton identité.' },
     // Noms affichés (2026-12-29, porteur) : achat-rare = « Item semi-rare » (« Item au choix » avant), achat-etb-30 =
     // « Item rare » (« ETB 30 ans » avant). Les identifiants du serveur ne changent pas.
     // Item rare et ETB « Bientôt disponible » (2026-11-25, porteur : « remplace "Épuisé" sur l'item rare au choix et l'ETB
     // 30 ans par "Bientôt disponible" ») : plus d'achat ni de stock affiché, ni « Épuisé » ; le serveur les ferme aussi
     // (042_shop_bientot.sql : active = false). Rouvrir : retirer soon ici et passer active à true (requetes_boutique.sql).
-    { id: 'achat-rare', kind: 'lot', soon: true, name: 'Item semi-rare', prize: 'Coffret, classeur… de la série du moment, envoyé chez toi', value: 'Valeur : 20 à 60 €', price: 25000,
-      img: 'img/products/30th-celebration-binder-collection.webp', imgAlt: 'Coffret classeur 30ᵉ anniversaire Pokémon', wide: true, choices: SHOP_RARE,
-      note: 'Tu choisis le type d’item à l’achat ; le modèle dépend de la série du moment.' },
-    { id: 'achat-etb-30', kind: 'lot', soon: true, name: 'Item rare', prize: 'Coffret Dresseur d’élite 30ᵉ anniversaire, envoyé chez toi', value: 'Valeur : 60 à 200 €', price: 50000,
-      img: 'img/products/30th-celebration-elite-trainer-box.webp', imgAlt: 'Coffret Dresseur d’élite 30ᵉ anniversaire', wide: true,
-      note: 'Achat direct, sans tirage.' },
+    { id: 'achat-rare', kind: 'lot', soon: true, name: 'Item semi-rare', prize: 'Coffret, classeur… de la série du moment, envoyé chez toi', value: 'Valeur : 20 à 60 €', price: 30000,
+      img: 'img/products/30th-celebration-binder-collection.webp', imgAlt: 'Coffret classeur 30ᵉ anniversaire Pokémon', wide: true, choices: SHOP_RARE },
+    { id: 'achat-etb-30', kind: 'lot', soon: true, name: 'Item rare', prize: 'Coffret Dresseur d’élite 30ᵉ anniversaire, envoyé chez toi', value: 'Valeur : 60 à 200 €', price: 60000,
+      img: 'img/products/30th-celebration-elite-trainer-box.webp', imgAlt: 'Coffret Dresseur d’élite 30ᵉ anniversaire', wide: true },
     // Item « Deluxe » retiré du shop le 2026-11-06 (porteur).
   ];
   // Stock des achats directs, comme le serveur (018) ; avec le serveur, ses chiffres font foi (shop_state).
@@ -584,7 +585,7 @@
         cdW: 'width: ' + Math.min(100, Math.max(0, (1 - cd.ms / cyc) * 100)).toFixed(2) + '%', cdDate: 'Tirage le ' + draw,
         cdLast: cd.ms < 86400000, cdAria: SHOP_DRAW_SOON ? 'Le prochain tirage arrive bientôt' : 'Temps restant avant le tirage : ' + cd.d + ' jours, ' + Number(cd.h) + ' heures et ' + Number(cd.m) + ' minutes. Tirage le ' + draw + '.',
         cdShow: !SHOP_DRAW_SOON, soon: SHOP_DRAW_SOON, cdRole: SHOP_DRAW_SOON ? 'status' : 'timer', soonText: 'Le prochain tirage arrive bientôt',
-        open: true, name: it.name, tag: it.tag, ticketCls: 'pkm-shop-ticket pkm-shop-ticket-xl pkm-shop-t-' + it.tier, prize: it.prize, value: '1 carte ce mois-ci',
+        open: true, name: it.name, tag: it.tag, ticketCls: 'pkm-shop-ticket pkm-shop-ticket-xl pkm-shop-t-' + it.tier, prize: it.prize, value: it.worth,
         starsCls: it.starsCls, starsText: it.starsText,
         every: SHOP_DRAW_SOON ? it.every.replace(/, le 1er à 20 h$/, '') : it.every, draw: draw, price: price, priceN: it.price.toLocaleString('fr-FR'), note: it.note,
         use: 'Ce ticket te donne une chance de gagner la carte que tu as choisie ci-dessus, ' + (SHOP_DRAW_SOON ? 'au prochain tirage' : 'au tirage du ' + draw) + '. Un seul ticket par catégorie et par mois, un seul gagnant par tirage. Un ticket ne sert que pour ce tirage ; le gagnant est prévenu par e-mail et reçoit sa carte chez lui, après vérification de son identité.',
@@ -626,14 +627,14 @@
     const month = this.shopMonthBuy(s);
     return {
       pk: pk.toLocaleString('fr-FR'),
-      ticketsHead: 'Tickets du tirage au sort', ticketsSub: 'Un tirage par mois pour chaque ticket' + (SHOP_DRAW_SOON ? '' : ', le 1er à 20 h') + ', avec une carte à gagner. Un ticket de chaque catégorie par mois : touche un ticket pour choisir ta carte.',
+      ticketsHead: 'Tickets du tirage au sort', ticketsSub: 'Un tirage par mois pour chaque ticket avec une carte à gagner à chaque fois.',
       tickets: tks.map(it => {
         const open = this.shopOpen(it), n = this.shopBought(s, it.id), tkSoon = shopSoon(it) && !n;
         return {
           soon: tkSoon, soonText: 'Bientôt disponible',
           name: it.name, tag: it.tag, ticketCls: 'pkm-shop-ticket pkm-shop-t-' + it.tier, price: it.price.toLocaleString('fr-FR') + ' PK', priceN: it.price.toLocaleString('fr-FR'),
           prize: it.prize,
-          ...shopLockView(open), owned: n > 0, ownedText: this.shopRedo(s, it.id) ? 'Carte à rechoisir' : 'Acheté',
+          ...shopLockView(open), owned: n > 0, ownedText: this.shopRedo(s, it.id) ? 'Carte à rechoisir' : 'Ticket déjà acheté',
           cls: 'pkm-shop-tk' + (open ? '' : ' pkm-shop-tk-off'), aria: it.name + ', ' + it.prize + ' (' + it.starsText.toLowerCase() + '), ' + it.price + ' PK, tirage ' + it.everyShort + ', ' + (open ? shopLockView(open).okLabel : shopLockView(open).lockLabel).replace(/^./, c => c.toLowerCase()) + (tkSoon ? ', bientôt disponible' : '') + '. Voir le ticket',
           pick: () => { this.setState({ shopTk: it.id, shopAsk: null, shopCard: null }); if (shopOnline()) this.shopSync(); requestAnimationFrame(() => requestAnimationFrame(() => { const sh = document.querySelector('.pkm-tks-sheet'); if (sh) sh.scrollTop = 0; })); }
         };
@@ -648,7 +649,7 @@
         // ETB (tous les 2 mois, porteur 2026-11-09) : « 1 article disponible jusqu'au 1er janvier ».
         const stockText = !st ? '' : st.left <= 0 ? 'Épuisé' : st.months > 1 ? st.left + (st.left > 1 ? ' articles disponibles' : ' article disponible') + ' jusqu’' + shopWhen(st.restock).replace(/^le /, 'au ').replace(/ à 20 h$/, '') : 'Plus que ' + st.left + ' ce mois-ci';
         return {
-          name: it.name, prize: it.prize, price: price, priceN: it.price.toLocaleString('fr-FR'), note: it.note, value: it.value || '', hasValue: !!it.value,
+          name: it.name, prize: it.prize, price: price, priceN: it.price.toLocaleString('fr-FR'), value: it.value || '', hasValue: !!it.value,
           hasHead: !!it.head, head: it.head || '', headSub: it.headSub || '', hasHeadSub: !!it.headSub,
           isTicket: false, isDeluxe: false, ticketCls: 'pkm-shop-ticket', tag: 'TICKET',
           hasImg: !!it.img, img: it.img || '', imgAlt: it.imgAlt || '', imgCls: (it.wide ? 'pkm-shop-img pkm-shop-img-wide' : 'pkm-shop-img') + (out || soon ? ' pkm-shop-img-out' : ''),
@@ -674,7 +675,7 @@
       // « Recharger mes PA » n'est plus une rubrique du PK shop (2026-11-20, porteur : « qu'elle disparaisse complètement
       // de l'onglet PK shop et qu'elle apparaisse quand l'utilisateur clique sur son solde de PA ») : page à part (r.pas).
       ...shopTabs(this, Object.assign({}, s, { shopTab: 'store', shopPaAsk: null })),
-      rules: 'PK shop réservé aux abonnés du DropiPass ; les PK se gagnent en jouant et n’ont aucune valeur en euros. Un tirage au sort par mois pour chaque ticket, le 1er à 20 h, avec une carte à gagner (Bronze : ultra rare ; Argent : AR ; Or : ALT), un ticket de chaque catégorie par mois, fait par l’équipe Dropicards selon un règlement publié avant le premier tirage ; le gagnant est prévenu par e-mail. Achats directs en quantité limitée, réassort le 1er de chaque mois à 20 h, un par compte et par mois. Tickets et achats ouverts 7 jours après la confirmation de ton adresse ; pièce d’identité vérifiée avant tout envoi. Google et Apple ne sont ni organisateurs, ni partenaires, ni sponsors de ces tirages.',
+      rules: 'PK shop réservé aux abonnés du DropiPass ; les PK se gagnent en jouant et n’ont aucune valeur en euros. Un tirage au sort par mois pour chaque ticket, le 1er à 20 h, avec une carte à gagner (Bronze : AR ; Argent et Or : ALT), un ticket de chaque catégorie par mois, fait par l’équipe Dropicards selon un règlement publié avant le premier tirage ; le gagnant est prévenu par e-mail. Achats directs en quantité limitée, réassort le 1er de chaque mois à 20 h, un par compte et par mois. Tickets et achats ouverts 7 jours après la confirmation de ton adresse ; pièce d’identité vérifiée avant tout envoi. Google et Apple ne sont ni organisateurs, ni partenaires, ni sponsors de ces tirages.',
       openRules: () => this.legalOpen('pk')
     };
   };
@@ -802,7 +803,7 @@
     const cardOf = x => { const r = x.r, st = sets[r[F.set]] || []; return { id: r[F.id], name: r[F.name], info: [st[0] || r[F.set], r[F.num], r[F.rarity]].filter(Boolean).join(' · '), img: r[F.img] || '' }; };
     return {
       head: 'Cartes des tirages (PK shop)',
-      text: 'Chaque mois, ajoute une ou plusieurs cartes par ticket : les joueurs choisissent la leur avant d’acheter. Bronze : ultra rare ; Argent : AR ; Or : ALT. Tu peux retirer une carte même déjà choisie : ces joueurs gardent leur ticket et en choisissent une autre.',
+      text: 'Chaque mois, ajoute une ou plusieurs cartes par ticket : les joueurs choisissent la leur avant d’acheter. Bronze : AR (5 à 15 €) ; Argent : ALT (15 à 30 €) ; Or : ALT (30 à 50 €). Tu peux retirer une carte même déjà choisie : ces joueurs gardent leur ticket et en choisissent une autre.',
       draws: draws.map((t, i) => ({ label: 'Tirage ' + shopWhen(t).replace(/^le /, 'du '), on: String(i === di), cls: 'pkm-admz-chip' + (i === di ? ' pkm-admz-chip-on' : ''), pick: () => this.setState({ admPrzDraw: i }) })),
       tks: SHOP_ADM_TK.map(x => ({ label: x.tag, on: String(x.id === tk.id), cls: 'pkm-admz-chip pkm-admz-' + x.tier + (x.id === tk.id ? ' pkm-admz-chip-on' : ''), pick: () => this.setState({ admPrzTk: x.id }) })),
       list: list.map(p => {

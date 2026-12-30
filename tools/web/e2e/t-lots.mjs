@@ -22,8 +22,8 @@ ok('prochain tirage : le 1er à 20 h, dans moins d’un mois (' + cal.p + ')', /
 await page.evaluate(() => { window.__pkm.dpOpen = () => true; window.__pkm.setState({ pk: 100000, shopLots: [], tickets: {} }); window.__pkm.tab('pkshop'); }); await page.waitForTimeout(700);
 const boosterCard = page.locator('section.pkm-shop-item[aria-label="Booster de la série du moment"]');
 ok('booster : « Plus que 10 ce mois-ci » et 10 points', /Plus que 10 ce mois-ci/.test(N(await boosterCard.innerText())) && (await boosterCard.locator('.pkm-stock-dot-on').count()) === 10);
-// Booster à 10 000 PK ; item rare et ETB « Bientôt disponible » à la place du stock et de « Épuisé » (2026-11-25, porteur).
-ok('booster : 10 000 PK', /10 000\s*PK/.test(N(await boosterCard.innerText())));
+// Booster à 15 000 PK (2026-12-30) ; item rare et ETB « Bientôt disponible » à la place du stock et de « Épuisé » (2026-11-25, porteur).
+ok('booster : 15 000 PK', /15 000\s*PK/.test(N(await boosterCard.innerText())));
 for (const name of ['Item semi-rare', 'Item rare']) {
   const card = page.locator('section.pkm-shop-item[aria-label="' + name + '"]'), txt = N(await card.innerText());
   ok(name + ' : « Bientôt disponible », sans stock, sans « Épuisé » ni compte à rebours, sans bouton d’achat', /Bientôt disponible/i.test(txt) && !/Épuisé|disponible jusqu’|Plus que/i.test(txt)
@@ -33,7 +33,9 @@ const pk0 = await page.evaluate(() => window.__pkm.st().pk);
 await page.evaluate(() => window.__pkm.shopBuy('achat-etb-30'));
 ok('ETB « Bientôt disponible » : achat refusé, aucun PK débité', (await page.evaluate(() => window.__pkm.st().pk)) === pk0 && !(await page.evaluate(() => (window.__pkm.st().tickets || {})['achat-etb-30'])));
 await page.locator('section.pkm-shop-item[aria-label="Item rare"]').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('lots-bientot.png') });
-ok('rubrique : quantités limitées, réassort le 1er à 20 h, 1 achat par mois', /Quantités limitées, réassort le 1er de chaque mois à 20 h ; 1 achat direct par compte et par mois/.test(N(await page.locator('.pkm-shop-head').allInnerTexts().then(a => a.join(' ')))));
+ok('rubrique : quantités limitées, 1 achat par mois, plus de « réassort » (2026-12-30)', /Quantités limitées ; 1 achat direct par compte et par mois/.test(N(await page.locator('.pkm-shop-head').allInnerTexts().then(a => a.join(' ')))) && !/réassort/i.test(N(await page.locator('main').innerText())));
+ok('tickets : description du porteur', /Un tirage par mois pour chaque ticket avec une carte à gagner à chaque fois\./.test(N(await page.locator('main').innerText())));
+ok('cadres des achats directs : aucun commentaire en bas', !/Achat direct, sans tirage|Tu choisis le type d’item/.test(N(await page.locator('main').innerText())));
 await boosterCard.locator('button:has-text("Acheter")').click(); await page.waitForTimeout(300);
 await boosterCard.locator('button:has-text("Confirmer")').click(); await page.waitForTimeout(900);
 await page.locator('.pkm-lotfx-ok').click().catch(() => {}); await page.waitForTimeout(500);
@@ -58,19 +60,21 @@ await boosterCard.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('
 await page.evaluate(() => window.__pkm.setState({ shopLots: [] }));
 const tiles = page.locator('.pkm-shop-tkrow .pkm-shop-tk');
 ok('tuiles des tickets : ni étoiles ni « chaque mois » (2026-12-29, porteur)', (await tiles.count()) === 3 && (await tiles.locator('.pkm-rs, .pkm-shop-stars').count()) === 0 && !/chaque mois/i.test((await tiles.allInnerTexts()).join(' ')));
-for (const [i, k, n] of [[0, 'ur', 'Bronze'], [1, 'ir', 'Argent'], [2, 'sir', 'Or']]) {
+for (const [i, k, n] of [[0, 'ir', 'Bronze'], [1, 'sir', 'Argent'], [2, 'sir', 'Or']]) {
   await tiles.nth(i).click(); await page.waitForTimeout(800);
   const r = page.locator('.pkm-tks-lines .pkm-rs-' + k), g = await r.evaluate(e => ({ w: e.offsetWidth, h: e.offsetHeight, bg: getComputedStyle(e).backgroundImage.slice(0, 24) })).catch(() => ({}));
   ok('fiche ' + n + ' : symbole de rareté des cartes (' + JSON.stringify(g) + ')', g.w > 12 && g.h > 12 && /data:image\/svg/.test(g.bg));
   const dy = await r.evaluate(e => { const b = e.parentElement, t = document.createRange(); t.selectNodeContents([...b.childNodes].find(x => x.textContent.trim())); const a = t.getBoundingClientRect(), c = e.getBoundingClientRect(); return Math.abs((a.top + a.bottom) / 2 - (c.top + c.bottom) / 2); }).catch(() => 99);
   ok('fiche ' + n + ' : logo de rareté centré sur le texte (écart ' + dy.toFixed(1) + ' px)', dy < 1.2);
-  await page.screenshot({ path: shot('ticket-rs-' + k + '.png') });
+  const want = { Bronze: ['3 000', 'Une carte AR', '5 et 15'], Argent: ['5 000', 'Une carte ALT', '15 et 30'], Or: ['10 000', 'Une carte ALT', '30 et 50'] }[n], tx = N(await page.locator('.pkm-tks-sheet').innerText());
+  ok('fiche ' + n + ' : ' + want.join(', ') + ' €, « Valeur de la carte » à la place de « Lots »', tx.includes(want[0]) && tx.includes(want[1]) && tx.includes('Entre ' + want[2] + ' €') && /Valeur de la carte/.test(tx) && !/\bLots\b/.test(tx));
+  await page.screenshot({ path: shot('ticket-rs-' + n + '.png') });
   await page.locator('.pkm-tks-sheet button:has-text("Fermer")').last().click(); await page.waitForTimeout(800);
 }
 await tiles.first().click(); await page.waitForTimeout(800);
 let sheet = page.locator('.pkm-tks-sheet');
 t = N(await sheet.innerText());
-ok('fiche Bronze : « Une carte ultra rare », « 1 carte ce mois-ci », « Chaque mois », « Le prochain tirage arrive bientôt »', /Une carte ultra rare/.test(t) && /1 carte ce mois-ci/.test(t) && /Chaque mois/.test(t) && /Le prochain tirage arrive bientôt/.test(t) && !/1er à 20 h/.test(t));
+ok('fiche Bronze : « Une carte AR », « Entre 5 et 15 € », « Chaque mois », « Le prochain tirage arrive bientôt »', /Une carte AR/.test(t) && /Entre 5 et 15 €/.test(t) && /Chaque mois/.test(t) && /Le prochain tirage arrive bientôt/.test(t) && !/1er à 20 h/.test(t));
 ok('sans cartes annoncées : message, pas d’achat', /arrivent très bientôt/.test(t) && (await sheet.locator('button:has-text("Acheter un ticket")').count()) === 0);
 await sheet.locator('button:has-text("Fermer")').last().click(); await page.waitForTimeout(800);
 // Cartes chargées (comme le panneau Admin le ferait sur l'appareil).
@@ -111,7 +115,7 @@ ok('ticket Argent sans carte : prévenu', /Aucune carte pour ce ticket/.test(N(a
 await page.waitForFunction(() => { try { return TCG.status === 'ready'; } catch (e) { return true; } }, null, { timeout: 30000 }).catch(() => {});
 await adm.locator('input.pkm-admz-q').pressSequentially('pikachu', { delay: 20 }); await page.waitForTimeout(800);
 const found = await adm.locator('button.pkm-admz-add').count();
-ok('recherche « pikachu » dans la rareté AR : ' + found + ' cartes, en grand sous la barre', found > 0 && (await adm.locator('ul.pkm-admz-found').innerText()).includes('Illustration rare') && (await adm.locator('ul.pkm-admz-found img').first().evaluate(e => e.getBoundingClientRect().width)) > 100);
+ok('recherche « pikachu » dans la rareté ALT : ' + found + ' cartes, en grand sous la barre', found > 0 && (await adm.locator('ul.pkm-admz-found').innerText()).includes('Illustration spéciale rare') && (await adm.locator('ul.pkm-admz-found img').first().evaluate(e => e.getBoundingClientRect().width)) > 100);
 await adm.locator('button.pkm-admz-add').first().click(); await page.waitForTimeout(500);
 const argent = await page.evaluate(() => window.__pkm.shopPrizes(window.__pkm.st(), 'ticket-argent'));
 ok('carte ajoutée au prochain tirage Argent', argent.length === 1 && /pikachu/i.test(argent[0].name));
@@ -121,7 +125,7 @@ ok('carte retirée', (await page.evaluate(() => window.__pkm.shopPrizes(window._
 
 // D2. PK shop : plus de barre « N tickets » sous les onglets ; ticket Bronze marqué « Acheté ».
 ok('plus de barre des tickets entre « Magasin » et Premium', (await page.locator('main .pkm-shop-tk .pkm-tk-bar').count()) === 0);
-ok('ticket Bronze : « Acheté »', /Acheté/.test(N(await page.locator('.pkm-shop-tkrow .pkm-shop-tk').first().innerText())));
+ok('ticket Bronze : « Ticket déjà acheté »', /Ticket déjà acheté/.test(N(await page.locator('.pkm-shop-tkrow .pkm-shop-tk').first().innerText())));
 // D3. Scans bonus : compteur à côté des scans du jour ; un appui en ajoute 20 quand ceux du jour sont finis.
 await page.evaluate(() => window.__pkm.setState({ admSheet: false, admin: { on: false }, scanBonus: 40, scanDay: new Date().toISOString().slice(0, 10), scanN: 0 }));
 await page.goto(E2E + '/?tksoon=0&debug&start=scan', { waitUntil: 'load' }); await page.waitForTimeout(1200);

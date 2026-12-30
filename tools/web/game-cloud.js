@@ -98,7 +98,7 @@
       const s = this.st(), g = s.games || {};
       if (g.bPhase && g.bPhase !== 'done' && g.bPhase !== 'idle') return;
       if (this.gcNeed()) return;
-      this.setState({ games: Object.assign({}, g, { bPhase: 'shake' }) });
+      this.setState({ games: Object.assign({}, g, { bPhase: 'shake', bJack: gmRun(s) >= 5 }) });
       Cloud.rpc('open_booster', { req: Cloud.reqId() }).then(r => {
         // 2XP PK (016) : r.base est le gain du tirage, r.won le gain crédité (doublé pendant un 2XP).
         // Gain fixe (050) : 100 PK, 300 PK pour le Superbooster (5 jours d'affilée, 052), doublés pendant un 2XP PK ; le serveur fait foi.
@@ -109,7 +109,6 @@
         const credit = () => {
           const now = this.st(), from = Number(now.pk) || 0;
           this.setState({ pkEarned: r.pk_earned, toast: (jack ? 'Superbooster ! ' : '') + '+' + win.toLocaleString('fr-FR') + ' PK gagnés' + (mul > 1 ? ' (2XP PK)' : '') });
-          if (jack) gmParty(win);
           // Gemmes qui volent jusqu'au solde, comme les PA du jour (pa.js, pkFlyGain, 2026-11-13) ; solde final du serveur.
           this.pkFlyGain('section[aria-label="Booster PK"] .pkm-gm-reveal', win, from, gcPk(now, r.pk), null, true);
         };
@@ -117,6 +116,7 @@
         if (gmStill()) { credit(); return; }
         this.sfxBooster(3);
         gmLater(() => this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'tear' }) }), 700);
+        if (jack) gmLater(gmSuperParty, 1650);
         gmLater(() => { this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'reveal' }) }); credit(); }, 2150);
       }, e => this.gcFail(e, { games: Object.assign({}, this.st().games, { bPhase: 'idle' }) }));
     };

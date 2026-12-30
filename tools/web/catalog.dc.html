@@ -1986,8 +1986,8 @@
 <div class="pkm-shop-head"><h2>{{ pks.ticketsHead }}</h2><p>{{ pks.ticketsSub }}</p></div>
 <div class="pkm-shop-tkrow"><sc-for list="{{ pks.tickets }}" as="stk" hint-placeholder-count="3"><button type="button" onClick="{{ stk.pick }}" aria-label="{{ stk.aria }}" class="{{ stk.cls }}">
 <span class="{{ stk.ticketCls }}" aria-hidden="true"><span class="pkm-shop-ticket-in">{{ stk.tag }}</span></span>
-<sc-if value="{{ stk.owned }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-n">{{ stk.ownedText }}</span></sc-if>
 <b class="pkm-shop-price pkm-shop-price-sm"><img src="img/brand/pk.svg" alt="" width="20" height="20">{{ stk.priceN }}<small>PK</small></b>
+<sc-if value="{{ stk.owned }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-n">{{ stk.ownedText }}</span></sc-if>
 <sc-if value="{{ stk.soon }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-soon">{{ stk.soonText }}</span></sc-if>
 <sc-if value="{{ stk.gradeOk }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-ok"><img src="{{ stk.lockImg }}" alt="" width="22" height="22"><b>{{ stk.okName }}</b><i class="pkm-ok-pad" aria-hidden="true"></i></span></sc-if>
 <sc-if value="{{ stk.locked }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-lock"><img src="{{ stk.lockImg }}" alt="" width="22" height="22"><b>{{ stk.lockName }}</b><sc-if value="{{ stk.lockDp }}" hint-placeholder-val="{{ true }}"><img src="img/brand/dropipass-2b.svg" alt="" width="18" height="18" class="pkm-shop-lockdp"></sc-if></span></sc-if>
@@ -2028,7 +2028,6 @@
 <button type="button" onClick="{{ si.buy }}" aria-disabled="{{ si.confirmOff }}" class="pkm-shop-ok" style="height: 48px; border: 0; border-radius: 999px; background: var(--pkm-accent); color: var(--pkm-on-accent); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer">Confirmer</button>
 </div>
 </sc-if>
-<p style="margin: 0; font-size: 12.5px; line-height: 1.45; color: #9AA8C3">{{ si.note }}</p>
 </section>
 </sc-for>
 <button type="button" onClick="{{ pks.openRules }}" style="flex: none; align-self: flex-start; min-height: 40px; padding: 0 14px; border: 1px solid #2A3A5C; border-radius: 999px; background: transparent; color: var(--pkm-t1); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer">Règles des PK et PA</button>
@@ -2075,7 +2074,7 @@
 <sc-if value="{{ pks.sheet.cdLast }}" hint-placeholder-val="{{ false }}"><span class="pkm-tks-cd-last">Dernière ligne droite : le tirage a lieu dans moins de 24 h !</span></sc-if>
 </sc-if>
 </div>
-<div class="pkm-tks-lines"><div><span>Lot à gagner</span><b>{{ pks.sheet.prize }} <i class="{{ pks.sheet.starsCls }}" role="img" aria-label="{{ pks.sheet.starsText }}"></i></b></div><div><span>Lots</span><b>{{ pks.sheet.value }}</b></div><div><span>Tirage</span><b>{{ pks.sheet.every }}</b></div></div>
+<div class="pkm-tks-lines"><div><span>Lot à gagner</span><b>{{ pks.sheet.prize }} <i class="{{ pks.sheet.starsCls }}" role="img" aria-label="{{ pks.sheet.starsText }}"></i></b></div><div><span>Valeur de la carte</span><b>{{ pks.sheet.value }}</b></div><div><span>Tirage</span><b>{{ pks.sheet.every }}</b></div></div>
 <section aria-label="{{ pks.sheet.cardsHead }}" class="pkm-tkcs">
 <h3 class="pkm-tks-h">{{ pks.sheet.cardsHead }}</h3>
 <sc-if value="{{ pks.sheet.hasCards }}" hint-placeholder-val="{{ true }}"><p class="pkm-tks-note">{{ pks.sheet.cardsSub }}</p>
