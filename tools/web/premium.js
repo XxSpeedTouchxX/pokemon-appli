@@ -29,8 +29,9 @@
     // Pré-gradation (2026-11-14, porteur : « Pré-gradation 60/mois » version proto, entre le Radar et le double XP PA).
     { kind: 'pg', ico: '', title: 'Pré-gradation 60/mois', proto: true, text: 'La note probable de tes cartes chez PSA, PCA et CCC, à partir de tes photos.' },
     { kind: 'xp', ico: '', title: 'Double XP permanent sur tes PA', text: 'Tes PA comptent double, tous les jours.' },
-    // 2XP PK offert le premier mois (2026-11-09, porteur ; serveur : 018, une fois par compte).
-    { kind: 'xppk', ico: '', title: '1er mois : 2XP PK offert', text: 'Tes PK des jeux (Booster PK, Cartes éclair, Safari) doublés pendant 30 jours.' },
+    // 2XP PK offert le premier mois (2026-11-09, porteur ; serveur : 018, une fois par compte). Titre du porteur du
+    // 2026-12-30 ; le bonus part au premier paiement, pas pendant l'essai gratuit : dit dans le texte.
+    { kind: 'xppk', ico: '', title: 'Double XP PK offert dès le premier mois', text: 'Tes PK des jeux (Booster PK, Cartes éclair, Safari) doublés pendant 30 jours, à partir de ton premier paiement.' },
     { kind: 'hist', ico: '', title: 'Historique des prix complet', text: 'Toute l’évolution de la cote de chaque carte.' },
     // Boutiques des partenaires (2026-12-30, porteur), à la place de « Ta vitrine débloquée » (mise de côté, VIT_ON) :
     // leurs liens s'ouvrent avec le DropiPass seulement (partners.js). « Les premières arrivent bientôt » tant que la
@@ -47,7 +48,7 @@
     // Soutien (2026-11-09, porteur : « Soutenir Dropicards pour vous faire gagner de plus en plus de lots », avec un cœur
     // dans la main) : icône d'une main ouverte qui tient un cœur qui bat.
     // Toute à la fin de la liste depuis le 2026-11-14 (porteur).
-    { kind: 'heart', ico: '', title: 'Soutenir Dropicards', text: 'Pour vous faire gagner de plus en plus de lots.' },
+    { kind: 'heart', ico: '', title: 'Soutenir Dropicards', text: 'Pour vous offrir encore plus de lots.' },
   ];
   const PREM_PLANS = [
     // Prix du 2026-12-04 (porteur, paliers d'Apple, mêmes prix sur le site) : 9,99 € par mois, 24,99 € pour 3 mois,

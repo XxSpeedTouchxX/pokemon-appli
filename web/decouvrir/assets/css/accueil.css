@@ -609,3 +609,17 @@ html.lenis, html.lenis body { height: auto; }
 .tarif__plus { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; font-size: 16px; color: #fff; }
 .tarif__plus i { flex: 0 0 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--jaune); color: #111; font: 800 18px/1 var(--fd); }
 .tarif__plus b { color: var(--jaune); }
+
+/* 30 déc. 2026 (porteur) : logo 3D seul, conditions complètes sous chaque grade, logo « partenaires ». */
+.avs--seul { padding: clamp(40px, 6vw, 80px) var(--pad); }
+.avs--seul .avs__vis { position: relative; top: auto; height: clamp(300px, 46vw, 600px); max-width: 900px; margin: 0 auto; background: none; }
+.gr__btn, .gr { justify-content: flex-start; }
+.grades__l { align-items: stretch; }
+.gr__btn img { margin-top: auto; }
+.gr .gr__c { display: flex; flex-direction: column; gap: 2px; min-height: 3.9em; font-size: 13px; line-height: 1.3; }
+.gr .gr__c i { font-style: normal; white-space: nowrap; }
+.gr .gr__c i:first-child { color: #fff; font-weight: 600; }
+.ico3d--prt { height: auto; object-fit: contain; }
+@media (max-width: 380px) { .gr .gr__c { font-size: 11.5px; } }
+@media (max-width: 760px) { .minis > .mini--duo { align-items: flex-start; } .mini--duo > .svc-i__ico { align-self: flex-start; } .mini--duo > .duo { align-self: stretch; } }
+@media (max-width: 480px) { .gr .gr__c { font-size: 11.5px; } .grades__l { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
