@@ -1,4 +1,30 @@
 {
   "note": "Partenaires de Dropicards, tenus à la main (tools/web/partners.js). Un partenaire n’entre ici qu’avec un accord réel.",
-  "partners": []
+  "partners": [
+    {
+      "id": "pokepepites",
+      "name": "PokéPépites",
+      "type": "boutique",
+      "tagline": "Boosters, ETB, displays et cartes à prix accessibles. Des pépites pour tous les budgets, et des ouvertures en direct.",
+      "url": "https://www.whatnot.com/fr-FR/user/pokepepites/shop",
+      "cta": "Voir sa boutique Whatnot",
+      "more": {
+        "label": "Voir ses lives Whatnot",
+        "url": "https://www.whatnot.com/fr-FR/user/pokepepites/shows"
+      },
+      "logo": "img/partners/pokepepites-logo.webp",
+      "cover": "img/partners/pokepepites-cover.webp",
+      "hero": true,
+      "featured": true,
+      "perks": [
+        "Petits prix",
+        "Envois rapides",
+        "Colis soignés"
+      ],
+      "socials": {
+        "tiktok": "https://www.tiktok.com/@pokepepitesoff",
+        "whatnot": "https://www.whatnot.com/fr-FR/user/pokepepites"
+      }
+    }
+  ]
 }

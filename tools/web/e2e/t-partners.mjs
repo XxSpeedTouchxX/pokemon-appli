@@ -7,7 +7,7 @@ const N = t => String(t || '').replace(/\s+/g, ' ').trim();
 const svg = (c, t, w, h) => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '"><rect width="100%" height="100%" fill="' + c + '"/><text x="50%" y="56%" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="' + h / 5 + '" fill="#fff">' + t + '</text></svg>');
 const DEMO = { partners: [
   { id: 'b', name: 'Créateur Exemple', type: 'createur', tagline: 'Ouvertures de boosters chaque soir.', url: 'https://createur.example/', socials: { tiktok: 'https://www.tiktok.com/@exemple', twitch: 'https://www.twitch.tv/exemple' } },
-  { id: 'a', name: 'Boutique Exemple', type: 'boutique', tagline: 'Boosters, ETB et cartes à l’unité.', url: 'https://boutique.example/pokemon?x=1', cover: 'img/partners/cover.svg', logo: 'img/partners/logo.svg', featured: true, offer: { text: '−10 % sur ta commande', code: 'DROPI10' }, socials: { instagram: 'https://www.instagram.com/exemple', tiktok: 'https://www.tiktok.com/@boutique' } },
+  { id: 'a', name: 'Boutique Exemple', type: 'boutique', tagline: 'Boosters, ETB et cartes à l’unité.', url: 'https://boutique.example/pokemon?x=1', cover: 'img/partners/cover.svg', logo: 'img/partners/logo.svg', featured: true, hero: true, perks: ['Petits prix', 'Envois rapides'], more: { label: 'Voir ses lives', url: 'https://boutique.example/lives' }, offer: { text: '−10 % sur ta commande', code: 'DROPI10' }, socials: { instagram: 'https://www.instagram.com/exemple', tiktok: 'https://www.tiktok.com/@boutique' } },
   { id: 'c', name: 'Lien refusé', type: 'boutique', url: 'javascript:alert(1)' }, { id: 'd', name: 'Terminé', type: 'boutique', url: 'https://fini.example/', to: '2026-01-01' }] };
 const open = async (data, w = 390, pass = true, q = '') => {
   const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, permissions: ['clipboard-read', 'clipboard-write'] }); await withFonts(ctx);
@@ -22,7 +22,7 @@ const open = async (data, w = 390, pass = true, q = '') => {
   return { ctx, page };
 };
 {
-  const { page } = await open(null);
+  const { page } = await open({ partners: [] });
   const tab = page.locator('.pkm-coin-tabs [role="tab"]').nth(1);
   ok('2ᵉ bulle : « La vitrine de nos partenaires », magasin et poignée de main', N(await tab.innerText()) === 'La vitrine de nos partenaires' && (await tab.locator('img[src="img/brand/coin-partenaires.svg"]').count()) === 1);
   const m = N(await page.locator('main').innerText());
@@ -39,7 +39,8 @@ const open = async (data, w = 390, pass = true, q = '') => {
   const href = await c.nth(0).locator('.pkm-prt-go').getAttribute('href');
   ok('lien direct avec la provenance (' + href + ')', href === 'https://boutique.example/pokemon?x=1&utm_source=dropicards&utm_medium=app&utm_campaign=partenaire-a' && (await c.nth(0).locator('.pkm-prt-go').getAttribute('rel')) === 'noopener sponsored');
   ok('« Voir la boutique » / « Découvrir », réseaux, « Collaborations commerciales »', N(await c.nth(0).locator('.pkm-prt-go').innerText()) === 'Voir la boutique' && N(await c.nth(1).locator('.pkm-prt-go').innerText()) === 'Découvrir' && (await c.nth(1).locator('.pkm-prt-nets a').count()) === 2 && /Collaborations commerciales/.test(await page.locator('.pkm-prt-legal').last().innerText()));
-  await page.screenshot({ path: shot('partners-exemple.png') });
+  const mh = await c.nth(0).locator('a.pkm-prt-more').getAttribute('href');
+  ok('fiche mise en avant : grande bannière sans pastille, points forts, 2ᵉ bouton « Voir ses lives » (' + mh + ')', (await c.nth(0).locator('.pkm-prt-hero').count()) === 1 && (await c.nth(0).locator('.pkm-prt-logo').count()) === 0 && (await c.nth(0).locator('.pkm-prt-perks li').count()) === 2 && mh === 'https://boutique.example/lives?utm_source=dropicards&utm_medium=app&utm_campaign=partenaire-a' && (await c.nth(1).locator('.pkm-prt-more, .pkm-prt-perks').count()) === 0 && (await c.nth(1).locator('.pkm-prt-logo').count()) === 1);
   await page.screenshot({ path: shot('partners-exemple.png') });
   const [pop, rq] = await Promise.all([ctx.waitForEvent('page'), ctx.waitForEvent('request', r => /boutique\.example/.test(r.url())), c.nth(0).locator('.pkm-prt-go').click()]);
   ok('un appui : la boutique s’ouvre dans une autre page, code déjà copié', !!pop && /^https:\/\/boutique\.example\/pokemon\?x=1&utm_source=dropicards/.test(rq.url()) && (await page.evaluate(() => navigator.clipboard.readText().catch(() => window.__pkm.st().toast))).includes('DROPI10'));
@@ -63,7 +64,7 @@ const LW = 'section[aria-label="Accès verrouillé"]';
   ok('app Android : « Bientôt disponible », sans DropiPass', /Bientôt disponible/.test(a) && !/DropiPass/.test(a + N(await page.locator(LW).innerText())));
 }
 { // Offre DropiPass et fiches : la vitrine des joueurs a disparu.
-  const { page } = await open(null, 390, false);
+  const { page } = await open({ partners: [] }, 390, false);
   await page.evaluate(() => window.__pkm.premOpen()); await page.waitForTimeout(900);
   const li = page.locator('.pkm-prem-perks:visible').first().locator('li', { hasText: 'Les boutiques de nos partenaires' });
   const all = N(await page.locator('.pkm-prem-perks:visible').first().innerText());

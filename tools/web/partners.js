@@ -7,10 +7,12 @@
   // Liste tenue à la main dans web/data/partners.json (relue au plus une fois par 10 min, donc sans nouvelle version de
   // l'app) ; un partenaire n'y entre qu'avec un accord réel. Champs : id, name, type (« boutique » ou « createur »),
   // tagline, url (https), logo, cover (images de web/img/partners/), offer { text, code }, socials { tiktok, instagram,
-  // youtube, twitch, discord }, featured, from et to (dates AAAA-MM-JJ, facultatives).
+  // youtube, twitch, discord, whatnot }, perks (points forts, 4 au plus), more { label, url } (2ᵉ bouton, par exemple ses
+  // lives), hero (grande bannière où figure déjà le logo : la petite pastille du logo disparaît), featured, from et to
+  // (dates AAAA-MM-JJ, facultatives).
   // Chaque lien porte utm_source=dropicards : le partenaire voit dans ses statistiques les visites venues de l'app.
   const PRT = { data: null, status: '', at: 0 };
-  const PRT_NETS = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['twitch', 'Twitch'], ['discord', 'Discord']];
+  const PRT_NETS = [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['youtube', 'YouTube'], ['twitch', 'Twitch'], ['discord', 'Discord'], ['whatnot', 'Whatnot']];
   const prtUrl = (u, id) => {
     if (!/^https:\/\//i.test(String(u || ''))) return '';
     try {
@@ -46,11 +48,13 @@
     const kinds = ['boutique', 'createur'].filter(k => all.some(x => x.p.type === k));
     const f = kinds.length > 1 && all.length > 3 ? s.prtKind || '' : '';
     const list = all.filter(x => !f || x.p.type === f).map(({ p, url }) => {
-      const shop = p.type !== 'createur', code = (p.offer && p.offer.code) || '', logo = prtImg(p.logo), cover = prtImg(p.cover);
+      const shop = p.type !== 'createur', code = (p.offer && p.offer.code) || '', logo = prtImg(p.logo), cover = prtImg(p.cover), hero = !!(p.hero && cover);
+      const more = p.more && p.more.label ? prtUrl(p.more.url, p.id) : '', perks = (p.perks || []).slice(0, 4).map(x => ({ t: String(x) }));
       return {
         cls: 'pkm-prt-card pkm-dark' + (p.featured ? ' pkm-prt-top' : ''), name: p.name, kind: shop ? 'Boutique' : 'Créateur', tagline: p.tagline || '', hasTag: !!p.tagline, featured: !!p.featured,
         open: !locked, locked: locked, unlock: () => this.dpLock('prt'), lockAria: (shop ? 'Boutique ' : 'Page de ') + p.name + (store ? ' : bientôt disponible' : ', réservée au DropiPass : en savoir plus'),
-        url: locked ? '' : url, logo: logo, hasLogo: !!logo, noLogo: !logo, initial: String(p.name).trim().charAt(0).toUpperCase(), cover: cover, hasCover: !!cover,
+        url: locked ? '' : url, logo: logo, tile: !hero, hasLogo: !!logo, noLogo: !logo, coverCls: 'pkm-prt-cover' + (hero ? ' pkm-prt-hero' : ''),
+        perks: perks, hasPerks: perks.length > 0, hasMore: !!more, more: more ? p.more.label : '', moreUrl: locked ? '' : more, moreAria: more ? p.more.label + ' : ' + p.name + ' (s’ouvre dans une nouvelle page)' : '', initial: String(p.name).trim().charAt(0).toUpperCase(), cover: cover, hasCover: !!cover,
         cta: p.cta || (shop ? 'Voir la boutique' : 'Découvrir'), aria: (shop ? 'Voir la boutique ' : 'Découvrir ') + p.name + ', partenaire de Dropicards (s’ouvre dans une nouvelle page)',
         // Le code part dans le presse-papiers en même temps que la boutique s'ouvre : il reste à le coller au paiement.
         go: () => { if (code) this.prtCopy(code); },
