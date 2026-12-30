@@ -416,8 +416,8 @@ gs = await page.evaluate(k => JSON.parse(localStorage.getItem(k) || '{}'), KEY);
 ok('booster : gain tiré par le serveur (+200), animation jouée : ' + gs.pk + ' PK', gs.pk === 300 && calls.some(c => c.startsWith('RPC open_booster')) && /\+200 PK/.test(await boost.innerText()));
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(900);
 const shopTxt = await page.locator('main').innerText();
-ok('PK shop : 3 tickets (500, 1 500, 5 000 PK) ; achats 10 000, 25 000, 50 000 PK', ['Booster de la série du moment', 'Item semi-rare', 'Item rare'].every(t => shopTxt.includes(t))
-  && ['500PK', '1500PK', '5000PK', '10000PK', '25000PK', '50000PK'].every(t => shopTxt.replace(/\s/g, '').includes(t)));
+ok('PK shop : 3 tickets (3 000, 5 000, 10 000 PK) ; achats 15 000, 30 000, 60 000 PK', ['Booster de la série du moment', 'Item semi-rare', 'Item rare'].every(t => shopTxt.includes(t))
+  && ['3000PK', '5000PK', '10000PK', '15000PK', '30000PK', '60000PK'].every(t => shopTxt.replace(/\s/g, '').includes(t)));
 await page.locator('section[aria-label="Tickets du tirage au sort"] .pkm-shop-tk').nth(0).click(); await page.waitForTimeout(400);
 ok('compte à 300 PK : fiche du ticket Bronze, « Réservé au DropiPass », « Le prochain tirage arrive bientôt »', /Réservé au DropiPass/.test(await page.locator('section[aria-label="Ticket Bronze"]').innerText()) && /Le prochain tirage arrive bientôt/.test(await page.locator('section[aria-label="Ticket Bronze"]').innerText()));
 await page.locator('section[aria-label="Ticket Bronze"] button:has-text("Fermer")').last().click(); await page.waitForTimeout(300);

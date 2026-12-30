@@ -75,6 +75,9 @@
     document.body.appendChild(ov);
     setTimeout(() => ov.remove(), big ? 5200 : 4000);
   };
+  // Superbooster (2026-12-30, porteur) : pluie de confettis et feu d'artifice d'un achat direct du PK shop, dès que le
+  // booster s'ouvre et pendant que le gain apparaît.
+  const gmSuperParty = () => gmParty(500);
   const gmProto = Component.prototype;
   // Prochain moment où le jeu est disponible (0 : maintenant).
   const gmWait = (at, every) => { const t = at ? Date.parse(at) : 0; return t ? Math.max(0, t + every - Date.now()) : 0; };
@@ -93,7 +96,6 @@
     const credit = () => {
       const t = this.st();
       this.setState({ toast: (jack ? 'Superbooster ! ' : '') + '+' + win.toLocaleString('fr-FR') + ' PK gagnés' + (mul > 1 ? ' (2XP PK)' : '') });
-      if (jack && typeof gmParty === 'function') gmParty(win);
       // Gemmes qui volent jusqu'au solde, comme les PA du jour (pa.js, pkFlyGain, 2026-11-13).
       this.pkFlyGain('section[aria-label="Booster PK"] .pkm-gm-reveal', win, Number(t.pk) || 0, (Number(t.pk) || 0) + win);
     };
@@ -102,6 +104,7 @@
     if (gmStill()) { credit(); return; }
     this.sfxBooster(3); // bruit d'ouverture (sfx.js, 2026-11-01), toujours le même air (gain fixe)
     gmLater(() => this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'tear' }) }), 700);
+    if (jack) gmLater(gmSuperParty, 1650);
     // Des ciseaux coupent le haut (1,15 s), le booster tombe, puis le gain apparaît.
     gmLater(() => { this.setState({ games: Object.assign({}, this.st().games, { bPhase: 'reveal' }) }); credit(); }, 2150);
   };
@@ -115,8 +118,9 @@
   gmProto.vGames = function (s) {
     const g = s.games || {}, P = this.perks(), bw = gmWait(g.boosterAt, gmBoosterMs(this));
     const coinOpen = !!P.coinH;
-    const bPhase = g.bPhase || 'idle', sup = gmRun(s) >= 5;
-    const busyB = bPhase === 'shake' || bPhase === 'tear';
+    const bPhase = g.bPhase || 'idle', busyB = bPhase === 'shake' || bPhase === 'tear';
+    // La série repart à 0 dès l'ouverture : pendant l'animation, c'est bJack qui garde les couleurs du Superbooster (2026-12-30).
+    const sup = busyB ? !!g.bJack : gmRun(s) >= 5;
     return {
       pk: Number(s.pk || 0).toLocaleString('fr-FR'),
       b: {

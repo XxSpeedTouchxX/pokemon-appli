@@ -78,7 +78,12 @@ ok('5 jours faits : une coche verte en haut à droite de J1 à J5', (await boost
 await page.evaluate(() => { const c = window.__pkm; c.setState({ games: Object.assign({}, c.st().games, { boosterAt: '', bPhase: 'idle' }) }); }); await page.waitForTimeout(250);
 ok('Superbooster prêt : booster arc-en-ciel « SUPERBOOSTER », bouton « Ouvrir mon Superbooster »', (await boost.locator('.pkm-gm-super').count()) === 1 && /SUPERBOOSTER/.test(await boost.innerText()) && /Ouvrir mon Superbooster/.test(await boost.innerText()));
 await boost.screenshot({ path: shot('skill-superbooster.png') });
-await openB();
+// Ouverture (2026-12-30, porteur) : couleurs argentées gardées pendant l'animation, puis pluie de confettis et feu d'artifice.
+await boost.locator('button.pkm-gm-go').click(); const supFx = [];
+for (let k = 0; k < 32; k++) { supFx.push(await page.evaluate(() => { const p = document.querySelector('section[aria-label="Booster PK"] .pkm-gm-body'); return { pack: p ? !!p.closest('.pkm-gm-super') : null, conf: document.querySelectorAll('.pkm-party-c').length, fw: document.querySelectorAll('.pkm-fw').length }; })); if (k === 9) await page.screenshot({ path: shot('skill-super-ouvre.png') }); if (k === 27) await page.screenshot({ path: shot('skill-super-confettis.png') }); await page.waitForTimeout(90); }
+ok('ouverture du Superbooster : argenté du début à la fin (' + supFx.filter(x => x.pack !== null).length + ' images)', supFx.some(x => x.pack) && supFx.every(x => x.pack !== false));
+ok('ouverture du Superbooster : confettis et feu d’artifice d’un achat direct', Math.max(...supFx.map(x => x.conf)) >= 110 && Math.max(...supFx.map(x => x.fw)) === 6);
+await page.waitForTimeout(1500);
 ok('Superbooster : 300 PK, « Superbooster », série repartie à 0', (await page.evaluate(() => window.__pkm.st().games.hist[0].pk)) === 300 && /Superbooster/.test(await boost.innerText()) && await page.evaluate(() => window.__pkm.st().bRun === 0));
 await openB();
 ok('même jour que le Superbooster : 100 PK, série toujours à 0', (await page.evaluate(() => window.__pkm.st().games.hist[0].pk)) === 100 && await page.evaluate(() => window.__pkm.st().bRun === 0));

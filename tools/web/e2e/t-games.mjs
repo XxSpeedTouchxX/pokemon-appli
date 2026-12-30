@@ -81,13 +81,13 @@ await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(
 // item semi-rare 25 000, item rare 50 000 ; 2026-12-29 (porteur) : tout réservé au DropiPass, plus aucun grade.
 const tks = page.locator('section[aria-label="Tickets du tirage au sort"]');
 const tkTxt = (await tks.innerText()).replace(/[\u202f\u00a0]/g, ' ');
-ok('3 tickets dans une seule rubrique : Bronze 500, Argent 1 500, Or 5 000 PK', (await tks.locator('.pkm-shop-tk').count()) === 3 && ['500PK', '1500PK', '5000PK'].every(t => tkTxt.replace(/\s/g, '').includes(t)) && !/chaque mois/.test(tkTxt));
+ok('3 tickets dans une seule rubrique : Bronze 3 000, Argent 5 000, Or 10 000 PK (2026-12-30)', (await tks.locator('.pkm-shop-tk').count()) === 3 && ['3000PK', '5000PK', '10000PK'].every(t => tkTxt.replace(/\s/g, '').includes(t)) && !/chaque mois/.test(tkTxt));
 const orF = await tks.locator('.pkm-shop-tk').nth(2).locator('.pkm-shop-ticket').evaluate(e => getComputedStyle(e).filter);
 ok('ticket Or verrouillé, toujours dans sa couleur (filtre : ' + orF + ')', orF === 'none');
 ok('sans DropiPass : logo et nom du DropiPass sur les 3 tickets, plus aucun grade ni emblème', (tkTxt.match(/DropiPass/g) || []).length === 3 && (await tks.locator('img[src="img/brand/dropipass-2b.svg"]').count()) === 3 && !/Chasseur|Collectionneur|Dresseur|Maître/.test(tkTxt) && (await tks.locator('img[src*="grades/"]').count()) === 0);
 const lot = page.locator('section[aria-label="Item rare"]');
 const shopTxt = (await page.locator('main').innerText()).replace(/[\u202f\u00a0]/g, ' ');
-ok('achats directs : booster 10 000, item rare 25 000, ETB 30 ans 50 000 PK, avec visuels', ['10000PK', '25000PK', '50000PK'].every(t => shopTxt.replace(/\s/g, '').includes(t)) && (await lot.locator('img[src="img/products/30th-celebration-elite-trainer-box.webp"]').count()) === 1);
+ok('achats directs : booster 15 000, item semi-rare 30 000, item rare 60 000 PK, avec visuels', ['15000PK', '30000PK', '60000PK'].every(t => shopTxt.replace(/\s/g, '').includes(t)) && (await lot.locator('img[src="img/products/30th-celebration-elite-trainer-box.webp"]').count()) === 1);
 ok('item rare « Réservé au DropiPass », plus aucun grade dans la page', !/grade/i.test(shopTxt) && /Réservé au DropiPass/.test(await lot.innerText()));
 await lot.locator('button:has-text("Réservé au DropiPass")').click(); await page.waitForTimeout(500);
 const lw = page.locator('section[aria-label="Accès verrouillé"]');
@@ -96,7 +96,7 @@ await page.screenshot({ path: shot('pkshop-verrou.png') });
 await lw.locator('button:has-text("Compris")').click(); await page.waitForTimeout(300);
 await tks.locator('.pkm-shop-tk').nth(1).click(); await page.waitForTimeout(500);
 const sheet = page.locator('section[aria-label="Ticket Argent"]');
-ok('fiche du ticket Argent : carte AR, 1 lot, chaque mois, « Le prochain tirage arrive bientôt » sans date (2026-11-24), à quoi il sert', /Une carte AR/.test(await sheet.innerText()) && /1 carte ce mois-ci/.test(await sheet.innerText()) && /Chaque mois/.test(await sheet.innerText()) && !/1er à 20 h|Tirage le /.test(await sheet.innerText()) && /Le prochain tirage arrive bientôt/.test(await sheet.innerText()) && /À quoi sert ce ticket/.test(await sheet.innerText()));
+ok('fiche du ticket Argent : carte ALT, sa valeur, chaque mois, « Le prochain tirage arrive bientôt » sans date (2026-11-24), à quoi il sert', /Une carte ALT/.test(await sheet.innerText()) && /Entre 15 et 30/.test(await sheet.innerText()) && /Chaque mois/.test(await sheet.innerText()) && !/1er à 20 h|Tirage le /.test(await sheet.innerText()) && /Le prochain tirage arrive bientôt/.test(await sheet.innerText()) && /À quoi sert ce ticket/.test(await sheet.innerText()));
 await sheet.locator('button:has-text("Réservé au DropiPass")').click(); await page.waitForTimeout(500);
 ok('ticket verrouillé : « Les tickets du tirage au sort sont réservés au DropiPass »', /Les tickets du tirage au sort sont réservés au DropiPass/.test(await lw.innerText()));
 await lw.locator('button:has-text("Compris")').click(); await sheet.locator('button:has-text("Fermer")').last().click(); await page.waitForTimeout(300);
@@ -112,7 +112,7 @@ const drawKey = (() => {
 // Ticket Bronze dès le grade Chasseur (2026-12-28, porteur).
 await page.evaluate(() => localStorage.setItem('pkm-grade-force', '2'));
 // Écrit au chargement suivant, une seule fois : l'app qui se ferme n'enregistre plus par-dessus.
-await page.addInitScript(key => { if (sessionStorage.getItem('t-bronze')) return; sessionStorage.setItem('t-bronze', '1'); const k = 'pkm-collection-v1', d = JSON.parse(localStorage.getItem(k)); d.pk = 700; d.shopPrizes = { [key]: { 'ticket-bronze': [{ id: 'sv03.5-199', name: 'Dracaufeu-ex', info: '151 · 199/165', img: '' }] } }; localStorage.setItem(k, JSON.stringify(d)); }, drawKey);
+await page.addInitScript(key => { if (sessionStorage.getItem('t-bronze')) return; sessionStorage.setItem('t-bronze', '1'); const k = 'pkm-collection-v1', d = JSON.parse(localStorage.getItem(k)); d.pk = 3200; d.shopPrizes = { [key]: { 'ticket-bronze': [{ id: 'sv03.5-199', name: 'Dracaufeu-ex', info: '151 · 199/165', img: '' }] } }; localStorage.setItem(k, JSON.stringify(d)); }, drawKey);
 await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1200);
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(700);
 await tks.locator('.pkm-shop-tk').nth(0).click(); await page.waitForTimeout(400);
@@ -124,7 +124,7 @@ const sd = await page.evaluate(() => JSON.parse(localStorage.getItem('pkm-collec
 ok('ticket Bronze acheté depuis sa fiche (Chasseur) : 1 ticket, 200 PK', sd.pk === 200 && sd.tickets && sd.tickets['ticket-bronze'] === 1 && /Ticket déjà acheté/.test(await ticket.innerText()));
 await ticket.locator('button:has-text("Fermer")').last().click(); await page.waitForTimeout(300);
 await page.evaluate(() => localStorage.setItem('pkm-grade-force', '6'));
-ok("PK shop : ticket Bronze « Acheté », sans barre « N tickets » ni solde de PK (2026-11-09)", /Acheté/.test(await page.locator('.pkm-shop-tkrow .pkm-shop-tk').first().innerText()) && (await page.locator('p[aria-label="Mes tickets du tirage au sort"]').count()) === 0 && (await page.locator('section[aria-label="Mon solde de PK"]').count()) === 0);
+ok("PK shop : ticket Bronze « Ticket déjà acheté », sans barre « N tickets » ni solde de PK (2026-11-09)", /Ticket déjà acheté/.test(await page.locator('.pkm-shop-tkrow .pkm-shop-tk').first().innerText()) && (await page.locator('p[aria-label="Mes tickets du tirage au sort"]').count()) === 0 && (await page.locator('section[aria-label="Mon solde de PK"]').count()) === 0);
 await page.screenshot({ path: shot('pkshop.png') });
 await page.goto(E2E + '/?tksoon=0&start=market', { waitUntil: 'load' }); await page.waitForTimeout(1200);
 ok('délai du booster gardé après rechargement', /Tu dois attendre/.test(await boost.innerText()));

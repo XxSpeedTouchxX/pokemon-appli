@@ -105,7 +105,7 @@ const cd = page.locator('.pkm-tks-cd');
 ok('fiche du ticket : « Le prochain tirage arrive bientôt » à la place du compte à rebours', (await cd.count()) === 1 && /Le prochain tirage arrive bientôt/.test(await cd.innerText()) && (await cd.locator('[data-u="s"]').count()) === 0);
 ok('ni barre ni date du tirage', (await cd.locator('.pkm-tks-cd-bar').count()) === 0 && !/Tirage le /.test(await cd.innerText()));
 await page.screenshot({ path: shot('locks-ticket-decompte.png') });
-ok('fiche du ticket : « Lot à gagner », « Lots », « Tirage »', /Lot à gagner/.test(await page.locator('.pkm-tks-lines').innerText()) && /Lots/.test(await page.locator('.pkm-tks-lines').innerText()) && /Tirage/.test(await page.locator('.pkm-tks-lines').innerText()));
+ok('fiche du ticket : « Lot à gagner », « Valeur de la carte », « Tirage »', /Lot à gagner/.test(await page.locator('.pkm-tks-lines').innerText()) && /Valeur de la carte/.test(await page.locator('.pkm-tks-lines').innerText()) && /Tirage/.test(await page.locator('.pkm-tks-lines').innerText()));
 ok('fiche du ticket : plus de ligne « Prochain tirage » (le compte à rebours suffit)', !/Prochain tirage\n/.test(await page.locator('.pkm-tks-lines').innerText()) && !/Prochain tirage/.test(await page.locator('.pkm-tks-lines').innerText()));
 // Petit écran (barres de Safari) : le ticket reste entier en haut de la fiche.
 await page.locator('section[aria-label="Ticket Bronze"] button:has-text("Fermer")').last().click(); await page.waitForTimeout(300);
