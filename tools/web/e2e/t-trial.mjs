@@ -74,7 +74,8 @@ jobs.push(async () => {
   await page.screenshot({ path: shot('trial-1-offre-14.png') });
   ok('14 jours : un seul gros bouton « Essayer 14 jours gratuits »', (await sh.locator('.pkm-prem-cta').count()) === 1 && N(await sh.locator('.pkm-prem-cta').innerText()) === 'Essayer 14 jours gratuits');
   ok('0 € aujourd’hui, prix et date du premier paiement (11 janvier 2027)', /0 € aujourd’hui, puis 24,99 € tous les 3 mois à partir du 11 janvier 2027\./.test(t));
-  ok('étapes : rappel le 9 janvier, arrêt au plus tard le 10 janvier', /Le 9 janvier On te rappelle la fin de l.essai, par e-mail\./.test(t) && !/dans l.app/.test(t.split('Le 9 janvier')[1]) && /arrêtes au plus tard le 10 janvier/.test(t));
+  ok('étapes : ni rappel ni arrêt à prévoir, premier paiement le 11 janvier', !/rappel|e-mail|Le 9 janvier|si tu arrêtes/i.test(N(await sh.locator('.pkm-tr-steps').innerText())) && /Le 11 janvier Premier paiement : 24,99 €\./.test(t) && !/rappel/i.test(t));
+  ok('conditions : comment arrêter reste écrit une fois, en bas', (t.match(/arrête/g) || []).length === 1 && /au moins 24 heures avant sa fin dans Réglages/.test(t));
   ok('trimestriel en avant avec 8,33 € par mois, mensuel juste dessous, autres formules repliées', /Trimestriel soit 8,33 € par mois 24,99 € pour 3 mois Mensuel sans engagement 9,99 € par mois Voir les autres formules/.test(t) && (await sh.locator('.pkm-tr-plan').count()) === 2);
   ok('montant débité = prix le plus visible (règle d’Apple)', (await size(sh.locator('.pkm-tr-plan-xl .pkm-tr-plan-r b'))) >= 28 && (await size(sh.locator('.pkm-tr-pay'))) <= 15 && (await size(sh.locator('.pkm-tr-plan-xl .pkm-tr-plan-l small'))) <= 14);
   ok('offre de fêtes jusqu’au 6 janvier, une fois par identifiant Apple, renouvellement automatique', /14 jours au lieu de 7, jusqu’au 6 janvier/.test(t) && /une seule fois par identifiant Apple/.test(t) && /commence automatiquement/.test(t));
@@ -90,7 +91,7 @@ jobs.push(async () => {
   await sh.locator('.pkm-tr-plan').nth(0).click(); await sh.locator('.pkm-prem-cta').click(); await page.waitForTimeout(1500);
   const u = N(await sh.innerText());
   ok('achat : formule trimestrielle demandée à Apple', (await page.evaluate(() => window.__iapLog.filter(l => l[0] === 'buy').map(l => l[1]).join())) === 'fr.dropicards.app.dropipass.trimestriel');
-  ok('essai commencé : date de fin, premier paiement, gérer', /Essai gratuit jusqu’au 11 janvier/.test(u) && /Premier paiement le 11 janvier 2027 : 24,99 € tous les 3 mois/.test(u) && /Gérer mon abonnement/.test(u) && !/Essayer/.test(u));
+  ok('essai commencé : date de fin, premier paiement, gérer', /Essai gratuit jusqu’au 11 janvier/.test(u) && /Premier paiement le 11 janvier 2027 : 24,99 € tous les 3 mois\./.test(u) && !/Pour ne rien payer/.test(u) && /Gérer mon abonnement/.test(u) && !/Essayer/.test(u));
   await sh.locator('.pkm-prem-mine').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('trial-5-en-cours.png') });
   await ctx.close();
 });

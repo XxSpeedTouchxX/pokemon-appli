@@ -142,7 +142,7 @@
         const P = PREM_PLANS.find(p => p.id === TR_LEAD), price = iap.prices[IAP_SUBS[TR_LEAD]] || P.price;
         r.tr.ask = { open: true, hasSum: sum > 0, sum: this.eur(sum), title: news ? 'Cadeau de fêtes : 14 jours de DropiPass gratuits' : sum > 0 ? 'Tes ' + vals.length + ' premières cartes valent' : 'Et si tu scannais tout ton classeur ?',
           text: news ? 'Scans illimités, Radar des boutiques et historique des prix. À prendre jusqu’au 6 janvier.' : 'Scanne le reste de ton classeur sans limite, et suis la valeur de chaque carte.', go: () => this.trGo(), label: trLabel(best),
-          pay: trZero(TR_LEAD) + ' aujourd’hui, puis ' + price + ' ' + trPer(P) + ' à partir du ' + trDate(now + best * TR_DAY) + '. Tu peux arrêter avant.',
+          pay: trZero(TR_LEAD) + ' aujourd’hui, puis ' + price + ' ' + trPer(P) + ' à partir du ' + trDate(now + best * TR_DAY) + '.',
           later: news ? 'Plus tard' : 'Continuer à scanner', close: () => { if (!news) trHold(false); this.setState({ trAsk: false }); } };
       }
     }
@@ -160,8 +160,8 @@
         cta: busy ? 'Connexion à l’App Store…' : trLabel(days), go: () => this.iapBuy('sub', plan),
         steps: [
           { when: 'Aujourd’hui', text: 'Tout le DropiPass est débloqué. Tu ne paies rien.' },
-          { when: 'Le ' + trDate(end - 2 * TR_DAY), text: 'On te rappelle la fin de l’essai, par e-mail.' },
-          { when: 'Le ' + trDate(end), text: trNb('Premier paiement : ' + price + '. Rien à payer si tu arrêtes au plus tard le ' + trDate(end - TR_DAY - 3600000) + '.') }
+          // Ni rappel ni « pense à arrêter » ici (porteur, 2026-12-30) : la marche à suivre reste dans les conditions, en bas (Apple).
+          { when: 'Le ' + trDate(end), text: trNb('Premier paiement : ' + price + '.') }
         ]
       };
       pr.terms = [
@@ -176,7 +176,7 @@
       const F = PREM_PLANS.find(p => p.id === t.plan) || PREM_PLANS[0], price = iap.prices[IAP_SUBS[F.id]] || F.price;
       pr.mine = { title: 'Essai gratuit jusqu’au ' + trDate(t.end), text: t.stop
         ? 'Tu as arrêté ton abonnement : rien ne sera débité. Tu gardes tous les avantages jusqu’à la fin de l’essai.'
-        : 'Premier paiement le ' + trDate(t.end, true) + ' : ' + price + ' ' + trPer(F) + '. Pour ne rien payer, arrête au moins 24 heures avant.' };
+        : 'Premier paiement le ' + trDate(t.end, true) + ' : ' + price + ' ' + trPer(F) + '.' };
       pr.banner = Object.assign({}, pr.banner, { text: 'Essai gratuit jusqu’au ' + trDate(t.end) + ' · voir ou gérer mon abonnement.' });
     }
     if (days || t) pr.perks = pr.perks.map(p => (p.kind === 'xppk' ? Object.assign({}, p, { title: '2XP PK offert au 1er paiement' }) : p));
