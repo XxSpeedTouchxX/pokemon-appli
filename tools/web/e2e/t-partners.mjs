@@ -22,7 +22,7 @@ const open = async (data, w = 390, pass = true, q = '') => {
   return { ctx, page };
 };
 {
-  const { page } = await open(null);
+  const { page } = await open({ partners: [] });
   const tab = page.locator('.pkm-coin-tabs [role="tab"]').nth(1);
   ok('2ᵉ bulle : « La vitrine de nos partenaires », magasin et poignée de main', N(await tab.innerText()) === 'La vitrine de nos partenaires' && (await tab.locator('img[src="img/brand/coin-partenaires.svg"]').count()) === 1);
   const m = N(await page.locator('main').innerText());
@@ -63,7 +63,7 @@ const LW = 'section[aria-label="Accès verrouillé"]';
   ok('app Android : « Bientôt disponible », sans DropiPass', /Bientôt disponible/.test(a) && !/DropiPass/.test(a + N(await page.locator(LW).innerText())));
 }
 { // Offre DropiPass et fiches : la vitrine des joueurs a disparu.
-  const { page } = await open(null, 390, false);
+  const { page } = await open({ partners: [] }, 390, false);
   await page.evaluate(() => window.__pkm.premOpen()); await page.waitForTimeout(900);
   const li = page.locator('.pkm-prem-perks:visible').first().locator('li', { hasText: 'Les boutiques de nos partenaires' });
   const all = N(await page.locator('.pkm-prem-perks:visible').first().innerText());

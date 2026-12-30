@@ -1,4 +1,14 @@
 {
   "note": "Partenaires de Dropicards, tenus à la main (tools/web/partners.js). Un partenaire n’entre ici qu’avec un accord réel.",
-  "partners": []
+  "partners": [
+    {
+      "id": "pokepepites",
+      "name": "PokéPépites",
+      "type": "boutique",
+      "tagline": "Boosters, ETB et displays à prix accessibles, lives et ouvertures en direct.",
+      "url": "https://www.tiktok.com/@pokepepitesoff",
+      "cta": "Voir son TikTok",
+      "socials": { "tiktok": "https://www.tiktok.com/@pokepepitesoff" }
+    }
+  ]
 }
