@@ -18,7 +18,8 @@ const cal = await page.evaluate(() => {
 ok('prochain tirage : le 1er à 20 h, dans moins d’un mois (' + cal.p + ')', /^1 /.test(cal.p) && /20:00/.test(cal.p) && cal.future && cal.soon);
 
 // B. Achats directs : stock et un achat par mois.
-await page.evaluate(() => { window.__pkm.setState({ pk: 100000, shopLots: [], tickets: {} }); window.__pkm.tab('pkshop'); }); await page.waitForTimeout(700);
+// PK shop réservé au DropiPass (2026-12-29, porteur) : joueur abonné pour ces essais.
+await page.evaluate(() => { window.__pkm.dpOpen = () => true; window.__pkm.setState({ pk: 100000, shopLots: [], tickets: {} }); window.__pkm.tab('pkshop'); }); await page.waitForTimeout(700);
 const boosterCard = page.locator('section.pkm-shop-item[aria-label="Booster de la série du moment"]');
 ok('booster : « Plus que 10 ce mois-ci » et 10 points', /Plus que 10 ce mois-ci/.test(N(await boosterCard.innerText())) && (await boosterCard.locator('.pkm-stock-dot-on').count()) === 10);
 // Booster à 10 000 PK ; item rare et ETB « Bientôt disponible » à la place du stock et de « Épuisé » (2026-11-25, porteur).

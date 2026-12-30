@@ -111,9 +111,9 @@
             : 'Tous tes gains des jeux doublés pendant quelques jours : à gagner dans la boîte mystère (30 jours offerts au premier paiement du DropiPass).', '× 2')
         ],
         use: [
-          step('img/brand/pk.svg', 'Tickets du tirage', 'Un ticket Bronze, Argent ou Or pour le tirage au sort du mois, au PK shop.', shopTkSoon() ? 'Bientôt disponible' : range(shopT), () => self.ptsShop(), 'PK shop'),
+          step('img/brand/pk.svg', 'Tickets du tirage', 'Un ticket Bronze, Argent ou Or pour le tirage au sort du mois, au PK shop.' + (typeof storeApp !== 'undefined' && storeApp ? '' : ' Avec le DropiPass.'), shopTkSoon() ? 'Bientôt disponible' : range(shopT), () => self.ptsShop(), 'PK shop'),
           // Sans bulle de prix (2026-12-17, porteur : « 10 000 à 10 000 PK ne veut rien dire »).
-          step('img/brand/pk.svg', 'Achats directs', 'Booster, item semi-rare ou item rare, en quantité limitée chaque mois.', '', () => self.ptsShop(), 'PK shop'),
+          step('img/brand/pk.svg', 'Achats directs', 'Booster, item semi-rare ou item rare, en quantité limitée chaque mois.' + (typeof storeApp !== 'undefined' && storeApp ? '' : ' Avec le DropiPass.'), '', () => self.ptsShop(), 'PK shop'),
           step('img/grades/grade-' + (t.i + 1) + '.svg', 'Monter en grade', 'Tes PK gagnés te font monter en grade : jeux plus fréquents, plus de scans, classeur plus grand. ' + nextTxt, '', () => self.ptsGo(() => self.push('grade', { gradeIx: t.i })), 'Mon grade')
         ],
         tips: ['Dépenser tes PK ne te fait jamais descendre de grade : seuls les PK gagnés comptent.', 'Plus ton grade monte, plus les jeux reviennent vite (Booster PK toutes les 24 h à la Recrue, toutes les 4 h au Grand maître).', 'Tu peux aussi débloquer de nombreux avantages en montant de grade (calendrier JCC, plus de scans, classeur plus grand…).'],
@@ -136,7 +136,7 @@
         use: [
           step('img/brand/pokedex.svg', 'Pokédex', 'Débloque les Pokémon de ton Pokédex et fais évoluer ton compagnon. Les débloquer te fait aussi monter en grade (dès Collectionneur).', '', () => self.ptsDex(), 'Pokédex'),
           Object.assign(step(ptsAvatar(self), 'Mon avatar', 'Pokémon, shiny, coiffures, décors et cadres de ton avatar.', '', () => self.ptsGo(() => self.avOpen()), 'Avatar'), { icoCls: 'pkm-pts-ico-av' }),
-          step('img/mybox/' + myVis().id + '-base.svg', 'Boîte mystère', '2XP PK ou PA, scans bonus, ou un légendaire, au PK shop.', ptsNum(MY_PRICE) + ' PA', () => self.ptsShop('Boîte mystère'), 'PK shop')
+          step('img/mybox/' + myVis().id + '-base.svg', 'Boîte mystère', '2XP PK ou PA, scans bonus, ou un légendaire, au PK shop.' + (typeof storeApp !== 'undefined' && storeApp ? '' : ' Avec le DropiPass, ou offerte tous les 7 jours d’affilée.'), ptsNum(MY_PRICE) + ' PA', () => self.ptsShop('Boîte mystère'), 'PK shop')
         ],
         evo: R.evo, tips: ['Les PA se récupèrent à la main : touche ton solde de PA en haut de l’écran (pastille « 1 »).', 'Les PA ne comptent pas comme des PK gagnés, mais ils font monter en grade grâce aux Pokémon qu’ils débloquent.'],
         isPa: true, canRecharge: canRe, recharge: () => self.ptsGo(() => self.paStoreOpen())

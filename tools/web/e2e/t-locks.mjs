@@ -68,6 +68,8 @@ await page.evaluate(() => { window.__hiRand = false; });
 // 6. Ticket : compte à rebours.
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(900);
 await page.evaluate(() => { const app = window.__pkm, key = new Date(app.shopDrawAt(app.st())).toISOString(); app.setState({ pk: 20000, shopPrizes: { [key]: { 'ticket-bronze': [{ id: 'sv03.5-199', name: 'Dracaufeu-ex', info: '151 · 199/165', img: '' }] } } }); });
+// PK shop réservé au DropiPass (2026-12-29, porteur) : joueur abonné pour les achats.
+await page.evaluate(() => { window.__pkm.dpOpen = () => true; window.__pkm.setState({ t: Date.now() }); }); await page.waitForTimeout(200);
 await page.locator('button[aria-label^="Ticket Bronze"]').first().click(); await page.waitForTimeout(120);
 const tkT = await page.evaluate(() => getComputedStyle(document.querySelector('.pkm-tks-sheet')).transform);
 ok('fiche du ticket : arrive du bas (en cours : ' + tkT + ')', tkT !== 'none' && tkT !== 'matrix(1, 0, 0, 1, 0, 0)');

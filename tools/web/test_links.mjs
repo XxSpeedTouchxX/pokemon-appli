@@ -1,6 +1,6 @@
 // Liens de la fiche vers la bonne carte (2026-11-11, porteur : Groudon ☆ d'EX Espèces Delta, 111/113) ; depuis le
-// 2026-12-03 (porteur), eBay et Vinted cherchent exactement « nom imprimé + numéro/total » (cardSearch), Vinted avec
-// des espaces insécables (vintedLink) ; lien Cardmarket (cmLink). Lancer : node --test tools/web/test_links.mjs
+// 2026-12-03 (porteur), eBay et Vinted cherchent exactement « nom imprimé + numéro/total » (cardSearch), Vinted en
+// caractères simples depuis le 2026-12-29 (porteur ; tirets et %2F, vintedLink) ; lien Cardmarket (cmLink). Lancer : node --test tools/web/test_links.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -20,10 +20,10 @@ test('eBay et Vinted : nom imprimé + numéro/total, sans accents ni symboles', 
   assert.equal(search({ name: 'Pikachu', numShort: '045' }), 'Pikachu 045');
 });
 
-test('Vinted : espaces insécables, barre du numéro gardée, jamais de « + » ni de tri', () => {
+test('Vinted : tirets entre les mots, « / » écrit %2F, ni espace, ni « + », ni tri', () => {
   const u = vintedLink('Mega Rayquaza ex 138/103');
-  assert.equal(u, 'https://www.vinted.fr/catalog?search_text=Mega%C2%A0Rayquaza%C2%A0ex%C2%A0138/103');
-  assert.ok(!/[+]|%20|order=/.test(u));
+  assert.equal(u, 'https://www.vinted.fr/catalog?search_text=Mega-Rayquaza-ex-138%2F103');
+  assert.ok(!/[+\s]|%20|%C2%A0|order=/.test(u));
 });
 
 test('Cardmarket : page du produit, sinon recherche par le nom Cardmarket', () => {

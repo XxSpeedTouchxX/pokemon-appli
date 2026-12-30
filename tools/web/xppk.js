@@ -168,6 +168,9 @@
     const s = this.st(), pa = Number(s.pa) || 0, free = Number(s.myFree) || 0;
     if (s.myBusy) return;
     if (gift && free < 1) return;
+    // Boîte payée en PA : DropiPass seulement, comme tout le PK shop (2026-12-29, porteur) ; une boîte offerte, déjà gagnée
+    // avec 7 jours d'affilée, s'ouvre toujours.
+    if (!gift && !this.dpOpen()) { this.setState({ myAsk: false }); this.dpLock('box'); return; }
     if (!gift && pa < MY_PRICE) { this.setState({ toast: 'Il te manque ' + xpNum(MY_PRICE - pa) + ' PA', myAsk: false }); return; }
     const apply = (lot, patch) => myReveal(lot, () => { this.setState(Object.assign({ myBusy: false, myAsk: false }, patch)); this.flash && this.flash(); }, this);
     if (xpCloud()) {
@@ -223,14 +226,15 @@
     ]).then(() => g));
   };
   xpProto.vXp = function (s) {
-    const until = this.xpUntilMs(), pa = Number(s.pa) || 0;
+    const until = this.xpUntilMs(), pa = Number(s.pa) || 0, open = this.dpOpen();
     return {
+      ...shopLockView(open), lock: () => this.dpLock('box'),
       on: !!until, off: !until, left: until ? xpLeft(until - Date.now()) : '', end: until ? xpEnd(until) : '',
       paOn: !!this.paXpUntilMs(), paLeft: this.paXpUntilMs() ? xpLeft(this.paXpUntilMs() - Date.now()) : '',
       artCls: 'pkm-my-boxwrap pkm-my-v-' + myVis().kind, artBase: 'img/mybox/' + myVis().id + '-base.svg', artLid: 'img/mybox/' + myVis().id + '-lid.svg',
       head: 'Boîte mystère', sub: 'Un lot surprise à chaque ouverture : des 2XP PK, des 2XP PA, des scans bonus ou un Pokémon légendaire. Un Pokémon déjà débloqué n’est jamais redonné.',
-      soon: !!s.myOff && !myAdmin(), price: xpNum(MY_PRICE), can: pa >= MY_PRICE && !(s.myOff && !myAdmin()), miss: pa < MY_PRICE && !(s.myOff && !myAdmin()), missText: 'Il te manque ' + xpNum(Math.max(0, MY_PRICE - pa)) + ' PA',
-      busy: !!s.myBusy, ask: !!s.myAsk && pa >= MY_PRICE, idle: !(s.myAsk && pa >= MY_PRICE),
+      soon: !!s.myOff && !myAdmin(), price: xpNum(MY_PRICE), can: open && pa >= MY_PRICE && !(s.myOff && !myAdmin()), miss: open && pa < MY_PRICE && !(s.myOff && !myAdmin()), missText: 'Il te manque ' + xpNum(Math.max(0, MY_PRICE - pa)) + ' PA',
+      busy: !!s.myBusy, ask: open && !!s.myAsk && pa >= MY_PRICE, idle: !(open && s.myAsk && pa >= MY_PRICE),
       buyLabel: 'Ouvrir une boîte · ' + xpNum(MY_PRICE) + ' PA', confirmText: 'Échanger ' + xpNum(MY_PRICE) + ' PA contre une boîte mystère ?',
       openAsk: () => this.setState({ myAsk: true }), cancel: () => this.setState({ myAsk: false }), buy: () => this.myOpen(false),
       // Boîtes offertes (7 jours d'affilée de PA du jour) : bouton à part, sans confirmation ni PA.
