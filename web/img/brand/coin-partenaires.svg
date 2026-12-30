@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <!-- « La vitrine de nos partenaires » (2026-12-30, porteur : garder le petit magasin et montrer la collaboration) :
+       le magasin de vitrine.svg, avec une poignée de main devant (manche jaune et manche turquoise). -->
+  <rect x="3" y="9.4" width="18" height="12" rx="1.4" fill="#24345C" stroke="#0B1120" stroke-width="1.2"/>
+  <path d="M3.4 2.4h17.2l2.2 6.2H1.2z" fill="#F6F8FC"/>
+  <path d="M3.4 2.4h3.44l-.69 6.2H1.2zM10.28 2.4h3.44l.43 6.2H9.85zM17.16 2.4h3.44l2.2 6.2h-4.95z" fill="#FFD60A"/>
+  <path d="M3.4 2.4h17.2l2.2 6.2H1.2z" fill="none" stroke="#0B1120" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M1.2 8.6a2.2 2.2 0 0 0 4.3 0a2.2 2.2 0 0 0 4.3 0a2.2 2.2 0 0 0 4.4 0a2.2 2.2 0 0 0 4.3 0a2.2 2.2 0 0 0 4.3 0" fill="#FFD60A" stroke="#0B1120" stroke-width="1.1" stroke-linejoin="round"/>
+  <!-- main droite (turquoise) -->
+  <path d="M19.2 13.2l-4.6-.6c-1-.1-1.8.2-2.5.9l-2.3 2.2c-.6.6-.5 1.5.1 1.9.6.5 1.4.4 2-.1l1.5-1.2 3.7 3.2 2.1-.6z" fill="#FFE3C7" stroke="#0B1120" stroke-width="1" stroke-linejoin="round"/>
+  <!-- main gauche -->
+  <path d="M4.8 13.2l4.2-.6c.7-.1 1.4 0 2 .4l-2 1.9c-.9.9-.8 2.2.1 2.9.8.6 1.9.5 2.7-.1l1.3-1 3.2 2.8c.5.5 0 1.3-.7 1.1l.1.1c.3.7-.5 1.3-1.1.9-.2.7-1 .8-1.5.4-.5.4-1.200.3-1.700-.1L6.900 18.500l-2.100-.2z" fill="#F2B98A" stroke="#0B1120" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="17.900" y="12" width="4.900" height="7.800" rx="1" fill="#2DD4BF" stroke="#0B1120" stroke-width="1.100"/>
+  <rect x="1.200" y="12" width="4.900" height="7.800" rx="1" fill="#FFD60A" stroke="#0B1120" stroke-width="1.100"/>
+</svg>

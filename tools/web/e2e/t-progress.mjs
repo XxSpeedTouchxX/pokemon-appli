@@ -17,7 +17,7 @@ ok('ouverture : saison, carte, classement et lots arrivent l’un après l’aut
 await page.screenshot({ path: shot('progress-entree.png') });
 await page.waitForTimeout(700);
 const ctabs = await page.locator('.pkm-coin-tabs [role="tab"]').evaluateAll(bs => bs.map(b => b.innerText.replace(/\s+/g, ' ').trim() + (b.getAttribute('aria-selected') === 'true' ? '*' : '')));
-ok('Le coin des dresseurs : 4 bulles, « Ma ligue » choisie et à gauche de « Ma vitrine » (' + ctabs.join(' | ') + ')', ctabs.length === 4 && ctabs[0] === 'Ma ligue*' && ctabs[1] === 'Ma vitrine' && /Parrainer un ami/.test(ctabs[2]) && /Calendrier JCC/.test(ctabs[3]));
+ok('Le coin des dresseurs : 4 bulles, « Ma ligue » choisie et à gauche de « Ma vitrine » (' + ctabs.join(' | ') + ')', ctabs.length === 4 && ctabs[0] === 'Ma ligue*' && ctabs[1] === 'La vitrine de nos partenaires' && /Parrainer un ami/.test(ctabs[2]) && /Calendrier JCC/.test(ctabs[3]));
 const btabs = await page.locator('.pkm-pg-tabs [role="tab"]').allInnerTexts();
 ok('Ma ligue : 2 onglets « Classement et récompenses » et « Mes missions », plus d’« Échanges » (' + btabs.join(' | ') + ')', btabs.length === 2 && /Classement et récompenses/.test(btabs[0]) && /Mes missions/.test(btabs[1]));
 ok('page « Ma ligue » ouverte', (await page.locator('section.pkm-pg-card').count()) === 1);
@@ -56,21 +56,21 @@ ok('classement : 4ᵉ à 30ᵉ avec le grade à côté du pseudo', (await page.l
 ok('ma ligne en bas (34ᵉ), en jaune', (await page.locator('section[aria-label="Classement général"] > .pkm-pg-me').count()) === 1 && /34/.test(await page.locator('section[aria-label="Classement général"] > .pkm-pg-me').innerText()));
 await page.locator('section[aria-label="Classement général"]').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('progress-podium.png') });
 const rw = await page.locator('section[aria-label="Lots de la saison"]').innerText();
-// Grille du 2026-12-03 (porteur) : 3 boosters ; 1 booster + 1 mois de DropiPass ; 1 mois de DropiPass ; tickets Or, Argent, Bronze.
-ok('lots (grille du porteur, 2026-12-03) : 3 boosters, booster + DropiPass, DropiPass, puis tickets Or, Argent, Bronze', /1ʳᵉ place\s+3 boosters Règne Delta/.test(rw) && /2ᵉ place\s+1 booster Règne Delta \+ 1 mois de DropiPass/.test(rw) && /3ᵉ place\s+1 mois de DropiPass/.test(rw)
-  && /4ᵉ et 5ᵉ place\s+1 ticket Or offert/.test(rw) && /6ᵉ et 7ᵉ place\s+1 ticket Argent offert/.test(rw) && /8ᵉ à 10ᵉ place\s+1 ticket Bronze offert/.test(rw) && !/ETB|coffret|50 joueurs/.test(rw));
+// Grille du 2026-12-30 (porteur) : 3, 2 puis 1 booster ; 1 mois de DropiPass aux 4ᵉ et 5ᵉ ; plus aucun ticket.
+ok('lots (grille du porteur, 2026-12-30) : 3, 2, 1 boosters, puis 1 mois de DropiPass ; rien après la 5ᵉ place', /1ʳᵉ place\s+3 boosters Règne Delta/.test(rw) && /2ᵉ place\s+2 boosters Règne Delta/.test(rw) && /3ᵉ place\s+1 booster Règne Delta/.test(rw)
+  && /4ᵉ et 5ᵉ place\s+1 mois de DropiPass offert/.test(rw) && !/ticket|6ᵉ|10ᵉ|50 joueurs/i.test(rw) && /5 premiers/.test(rw));
 const vis = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rwvis').evaluateAll(els => els.map(e => e.querySelectorAll('img[src$="shop-booster-regne-delta.webp"]').length + 'b' + (e.querySelector('.pkm-pg-rwdp img[src$="dropipass-2b.svg"]') ? '+DP' : '') + ((e.querySelector('.pkm-shop-ticket-in') || {}).textContent || '')));
-ok('lots : visuels 3 boosters, booster + DropiPass, DropiPass, tickets OR, ARGENT, BRONZE (' + vis.join(', ') + ')', vis.join(',') === '3b,1b+DP,0b+DP,0bOR,0bARGENT,0bBRONZE');
+ok('lots : visuels 3, 2, 1 boosters puis DropiPass (' + vis.join(', ') + ')', vis.join(',') === '3b,2b,1b,0b+DP');
 const bimg = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rwimg img').evaluateAll(els => els.every(e => e.naturalWidth > 0));
 ok('lots : visuels des boosters chargés', bimg);
 const s100 = page.locator('section.pkm-pg-100');
 ok('départ à 100 dresseurs : « 100 » en grand et bouton « Inviter mes amis »', (await s100.count()) === 1 && /La saison commencera dès qu’il y aura\s+100\s+dresseurs/.test(await s100.innerText()) && parseFloat(await s100.locator('.pkm-pg-100-n b').evaluate(e => getComputedStyle(e).fontSize)) >= 48 && (await s100.locator('button.pkm-pg-100-go').count()) === 1);
 // Lots alignés (2026-11-14, porteur) : tous les textes des lots commencent au même endroit.
 const lx = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rwt').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().left)));
-ok('lots alignés : textes au même bord gauche (' + lx.join(', ') + ')', lx.length === 6 && new Set(lx).size === 1);
+ok('lots alignés : textes au même bord gauche (' + lx.join(', ') + ')', lx.length === 4 && new Set(lx).size === 1);
 // Visuels sur 30 % de la largeur utile de chaque lot, textes sur le reste (2026-11-15, porteur).
 const share = await page.locator('section[aria-label="Lots de la saison"] .pkm-pg-rw').evaluateAll(els => els.map(r => { const cs = getComputedStyle(r), w = r.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); return Math.round(r.querySelector('.pkm-pg-rwvis').getBoundingClientRect().width / w * 100); }));
-ok('lots : visuels sur 30 % du cadre (' + share.join(', ') + ' %)', share.length === 6 && share.every(v => v >= 29 && v <= 31));
+ok('lots : visuels sur 30 % du cadre (' + share.join(', ') + ' %)', share.length === 4 && share.every(v => v >= 29 && v <= 31));
 // Saison et onglets figés en haut : seul le contenu dessous défile.
 const pin = await page.evaluate(async () => { const main = document.querySelector('#app main'), sea = document.querySelector('.pkm-pg-season'), tabs = document.querySelector('.pkm-pg-tabs');
   const m0 = main.getBoundingClientRect().top, s0 = sea.getBoundingClientRect().top; main.scrollTop = 900; await new Promise(r => setTimeout(r, 200));
@@ -78,26 +78,27 @@ const pin = await page.evaluate(async () => { const main = document.querySelecto
   const out = { moved: main.scrollTop, s0: Math.round(s0 - m0), s1: Math.round(s1 - m0), tabsOk: !!(under && under.closest('.pkm-pg-tabs')) }; main.scrollTop = 0; return out; });
 ok('saison et onglets figés en haut quand on fait défiler (' + JSON.stringify(pin) + ')', pin.moved > 300 && Math.abs(pin.s1 - pin.s0) <= 6 && pin.tabsOk);
 await page.locator('section[aria-label="Lots de la saison"]').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('progress-lots.png') });
-// Dans le top 10 : ma ligne dans la liste, message du lot.
-await page.evaluate(() => { const b = window.__pkm.st().progBoard; b.top[6].me = true; b.me = { rank: 7, pk: b.top[6].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });
+// Dans le top 5 : ma ligne dans la liste, message du lot.
+await page.evaluate(() => { const b = window.__pkm.st().progBoard; b.top[4].me = true; b.me = { rank: 5, pk: b.top[4].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });
 await page.waitForTimeout(300);
-ok('7ᵉ : « Dans le top 10 », ligne surlignée dans la liste, pas de ligne en plus', /Dans le top 10/.test(await page.locator('section.pkm-pg-card').innerText()) && (await page.locator('ol.pkm-pg-list > li > .pkm-pg-me').count()) === 1 && (await page.locator('section[aria-label="Classement général"] > .pkm-pg-me').count()) === 0);
+ok('5ᵉ : « Dans le top 5 », ligne surlignée dans la liste, pas de ligne en plus', /Dans le top 5/.test(await page.locator('section.pkm-pg-card').innerText()) && (await page.locator('ol.pkm-pg-list > li > .pkm-pg-me').count()) === 1 && (await page.locator('section[aria-label="Classement général"] > .pkm-pg-me').count()) === 0);
 // Zone des récompenses en PL (2026-12-21, porteur) : contour, étiquette, cœur enflammé, étincelles à l'entrée.
-await page.evaluate(() => { try { localStorage.setItem('pkm-pg-zone', '0'); } catch (e) {} const b = window.__pkm.st().progBoard; b.top.forEach(e => { e.pl = e.pk; }); b.unit = 'pl'; b.top[6].me = false; b.top[14].me = true; b.me = { rank: 15, pl: b.top[14].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });
+await page.evaluate(() => { try { localStorage.setItem('pkm-pg-zone', '0'); } catch (e) {} const b = window.__pkm.st().progBoard; b.top.forEach(e => { e.pl = e.pk; }); b.unit = 'pl'; b.top[4].me = false; b.top[14].me = true; b.me = { rank: 15, pl: b.top[14].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });
 await page.waitForTimeout(300);
 ok('15ᵉ en PL : pas de zone, logo PL normal', (await page.locator('section.pkm-pg-zone').count()) === 0 && (await page.locator('section.pkm-pg-card img.pkm-pg-unit[src="img/brand/pl.svg"]').count()) === 1);
 await page.evaluate(() => { window.__sp = 0; new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => { if (n.classList && n.classList.contains('pkm-pg-sparks')) window.__sp = n.children.length; }))).observe(document.body, { childList: true, subtree: true });
-  const b = window.__pkm.st().progBoard; b.top[14].me = false; b.top[6].me = true; b.me = { rank: 7, pl: b.top[6].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });
+  const b = window.__pkm.st().progBoard; b.top[14].me = false; b.top[4].me = true; b.me = { rank: 5, pl: b.top[4].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });
 await page.waitForTimeout(500);
 const zone = await page.evaluate(() => { const c = document.querySelector('section.pkm-pg-zone'); return c ? { tag: (c.querySelector('.pkm-pg-zonetag') || {}).textContent, img: c.querySelector('img.pkm-pg-unit').getAttribute('src'), outline: getComputedStyle(c).outlineColor, sp: window.__sp, mem: localStorage.getItem('pkm-pg-zone'), prize: c.querySelector('.pkm-pg-prize').textContent } : null; });
-ok('7ᵉ en PL : zone des récompenses, cœur enflammé, contour turquoise, étincelles (' + JSON.stringify(zone) + ')', !!zone && zone.tag === 'Zone des récompenses' && zone.img === 'img/brand/pl-feu.svg' && /63, 224, 207/.test(zone.outline) && zone.sp === 26 && zone.mem === '1' && /un lot t’attend/.test(zone.prize));
+ok('5ᵉ en PL : zone des récompenses, cœur enflammé, contour turquoise, étincelles (' + JSON.stringify(zone) + ')', !!zone && zone.tag === 'Zone des récompenses' && zone.img === 'img/brand/pl-feu.svg' && /63, 224, 207/.test(zone.outline) && zone.sp === 26 && zone.mem === '1' && /un lot t’attend/.test(zone.prize));
 await page.locator('section.pkm-pg-card').scrollIntoViewIfNeeded(); await page.waitForTimeout(150); await page.screenshot({ path: shot('progress-zone.png') });
 await page.evaluate(() => { window.__sp = 0; window.__pkm.setState({ pgNow: Date.now() }); });
 await page.waitForTimeout(400);
-ok('carte : plus de texte « PL de la saison » au-dessus du logo, seulement le logo et le nombre (2026-12-21)', !/de la saison/.test(await page.locator('section.pkm-pg-card .pkm-pg-stats').innerText()) && /43\s000/.test(await page.locator('section.pkm-pg-card .pkm-pg-stats').innerText()));
+ok('carte : plus de texte « PL de la saison » au-dessus du logo, seulement le logo et le nombre (2026-12-21)', !/de la saison/.test(await page.locator('section.pkm-pg-card .pkm-pg-stats').innerText()) && /\d\s\d00/.test(await page.locator('section.pkm-pg-card .pkm-pg-stats').innerText()));
 ok('déjà dans la zone : pas de nouvelle gerbe', await page.evaluate(() => window.__sp === 0));
 // Aller sur « Ma vitrine » puis revenir sur « Ma ligue ».
-await page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'Ma vitrine' }).click(); await page.waitForTimeout(900);
+await page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'La vitrine de nos partenaires' }).click(); await page.waitForTimeout(900);
+await page.locator('.pkm-pg-tabs [role="tab"]', { hasText: 'Échanges' }).click(); await page.waitForTimeout(600);
 ok('« Ma vitrine » : la ligue disparaît', (await page.locator('section.pkm-pg-card').count()) === 0 && (await page.locator('section[aria-label="Rechercher une carte ou un dresseur"]').count()) === 1);
 await page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'Ma ligue' }).click(); await page.waitForTimeout(900);
 ok('retour sur « Ma ligue » : carte et classement', (await page.locator('section.pkm-pg-card').count()) === 1 && (await page.locator('section[aria-label="Classement général"]').count()) === 1);

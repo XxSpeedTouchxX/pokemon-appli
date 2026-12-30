@@ -22,17 +22,16 @@
   // donne dans Studio (tools/supabase/requetes_saison.sql : nouvelle date de départ de game_season) : dès que le serveur
   // annonce un départ après le 8 novembre, l'app le suit d'elle-même (« Commence le … » puis le compte à rebours).
   const PROG_SOON = true;
-  // Lots de la saison (grille du porteur, 2026-12-03 ; remplace celle du 2026-11-14, docs/38 §4, L8). Visuel à gauche de
-  // chaque lot : boosters Règne Delta au Méga-Rayquaza (3, ou 1 avec le DropiPass), logo du DropiPass « 1M », ou le ticket
-  // Or, Argent ou Bronze du PK shop. La saison ne commence qu'à 100 dresseurs inscrits (porteur) : plus de seuil de 50.
+  // Lots de la saison (grille du porteur, 2026-12-30 ; remplace celle du 2026-12-03) : seuls les 5 premiers gagnent un lot,
+  // plus aucun ticket. Visuel à gauche : boosters Règne Delta au Méga-Rayquaza (3, 2, 1) ou logo du DropiPass « 1M ».
+  // Serveur : 067_lots_ligue.sql. La saison ne commence qu'à 100 dresseurs inscrits (porteur).
+  const PROG_LOTS = 5;
   const PROG_BOOSTER = 'img/shop-booster-regne-delta.webp';
   const PROG_REWARDS = [
     { range: '1ʳᵉ place', prize: '3 boosters Règne Delta', note: 'Boosters Méga-Évolution Règne Delta', boosters: 3, cls: 'pkm-pg-rw pkm-pg-rw-top' },
-    { range: '2ᵉ place', prize: '1 booster Règne Delta + 1 mois de DropiPass', note: 'Les deux lots ensemble', boosters: 1, dp: true, cls: 'pkm-pg-rw pkm-pg-rw-top' },
-    { range: '3ᵉ place', prize: '1 mois de DropiPass', note: 'Tous les avantages du DropiPass pendant 1 mois', dp: true, cls: 'pkm-pg-rw pkm-pg-rw-top' },
-    { range: '4ᵉ et 5ᵉ place', prize: '1 ticket Or offert', note: 'Pour le tirage du PK shop', tier: 'or', tag: 'OR', cls: 'pkm-pg-rw pkm-pg-rw-prem pkm-pg-rw-or' },
-    { range: '6ᵉ et 7ᵉ place', prize: '1 ticket Argent offert', note: 'Pour le tirage du PK shop', tier: 'argent', tag: 'ARGENT', cls: 'pkm-pg-rw pkm-pg-rw-prem pkm-pg-rw-ag' },
-    { range: '8ᵉ à 10ᵉ place', prize: '1 ticket Bronze offert', note: 'Pour le tirage du PK shop', tier: 'bronze', tag: 'BRONZE', cls: 'pkm-pg-rw pkm-pg-rw-prem pkm-pg-rw-bz' }
+    { range: '2ᵉ place', prize: '2 boosters Règne Delta', note: 'Boosters Méga-Évolution Règne Delta', boosters: 2, cls: 'pkm-pg-rw pkm-pg-rw-top' },
+    { range: '3ᵉ place', prize: '1 booster Règne Delta', note: 'Booster Méga-Évolution Règne Delta', boosters: 1, cls: 'pkm-pg-rw pkm-pg-rw-top' },
+    { range: '4ᵉ et 5ᵉ place', prize: '1 mois de DropiPass offert', note: 'Tous les avantages du DropiPass pendant 1 mois', dp: true, cls: 'pkm-pg-rw pkm-pg-rw-prem' }
   ];
   PROG_REWARDS.forEach(w => {
     w.note = w.note || ''; w.hasNote = !!w.note;
@@ -89,7 +88,7 @@
         // Carte de dresseur du joueur (2026-11-15, porteur) : un appui sur sa ligne l'ouvre (031_carte_joueur.sql).
         open: () => this.pcOpen(e, unit, pts(e)),
         hasAva: !!av, noAva: !av, ava: av || { bg: '', char: '', poke: {}, pokeStyle: '', hasPoke: false, acc: {}, accStyle: '', hasAcc: false },
-        cls: 'pkm-pg-row' + (e.me ? ' pkm-pg-me' : '') + (rank <= 10 ? ' pkm-pg-top10' : !isPl && rank <= 30 ? ' pkm-pg-top30' : ''),
+        cls: 'pkm-pg-row' + (e.me ? ' pkm-pg-me' : '') + (rank <= PROG_LOTS ? ' pkm-pg-top10' : !isPl && rank <= 30 ? ' pkm-pg-top30' : ''),
         aria: rank + (rank === 1 ? 'ᵉʳ' : 'ᵉ') + ' : ' + (e.pseudo || '—') + ', grade ' + g.name + ', ' + progNum(pts(e)) + ' ' + unit + (e.me ? ' (toi)' : '') + '. Voir sa carte de dresseur' };
     });
     const pod = [1, 0, 2].map(i => top[i]).filter(Boolean).map(e => Object.assign({}, e, {
@@ -103,9 +102,9 @@
     const dayFr = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
     const online = typeof Cloud !== 'undefined' && Cloud.on() && Cloud.signedIn();
     const rankTxt = me ? '#' + progNum(me.rank) : '—';
-    const cap = isPl ? 10 : 30;
-    const inZone = !!(me && isPl && me.rank >= 1 && me.rank <= 10);
-    const myPrize = me ? (me.rank <= 10 ? 'Dans le top 10 : un lot t’attend si tu y restes' : !isPl && me.rank <= 30 ? 'Dans le top 30 : DropiPass offert si tu y restes' : 'Encore ' + progNum(Math.max(0, me.rank - cap)) + ' place' + (me.rank - cap > 1 ? 's' : '') + ' pour le top ' + cap + (isPl ? ' : gagne des PL avec les défis' : '')) : '';
+    const cap = isPl ? PROG_LOTS : 30;
+    const inZone = !!(me && isPl && me.rank >= 1 && me.rank <= PROG_LOTS);
+    const myPrize = me ? (me.rank <= PROG_LOTS ? 'Dans le top ' + PROG_LOTS + ' : un lot t’attend si tu y restes' : !isPl && me.rank <= 30 ? 'Dans le top 30 : DropiPass offert si tu y restes' : 'Encore ' + progNum(Math.max(0, me.rank - cap)) + ' place' + (me.rank - cap > 1 ? 's' : '') + ' pour le top ' + cap + (isPl ? ' : gagne des PL avec les défis' : '')) : '';
     const tab = s.pgTab === 'earn' ? 'earn' : 'board'; // « Échanges » retiré le 2026-11-21 (dans Ma vitrine)
     return {
       seasonN: 'Saison ' + se.n, seasonLabel: 'Saison ' + se.n, soon: soon, hasBar: !soon,
@@ -120,7 +119,7 @@
         avatar: this.img().avatar, pseudo: pseudo, gImg: my.img, gName: my.name, gColor: my.color, gStyle: 'color: ' + my.color,
         // PL de la saison seulement (2026-11-15, porteur : « on s'en fiche des PL gagnés au total »).
         pkSeason: progNum(me ? pts(me) : 0),
-        // Zone des récompenses (2026-12-21, porteur, comme le film du site) : top 10 des PL = cœur enflammé.
+        // Zone des récompenses (2026-12-21, porteur, comme le film du site) : top 5 des PL (10 jusqu'au 2026-12-30) = cœur enflammé.
         zone: inZone, cls: 'pkm-pg-card pkm-dark' + (inZone ? ' pkm-pg-zone' : ''),
         unitImg: isPl ? (inZone ? 'img/brand/pl-feu.svg' : 'img/brand/pl.svg') : 'img/brand/pk.svg', unitSize: inZone ? 48 : 22, seasonLabel: unit + ' de la saison',
         rank: rankTxt, of: players ? 'sur ' + progNum(players) + ' joueur' + (players > 1 ? 's' : '') : '',
@@ -134,7 +133,7 @@
       hasMeRow: !inList && !!me,
       busy: !!s.progBusy && !b, empty: !s.progBusy && !top.length, emptyText: s.progErr || (online ? 'Le classement de la saison s’affiche dès les premiers ' + unit + ' gagnés.' : 'Le classement s’affiche une fois connecté à ton compte Dropicards.'),
       rewards: PROG_REWARDS, refresh: () => this.progLoad(true), refreshing: !!s.progBusy,
-      rewardsNote: 'Lots remis à la fin de la saison aux 10 premiers du classement.',
+      rewardsNote: 'Lots remis à la fin de la saison aux ' + PROG_LOTS + ' premiers du classement.',
       tabs: [['board', 'Classement et récompenses'], ['earn', 'Mes missions']].map(([k, label]) => ({ label: label, on: tab === k, cls: 'pkm-pg-tab' + (tab === k ? ' pkm-pg-tab-on' : ''), pick: () => this.progTab(k) })),
       isBoard: tab === 'board', isEarn: tab === 'earn',
       // Mini-tuto de « Ma ligue » (tuto.js) : à revoir depuis le bas du classement.
@@ -208,7 +207,7 @@
       note: note, hasNote: !!note
     };
   };
-  // Gerbe d'étincelles roses et orangées autour de la carte quand le joueur entre dans le top 10 des PL.
+  // Gerbe d'étincelles roses et orangées autour de la carte quand le joueur entre dans le top 5 des PL.
   let progZoneMem = null;
   const progZoneFx = (zone, known) => {
     if (!known || typeof document === 'undefined') return;
@@ -265,7 +264,7 @@
     const d = progBaseSt.call(this), p = this.props || {};
     if (!(this.state && this.state.screen) && p.start === 'progress') {
       d.screen = 'coin'; d.stack = [];
-      if (!(this.state && this.state.coinTab)) d.coinTab = p.pgtab === 'trade' ? 'vit' : 'lig';
+      if (!(this.state && this.state.coinTab)) { d.coinTab = p.pgtab === 'trade' ? 'vit' : 'lig'; if (d.coinTab === 'vit') d.vitTab = 'ech'; }
       if (p.pgtab === 'earn' && !(this.state && this.state.pgTab)) d.pgTab = 'earn';
     }
     if (d.screen === 'progress') { d.screen = 'coin'; d.stack = []; d.coinTab = 'lig'; }

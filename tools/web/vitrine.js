@@ -317,7 +317,7 @@
     const bits = Array.from({ length: 10 }, (_, k) => '<i style="--a: ' + Math.round(k * 36) + 'deg; --d: ' + (62 + (k * 23) % 30) + 'px; --s: ' + (0.6 + (k % 3) * 0.22).toFixed(2) + '">' + heart + '</i>').join('');
     el.innerHTML = '<div class="pkm-hfx-veil"></div><div class="pkm-hfx-fly"><div class="pkm-hfx-card">' + (c.hasImg ? '<img alt="">' : '<span class="pkm-vt-noimg"></span>') + '</div>'
       + '<span class="pkm-hfx-heart">' + heart + '</span><span class="pkm-hfx-bits" aria-hidden="true">' + bits + '</span></div>'
-      + '<p class="pkm-hfx-txt"><b>Ajoutée à « Je cherche »</b><span>Le coin des dresseurs › Ma vitrine. Tu seras prévenu dès qu’un dresseur la propose.</span></p>';
+      + '<p class="pkm-hfx-txt"><b>Ajoutée à « Je cherche »</b><span>Le coin des dresseurs › Échanges. Tu seras prévenu dès qu’un dresseur la propose.</span></p>';
     const im = el.querySelector('.pkm-hfx-card img');
     if (im) { im.onerror = () => { im.style.visibility = 'hidden'; }; im.src = c.img; }
     host.appendChild(el);
@@ -346,7 +346,7 @@
       return { show: false, groups: [], wantShow: true, wantOn: on ? 'true' : 'false', wantCls: 'pkm-vt-want' + (on ? ' pkm-vt-want-on' : ''),
         wantLabel: on ? '♥ Dans « Je cherche »' : '♡ Je la cherche', wantToggle: () => this.vtWant(p.id),
         // 2026-12-04 (porteur) : une fois cochée, on dit où la retrouver (Le coin des dresseurs › Ma vitrine › Je cherche).
-        wantSub: on ? 'Retrouve-la dans Le coin des dresseurs › Ma vitrine, rubrique « Je cherche »' + (n ? ' : ' + n + ' joueur' + (n > 1 ? 's l’ont' : ' l’a') + ' pour trade ou à vendre.' : '. Tu seras prévenu dès qu’un dresseur la propose.')
+        wantSub: on ? 'Retrouve-la dans Le coin des dresseurs › La vitrine de nos partenaires › Échanges, rubrique « Je cherche »' + (n ? ' : ' + n + ' joueur' + (n > 1 ? 's l’ont' : ' l’a') + ' pour trade ou à vendre.' : '. Tu seras prévenu dès qu’un dresseur la propose.')
           : n ? n + ' joueur' + (n > 1 ? 's l’ont' : ' l’a') + ' pour trade ou à vendre' : 'Ajoute-la à ta liste : tu verras qui l’a pour trade ou à vendre.' };
     }
     // Vitrine verrouillée : ni interrupteurs ni prix, seulement la ligne verrouillée (un appui : « Accès verrouillé »).
@@ -719,7 +719,7 @@
       : s.qmSentErr === 'net' ? 'Pas de réseau : tes messages envoyés s’afficheront dès que tu seras connecté.' : s.qmSentErr ? 'Tes messages envoyés ne sont pas disponibles pour le moment.' : '';
     r.err = err; r.hasErr = !!err;
     r.empty = !r.busy && !err && !r.items.length;
-    r.emptyText = 'Aucun message envoyé. Propose un échange depuis la vitrine d’un dresseur (Le coin des dresseurs › Ma vitrine).';
+    r.emptyText = 'Aucun message envoyé. Propose un échange depuis la vitrine d’un dresseur (Le coin des dresseurs › La vitrine de nos partenaires › Échanges).';
     r.showSet = false;
     r.foot = 'Tant que le dresseur n’a pas répondu, tu peux modifier ou supprimer ta proposition. Un appui sur un message ouvre sa carte de dresseur.';
     return r;

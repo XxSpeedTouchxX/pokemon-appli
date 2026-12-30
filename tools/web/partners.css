@@ -1,0 +1,38 @@
+/* « La vitrine de nos partenaires » (partners.js, 2026-12-30, porteur). Cartes sombres, lisibles dans les 3 apparences. */
+.pkm-prt { display: flex; flex-shrink: 0; flex-direction: column; gap: 14px; }
+.pkm-prt-head { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 22px; border: 1px solid #24345C; background: linear-gradient(120deg, rgba(45, 212, 191, 0.16), rgba(255, 214, 10, 0.12)), #121C33; color: #F3F6FC; }
+.pkm-prt-head img { flex: none; width: 46px; height: 46px; }
+.pkm-prt-head h2 { margin: 0 0 3px; font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 700; line-height: 1.2; }
+.pkm-prt-head p { margin: 0; font-size: 13px; line-height: 1.4; color: #C9D3EA; }
+.pkm-prt-chips { display: flex; gap: 8px; }
+.pkm-prt-chip { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #2A3A5C; background: #121C33; color: #C9D3EA; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.pkm-prt-chip-on { background: #FFD60A; border-color: #FFD60A; color: #0B1120; }
+.pkm-prt-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.pkm-prt-card { overflow: hidden; border-radius: 22px; border: 1px solid #24345C; background: #121C33; color: #F3F6FC; }
+.pkm-prt-top { border: 1.5px solid #FFD60A; }
+.pkm-prt-cover { display: block; aspect-ratio: 16 / 6; background: #0B1120; }
+.pkm-prt-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pkm-prt-in { display: flex; flex-direction: column; gap: 12px; padding: 14px; }
+.pkm-prt-id { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
+.pkm-prt-logo { flex: none; width: 60px; height: 60px; border-radius: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #FFFFFF; border: 2px solid #0B1120; color: #0B1120; font-family: 'Sora', sans-serif; font-size: 26px; font-weight: 800; }
+.pkm-prt-logo img { width: 100%; height: 100%; object-fit: contain; }
+.pkm-prt-t { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.pkm-prt-t b { font-size: 17px; line-height: 1.2; overflow-wrap: anywhere; }
+.pkm-prt-t small { font-size: 12px; font-weight: 700; color: #5EEAD4; }
+.pkm-prt-t span { font-size: 13px; line-height: 1.35; color: #C9D3EA; }
+.pkm-prt-offer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 8px 8px 12px; border-radius: 14px; border: 1.5px dashed rgba(255, 214, 10, 0.6); background: rgba(255, 214, 10, 0.1); font-size: 13.5px; font-weight: 700; color: #FFE9A3; }
+.pkm-prt-offer button { flex: none; min-height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #0B1120; color: #FFD60A; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+.pkm-prt-go { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 16px; border-radius: 999px; background: #FFD60A; color: #0B1120; font-size: 15.5px; font-weight: 800; text-decoration: none; }
+.pkm-prt-go:active { transform: scale(0.98); }
+.pkm-prt-go svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-prt-nets { display: flex; flex-wrap: wrap; gap: 8px; }
+.pkm-prt-nets a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px; border-radius: 999px; border: 1px solid #2A3A5C; color: #E6ECFA; font-size: 13px; font-weight: 700; text-decoration: none; }
+.pkm-prt-soon { padding: 22px 16px; border-radius: 22px; border: 1.5px dashed #35507F; background: #121C33; color: #F3F6FC; text-align: center; }
+.pkm-prt-soon h3 { margin: 0 0 6px; font-family: 'Sora', sans-serif; font-size: 17px; }
+.pkm-prt-soon p { margin: 0; font-size: 14px; line-height: 1.45; color: #C9D3EA; }
+.pkm-prt-join { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 22px; border: 1px solid #24345C; background: #121C33; color: #F3F6FC; }
+.pkm-prt-join h3 { margin: 0; font-family: 'Sora', sans-serif; font-size: 15.5px; }
+.pkm-prt-join p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #C9D3EA; }
+.pkm-prt-join a { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 999px; border: 1.5px solid #FFD60A; color: #FFD60A; font-size: 14.5px; font-weight: 800; text-decoration: none; }
+.pkm-prt-legal { margin: 0; font-size: 12px; line-height: 1.45; color: var(--pkm-t2, #9AA8C3); }
+.pkm-prt-badge { margin-left: 6px; }

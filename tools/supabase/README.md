@@ -211,6 +211,7 @@ Tests : `tools/web/e2e/t-cloud.mjs` (serveur imité : inscription, mauvais code,
 ### Sauvegardes (à faire juste après, avant les vrais utilisateurs)
 
 Coolify › service Supabase › Backups : sauvegarde chaque nuit de la base (`supabase-db`), gardée sur le serveur et envoyée hors du serveur (Coolify › S3 Storages ; par exemple OVH Object Storage, quelques centimes par mois pour cette taille) ; puis un essai de restauration sur une base de test.
+- `067_lots_ligue.sql` (2026-12-30, porteur, **à installer par le porteur**, après 028 ; remplace 046) : liste des gagnants de la saison, lots des 5 premiers seulement. Tests : `tests/test_067.sql`.
 - `066_shop_dropipass_seul.sql` (2026-12-29, porteur, **à installer par le porteur**, après 040, 042 et 045) : tout le PK shop (tickets, achats directs, boîte mystère payée) réservé au DropiPass, plus aucun grade ; boîte mystère à 1 000 PA. **Remplace 062, 063 et 064** (ne pas les installer). Tests : `tests/test_066.sql`.
 - `064_shop_dropipass.sql` (2026-12-28, porteur, **remplacé par 066**) : ticket Bronze et booster dès Chasseur, articles débloqués avec le DropiPass. Tests : `tests/test_064.sql`.
 - `063_prix_boite.sql` (2026-12-28, porteur, **remplacé par 066**, après 023) : boîte mystère à 1 000 PA. Tests : `tests/test_063.sql`.

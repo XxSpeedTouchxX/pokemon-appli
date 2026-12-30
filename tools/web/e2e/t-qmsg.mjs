@@ -71,7 +71,7 @@ const CARD = id => ({ sid: 900, card_id: id, lang: 'FR', cond: 'NM', grade: null
   const { ctx, page } = await setup(S);
   await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
   await page.evaluate(() => window.__pkm.coinGo('vit')); await page.waitForTimeout(1500);
-  const vb = page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'Ma vitrine' }), lb = page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'Ma ligue' });
+  const vb = page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'La vitrine de nos partenaires' }), lb = page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'Ma ligue' });
   ok('pastille « 1 » (proposition non lue) sur la bulle « Ma vitrine », plus sur « Ma ligue »', (await vb.locator('.pkm-qm-badge').innerText().catch(() => '')) === '1'
     && /1 proposition non lue/.test(await vb.getAttribute('aria-label') || '') && (await lb.locator('.pkm-qm-badge').count()) === 0);
   const mb = page.locator('button.pkm-hh-mail');
