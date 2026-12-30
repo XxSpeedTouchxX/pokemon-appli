@@ -15,7 +15,7 @@
   // Serveur sans 033 : un admin voit le fichier à installer, un joueur « bientôt ».
   const VT_MAX = 30, WANT_MAX = 50, VT_TTL = 60000;
   const VT_FILE = 'tools/supabase/install_024_a_034.sql';
-  const vtOnline = () => typeof Cloud !== 'undefined' && Cloud.on() && Cloud.signedIn();
+  const vtOnline = () => VIT_ON && typeof Cloud !== 'undefined' && Cloud.on() && Cloud.signedIn();
   const vtAdmin = () => typeof Cloud !== 'undefined' && Cloud.on() && Cloud.isAdmin && Cloud.isAdmin();
   const vtRef = (pid, g) => pid + '|' + (g.lang || 'FR') + '|' + (g.cond || 'NM') + '|' + (g.gr || '');
   const vtParse = ref => { const a = String(ref).split('|'); return { pid: a[0], lang: a[1] || 'FR', cond: a[2] || 'NM', gr: a[3] || '' }; };
@@ -428,7 +428,7 @@
   };
   vtProto.vPcVit = function (s) {
     const c = s.pcVit, sd = s.pcCard && s.pcCard.seed;
-    if (!c || !sd || c.id !== sd.id || c.err === 'gone') return { show: false, items: [], wants: [] };
+    if (!VIT_ON || !c || !sd || c.id !== sd.id || c.err === 'gone') return { show: false, items: [], wants: [] };
     const ses = typeof Cloud !== 'undefined' && Cloud.session ? Cloud.session() : null;
     const d = c.data || {}, me = !!sd.me || !!(d && d.me) || !!(ses && ses.uid && ses.uid === sd.id), myWants = s.wants || [];
     const owned = id => vtGroups(s, id).length > 0;

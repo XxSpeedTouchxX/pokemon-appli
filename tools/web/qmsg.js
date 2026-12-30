@@ -13,7 +13,7 @@
   const QM_TRADE = /^(interest|offer|answer)$/;
   const QM_TTL = 60000, QM_DAY_MAX = 10;
   const QM_FILE = 'tools/supabase/install_024_a_034.sql';
-  const qmOnline = () => typeof Cloud !== 'undefined' && Cloud.on() && Cloud.signedIn();
+  const qmOnline = () => VIT_ON && typeof Cloud !== 'undefined' && Cloud.on() && Cloud.signedIn();
   const qmAdmin = () => typeof Cloud !== 'undefined' && Cloud.on() && Cloud.isAdmin && Cloud.isAdmin();
   const qmErrText = e => (e && e.code === 'network' ? 'Pas de réseau : réessaie dans un instant.'
     : e && e.code === 'not_installed' ? (qmAdmin() ? 'Aperçu admin : les échanges ne sont pas encore installés sur le serveur. Colle ' + QM_FILE + ' dans Studio (SQL Editor › Run).' : 'Les échanges entre dresseurs arrivent très bientôt.')

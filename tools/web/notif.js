@@ -25,7 +25,7 @@
     // Alerte « Je la cherche » (2026-12-04, porteur) : envoyée par le serveur (047) quand une carte de ma liste arrive
     // dans la vitrine d'un dresseur (Pour trade ou à vendre).
     { k: 'wants', label: 'Une carte que je cherche est dispo', sub: 'Quand une carte de « Je cherche » arrive dans la vitrine d’un dresseur' }
-  ];
+  ].filter(x => x.k !== 'wants' || VIT_ON); // « Ma vitrine » mise de côté (catalog.js, VIT_ON)
   const ntProto = Component.prototype;
   const ntOn = (s, k) => !(s.notif && s.notif[k] === false);
   const ntCan = () => typeof Notification !== 'undefined';

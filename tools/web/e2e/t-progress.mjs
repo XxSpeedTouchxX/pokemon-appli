@@ -96,10 +96,9 @@ await page.evaluate(() => { window.__sp = 0; window.__pkm.setState({ pgNow: Date
 await page.waitForTimeout(400);
 ok('carte : plus de texte « PL de la saison » au-dessus du logo, seulement le logo et le nombre (2026-12-21)', !/de la saison/.test(await page.locator('section.pkm-pg-card .pkm-pg-stats').innerText()) && /\d\s\d00/.test(await page.locator('section.pkm-pg-card .pkm-pg-stats').innerText()));
 ok('déjà dans la zone : pas de nouvelle gerbe', await page.evaluate(() => window.__sp === 0));
-// Aller sur « Ma vitrine » puis revenir sur « Ma ligue ».
+// Aller sur les partenaires puis revenir sur « Ma ligue ».
 await page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'La vitrine de nos partenaires' }).click(); await page.waitForTimeout(900);
-await page.locator('.pkm-pg-tabs [role="tab"]', { hasText: 'Échanges' }).click(); await page.waitForTimeout(600);
-ok('« Ma vitrine » : la ligue disparaît', (await page.locator('section.pkm-pg-card').count()) === 0 && (await page.locator('section[aria-label="Rechercher une carte ou un dresseur"]').count()) === 1);
+ok('partenaires : la ligue disparaît', (await page.locator('section.pkm-pg-card').count()) === 0 && (await page.locator('section.pkm-prt').count()) === 1);
 await page.locator('.pkm-coin-tabs [role="tab"]', { hasText: 'Ma ligue' }).click(); await page.waitForTimeout(900);
 ok('retour sur « Ma ligue » : carte et classement', (await page.locator('section.pkm-pg-card').count()) === 1 && (await page.locator('section[aria-label="Classement général"]').count()) === 1);
 // Ancienne adresse ?start=progress : ouvre Le coin des dresseurs sur Ma ligue.

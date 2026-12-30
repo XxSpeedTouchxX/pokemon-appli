@@ -64,6 +64,9 @@ nav[aria-label="Navigation principale"] { padding-left: 4px !important; padding-
    magasin de l'animation de la vitrine (Ma vitrine), cadeau (Parrainer un ami), calendrier (Calendrier JCC) ; web/img/brand/. */
 .pkm-coin-tab-ico.pkm-coin-tab-img { width: 20px; height: 20px; }
 .pkm-coin-tabs-4 .pkm-coin-tab-ico.pkm-coin-tab-img { width: 21px; height: 21px; }
+/* Poignée de main (2026-12-30, porteur : « plus visible ») : toit du petit magasin et grande poignée de main, plus grand que les 3 autres logos. */
+.pkm-coin-tabs-4 .pkm-coin-tab-ico.pkm-coin-tab-img[src*="partenaires"] { width: 31px; height: 26px; margin: -3px 0 -2px; object-fit: contain; }
+@media (max-width: 350px) { .pkm-coin-tabs-4 .pkm-coin-tab-ico.pkm-coin-tab-img[src*="partenaires"] { width: 27px; height: 23px; margin: -1px 0; } }
 /* « Mes messages » en haut de Ma vitrine. */
 .pkm-qm-open.pkm-coin-msgs { margin-top: 0; }
 
