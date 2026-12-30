@@ -179,6 +179,5 @@
         : 'Premier paiement le ' + trDate(t.end, true) + ' : ' + price + ' ' + trPer(F) + '.' };
       pr.banner = Object.assign({}, pr.banner, { text: 'Essai gratuit jusqu’au ' + trDate(t.end) + ' · voir ou gérer mon abonnement.' });
     }
-    if (days || t) pr.perks = pr.perks.map(p => (p.kind === 'xppk' ? Object.assign({}, p, { title: '2XP PK offert au 1er paiement' }) : p));
     return r;
   };

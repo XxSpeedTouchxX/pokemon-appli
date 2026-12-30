@@ -79,7 +79,7 @@ jobs.push(async () => {
   ok('trimestriel en avant avec 8,33 € par mois, mensuel juste dessous, autres formules repliées', /Trimestriel soit 8,33 € par mois 24,99 € pour 3 mois Mensuel sans engagement 9,99 € par mois Voir les autres formules/.test(t) && (await sh.locator('.pkm-tr-plan').count()) === 2);
   ok('montant débité = prix le plus visible (règle d’Apple)', (await size(sh.locator('.pkm-tr-plan-xl .pkm-tr-plan-r b'))) >= 28 && (await size(sh.locator('.pkm-tr-pay'))) <= 15 && (await size(sh.locator('.pkm-tr-plan-xl .pkm-tr-plan-l small'))) <= 14);
   ok('offre de fêtes jusqu’au 6 janvier, une fois par identifiant Apple, renouvellement automatique', /14 jours au lieu de 7, jusqu’au 6 janvier/.test(t) && /une seule fois par identifiant Apple/.test(t) && /commence automatiquement/.test(t));
-  ok('2XP PK annoncé au premier paiement, plus « 1er mois »', /2XP PK offert au 1er paiement/.test(t) && !/1er mois/.test(t));
+  ok('2XP PK : titre du porteur, « à partir de ton premier paiement »', /Double XP PK offert dès le premier mois/.test(t) && /à partir de ton premier paiement/.test(t));
   ok('bouton visible sans défiler', await sh.locator('.pkm-prem-cta').evaluate(e => e.getBoundingClientRect().bottom < innerHeight));
   await page.screenshot({ path: shot('trial-1-offre-14.png') });
   await sh.locator('.pkm-tr-plan').nth(1).click(); await page.waitForTimeout(300);

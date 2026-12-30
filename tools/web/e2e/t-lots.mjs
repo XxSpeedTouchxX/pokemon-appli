@@ -135,10 +135,10 @@ await bonus.click(); await page.waitForTimeout(400);
 const q1 = await page.evaluate(() => ({ left: window.__pkm.scanQuota().left, bonus: window.__pkm.st().scanBonus }));
 ok('scans du jour finis : un appui ajoute 20 scans (' + q0 + ' → ' + q1.left + '), compteur à +20', q0 === 0 && q1.left === 20 && q1.bonus === 20 && /\+20/.test(await bonus.innerText()));
 await page.screenshot({ path: shot('scan-bonus.png') });
-// E. Premium : « 1er mois : 2XP PK offert » dans les avantages.
+// E. Premium : « Double XP PK offert dès le premier mois » dans les avantages.
 await page.evaluate(() => window.__pkm.setState({ admSheet: false, admin: { on: false } })); await page.waitForTimeout(300);
 await page.evaluate(() => window.__pkm.premOpen()); await page.waitForTimeout(1200);
-ok('offre Premium : « 1er mois : 2XP PK offert », « Soutenir Dropicards » avec le cœur dans la main', /1er mois : 2XP PK offert/.test(N(await page.locator('.pkm-prem-perks').innerText())) && /Soutenir Dropicards Pour vous faire gagner de plus en plus de lots/.test(N(await page.locator('.pkm-prem-perks').innerText())) && (await page.locator('svg.pkm-prem-heart').count()) === 1);
+ok('offre Premium : « Double XP PK offert dès le premier mois », « Soutenir Dropicards » avec le cœur dans la main', /Double XP PK offert dès le premier mois/.test(N(await page.locator('.pkm-prem-perks').innerText())) && /Soutenir Dropicards Pour vous offrir encore plus de lots/.test(N(await page.locator('.pkm-prem-perks').innerText())) && (await page.locator('svg.pkm-prem-heart').count()) === 1);
 ok('prix : 9,99 € par mois, 69,99 € par an', /69,99 €/.test(N(await page.locator('section[aria-label="DropiPass"]').innerText())) && /9,99 €/.test(N(await page.locator('section[aria-label="DropiPass"]').innerText())));
 ok('aucune erreur JS', errors.length === 0);
 console.log(res.join('\n')); if (errors.length) console.log('Erreurs :', errors);

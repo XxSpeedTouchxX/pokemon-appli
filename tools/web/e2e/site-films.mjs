@@ -2,7 +2,7 @@
 // calendrier JCC (frise sur un an puis zoom sur Règne Delta), Ma ligue (gains de PL, rang qui monte, cœur enflammé).
 // Horloge de la page arrêtée (page.clock) : chaque image avance le temps de 1/30 s (minuteries, requestAnimationFrame et
 // animations CSS), puis une capture nette (×2) est prise ; site-films-encode.py monte les images à 30 i/s.
-//   E2E_BASE=http://localhost:8765 node e2e/site-films.mjs [radar|cal|ligue|probe]
+//   E2E_BASE=http://localhost:8765 node e2e/site-films.mjs [radar|cal|ligue|classeur|shop|evo|…|probe]
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { launch, BASE as E2E, ROOT } from './helpers.mjs';
 const OUT = ROOT + 'tools/web/e2e/out/films/'; mkdirSync(OUT, { recursive: true });
@@ -16,12 +16,17 @@ const PSEUDOS = ['Kaiyo', 'LunaTCG', 'Mathis_38', 'Pokéfan13', 'Jade.cards', 'N
 const AVAS = [{ skin: 's2', hair: 'long', hc: 'roux', bg: 'holo', poke: 25 }, { skin: 's1', hair: 'pics', hc: 'noir', bg: 'jaune', poke: 6 }, { skin: 's3', hair: 'court', hc: 'brun', bg: 'bleu', poke: 9 },
   { skin: 's1', hair: 'long', hc: 'blond', bg: 'rose', poke: 133 }, { skin: 's2', hair: 'pics', hc: 'bleu', bg: 'vert', poke: 3 }];
 const ME_RANK = 24, ME_PL = 1580;
+// Réglages propres à chaque film (grade, DropiPass, Pokémon débloqués).
+let GAME = {};
+const TODAY = new Date().toISOString().slice(0, 10); // PA du jour déjà récupérés : ni pastille ni clignotement en haut
 async function fake(route) {
   const req = route.request(), p = new URL(req.url()).pathname;
   const send = (s, j) => route.fulfill({ status: s, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
   const fn = p.replace('/rest/v1/rpc/', '');
-  if (fn === 'game_state') return send(200, { unlimited: false, pk: 8500, pa: 1500, pk_earned: 26000, pa_day: '2026-12-21', pa_streak: 6, today: '2026-12-21', grade: 4,
-    unlocked: [1, 2, 4, 5, 7, 25, 133], shop: {}, buddy: 4, premium: { on: true, plan: 'mensuel', status: 'active' } });
+  if (fn === 'game_state') return send(200, { unlimited: false, pk: 8500, pa: 1500, pk_earned: 26000, pa_day: TODAY, pa_streak: 6, today: TODAY, grade: 4,
+    unlocked: [1, 2, 4, 5, 7, 25, 133], shop: {}, buddy: 4, premium: { on: true, plan: 'mensuel', status: 'active' }, ...GAME });
+  if (fn === 'unlock_pokemon') GAME = { ...GAME, pa: 1300, unlocked: (GAME.unlocked || []).concat(6), buddy: 6 };
+  if (fn === 'unlock_pokemon') return send(200, { pa: 1300, price: 200 });
   if (fn === 'season_board') return send(200, { unit: 'pl', season: { n: 1, start: '2026-12-01T23:00:00Z', end: '2027-01-30T23:00:00Z' }, players: 1284, ranked: 1284,
     top: PSEUDOS.map((ps, i) => ({ id: 'u-' + i, rank: i + 1, pseudo: ps, grade: Math.max(0, 5 - Math.floor(i / 2)), pl: [3240, 3060, 2910, 2760, 2640, 2560, 2470, 2390, 2310, 2240, 2180, 2120][i], me: false, avatar: AVAS[i % AVAS.length] })),
     me: { id: UID, rank: ME_RANK, pl: ME_PL }, pl_season: ME_PL, pl_total: 3100, pk_total: 26000, grade: 4 });
@@ -108,6 +113,36 @@ await page.evaluate(([tok, uid, email]) => {
 const go = async (start, ms = 2500) => { await page.goto(E2E + '/?start=' + start + '&debug&store=ios' + Q, { waitUntil: 'load' }); await wait(ms); };
 const hideNav = () => page.evaluate(() => { const n = document.querySelector('nav[aria-label="Navigation principale"]'); if (n) n.style.visibility = 'hidden'; });
 
+// En-tête calme (2026-12-30, porteur : « ne plus faire clignoter les 1500 PA en haut avec la notif ») : ni pastille, ni
+// animation des soldes pendant le film.
+const calmHead = () => page.evaluate(() => { const st = document.createElement('style');
+  st.textContent = '[aria-label*="PA"] , [aria-label*="PA"] *, header *, .pkm-pa-chip, .pkm-pa-chip *{animation:none!important;transition:none!important}'; document.head.appendChild(st); });
+// Barre du bas en image fixe, une image par onglet (films qui changent de page) : navPin(clé) la prend, navShow(clé) l'affiche.
+const navPics = {};
+const navTake = async key => {
+  const b = await page.locator('nav[aria-label="Navigation principale"]').boundingBox();
+  await page.evaluate(() => { const st = document.createElement('style'); st.id = '__iso'; st.textContent = 'body *{visibility:hidden!important}nav[aria-label="Navigation principale"],nav[aria-label="Navigation principale"] *{visibility:visible!important}html,body{background:transparent!important}'; document.head.appendChild(st); });
+  await page.waitForTimeout(400);
+  navPics[key] = { y: b.y, src: 'data:image/png;base64,' + (await page.screenshot({ clip: { x: 0, y: b.y - 30, width: W, height: H - b.y + 30 }, omitBackground: true })).toString('base64') };
+  await page.evaluate(() => document.getElementById('__iso').remove()); await page.waitForTimeout(300);
+};
+const navShow = key => page.evaluate(({ y, src }) => {
+  let im = document.getElementById('__nav');
+  if (!im) { const st = document.createElement('style'); st.textContent = 'nav[aria-label="Navigation principale"]{opacity:0!important}'; document.head.appendChild(st);
+    im = document.createElement('img'); im.id = '__nav'; im.style.cssText = 'position:fixed;left:0;top:' + (y - 30) + 'px;width:100vw;z-index:2147483647;pointer-events:none'; document.body.appendChild(im); }
+  im.src = src;
+}, navPics[key]);
+const navOff = off => page.evaluate(o => { const im = document.getElementById('__nav'); if (im) im.style.display = o ? 'none' : ''; }, off);
+// Défilement doux de la page de l'app (conteneur interne) : « to » = pixels, ou élément à amener à « top » px du haut.
+const glide = (o) => page.evaluate(o => {
+  const els = [...document.querySelectorAll('body *')].filter(e => e.scrollHeight > e.clientHeight + 100 && e.clientHeight > 300 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getBoundingClientRect().width > 200);
+  const sc = (o.in && document.querySelector(o.in)) || els.sort((a, b) => b.clientHeight - a.clientHeight)[0] || document.scrollingElement, from = sc.scrollTop;
+  let to = o.to;
+  if (o.sel) { const el = document.querySelectorAll(o.sel)[o.nth || 0]; if (!el) return 'introuvable'; to = from + el.getBoundingClientRect().top - o.top; }
+  to = Math.max(0, Math.min(to, sc.scrollHeight - sc.clientHeight)); const t0 = performance.now(); sc.style.scrollBehavior = 'auto';
+  const f = t => { const k = Math.min(1, (t - t0) / o.ms), e = o.lin ? k : k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; sc.scrollTop = from + (to - from) * e; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+  return sc.className + ' ' + from + ' → ' + to;
+}, o);
 const pinNav = async () => {
   { const n = page.locator('nav[aria-label="Navigation principale"]'); const b = await n.boundingBox(); const iso = await page.evaluate(() => { const st = document.createElement('style'); st.textContent = 'body *{visibility:hidden!important}nav[aria-label="Navigation principale"],nav[aria-label="Navigation principale"] *{visibility:visible!important}html,body{background:transparent!important}'; document.head.appendChild(st); st.id = '__iso'; });
     await wait(300); const png = (await page.screenshot({ clip: { x: 0, y: b.y - 30, width: W, height: H - b.y + 30 }, omitBackground: true })).toString('base64');
@@ -137,7 +172,11 @@ if (ONLY === 'all' || ONLY === 'radar') {
   });
 }
 if (ONLY === 'all' || ONLY === 'cal') {
-  await go('home'); await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.coinGo('cal'); }); await wait(4000);
+  await go('home'); await page.evaluate(() => { window.scrollTo(0, 0); });
+  // Quelques cartes et un ETB de Règne Delta déjà dans le classeur : les deux anneaux de l'extension se remplissent.
+  await page.evaluate(() => { const ids = ['me06-138', 'me06-141', 'me06-135', 'me06-114', 'me06-111', 'me06-001', 'me06-002', 'me06-003', 'me06-004', 'me06-005', 'me06-006', 'me06-010', 'me06-012', 'me06-015', 'me06-020', 'me06-030', 'm1']; const p = window.__pkm;
+    const st = p.st(); p.setState({ extra: (st.extra || []).concat(ids.slice(0, -1)), purchases: (st.purchases || []).concat(ids.map((id, i) => ({ id: 'shot-' + i, date: '2026-11-13', where: 'Boutique', total: null, lines: [{ pid: id, qty: 1, lang: 'FR', cond: 'NM' }] }))) }); });
+  await wait(1500); await page.evaluate(() => window.__pkm.coinGo('cal')); await wait(4000);
   // Départ un an avant (décembre 2025, au bord gauche), puis la frise glisse jusqu'à Règne Delta, centré.
   const info = await page.evaluate(() => {
     const w = document.querySelector('.pkm-cal-strip'), m = [...document.querySelectorAll('.pkm-cal-m')], i = m.findIndex(x => x.classList.contains('pkm-cal-m-now'));
@@ -159,7 +198,12 @@ if (ONLY === 'all' || ONLY === 'cal') {
       requestAnimationFrame(f);
     }); }, info);
     await frames(165);
-    await tapEl(page.locator('[aria-label^="Règne Delta"]').first()); await frames(100);
+    await tapEl(page.locator('[aria-label^="Règne Delta"]').first()); await frames(90);
+    // Page de l'extension (2026-12-30, porteur) : les deux anneaux (cartes, items scellés) bien en vue, puis les 3 cartes
+    // les plus chères (tri par prix).
+    await page.evaluate(() => window.__pkm.setState({ setSort: 'cote' })); await frames(75);
+    await page.evaluate(() => { const i = [...document.querySelectorAll('img')].filter(x => /me06\/|sdx|me6|Rayquaza/i.test(x.src + x.alt) && x.getBoundingClientRect().height > 90 && x.getBoundingClientRect().height < 260 && !/logo/i.test(x.src)); console.log(i.length); const c = i.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0]; if (c) c.id = '__c1'; });
+    console.log(await glide({ sel: '#__c1', top: 190, ms: 3200 })); await frames(200);
   });
 }
 if (ONLY === 'all' || ONLY === 'ligue') {
@@ -173,6 +217,7 @@ if (ONLY === 'all' || ONLY === 'ligue') {
     if (b) { b.style.cssText = 'display:inline-flex;align-items:center;gap:8px;font-size:30px;line-height:1'; }
     if (im) { im.width = 46; im.height = 46; im.style.width = '46px'; im.style.height = '46px'; }
     const hs = document.createElement('style'); hs.textContent = 'nav[aria-label="Navigation principale"]{display:none!important}'; document.head.appendChild(hs); });
+  await calmHead();
   await wait(600);
   await film('ligue', async () => {
     await frames(30);
@@ -184,8 +229,8 @@ if (ONLY === 'all' || ONLY === 'ligue') {
       // Rang : classement des 12 premiers (PL), puis 1 place pour 30 PL en dessous.
       const TOP = [3240, 3060, 2910, 2760, 2640, 2560, 2470, 2390, 2310, 2240, 2180, 2120];
       const rankOf = pl => { const i = TOP.findIndex(v => pl > v); return i >= 0 ? i + 1 : 13 + Math.max(0, Math.round((2120 - pl) / 49)); };
-      const gains = [[120, 'Mission réussie · Suivre Dropicards sur TikTok'], [150, 'Mission réussie · 5 jours d’affilée'], [200, 'Parrainer un ami · Léo a rempli les conditions'],
-        [240, 'Mission réussie · Partage validé'], [200, 'Parrainer un ami · Inès a rempli les conditions'], [160, 'Mission réussie · Suivre Dropicards sur Instagram']];
+      const gains = [[120, 'Mission réussie · Suivre Dropicards sur TikTok'], [100, 'Mission réussie · Suivre Dropicards sur Instagram'], [150, 'Mission réussie · 5 jours d’affilée'], [200, 'Parrainer un ami · Léo a rempli les conditions'],
+        [240, 'Mission réussie · Partage validé'], [200, 'Parrainer un ami · Inès a rempli les conditions'], [400, 'Parrainer un ami · Léo a pris le DropiPass']];
       let pl = 1580, rank = 24, zone = false, i = 0;
       const css = document.createElement('style'); css.textContent = '@keyframes plUp{0%{opacity:0;transform:translate(-50%,10px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-34px)}}'
         + '@keyframes rkBump{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}@keyframes zoneIn{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.15)}100%{transform:scale(1)}}';
@@ -228,7 +273,7 @@ if (ONLY === 'all' || ONLY === 'ligue') {
       };
       step();
     }); }, FEU);
-    await frames(380);
+    await frames(440);
   });
   await page.setViewportSize({ width: W, height: H });
 }
@@ -292,7 +337,70 @@ if (ONLY === 'all' || ONLY === 'home') {
   await wait(600); await page.evaluate(() => { window.__pkm.tab('home'); window.scrollTo(0, 0); }); await wait(3000);
   await page.evaluate(() => { [...document.querySelectorAll('[aria-label^="Comment gagner des points"]')].forEach(e => { (e.closest('section') && e.closest('section').children.length === 1 ? e.closest('section') : e).style.display = 'none'; }); });
   await wait(800);
+  await pinNav(); // la barre du bas sautait pendant le film (2026-12-30, porteur)
   await film('home', async () => { SPEED = 0.5; await frames(240); SPEED = 1; });
+}
+if (ONLY === 'all' || ONLY === 'classeur') {
+  // Mon classeur (2026-12-30, porteur) : petite flèche → le classeur s'ouvre avec ses places (grade Collectionneur),
+  // « Mes cartes » puis « Mes produits scellés » avec leur valeur.
+  GAME = { grade: 3, premium: { on: false } };
+  await go('home'); await page.evaluate(() => localStorage.setItem('pkm-grade-force', '3')); await go('home');
+  const CARDS = ['me02.5-276', 'sv08-238', 'base1-4', '30th-c-029', 'me02.5-272', 'sm9-162', 'me02.5-288', '30th-155', 'base1-2', 'base1-15', 'base1-10', 'base1-16', 'base1-58', 'base1-1', 'base1-14'];
+  await page.evaluate(() => window.__pkm.tab('collection')); await wait(1500);
+  for (let i = 0; i < 100 && (await page.evaluate(() => window.__pkm.catalog().length)) < 20; i++) await wait(200);
+  await page.evaluate(cards => window.__pkm.setState({ extra: cards }), CARDS); await wait(1500);
+  console.log(await page.evaluate(cards => {
+    const p = window.__pkm, cat = p.catalog(), ok = cards.filter(id => cat.some(q => q.id === id));
+    const list = ['p1', 'p5', 'm2', 'sp-mega-charizard-x-ex-ultra-premium-collection', 'sp-me2pt5-elite-trainer-box', 'm1', 'sp-mega-venusaur-ex-premium-collection', 'sp-mega-greninja-ex-premium-collection', 'sp-collector-chest'];
+    const days = ['2026-10-04', '2026-10-12', '2026-10-20', '2026-10-28', '2026-11-05', '2026-11-13', '2026-11-21', '2026-11-29', '2026-12-03'];
+    p.setState({ hkFold: true, hvFold: true, hkTab: 'cards', purchases: ok.concat(list).map((id, i) => ({ id: 'shot-' + i, date: days[i % days.length], where: 'Boutique', total: null, lines: [{ pid: id, qty: 1, lang: 'FR', cond: 'NM' }] })), sales: [], extra: ok.concat(list.filter(x => /^sp-/.test(x))), buddy: 25 });
+    return JSON.stringify({ cartes: ok.length, scelle: list });
+  }, CARDS));
+  await wait(600); await page.evaluate(() => { window.__pkm.tab('home'); window.scrollTo(0, 0); }); await wait(3500);
+  await calmHead(); await pinNav();
+  const foldB = page.locator('button.pkm-fold-btn').last();
+  await film('classeur', async () => {
+    await frames(26);
+    await tapEl(foldB); await frames(20);
+    console.log(await glide({ sel: '.pkm-bdc-row', top: 170, ms: 900 })); await frames(62);
+    // Chaque onglet : sa valeur d'abord, puis un léger défilement pour voir les 9 cartes, puis la vitrine entière.
+    const see = async (name, hold) => { await tapEl(page.getByRole('tab', { name })); await frames(48); await glide({ sel: '.pkm-hk-head', top: 100, ms: 900 }); await frames(27 + hold); };
+    const up = async () => { await glide({ sel: '.pkm-bdc-row', top: 170, ms: 700 }); await frames(28); };
+    await see(/Mes cartes/, 45); await up(); await see(/Mes produits scellés/, 75);
+  });
+  await page.evaluate(() => localStorage.setItem('pkm-grade-force', '4')); GAME = {};
+}
+if (ONLY === 'all' || ONLY === 'shop') {
+  // PK shop (2026-12-30, porteur) : onglet Jeux, puis PK shop ; la page descend peu à peu et s'arrête à « Item rare ».
+  await go('home'); await page.evaluate(() => { window.__pkm.tab('pkshop'); }); await wait(3500); await calmHead(); await navTake('shop');
+  await page.evaluate(() => { window.__pkm.setState({ gameTab: 'pk' }); window.__pkm.tab('market'); }); await wait(2500); await navTake('jeux'); await navShow('jeux');
+  await film('shop', async () => {
+    await frames(34);
+    const b = await page.locator('nav[aria-label="Navigation principale"] button[aria-label="PK shop"]').boundingBox();
+    await tapAt(b.x + b.width / 2, b.y + b.height / 2); await navShow('shop'); await frames(75);
+    const info = await page.evaluate(() => { const t = [...document.querySelectorAll('main *, section *')].filter(e => e.childElementCount === 0 && /^Item rare$/.test(e.textContent.trim()) && e.getBoundingClientRect().height > 0).pop(); let c = t; while (c && c.getBoundingClientRect().height < 130) c = c.parentElement; if (c) c.id = '__rare'; const m = document.querySelector('.pkm-my-sec'); return { rare: !!c, h: c && c.getBoundingClientRect(), my: m && m.getBoundingClientRect().top }; });
+    console.log(JSON.stringify(info));
+    console.log(await glide({ sel: '#__rare', top: 727 - info.h.height - 40, ms: 9500 })); await frames(285 + 60);
+  });
+}
+if (ONLY === 'all' || ONLY === 'evo') {
+  // Évolution (2026-12-30, porteur) : Accueil → Jeux → Pokédex → OK : Reptincel évolue en Dracaufeu.
+  GAME = { buddy: 5, pa: 1500, unlocked: [1, 4, 5, 7, 25] };
+  await go('home');
+  const own = { buddy: 5, dexTips: 2, dexSel: 5, pkOwn: [1, 4, 5, 7, 25], pa: 1500 };
+  const NAVJ = () => page.locator('nav[aria-label="Navigation principale"] button[aria-label="Jeux"]');
+  await page.evaluate(o => { const p = window.__pkm; p.paChoose && p.paChoose('sala', true); p.setState(Object.assign({ gameTab: 'pk' }, o)); p.tab('market'); }, own); await wait(2500); await navTake('jeux');
+  await page.evaluate(o => { const p = window.__pkm; p.setState(o); p.tab('home'); window.scrollTo(0, 0); }, own); await wait(3000); await calmHead(); await navTake('home'); await navShow('home');
+  await film('evo', async () => {
+    await frames(24);
+    const b = await NAVJ().boundingBox(); await tapAt(b.x + b.width / 2, b.y + b.height / 2); await navShow('jeux'); await frames(42);
+    await page.evaluate(() => window.__pkm.setState({ dexSel: 5 }));
+    await tapEl(page.getByRole('tab', { name: /Pokédex/ }).or(page.getByRole('button', { name: /^Pokédex$/ })).first()); await frames(75);
+    await tapEl(page.locator('.pkm-dex-k-right')); await frames(66); // flèche : l'évolution suivante, Dracaufeu
+    await tapEl(page.locator('.pkm-dex-k-a')); await wait(400);
+    for (let i = 0; i < 330; i++) { const on = await page.locator('.pkm-evo-fx').count(); await navOff(on > 0); await frames(1); }
+  });
+  GAME = {};
 }
 if (ONLY === 'all' || ONLY === 'pg') {
   // Pré-gradation de A à Z : photo du recto (Dracaufeu), du verso, analyse, notes PSA, PCA, CCC et rentabilité.
