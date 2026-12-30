@@ -134,6 +134,7 @@
     cal: 'Tu peux aussi l’avoir tout de suite avec le DropiPass, qui inclut le calendrier JCC.',
     hist: 'Avec le DropiPass, tu vois toute l’évolution du prix de chaque carte.',
     vit: 'Avec le DropiPass, ta vitrine peut montrer 30 cartes.',
+    prt: 'Avec le DropiPass, tu ouvres la boutique de chaque partenaire en un appui.',
     ticket: 'Avec le DropiPass, tous les items du PK shop sont débloqués.',
     lot: 'Avec le DropiPass, tous les items du PK shop sont débloqués.',
     box: 'Avec le DropiPass, tous les items du PK shop sont débloqués.'
@@ -147,6 +148,7 @@
     cal: 'Le DropiPass arrive très bientôt. Le calendrier JCC y sera inclus.',
     hist: 'Le DropiPass arrive très bientôt. L’historique du prix y sera inclus.',
     vit: 'Le DropiPass arrive très bientôt. Ta vitrine y sera débloquée.',
+    prt: 'Le DropiPass arrive très bientôt. Les boutiques de nos partenaires y seront incluses.',
     ticket: 'Le DropiPass arrive très bientôt. Tous les items du PK shop y seront débloqués.',
     lot: 'Le DropiPass arrive très bientôt. Tous les items du PK shop y seront débloqués.',
     box: 'Le DropiPass arrive très bientôt. Tous les items du PK shop y seront débloqués.'
@@ -175,6 +177,8 @@
       : 'L’historique du prix est réservé au DropiPass. Tu y vois l’évolution de la cote sur 1 semaine, 1 mois et depuis le début.';
     if (lk.kind === 'vit') return store ? 'Ta vitrine n’est pas encore disponible dans cette version.'
       : 'Ta vitrine est réservée au DropiPass. Tu pourras y mettre tes cartes pour les échanger ou les vendre avec d’autres dresseurs de l’app.';
+    if (lk.kind === 'prt') return store ? 'Les boutiques de nos partenaires ne sont pas encore disponibles dans cette version.'
+      : 'Les boutiques de nos partenaires sont réservées au DropiPass. Tu y accèdes directement, avec leurs codes promo.';
     if (lk.kind === 'radar') return store ? 'Le Radar des boutiques n’est pas encore disponible dans cette version.'
       : 'Le Radar des boutiques est réservé au DropiPass. Il te montre les boutiques autour de toi et leurs chances d’arrivage.';
     if (lk.kind === 'safari') return 'Tu ne peux pas jouer au Safari éclair tant que tu n’as pas atteint le grade « ' + g + ' ». Il reste ensuite ouvert à tous les grades au-dessus.';
@@ -704,7 +708,7 @@
     r.tkz = tz ? { open: true, img: tz.img || '', name: tz.name || '', info: tz.info || '', close: () => this.setState({ tkZoom: null }) } : { open: false };
     const lk = s.shopLock;
     if (typeof window !== 'undefined' && window.__pkmLockGuardSet) window.__pkmLockGuardSet(!!lk);
-    const hasG = !!lk && lk.g >= 0, dpOnly = { pg: 'img/brand/pregrade.svg', hist: 'img/brand/historique.svg', cal: 'img/brand/calendrier.svg', radar: 'img/brand/radar.svg', vit: 'img/brand/vitrine.svg', ticket: 'img/brand/pkshop.svg', lot: 'img/brand/pkshop.svg', box: 'img/brand/pkshop.svg' };
+    const hasG = !!lk && lk.g >= 0, dpOnly = { pg: 'img/brand/pregrade.svg', hist: 'img/brand/historique.svg', cal: 'img/brand/calendrier.svg', radar: 'img/brand/radar.svg', vit: 'img/brand/vitrine.svg', prt: 'img/brand/coin-partenaires.svg', ticket: 'img/brand/pkshop.svg', lot: 'img/brand/pkshop.svg', box: 'img/brand/pkshop.svg' };
     r.lockw = lk ? {
       open: true, hasGrade: hasG, grade: hasG ? shopGradeName(lk.g) : '', text: shopNb(shopLockText(lk)),
       img: hasG ? 'img/grades/grade-' + (lk.g + 1) + '.svg' : lk.icon || dpOnly[lk.kind] || 'img/grades/grade-' + (this.shopGrade() + 1) + '.svg',

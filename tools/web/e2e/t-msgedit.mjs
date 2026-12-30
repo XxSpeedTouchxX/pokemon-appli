@@ -1,6 +1,7 @@
 // « Mes messages » : Reçus et Envoyés, modifier ou supprimer un message (2026-11-25, porteur : « dans l'endroit où on
 // envoie les messages, on ait la possibilité de supprimer un message ou bien de le modifier »). Serveur 041 imité :
 // jamais le vrai serveur.
+process.env.E2E_VIT = '1'; // « Ma vitrine » mise de côté le 2026-12-30 : son code reste testé
 const { launch, BASE: E2E, shot } = await import('./helpers.mjs');
 const browser = await launch();
 const res = []; const ok = (l, c, why) => res.push((c ? '✓ ' : '✗ ') + l + (!c && why ? ' — ' + why : '')); const errors = [];

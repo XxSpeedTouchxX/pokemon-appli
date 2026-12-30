@@ -160,7 +160,7 @@
     const vitIn = new Set(Object.keys(s.vit || {}).map(ref => { const a = String(ref).split('|'); return a[0] + '|' + (a[3] || ''); }));
     const tile = e => {
       const p = e.p, k = homeCopy(s.purchases, p), q = e.q, l = this.look(p), G = e.gr;
-      const inVit = p.type !== 'sealed' && vitIn.has(p.id + '|' + (G ? G.key : ''));
+      const inVit = VIT_ON && p.type !== 'sealed' && vitIn.has(p.id + '|' + (G ? G.key : ''));
       // Carte gradée : logo de l'entreprise et note sur la carte, à la place de la bulle de l'état.
       const demoG = !G && p.grade ? gradeOf(String(p.grade).replace(/^(PCA|CCC|PSA)\s+(\d+(?:[,.]5)?).*$/, (m, c, n) => c + '-' + n.replace(',', '.'))) : null; // article de démo « PCA 9,5 »
       const gb = G || demoG ? this.gradeBadge(G || demoG) : { graded: !!p.grade, grade: p.grade || '', gradeMark: '', gradeHasMark: false, gradeCls: 'pkm-gr-badge', gradeTone: 'pkm-gr-badge-g', gradeName: p.grade || '' };

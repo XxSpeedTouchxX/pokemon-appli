@@ -35,8 +35,8 @@ Booster PK, Cartes éclair et Safari éclair : joue chaque jour pour gagner des 
 LE POKÉDEX
 Débloque les Pokémon de ton Pokédex avec tes PA (points d'Aura gagnés en te connectant chaque jour), fais-les évoluer jusqu'aux méga-évolutions et choisis ton compagnon.
 
-MA VITRINE
-Mets tes cartes en vitrine pour les échanger avec d'autres dresseurs, ajoute celles que tu cherches et sois prévenu dès qu'un dresseur en propose une.
+LA VITRINE DE NOS PARTENAIRES
+Les boutiques qui collaborent avec Dropicards, ouvertes en un appui avec le DropiPass. Les premières arrivent bientôt.
 
 MA LIGUE
 Grimpe dans le classement des dresseurs grâce à tes missions, saison après saison, et tente de décrocher des récompenses.

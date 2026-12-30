@@ -4554,6 +4554,9 @@ nav[aria-label="Navigation principale"] { padding-left: 4px !important; padding-
    magasin de l'animation de la vitrine (Ma vitrine), cadeau (Parrainer un ami), calendrier (Calendrier JCC) ; web/img/brand/. */
 .pkm-coin-tab-ico.pkm-coin-tab-img { width: 20px; height: 20px; }
 .pkm-coin-tabs-4 .pkm-coin-tab-ico.pkm-coin-tab-img { width: 21px; height: 21px; }
+/* Poignée de main (2026-12-30, porteur : « plus visible ») : toit du petit magasin et grande poignée de main, plus grand que les 3 autres logos. */
+.pkm-coin-tabs-4 .pkm-coin-tab-ico.pkm-coin-tab-img[src*="partenaires"] { width: 31px; height: 26px; margin: -3px 0 -2px; object-fit: contain; }
+@media (max-width: 350px) { .pkm-coin-tabs-4 .pkm-coin-tab-ico.pkm-coin-tab-img[src*="partenaires"] { width: 27px; height: 23px; margin: -1px 0; } }
 /* « Mes messages » en haut de Ma vitrine. */
 .pkm-qm-open.pkm-coin-msgs { margin-top: 0; }
 
@@ -5710,7 +5713,7 @@ html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-anh-sub, html[class*="pkm-theme
 /* « La vitrine de nos partenaires » (partners.js, 2026-12-30, porteur). Cartes sombres, lisibles dans les 3 apparences. */
 .pkm-prt { display: flex; flex-shrink: 0; flex-direction: column; gap: 14px; }
 .pkm-prt-head { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 22px; border: 1px solid #24345C; background: linear-gradient(120deg, rgba(45, 212, 191, 0.16), rgba(255, 214, 10, 0.12)), #121C33; color: #F3F6FC; }
-.pkm-prt-head img { flex: none; width: 46px; height: 46px; }
+.pkm-prt-head img { flex: none; width: 60px; height: 54px; object-fit: contain; }
 .pkm-prt-head h2 { margin: 0 0 3px; font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 700; line-height: 1.2; }
 .pkm-prt-head p { margin: 0; font-size: 13px; line-height: 1.4; color: #C9D3EA; }
 .pkm-prt-chips { display: flex; gap: 8px; }
@@ -5745,6 +5748,13 @@ html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-anh-sub, html[class*="pkm-theme
 .pkm-prt-join a { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 999px; border: 1.5px solid #FFD60A; color: #FFD60A; font-size: 14.5px; font-weight: 800; text-decoration: none; }
 .pkm-prt-legal { margin: 0; font-size: 12px; line-height: 1.45; color: var(--pkm-t2, #9AA8C3); }
 .pkm-prt-badge { margin-left: 6px; }
+/* Sans DropiPass (2026-12-30, porteur) : les cartes se voient, un appui n'importe où ouvre « Accès verrouillé ». */
+.pkm-prt-card { position: relative; }
+.pkm-prt-hit { position: absolute; inset: 0; border: 0; padding: 0; border-radius: 22px; background: transparent; cursor: pointer; }
+.pkm-prt-lockbar { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 999px; background: #FFD60A; color: #0B1120; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.pkm-prt-lockbar svg { flex: none; }
+.pkm-prt-codelock { display: inline-flex; align-items: center; gap: 7px; font-style: normal; font-size: 13px; font-weight: 700; white-space: nowrap; }
+span.pkm-prt-go svg { fill: none; }
 
 /* « Mon avatar » (2026-11-08, porteur, d'après sa vidéo) : aperçu, rubriques, styles PRO, choix du Pokémon. */
 .pkm-av-top { flex: none; position: relative; display: flex; justify-content: center; padding: 4px 0; }
@@ -6553,6 +6563,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=700d81d8"></script>
+<script src="app.js?v=828c3b78"></script>
 </body>
 </html>

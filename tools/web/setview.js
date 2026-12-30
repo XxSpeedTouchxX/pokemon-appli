@@ -240,7 +240,7 @@
           // Cœur « Je la cherche » (2026-12-04, porteur) : la carte suivie se voit tout de suite.
           // 2026-12-27 (porteur) : le cœur est un raccourci, même fonction et même animation que « Je la cherche » dans la
           // fiche (vtWant), aux mêmes conditions : connecté, carte pas encore dans le classeur (ou déjà suivie, pour la retirer).
-          wanted: wants.has(p.id), hasHeart: vtOnline() && (n === 0 || wants.has(p.id)), heart: () => this.vtWant(p.id),
+          wanted: VIT_ON && wants.has(p.id), hasHeart: vtOnline() && (n === 0 || wants.has(p.id)), heart: () => this.vtWant(p.id),
           heartCls: 'pkm-sv-heart' + (wants.has(p.id) ? ' pkm-sv-heart-on' : ''),
           heartLabel: wants.has(p.id) ? 'Retirer ' + p.name + ' de « Je cherche »' : 'Je la cherche : ajouter ' + p.name + ' à mes favoris',
           addLabel: 'Ajouter un exemplaire de ' + p.name + ' à ma collection' + (k !== null ? ', au prix de sa cote, ' + this.eur(k) : ''), add: () => this.svQuickAdd(p)

@@ -5,6 +5,7 @@
 // extension, Collection Classique rangée avec le 30ᵉ Anniversaire, titre pleine largeur (logo, nom, nombre) au-dessus de
 // chaque série, qui commence sur une nouvelle ligne, et en haut de chaque page ; même ordre dans « Tout afficher » et
 // dans la vitrine du scellé ; choix gardé sur l'appareil.
+process.env.E2E_VIT = '1'; // petit magasin de « Ma vitrine » (mise de côté)
 import { withFonts, withDemoCards, launch, BASE as E2E, shot, ROOT } from './helpers.mjs';
 import { readFileSync } from 'node:fs';
 const BASE = E2E + '/?today=2026-11-21';

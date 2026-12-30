@@ -1,5 +1,6 @@
 // Vitrine réservée (2026-12-09, porteur) : sans DropiPass (à tous les grades depuis le 2026-12-23), aucun interrupteur de vitrine dans
-// la fiche, une ligne verrouillée qui ouvre « Accès verrouillé » ; ligne « Ta vitrine débloquée » dans l'offre DropiPass.
+// la fiche, une ligne verrouillée qui ouvre « Accès verrouillé » ; ligne « Les boutiques de nos partenaires » dans l'offre DropiPass.
+process.env.E2E_VIT = '1'; // « Ma vitrine » mise de côté le 2026-12-30 : son code reste testé
 const { launch, BASE: E2E, shot } = await import('./helpers.mjs');
 const browser = await launch();
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const errors = [];
@@ -148,14 +149,14 @@ await page.locator('section[aria-label="Ticket Argent"] .pkm-shop-okbar').scroll
 await page.locator('section[aria-label="Ticket Argent"] button:has-text("Fermer")').last().click(); await page.waitForTimeout(700);
 await page.locator('section[aria-label="Item semi-rare"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(300); await page.screenshot({ path: shot('shop-ok-items.png') });
 ok('PK shop, Recrue : 6 articles et la boîte mystère verrouillés sans DropiPass, aucun avec (' + lk0 + ', ' + lk1 + ')', lk0 === 7 && lk1 === 0);
-// Offre DropiPass : « Ta vitrine débloquée » entre l'historique et le calendrier.
+// Offre DropiPass : « Les boutiques de nos partenaires » entre l'historique et le calendrier.
 await page.evaluate(() => window.__pkm.setState({ fiId: null })); await page.waitForTimeout(250);
 await force(3, true); await page.evaluate(() => window.__pkm.premOpen()); await page.waitForTimeout(1200);
 const titles = await page.locator('.pkm-prem-perks:visible').first().locator('li b').allInnerTexts();
-const iH = titles.findIndex(t => /Historique des prix complet/.test(t)), iV = titles.findIndex(t => /Ta vitrine débloquée/.test(t)), iC = titles.findIndex(t => /calendrier JCC/.test(t));
-ok('DropiPass : « Ta vitrine débloquée » entre l’historique et le calendrier (' + [iH, iV, iC].join(',') + ')', iH >= 0 && iV === iH + 1 && iC === iV + 2 && /Tous les items du PK shop débloqués/.test(titles[iV + 1]));
-const li = page.locator('.pkm-prem-perks:visible').first().locator('li', { hasText: 'Ta vitrine débloquée' });
-ok('DropiPass : logo de la vitrine et « Pour pouvoir échanger ou vendre tes cartes avec d’autres dresseurs de l’app. »', (await li.locator('img[src="img/brand/vitrine.svg"]').count()) === 1 && /Pour pouvoir échanger ou vendre tes cartes avec d’autres dresseurs de l’app\./.test(N(await li.innerText())));
+const iH = titles.findIndex(t => /Historique des prix complet/.test(t)), iV = titles.findIndex(t => /Les boutiques de nos partenaires/.test(t)), iC = titles.findIndex(t => /calendrier JCC/.test(t));
+ok('DropiPass : « Les boutiques de nos partenaires » entre l’historique et le calendrier (' + [iH, iV, iC].join(',') + ')', iH >= 0 && iV === iH + 1 && iC === iV + 2 && /Tous les items du PK shop débloqués/.test(titles[iV + 1]));
+const li = page.locator('.pkm-prem-perks:visible').first().locator('li', { hasText: 'Les boutiques de nos partenaires' });
+ok('DropiPass : logo des partenaires, « dans leur boutique »', (await li.locator('img[src="img/brand/coin-partenaires.svg"]').count()) === 1 && /dans leur boutique/.test(N(await li.innerText())));
 await li.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(400); await li.screenshot({ path: shot('dropipass-vitrine.png'), timeout: 5000 }).catch(() => {});
 ok('aucune erreur JavaScript', errors.length === 0);
 console.log(res.join('\n'));

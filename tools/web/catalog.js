@@ -1,3 +1,8 @@
+  // « Ma vitrine » (échanges, Je cherche, messages) mise de côté le 2026-12-30 (porteur : « peut-être plus tard dans l'année ») :
+  // rien n'est supprimé (cartes en vitrine et listes gardées sur l'appareil et le serveur), mais plus rien n'est montré ni
+  // envoyé. Pour la rouvrir : VIT_OPEN = true. Clé « pkm-vitrine-on » : tests automatiques seulement.
+  const VIT_OPEN = false;
+  const VIT_ON = VIT_OPEN || (() => { try { return !!navigator.webdriver && localStorage.getItem('pkm-vitrine-on') === '1'; } catch (e) { return false; } })();
   // ——— Catalogue complet TCGdex ———
   // web/data/cards.json est reconstruit chaque jour par GitHub Actions (.github/workflows/tcgdex.yml) :
   // catalogue français, complété par le catalogue anglais (visuels manquants, extensions jamais sorties
@@ -494,7 +499,7 @@
     r.list = r.list.concat(res.items.map((p, i) => {
       const k = this.cote(p), st = x.c.stock[p.id];
       return Object.assign(this.look(p), {
-        name: p.name, sub: p.sub, border: x.line(start + i), owned: !!(st && st.qty > 0), wanted: (s.wants || []).indexOf(p.id) >= 0,
+        name: p.name, sub: p.sub, border: x.line(start + i), owned: !!(st && st.qty > 0), wanted: VIT_ON && (s.wants || []).indexOf(p.id) >= 0,
         cote: k !== null ? this.eur(k) : '—', coteLabel: k !== null ? 'cote PKM' : 'sans prix',
         right: k !== null ? 'cote PKM' : 'sans prix', rightColor: 'var(--pkm-t3)',
         open: () => this.openTcg(p.id)

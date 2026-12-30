@@ -5,6 +5,7 @@
 // saison passée. Depuis le 2026-11-21 (porteur) : « Mes messages » s'ouvre par la petite enveloppe de l'en-tête, à droite
 // de l'emblème du grade, avec le nombre de propositions non lues ; plus de bouton sous les 4 bulles.
 // Le serveur est imité (page.route) : jamais le vrai serveur.
+process.env.E2E_VIT = '1'; // « Ma vitrine » mise de côté le 2026-12-30 : son code reste testé
 const { launch, BASE: E2E, shot } = await import('./helpers.mjs');
 const browser = await launch();
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const errors = [];

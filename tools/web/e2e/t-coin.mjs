@@ -3,6 +3,7 @@
 // (interface Échanges de Ma ligue + recherche des dresseurs, 034) ; « Le calendrier JCC » (2026-11-19 : la frise seule,
 // en plein écran, avec les logos des extensions ; un appui sur une sortie ouvre sa fiche, un appui sur un logo l'enfonce,
 // zoome dessus puis ouvre la page de l'extension, onglets « Cartes » et « Items »). Le serveur est imité : jamais le vrai serveur.
+process.env.E2E_VIT = '1'; // « Ma vitrine » mise de côté le 2026-12-30 : son code reste testé
 const { launch, BASE: E2E, shot } = await import('./helpers.mjs');
 const browser = await launch();
 const res = []; const ok = (l, c, why) => res.push((c ? '✓ ' : '✗ ') + l + (!c && why ? ' — ' + why : '')); const errors = [];
@@ -107,7 +108,7 @@ const NAV = 'nav[aria-label="Navigation principale"]';
   ok('4 logos en couleur (coupe, petit magasin, cadeau, calendrier), tous chargés (' + icos.map(x => x.src.replace('img/brand/', '')).join(', ') + ')',
     icos.map(x => x.src).join() === 'img/brand/coin-ligue.svg,img/brand/coin-partenaires.svg,img/brand/coin-parrain.svg,img/brand/coin-calendrier.svg' && icos.every(x => x.ok)
     && (await page.locator('[aria-label="Le coin des dresseurs"][role="tablist"] svg.pkm-coin-tab-ico').count()) === 0);
-  ok('logos à la même hauteur dans les 4 bulles (' + icos.map(x => x.top).join(', ') + ' px)', icos.every(x => x.top === icos[0].top && x.top >= 4 && x.top <= 10));
+  ok('logos à la même hauteur dans les bulles, celui des partenaires un peu plus grand (' + icos.map(x => x.top).join(', ') + ' px)', icos.every((x, i) => (i === 1 ? icos[0].top - x.top >= 0 && icos[0].top - x.top <= 4 : x.top === icos[0].top) && x.top >= 3 && x.top <= 10));
   ok('« Calendrier JCC » sur 2 lignes au plus', icos[3].lines <= 2);
   ok('ouverture sur « Ma ligue » (classement de la saison)', /Ma ligue/.test(await page.locator('[aria-label="Le coin des dresseurs"][role="tablist"] button[aria-selected="true"]').innerText()) && (await page.locator('section.pkm-pg-season').count()) === 1);
   await page.locator('[aria-label="Le coin des dresseurs"][role="tablist"] button', { hasText: 'La vitrine de nos partenaires' }).click(); await page.waitForTimeout(1200);

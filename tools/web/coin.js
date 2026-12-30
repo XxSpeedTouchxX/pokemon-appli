@@ -57,7 +57,7 @@
   const coinTop = () => { try { const m = document.querySelector('#app main'); if (m && m.scrollTop) m.scrollTop = 0; } catch (e) { /* sans page */ } };
   coinProto.coinGo = function (t) {
     // coinGo('vit') vient d'une alerte ou d'une carte cherchée : onglet « Échanges » ; au toucher, « Nos partenaires ».
-    this.setState(Object.assign({ calSel: null, calHelp: false }, t ? { coinTab: t } : {}, t === 'vit' ? { vitTab: 'ech' } : {}));
+    this.setState(Object.assign({ calSel: null, calHelp: false }, t ? { coinTab: t } : {}, t === 'vit' ? { vitTab: VIT_ON ? 'ech' : 'prt' } : {}));
     this.tab('coin');
     const k = coinTabOf(Object.assign({}, this.st(), t ? { coinTab: t } : {}));
     coinTop(); setTimeout(() => { coinTop(); coinEnter(this, k, k === 'par'); }, 0);

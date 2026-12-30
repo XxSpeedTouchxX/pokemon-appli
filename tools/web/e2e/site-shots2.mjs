@@ -1,5 +1,5 @@
 // Écrans réels de l'app pour la vitrine /decouvrir/ (2026-12-21, porteur), suite : pré-gradation (analyse recto et
-// verso), Ma ligue (classement, PL, lots), Pokédex (arbre de Salamèche), Ma vitrine et Calendrier JCC.
+// verso), Ma ligue (classement, PL, lots), Pokédex (arbre de Salamèche), partenaires et Calendrier JCC.
 //   E2E_BASE=http://localhost:8765 node e2e/site-shots2.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { launch, BASE as E2E, ROOT } from './helpers.mjs';
@@ -84,16 +84,9 @@ await snap('ligue.png');
 await page.evaluate(() => { const el = document.querySelector('section[aria-label="Classement général"]'); if (el) { el.scrollIntoView({ block: 'start' }); window.scrollBy(0, -255); } });
 await snap('ligue-2.png', 1500);
 await tall('ligue-long.png');
-// 2. Ma vitrine.
-await page.evaluate(() => window.__pkm.tab('collection')); await page.waitForTimeout(1500);
-for (let i = 0; i < 100 && (await page.evaluate(() => window.__pkm.catalog().length)) < 20; i++) await page.waitForTimeout(200);
-await page.evaluate(mine => window.__pkm.setState({ extra: mine, purchases: mine.map((id, i) => ({ id: 'vt' + i, date: '2026-11-0' + (i + 1), where: 'Boutique', total: null, lines: [{ pid: id, qty: 1, lang: 'FR', cond: 'NM' }] })), sales: [],
-  vit: { 'base1-4|FR|NM|': { t: true }, 'me02.5-276|FR|NM|': { s: true, p: 950 }, 'base1-2|FR|NM|': { t: true, s: true, p: 120 }, 'sv08-238|FR|NM|': { t: true } } }), MINE);
-await page.waitForTimeout(800);
-await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.coinGo('vit'); }); await page.waitForTimeout(3000);
-await snap('vitrine.png');
-console.log('vit', await page.evaluate(() => JSON.stringify([window.__pkm.st().vit, (window.__pkm.st().purchases||[]).length])));
-await tall('vitrine-long.png');
+// 2. La vitrine de nos partenaires (« Ma vitrine » mise de côté le 2026-12-30) → web/decouvrir/…/ecrans/partenaires.webp.
+await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.coinGo('vit'); }); await page.waitForTimeout(2500);
+await snap('partenaires.png');
 // 3. Calendrier JCC.
 await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.coinGo('cal'); }); await page.waitForTimeout(3500);
 await snap('calendrier.png', 1500);
