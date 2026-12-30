@@ -6,6 +6,7 @@
 
 ---
 
+- **2026-12-30 — Essai gratuit vu sur l'iPhone du porteur, e-mail de rappel gardé** (porteur : « Pour le mail, tu peux le laisser. Par contre, aucun rappel sur l'application »). Les prix affichés suivent la devise donnée par l'App Store ; « 0 € » suit désormais la même devise (« 0 $US »), jamais deux monnaies dans la phrase (cache v495).
 - **2026-12-30 — « Ma vitrine » mise de côté, boutiques des partenaires réservées au DropiPass** (porteur : « tu gardes ma vitrine de côté, peut-être plus tard dans l'année »). Les échanges entre dresseurs sont masqués partout, sans rien supprimer (`VIT_OPEN`, `catalog.js`). Les liens et codes des partenaires s'ouvrent avec le DropiPass seulement ; cet avantage remplace « Ta vitrine débloquée » dans l'offre, avec « arrivent bientôt » tant qu'aucun partenaire n'est en ligne. Remplace le défaut « 2ᵉ onglet » de l'entrée suivante.
 - **2026-12-30 — « La vitrine de nos partenaires »** (porteur). Remplace la bulle « Ma vitrine » du coin des dresseurs ; les échanges entre dresseurs restent, dans un 2ᵉ onglet (défaut à confirmer). Page des partenaires avec lien direct vers leur boutique, liste vide tant qu'aucun accord n'est signé. Choix : mention « Collaborations commerciales » (une publicité doit être identifiable), liens sortants seulement, aucune vente dans l'app (principe 4).
 - **2026-12-30 — Lots de la ligue : 5 premiers seulement** (porteur). 3, 2 et 1 boosters Règne Delta, puis 1 mois de DropiPass aux 4ᵉ et 5ᵉ. Les tickets Or, Argent et Bronze du 3 décembre sont retirés. Serveur : 067.
