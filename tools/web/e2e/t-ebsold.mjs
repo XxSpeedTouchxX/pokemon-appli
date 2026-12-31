@@ -210,6 +210,13 @@ const CARDS = [
   ["sv10.5b-087", "Vipélierre", "27", 5, "28,03"],
   ["sv10.5b-146", "Incisache", "16,20", 2, "17,03"],
   ["sv10.5b-148", "Poichigeon", "15,40", 5, "16,16"],
+  ["sv10.5w-172", "Victini", "271", 2, "285,52"],
+  ["sv10.5w-173", "Reshiram-ex", "364", 4, "383,38"],
+  ["sv10.5w-166", "Reshiram-ex", "269", 5, "283,17"],
+  ["sv10.5w-169", "Trioxhydre-ex", "77", 3, "81,30"],
+  ["sv10.5w-105", "Moustillon", "38", 5, "40,10"],
+  ["sv10.5w-167", "Keldeo-ex", "79", 3, "82,63"],
+  ["sv10.5w-103", "Lugulabre", "36", 3, "38,38"],
 ].filter((x, i) => !process.env.EBS_PART || i % (+process.env.EBS_PARTS || 3) === +process.env.EBS_PART); // EBS_PART=0, 1 ou 2 : un tiers des cartes (EBS_PARTS=9 : un neuvième), pour lancer les parties en même temps
 // Pages ouvertes 3 par 3 (plus : la machine sature et les attentes échouent)
 const jobs = [['2026-12-27', 'me06-138'], ['2027-02-10', 'me06-138'], ['2026-12-27', 'me06-134'], ['2026-12-27', 'me06-138', 320], ...CARDS.map(x => ['2026-12-27', x[0]])], outs = [];
