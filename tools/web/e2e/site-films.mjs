@@ -19,6 +19,13 @@ const ME_RANK = 24, ME_PL = 1580;
 // Réglages propres à chaque film (grade, DropiPass, Pokémon débloqués).
 let GAME = {};
 const TODAY = new Date().toISOString().slice(0, 10); // PA du jour déjà récupérés : ni pastille ni clignotement en haut
+// Giveaway du PK shop (2026-12-31, porteur) : vrai écran de l'app (giveaway.js), premier tirage possible, aucun gagnant inventé.
+let GIVE = { on: false };
+const GIVE_ON = { on: true, test: false, pass: true, res: null, mine: null, winners: [], cur: { id: 'g1', draw_at: '2027-01-17T20:30:00Z', closed: false, in: false, n: 0, lot: 'Booster Règne Delta', img: 'img/shop-booster-regne-delta.webp' } };
+// Annonces eBay d'exemple pour le Pikachu forêt (aucun vrai vendeur) : le film montre le vrai bloc de la fiche.
+const EBAY = [[799, 'Pikachu ex 276/217 Héros Transcendants FR', 0, 'Non gradée'], [815, 'Carte Pokémon Pikachu ex 276/217 ME2.5 Near Mint', 4.5, 'Non gradée'], [824, 'Pikachu-ex 276/217 illustration spéciale rare', 0, 'Non gradée'],
+  [835, 'Pikachu ex forêt 276/217 Héros Transcendants neuve', 5.9, 'Non gradée'], [849, 'Pikachu ex 276/217 SIR français sous toploader', 0, 'Non gradée'], [869, 'Pokémon Pikachu ex 276/217 Méga-Évolution FR', 4.5, 'Non gradée']]
+  .map(([price, title, ship, cond], i) => ({ id: 'ex-' + i, title, price, cur: 'EUR', url: '#', img: E2E + '/img/onb/me02.5-276.webp', ship, cond }));
 async function fake(route) {
   const req = route.request(), p = new URL(req.url()).pathname;
   const send = (s, j) => route.fulfill({ status: s, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
@@ -35,7 +42,10 @@ async function fake(route) {
   if (fn === 'quick_msg_state') return send(200, { unread: 0, left: 10, off: false });
   if (fn === 'apple_state') return send(200, { store: null, first: true, products: [] });
   if (p === '/rest/v1/profiles') return send(200, [{ pseudo: 'Sacha', age_range: '25-35', starter: 4, buddy: 4, news_optin: false, role: 'user', status: 'active' }]);
+  if (fn === 'giveaway_state') return send(200, GIVE);
+  if (fn === 'giveaway_join') { GIVE = { ...GIVE, cur: { ...GIVE.cur, in: true } }; return send(200, GIVE); }
   if (p.startsWith('/rest/v1/rpc/')) return send(200, null);
+  if (p === '/functions/v1/ebay/search') return send(200, { ok: true, items: EBAY, affiliate: false, more: '', fr: true });
   return send(404, {});
 }
 const CAM = process.env.CAM_Y4M || '/tmp/cam/cam.y4m'; // caméra imitée : la carte posée sur une table (fichier y4m)
@@ -45,6 +55,19 @@ const ctx = await browser.newContext({ viewport: { width: W, height: H }, device
   permissions: ['geolocation', 'camera'], geolocation: { latitude: 45.1885, longitude: 5.7245, accuracy: 30 } });
 await ctx.route(/fonts\.(googleapis|gstatic)|pokemontcg|scrydex|ebay\.(com|fr)|ebayimg/, r => r.abort());
 await ctx.route(FAKE + '/**', fake);
+// Pikachu forêt (me02.5-276) à 824 € sur le site (2026-12-31, porteur) : cote et historique ramenés à ce prix dans les films
+// seulement, les données de l'app ne changent pas.
+const PIKA_EUR = 824, pikaRow = JSON.parse(readFileSync(ROOT + 'web/data/cards.json', 'utf8').match(/\["me02\.5-276",[^\]]*\]/)[0]);
+const PIKA_K = PIKA_EUR / (Math.max(pikaRow[6], pikaRow[8], pikaRow[9]) * 1.25);
+await ctx.route(/\/data\/cards-base\.json/, r => r.fulfill({ status: 404, body: '' })); // l'app lit alors cards.json
+await ctx.route(/\/data\/cards\.json/, r => {
+  const t = readFileSync(ROOT + 'web' + new URL(r.request().url()).pathname, 'utf8');
+  r.fulfill({ contentType: 'application/json', body: t.replace(/\["me02\.5-276",[^\]]*\]/, m => JSON.stringify(JSON.parse(m).map((v, i) => i > 5 && typeof v === 'number' ? Math.round(v * PIKA_K * 100) / 100 : v))) });
+});
+await ctx.route(/\/data\/hist\/me02\.5\.json/, r => {
+  const h = JSON.parse(readFileSync(ROOT + 'web/data/hist/me02.5.json', 'utf8')), k = PIKA_EUR * 100 / h.c['me02.5-276'].at(-1);
+  h.c['me02.5-276'] = h.c['me02.5-276'].map(v => typeof v === 'number' ? Math.round(v * k) : v); r.fulfill({ contentType: 'application/json', body: JSON.stringify(h) });
+});
 // Pikachu-ex de Héros Transcendants (n° 276) et cartes de démo servis en local (CDN de TCGdex inutile).
 const PIKA = readFileSync(ROOT + 'web/img/onb/me02.5-276.webp');
 const DEMO = { 'sv08/238': 'card-pikachu-ex', 'me02.5/272': 'card-mega-meganium-ex', 'sm9/162': 'card-pikachu-zekrom-gx', 'me02.5/288': 'card-favianos-ex', '30th/155': 'card-jirachi-ex' };
@@ -315,7 +338,7 @@ if (ONLY === 'all' || ONLY === 'scan') {
 }
 if (ONLY === 'all' || ONLY === 'cote') {
   // 12 s : fiche d'une carte, historique du prix : 1S, 1M, COMPLET, puis 3 appuis sur la courbe.
-  await go('home'); await page.evaluate(id => window.__pkm.fiOpen(id), 'sv08-238'); await wait(3500);
+  await go('home'); await page.evaluate(id => window.__pkm.fiOpen(id), 'me02.5-276'); await wait(3500);
   await page.evaluate(() => {
     const box = document.querySelector('.pkm-fh-box'); let sc = box; while (sc && !(sc.scrollHeight > sc.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
     const r = box.getBoundingClientRect(); (sc || document.scrollingElement).scrollTop += r.top - 250;
@@ -330,6 +353,42 @@ if (ONLY === 'all' || ONLY === 'cote') {
     for (const k of [0.3, 0.62, 0.9]) { const b = await boxB(); await tapAt(b.x + b.width * k, b.y + b.height * 0.5); await frames(36); }
     await frames(21);
   });
+}
+if (ONLY === 'all' || ONLY === 'fiche') {
+  // Fiche du Pikachu forêt (2026-12-31, porteur) : 824 €, les 4 prix (Dropicards, Cardmarket, eBay, Vinted), arrêt, appui
+  // bien visible sur « Voir les annonces eBay », puis quelques annonces qui défilent.
+  await go('home'); await page.evaluate(id => window.__pkm.fiOpen(id), 'me02.5-276'); await wait(4000);
+  await page.evaluate(() => { const b = document.querySelector('.pkm-fm-tog-eb'); let e = b; while (e && !(e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; e.id = '__fi';
+    const h = [...e.querySelectorAll('*')].find(x => x.childElementCount === 0 && /^Prix du marché$/.test(x.textContent.trim())); if (h) h.id = '__pm'; });
+  await film('fiche', async () => {
+    await frames(42);
+    console.log(await glide({ in: '#__fi', sel: '#__pm', top: 110, ms: 2400 })); await frames(72 + 60);
+    await pressEl('.pkm-fm-tog-eb'); await frames(40);
+    console.log(await glide({ in: '#__fi', sel: '.pkm-fm-tog-eb', top: 90, ms: 1500 })); await frames(45 + 30);
+    // Les annonces glissent vers la gauche, comme au doigt, puis reviennent.
+    const slide = (k, ms) => page.evaluate(({ k, ms }) => { const e = document.querySelector('.pkm-ebl-row'); e.style.scrollSnapType = 'none'; const a = e.scrollLeft, z = (e.scrollWidth - e.clientWidth) * k, t0 = performance.now();
+      const f = t => { const q = Math.min(1, (t - t0) / ms), v = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; e.scrollLeft = a + (z - a) * v; if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { k, ms });
+    await slide(.5, 1500); await frames(45 + 24); await slide(1, 1500); await frames(45 + 60);
+  });
+}
+if (ONLY === 'all' || ONLY === 'giveaway') {
+  // Giveaway du PK shop (2026-12-31, porteur) : la carte, « Je participe », la confirmation, puis le reste du PK shop.
+  GIVE = GIVE_ON;
+  await go('home'); await page.evaluate(() => { window.__pkm.tab('pkshop'); }); await wait(3500);
+  await page.evaluate(() => window.__pkm.gwLoad()); await wait(2500); await calmHead(); await pinNav();
+  await film('giveaway', async () => {
+    await frames(75);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('section.pkm-gw button')].find(x => /Je participe/.test(x.textContent)); b.id = '__join'; });
+    await pressEl('#__join'); await wait(300); await frames(110);
+    const ok = page.locator('.pkm-gw-pop button').last(); console.log('fenêtre :', await ok.count(), await ok.innerText().catch(() => ''));
+    // Compteur de participants laissé de côté : aucun chiffre inventé.
+    await page.evaluate(() => { const w = document.createTreeWalker(document.querySelector('section.pkm-gw'), NodeFilter.SHOW_TEXT); let t; while ((t = w.nextNode())) if (/dresseurs? participe/.test(t.nodeValue)) t.nodeValue = 'Aucun PK à dépenser'; });
+    await tapEl(ok); await frames(60);
+    // Puis les achats directs, jusqu'à « Item rare ».
+    const h = await page.evaluate(() => { const t = [...document.querySelectorAll('main *, section *')].filter(e => e.childElementCount === 0 && /^Item rare$/.test(e.textContent.trim()) && e.getBoundingClientRect().height > 0).pop(); let c = t; while (c && c.getBoundingClientRect().height < 130) c = c.parentElement; if (c) c.id = '__rare'; return c ? c.getBoundingClientRect().height : 0; });
+    console.log(h, await glide({ sel: '#__rare', top: 727 - h - 40, ms: 7500 })); await frames(225 + 50);
+  });
+  GIVE = { on: false };
 }
 if (ONLY === 'all' || ONLY === 'home') {
   // Accueil avec le classeur : Pikachu (compagnon) qui bouge, téléphone immobile ; boucle de 6 s.
