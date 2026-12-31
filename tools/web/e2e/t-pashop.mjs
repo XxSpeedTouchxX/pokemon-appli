@@ -13,7 +13,7 @@ await page.evaluate(() => { const k = 'pkm-collection-v1', d = JSON.parse(localS
 await page.goto(E2E + '/?today=2026-10-31&debug', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await page.evaluate(() => window.__pkm.tab('pkshop')); await page.waitForTimeout(900);
 ok('PK shop : plus de rubriques, plus de « Recharger mes PA »', (await page.locator('[role="tablist"][aria-label="PK shop"]').count()) === 0 && !/Recharger mes PA/.test(await page.locator('main, #app').first().innerText()));
-ok('Magasin : les articles (ticket) affichés', (await page.locator('section.pkm-shop-item').count()) >= 1);
+ok('Magasin : les articles affichés', (await page.locator('section.pkm-shop-item').count()) >= 1);
 // Solde de PA de l'en-tête → « Mes PA » → bouton « Recharger mes PA » en haut à droite.
 await page.locator('header button.pkm-pa-head').first().click(); await page.waitForTimeout(700);
 const paS = page.locator('section[aria-label="Mes PA"]');

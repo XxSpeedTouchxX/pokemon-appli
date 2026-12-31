@@ -173,7 +173,7 @@
       note: 'Les PK se gagnent dans l’app : ils ne s’achètent pas et n’ont aucune valeur en euros. Ils restent sur cet appareil, avec ta collection.',
       // Description (2026-10-31, porteur) : ce que sont les PK, comment les gagner (liste ci-dessus), à quoi ils servent.
       what: 'Les PK sont la monnaie de Dropicards. Tu les gagnes gratuitement en jouant dans l’app.',
-      use: 'Dans le PK shop' + (typeof storeApp !== 'undefined' && storeApp ? '' : ' (avec le DropiPass)') + ', ils t’offrent des tickets pour le tirage au sort d’un booster Pokémon et d’autres items. Les PK gagnés te font aussi monter en grade, pour profiter de plein d’avantages (boosters plus fréquents, plus de scans par jour…).'
+      use: 'Dans le PK shop' + (typeof storeApp !== 'undefined' && storeApp ? '' : ' (avec le DropiPass)') + ', ils t’offrent un booster Pokémon et d’autres items. Les PK gagnés te font aussi monter en grade, pour profiter de plein d’avantages (boosters plus fréquents, plus de scans par jour…).'
     };
   };
   const pkBaseRender = proto.renderVals;

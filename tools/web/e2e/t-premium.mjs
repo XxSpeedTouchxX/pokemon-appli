@@ -92,7 +92,7 @@ await sh.locator('button[aria-label="Retour au PK shop"]').click(); await page.w
 const mid = await page.locator('.pkm-prem-sheet').evaluate(e => getComputedStyle(e).transform).catch(() => 'none');
 ok('retour animé : l’offre glisse vers la droite (' + mid + ')', /matrix/.test(mid) && mid !== 'none');
 await page.waitForTimeout(600);
-ok('flèche en haut à gauche : retour au PK shop', (await sh.count()) === 0 && (await page.locator('section[aria-label="Tickets du tirage au sort"]').count()) === 1);
+ok('flèche en haut à gauche : retour au PK shop', (await sh.count()) === 0 && (await page.locator('section.pkm-shop-item').count()) === 3);
 await page.goto(E2E + '/?start=profile', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('Mon profil : bannière Premium (argentée, cadre or)', (await page.locator('button[aria-label="Découvrir le DropiPass"]').evaluate(e => getComputedStyle(e).borderTopColor)) === 'rgb(255, 214, 10)' && (await page.locator('button[aria-label="Découvrir le DropiPass"]').count()) === 1);
 ok('aucune erreur JS', errors.length === 0);

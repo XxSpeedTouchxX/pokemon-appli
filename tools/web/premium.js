@@ -36,7 +36,7 @@
     // Boutiques des partenaires : ouvertes à tous depuis le 2026-12-30 au soir (porteur), plus dans l'offre.
     // PK shop (2026-12-28, porteur : « Tous les items du PK shop débloqués ») : le PK shop
     // demande le DropiPass, à tout grade (2026-12-29 ; pkshop.js, shopOpen ; serveur 066) ; les prix en PK, le stock et les limites ne changent pas.
-    { kind: 'shop', ico: '', title: 'Tous les items du PK shop débloqués', text: 'Tickets Bronze, Argent et Or, booster, item semi-rare et item rare.' },
+    { kind: 'shop', ico: '', title: 'Tous les items du PK shop débloqués', text: 'Booster, item semi-rare et item rare.' },
     // Calendrier JCC (2026-11-20, porteur : « Le calendrier JCC Pokémon mis à jour régulièrement avec les toutes dernières
     // sorties », juste sous l'historique des prix, avec un calendrier aux dates cochées).
     { kind: 'cal', ico: '', title: 'Le calendrier JCC Pokémon', text: 'Mis à jour régulièrement avec les toutes dernières sorties.' },

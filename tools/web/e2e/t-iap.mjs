@@ -177,26 +177,19 @@ await man2.click(); await page.waitForTimeout(300);
 ok('… et pas de page d’Apple ouverte', (await log()).filter(l => l[0] === 'manage').length === nm);
 ok('Stripe jamais appelé dans l’app iPhone', S.stripe === 0);
 
-// ——— Tickets de retour dans l'app iPhone, « Bientôt disponible » (2026-12-28, porteur) ———
+// ——— Tickets retirés partout pour l'instant (2026-12-31, porteur) : achats directs et boîte mystère seulement ———
 await page.locator('section[aria-label="DropiPass"] .pkm-prem-back').click().catch(() => {}); await page.waitForTimeout(600);
 await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(800);
-const tkSec = page.locator('section[aria-label="Tickets du tirage au sort"]');
-ok('iPhone : les 3 tickets affichés, chacun « Bientôt disponible »', (await tkSec.locator('.pkm-shop-tk:visible').count()) === 3 && (await tkSec.locator('.pkm-shop-tk-soon:visible').count()) === 3 && /bientôt disponible/i.test(await tkSec.innerText()));
-await tkSec.scrollIntoViewIfNeeded(); await page.screenshot({ path: 'e2e/out/iap-tickets.png' });
+const shopTx = async p => p.evaluate(() => document.body.innerText);
+ok('iPhone : plus aucun ticket au PK shop, 3 achats directs', (await page.locator('.pkm-shop-tk, .pkm-shop-ticket').count()) === 0 && (await page.locator('section.pkm-shop-item').count()) === 3 && !/ticket|tirage/i.test(await shopTx(page)));
+await page.screenshot({ path: 'e2e/out/iap-tickets.png' });
 await page.evaluate(() => { const a = window.__pkm; a.setState({ pk: 99999 }); }); await page.waitForTimeout(200);
 const pkB = await st('pk'), tkB = JSON.stringify(await st('tickets') || {});
-for (const [i, n] of ['Bronze', 'Argent', 'Or'].entries()) {
-  await tkSec.locator('.pkm-shop-tk').nth(i).click(); await page.waitForTimeout(700);
-  const d = page.locator('section[role="dialog"][aria-label="Ticket ' + n + '"]');
-  ok('iPhone : fiche du ticket ' + n + ' : « Bientôt disponible », aucun achat', /bientôt disponible/i.test(await d.innerText()) && (await d.locator('.pkm-tks-buy').count()) === 0);
-  if (i === 0) { await d.locator('.pkm-lotwait-soon').scrollIntoViewIfNeeded(); await page.screenshot({ path: 'e2e/out/iap-ticket-fiche.png' }); }
-  await page.evaluate(() => window.__pkm.renderVals().pks.sheet.close()); await page.waitForTimeout(700);
-}
-await page.evaluate(() => ['ticket-bronze', 'ticket-argent', 'ticket-or'].forEach(id => window.__pkm.shopBuy(id, 'x'))); await page.waitForTimeout(200);
-ok('iPhone : aucun PK dépensé, aucun ticket acheté', (await st('pk')) === pkB && JSON.stringify(await st('tickets') || {}) === tkB);
+await page.evaluate(() => ['ticket-bronze', 'ticket-argent', 'ticket-or'].forEach(id => { window.__pkm.setState({ shopTk: id }); window.__pkm.shopBuy(id, 'x'); })); await page.waitForTimeout(300);
+ok('iPhone : aucun ticket achetable ni fiche ouverte', (await st('pk')) === pkB && JSON.stringify(await st('tickets') || {}) === tkB && (await page.locator('.pkm-tks-sheet').count()) === 0);
 await page.evaluate(() => window.__pkm.legalOpen('pk')); await page.waitForTimeout(500);
 const lpk = await page.locator('section[aria-label="Informations légales"]').innerText().catch(() => '');
-ok('iPhone : règles avec les tickets (« Bientôt ») et « Google et Apple ne sont ni organisateurs »', /Ticket Bronze/.test(lpk) && /Bientôt/.test(lpk) && /ni organisateurs, ni partenaires/.test(await page.evaluate(() => JSON.stringify(window.__pkm.renderVals().legal))));
+ok('iPhone : règles sans ticket, « Google et Apple ne sont ni organisateurs »', lpk.length > 200 && !/ticket|tirage au sort/i.test(lpk) && /ni organisateurs, ni partenaires/.test(await page.evaluate(() => JSON.stringify(window.__pkm.renderVals().legal))));
 await page.evaluate(() => window.__pkm.setState({ legal: '' })); await page.waitForTimeout(300);
 
 // ——— Compte NON admin dans l'app iPhone (2026-12-11, refus d'Apple 2.1(b) : le testeur ne trouvait pas les achats) ———
@@ -251,7 +244,7 @@ Object.assign(S, { role: 'admin' });
 const page2 = await ctx.newPage();
 await page2.goto(E2E + '/?start=market&debug' + Q, { waitUntil: 'load' }); await page2.waitForTimeout(1500);
 await page2.click('nav button[aria-label="PK shop"]'); await page2.waitForTimeout(800);
-ok('site : les 3 tickets affichés, « Bientôt disponible »', (await page2.locator('section[aria-label="Tickets du tirage au sort"]').count()) === 1 && (await page2.locator('.pkm-shop-tk-soon').count()) === 3);
+ok('site : plus aucun ticket, bannière du DropiPass et achats directs là', (await page2.locator('.pkm-shop-tk').count()) === 0 && (await page2.locator('.pkm-prem-banner').count()) === 1 && (await page2.locator('section.pkm-shop-item').count()) === 3 && !/ticket|tirage/i.test(await shopTx(page2)));
 ok('site : pas de classe pkm-store-ios, pas de « Restaurer mes achats »', await page2.evaluate(() => !document.documentElement.classList.contains('pkm-store-ios')) && (await page2.locator('.pkm-prem-restore').count()) === 0);
 
 ok('aucune erreur JavaScript (' + errors.length + ')', errors.length === 0);

@@ -58,7 +58,7 @@ const setup = async (S, role) => {
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
   // Lien d'essai du Discord de Dropicards (tests seulement, profile.js : SOCIAL_LINKS).
   await page.addInitScript(() => { window.__pkmSocial = { discord: 'https://discord.gg/essai-dropicards' }; });
-  await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' }); await page.waitForTimeout(800);
+  await page.goto(E2E + '/?debug&tksoon=0' + Q, { waitUntil: 'load' }); await page.waitForTimeout(800);
   // Cartes réelles du catalogue : 3 dans mon classeur (0, 1, 2), les autres pour l'autre joueur.
   S.ids = await page.evaluate(() => window.__pkm.catalog().filter(p => p.type !== 'sealed' && p.img).slice(0, 6).map(p => p.id));
   S.ids.push(S.ids[4], S.ids[3]); // cartes 6 et 7 : hors de mon classeur
@@ -69,7 +69,7 @@ const setup = async (S, role) => {
     localStorage.setItem('pkm-collection-v1', JSON.stringify(d)); localStorage.setItem('pkm-pky-asked', '1');
     localStorage.setItem('pkm-cloud-session', JSON.stringify({ access_token: tok, refresh_token: 'r', expires_at: Date.now() + 3600e3, uid: uid, email: email, role: rl }));
   }, [TOKEN, UID, EMAIL, role || 'user', S.ids, S.nick || '']);
-  await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+  await page.goto(E2E + '/?debug&tksoon=0' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
   return { ctx, page };
 };
 const S = { calls: {}, items: [], left: 10, vit: [], deal: {}, adult: false, ageOk: true, sets: 0, tsend: [] };
@@ -94,7 +94,7 @@ await lock.click(); await page.waitForTimeout(700);
 const lw = page.locator('.pkm-lockw');
 ok('appui : fenêtre « Accès verrouillé » (DropiPass seul, sans « Voir le grade »)', (await lw.count()) === 1 && !/grade/.test(N(await lw.innerText())) && /DropiPass/.test(N(await lw.innerText())));
 await page.screenshot({ path: shot('vitrine-verrou-fenetre.png') });
-await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?debug&tksoon=0' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await fiche();
 await page.evaluate(() => window.__pkm.setState({ shopLock: null })); await page.waitForTimeout(300);
 await page.evaluate(() => window.__pkm.vtToggle('x', 'show')); await page.waitForTimeout(400);
@@ -117,7 +117,7 @@ const pcv = page.locator('section', { hasText: 'Ma vitrine' }).filter({ has: pag
 ok('ma carte de dresseur, verrouillée : mes cartes en vitrine cachées, ligne verrouillée', (await pcv.count()) >= 1 && (await page.locator('.pkm-vt-locked').count()) >= 1 && !/POUR TRADE/.test(N(await page.locator('body').innerText())));
 await page.screenshot({ path: shot('vitrine-verrou-carte.png') });
 await page.locator('.pkm-vt-locked').first().click(); await page.waitForTimeout(700);
-await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
+await page.goto(E2E + '/?debug&tksoon=0' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await force(1, true); await myCard();
 ok('ma carte de dresseur, avec DropiPass : ma vitrine de nouveau visible', /POUR TRADE/.test(N(await page.locator('body').innerText())) && (await page.locator('.pkm-vt-locked').count()) === 0);
 await page.evaluate(() => window.__pkm.setState({ pcCard: null, pcVit: null })); await page.waitForTimeout(300);

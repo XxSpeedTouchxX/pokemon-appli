@@ -28,7 +28,7 @@ const toShop = async () => { await go('start=market'); await page.click('nav but
 await toShop();
 const shop = await text('main');
 // PK shop réservé au DropiPass (2026-12-29, porteur) : plus aucun grade n'ouvre un article.
-ok('Recrue : tout le PK shop « Réservé au DropiPass », aucun grade', (await page.locator('.pkm-shop-lockbtn:visible').count()) === 4 && (await page.locator('.pkm-shop-tk-lock:visible').count()) === 3 && !/grade/i.test(shop));
+ok('Recrue : tout le PK shop « Réservé au DropiPass », aucun grade', (await page.locator('.pkm-shop-lockbtn:visible').count()) === 4 && (await page.locator('.pkm-shop-tk').count()) === 0 && !/grade/i.test(shop));
 ok('item Deluxe retiré du shop (2026-11-06)', (await page.locator('section[aria-label="Item Deluxe"]').count()) === 0);
 await page.screenshot({ path: shot('grades-recrue-shop.png'), fullPage: true });
 // Radar dès Maître Pokémon (2026-11-07, avantages des grades du porteur) : en dessous, la fenêtre « Accès verrouillé ».
@@ -59,7 +59,7 @@ await seed({ pkEarned: 7500, pk: 2500, pkOwn: PAID.slice(0, 26), scanN: 0 });
 await go('start=market');
 ok('Collectionneur : booster toutes les 12 h, Cartes éclair toutes les 24 h', /1 offert toutes les 12 h/.test(await text('section[aria-label="Booster PK"]')) && /1 partie toutes les 24 h/.test(await text('section[aria-label="Cartes éclair"]')));
 await toShop();
-ok('Collectionneur : le grade n’ouvre plus rien au PK shop', (await page.locator('.pkm-shop-tk-ok').count()) === 0 && (await page.locator('.pkm-shop-tk-lock:visible').count()) === 3 && (await page.locator('.pkm-shop-lockbtn:visible').count()) === 4);
+ok('Collectionneur : le grade n’ouvre plus rien au PK shop', (await page.locator('.pkm-shop-tk-ok').count()) === 0 && (await page.locator('.pkm-shop-tk').count()) === 0 && (await page.locator('.pkm-shop-lockbtn:visible').count()) === 4);
 ok('emblème Collectionneur dans l’en-tête', (await page.locator('header img[src="img/grades/grade-3.svg"]').count()) > 0);
 
 // 3. Méga-évolution avec des PA, dans le Pokédex (2026-10-28) : route d'évolution de la famille, méga au bout
