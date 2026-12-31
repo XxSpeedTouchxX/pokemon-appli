@@ -140,6 +140,18 @@ const CARDS = [
   ["me02.5-225", "Flambino", "6,90", 5, "7,25"],
   ["me02.5-244", "Spiritomb de Cynthia", "8,80", 5, "9,21"],
   ["me02.5-239", "Triopikeur de la Team Rocket", "9,70", 5, "10,20"],
+  ["me02-130", "Méga-Dracaufeu X-ex", "231", 5, "243,25"],
+  ["me02-125", "Méga-Dracaufeu X-ex", "642", 6, "675,64"],
+  ["me02-129", "Aurore", "20", 5, "21,49"],
+  ["me02-127", "Méga-Sharpedo-ex", "25", 5, "25,91"],
+  ["me02-128", "Méga-Lockpin-ex", "18,80", 5, "19,78"],
+  ["me02-126", "Motisma-ex", "17,70", 5, "18,61"],
+  ["me02-106", "Miaouss", "17,30", 5, "18,16"],
+  ["me02-098", "Tiplouf", "11,60", 5, "12,16"],
+  ["me02-105", "Grodoudou", "7,20", 5, "7,58"],
+  ["me02-097", "Lamantine", "5", 5, "5,29"],
+  ["me02-101", "Libégon", "5,40", 5, "5,67"],
+  ["me02-100", "Zacian", "4,60", 5, "4,81"],
 ].filter((x, i) => !process.env.EBS_PART || i % (+process.env.EBS_PARTS || 3) === +process.env.EBS_PART); // EBS_PART=0, 1 ou 2 : un tiers des cartes (EBS_PARTS=9 : un neuvième), pour lancer les parties en même temps
 // Pages ouvertes 3 par 3 (plus : la machine sature et les attentes échouent)
 const jobs = [['2026-12-27', 'me06-138'], ['2027-02-10', 'me06-138'], ['2026-12-27', 'me06-134'], ['2026-12-27', 'me06-138', 320], ...CARDS.map(x => ['2026-12-27', x[0]])], outs = [];
