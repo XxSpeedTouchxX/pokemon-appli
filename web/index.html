@@ -6089,10 +6089,11 @@ html.pkm-th-dark .pkm-av-savebar, .pkm-dark .pkm-av-savebar { background: linear
    au-dessus du logo Dropicards. */
 .pkm-pf-photo > img.pkm-grade { display: none !important; }
 
-/* App des stores (store.js, 2026-11-09) : aucune offre payante tant que l'achat intégré n'est pas branché. */
+/* App des stores (store.js, 2026-11-09) : aucune offre payante tant que l'achat intégré n'est pas branché.
+   « Jeux à PK / Pokédex » (.pkm-gm-tabs) reprend le style .pkm-shop-tabs : jamais caché (2026-12-31). */
 .pkm-store .pkm-prem-banner,
 .pkm-store .pkm-prem-wrap,
-.pkm-store .pkm-shop-tabs,
+.pkm-store .pkm-shop-tabs:not(.pkm-gm-tabs),
 .pkm-store .pkm-pas,
 .pkm-store .pkm-lockw-prem,
 .pkm-store .pkm-lockw-premgo,
@@ -6111,7 +6112,7 @@ html.pkm-th-dark .pkm-av-savebar, .pkm-dark .pkm-av-savebar { background: linear
 .pkm-nobuy .pkm-lockw-prem,
 .pkm-nobuy .pkm-lockw-premgo,
 .pkm-nobuy .pkm-av-premgo,
-.pkm-nobuy-pa .pkm-shop-tabs,
+.pkm-nobuy-pa .pkm-shop-tabs:not(.pkm-gm-tabs),
 .pkm-nobuy-pa .pkm-pas { display: none !important; }
 
 
@@ -6580,6 +6581,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=7ba37b7d"></script>
+<script src="app.js?v=fd61209f"></script>
 </body>
 </html>

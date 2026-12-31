@@ -57,6 +57,17 @@ await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(
 ok('site, compte joueur : ni « Recharger mes PA » ni bannière Premium (achats réservés aux admins)', !(await vis('.pkm-shop-tabs')) && !(await vis('.pkm-prem-banner')));
 ok('site : pas de marque « app des stores »', !(await page.evaluate(() => document.documentElement.classList.contains('pkm-store'))));
 
+// Onglets « Jeux à PK » / « Pokédex » (2026-12-31) : ils partagent le style des onglets du PK shop et étaient cachés avec eux.
+const gameTabs = async label => {
+  await page.click('nav button[aria-label="Jeux"]'); await page.waitForTimeout(500);
+  const shown = await vis('.pkm-gm-tabs');
+  if (shown) await page.click('.pkm-gm-tabs button:has-text("Pokédex")'); await page.waitForTimeout(500);
+  const dex = await vis('section[aria-label="Pokédex"]');
+  if (shown) await page.click('.pkm-gm-tabs button:has-text("Jeux à PK")'); await page.waitForTimeout(500);
+  ok(label + ' : Jeux → Pokédex → retour aux jeux', shown && dex && !(await vis('section[aria-label="Pokédex"]')));
+};
+await gameTabs('site, compte joueur');
+
 // 2. App des stores.
 await page.goto(E2E + '/?start=market&debug&store=1' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await page.waitForFunction(() => window.__pkm && window.__pkm.premOn, null, { timeout: 15000 });
@@ -66,6 +77,7 @@ await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(
 ok('app des stores : ni onglet « Recharger mes PA » ni bannière Premium', !(await vis('.pkm-shop-tabs')) && !(await vis('.pkm-prem-banner')) && !(await vis('section[aria-label="Recharger mes PA"]')));
 ok('app des stores : articles verrouillés sans un mot ni logo du DropiPass (2026-12-28)', (await page.locator('.pkm-shop-lockdp:visible').count()) === 0 && !/DropiPass/.test(await page.locator('main').innerText()));
 ok('app des stores : le Magasin du PK shop reste là (achats directs, sans ticket)', await vis('section.pkm-shop-item') && !(await vis('.pkm-shop-tk')));
+await gameTabs('app des stores'); await page.click('nav button[aria-label="PK shop"]'); await page.waitForTimeout(500);
 await page.evaluate(() => { window.__pkm.setState({ shopTab: 'pa', paStore: true }); window.__pkm.premOpen(); }); await page.waitForTimeout(500);
 ok('app des stores : l’offre Premium et les packs de PA ne s’ouvrent jamais', !(await vis('section[aria-label="DropiPass"]')) && !(await vis('section[aria-label="Recharger mes PA"]')));
 await page.evaluate(() => window.__pkm.setState({ shopTab: 'store', shopLock: { kind: 'radar', g: 4 } })); await page.waitForTimeout(500);
