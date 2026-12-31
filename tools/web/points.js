@@ -128,7 +128,7 @@
           : 'Les PA sont tes points d’Aura : ils montrent le lien entre toi et ton compagnon. Ils sont gratuits, ne s’achètent pas et n’ont aucune valeur en euros.',
         how: 'Chaque jour dès minuit, touche ton solde de PA pour les récupérer. Plus tu les récupères de jours d’affilée, plus tu gagnes de PA :',
         streak: R.streak, series: paSeries(s),
-        note: (n ? '' : paNextText(s) + '. ') + 'Un jour sans les récupérer : retour au palier J3 (+40 PA) ; deux jours ou plus : palier J1. Une boîte mystère offerte tous les 7 jours d’affilée.',
+        note: (n ? '' : paNextText(s) + '. ') + 'Un jour sans les récupérer : retour au palier J3 (+40 PA) ; deux jours ou plus : palier J1. Une boîte mystère offerte tous les 7 jours d’affilée : 2XP PK pendant 2 jours.',
         earn: [
           step('img/brand/pa.svg', '2XP PA', self.paXpUntilMs && self.paXpUntilMs() ? 'Actif encore ' + xpLeft(self.paXpUntilMs() - Date.now()) + ' : tes PA du jour sont doublés.'
             : self.premOn && self.premOn() ? 'Actif avec ton DropiPass : tes PA du jour sont doublés.' : 'Tes PA du jour doublés : avec le DropiPass, ou à gagner dans la boîte mystère.', '× 2')
@@ -136,7 +136,7 @@
         use: [
           step('img/brand/pokedex.svg', 'Pokédex', 'Débloque les Pokémon de ton Pokédex et fais évoluer ton compagnon. Les débloquer te fait aussi monter en grade (dès Collectionneur).', '', () => self.ptsDex(), 'Pokédex'),
           Object.assign(step(ptsAvatar(self), 'Mon avatar', 'Pokémon, shiny, coiffures, décors et cadres de ton avatar.', '', () => self.ptsGo(() => self.avOpen()), 'Avatar'), { icoCls: 'pkm-pts-ico-av' }),
-          step('img/mybox/' + myVis().id + '-base.svg', 'Boîte mystère', '2XP PK ou PA, scans bonus, ou un légendaire, au PK shop.' + (typeof storeApp !== 'undefined' && storeApp ? '' : ' Avec le DropiPass, ou offerte tous les 7 jours d’affilée.'), ptsNum(MY_PRICE) + ' PA', () => self.ptsShop('Boîte mystère'), 'PK shop')
+          step('img/mybox/' + myVis().id + '-base.svg', 'Boîte mystère', '2XP PK ou PA, scans bonus, ou un légendaire, au PK shop.' + (typeof storeApp !== 'undefined' && storeApp ? '' : ' Avec le DropiPass. Offerte tous les 7 jours d’affilée, elle donne 2XP PK pendant 2 jours.'), ptsNum(MY_PRICE) + ' PA', () => self.ptsShop('Boîte mystère'), 'PK shop')
         ],
         evo: R.evo, tips: ['Les PA se récupèrent à la main : touche ton solde de PA en haut de l’écran (pastille « 1 »).', 'Les PA ne comptent pas comme des PK gagnés, mais ils font monter en grade grâce aux Pokémon qu’ils débloquent.'],
         isPa: true, canRecharge: canRe, recharge: () => self.ptsGo(() => self.paStoreOpen())

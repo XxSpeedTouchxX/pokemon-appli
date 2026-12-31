@@ -13,6 +13,16 @@ const sec = page.locator('section[aria-label="Boîte mystère"]');
 // Boîte payée en PA réservée au DropiPass (2026-12-29, porteur) ; une boîte offerte s'ouvre sans.
 await page.evaluate(() => window.__pkm.setState({ myFree: 1 })); await page.waitForTimeout(200);
 ok('sans DropiPass : boîte mystère « Réservé au DropiPass », pas de bouton d’achat, boîte offerte ouvrable', (await sec.locator('button:has-text("Réservé au DropiPass")').count()) === 1 && (await sec.locator('.pkm-my-buy').count()) === 0 && (await sec.locator('button:has-text("Ouvrir ma boîte offerte")').count()) === 1);
+// Boîte offerte : toujours 2XP PK 2 jours, sans tirage (2026-12-31, porteur), même si un autre lot est forcé.
+ok('boîte offerte : « 2XP PK 2 jours » annoncé sur le bouton', /Ouvrir ma boîte offerte · 2XP PK 2 jours/.test(N(await sec.locator('.pkm-my-free').innerText())));
+const g0 = await page.evaluate(() => { window.__myLot = 'kyogre'; const s = window.__pkm.st(); return { pa: s.pa, sc: s.scanBonus | 0 }; });
+await sec.locator('.pkm-my-free').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('mystery-offerte.png') });
+await sec.locator('.pkm-my-free').click(); await page.waitForTimeout(4400);
+const gT = N(await page.locator('.pkm-mx').innerText()); await page.screenshot({ path: shot('mystery-offerte-lot.png') });
+await page.locator('.pkm-mx').click(); await page.waitForTimeout(400);
+const g1 = await page.evaluate(() => { const s = window.__pkm.st(); window.__myLot = null; return { pa: s.pa, sc: s.scanBonus | 0, f: s.myFree, h: (Date.parse(s.xpUntil) - Date.now()) / 36e5, ky: (s.pkOwn || []).indexOf(382) >= 0 }; });
+ok('boîte offerte ouverte : 2XP PK pendant 2 jours et rien d’autre (' + JSON.stringify(g1) + ')', /2XP PK/i.test(gT) && /2 jours/.test(gT) && Math.abs(g1.h - 48) < 0.1 && g1.pa === g0.pa && g1.sc === g0.sc && g1.f === 0 && !g1.ky);
+await page.evaluate(() => window.__pkm.setState({ xpUntil: '' })); await page.waitForTimeout(200);
 await sec.locator('.pkm-shop-lockbtn').click(); await page.waitForTimeout(500);
 const lwT = N(await page.locator('section[aria-label="Accès verrouillé"]').innerText());
 ok('fenêtre « La boîte mystère est réservée au DropiPass », sans grade', /La boîte mystère est réservée au DropiPass/.test(lwT) && !/grade/i.test(lwT));

@@ -29,10 +29,10 @@ const SC = [
   ['évolution (Salamèche → Reptincel)', '.pkm-evo-fx', async p => { await p.evaluate(() => window.__pkm.setState({ pa: 99999, pkOwn: [1, 4, 7, 25], evo: { line: 'sala', stage: 0 }, buddy: 4 })); await p.evaluate(() => window.__pkm.dexUnlock(5)); await p.waitForTimeout(6800); }],
   ['méga-évolution (Méga-Dracaufeu X)', '.pkm-evo-fx', async p => { await p.evaluate(() => window.__pkm.setState({ pa: 99999, pkOwn: [1, 4, 5, 6, 7, 25], evo: { line: 'sala', stage: 2 }, buddy: 6 })); await p.evaluate(() => window.__pkm.dexUnlock(10034)); await p.waitForTimeout(6800); }],
   ['Booster PK (500 PK)', 'section[aria-label="Booster PK"]', async p => { await p.evaluate(() => { window.__pkm.setState({ games: {} }); window.__gmWin = 500; window.__pkm.gmOpenBooster(); }); await p.waitForTimeout(3500); }],
-  ['boîte mystère (2XP PK 10 jours)', '.pkm-mx', async p => { await p.evaluate(() => { window.__pkm.setState({ pa: 1000 }); window.__myLot = 'xp-10'; window.__pkm.myOpen(false); }); await p.waitForTimeout(4200); }],
+  ['boîte mystère (2XP PK 10 jours)', '.pkm-mx', async p => { await p.evaluate(() => { window.__pkm.dpOpen = () => true; window.__pkm.setState({ pa: 1000 }); window.__myLot = 'xp-10'; window.__pkm.myOpen(false); }); await p.waitForTimeout(4200); }],
   ['PA du jour', '.pkm-pa-claim-wrap', async p => { await p.evaluate(() => window.__pkm.setState({ paDay: '', paClaim: true })); await p.waitForTimeout(1200); }]
 ];
-for (const [w, h, label] of [[320, 640, '320 px'], [390, 844, '390 px'], [1280, 800, 'ordinateur']]) {
+for (const [w, h, label] of [[320, 640, '320 px'], [390, 844, '390 px'], [1280, 800, 'ordinateur']].filter(x => !process.env.TC_W || String(x[0]) === process.env.TC_W)) { // TC_W=320|390|1280 : une seule taille
   const found = [];
   for (const [name, sel, run] of SC) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h } }); await withFonts(ctx);
