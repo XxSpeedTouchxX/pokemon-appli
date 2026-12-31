@@ -1,6 +1,6 @@
   // ——— Attribution Apple Ads de l'app iPhone (2026-12-17, porteur : « savoir quels utilisateurs iOS viennent d'Apple Ads,
   // et quel mot-clé / campagne, pour calculer le coût par abonné DropiPass et par achat de PA ») ———
-  // Seulement dans l'app iPhone (storeIap) à partir de la version 1.2, qui contient le module natif AdAttribution
+  // Seulement dans l'app iPhone (storeIos) à partir de la version 1.2, qui contient le module natif AdAttribution
   // (mobile/ios/App/App/AdAttributionPlugin.swift). Au premier lancement après l'installation, et une seule fois, le
   // téléphone donne un jeton d'attribution (framework AdServices d'Apple : aucun identifiant publicitaire, aucune
   // demande de suivi). Il est envoyé avec un numéro d'installation tiré au hasard sur le téléphone à la fonction
@@ -46,7 +46,7 @@
     } catch (e) { return null; } finally { if (timer) clearTimeout(timer); }
   };
   const adsTick = async () => {
-    if (ADS.busy || typeof storeIap === 'undefined' || !storeIap || typeof Cloud === 'undefined' || !Cloud.on()) return;
+    if (ADS.busy || typeof storeIos === 'undefined' || !storeIos || typeof Cloud === 'undefined' || !Cloud.on()) return;
     let s = adsLoad();
     const plugin = adsPlugin();
     if (!s && !plugin) return; // app 1.0 ou 1.1 : pas de module AdAttribution
@@ -103,7 +103,7 @@
     if (s.v !== ADS.V) return true;
     return ADS_FINAL[s.st] ? !s.linked && typeof Cloud !== 'undefined' && Cloud.signedIn() : !(s.next && Date.now() < s.next);
   };
-  if (typeof storeIap !== 'undefined' && storeIap) {
+  if (typeof storeIos !== 'undefined' && storeIos) {
     setTimeout(() => { adsTick(); }, 4000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && adsNeedsWork()) adsTick(); });
     ADS.timer = setInterval(() => { if (document.visibilityState === 'visible' && adsNeedsWork()) adsTick(); }, 60000);

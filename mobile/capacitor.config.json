@@ -9,11 +9,13 @@
     "errorPath": "hors-ligne.html"
   },
   "android": {
-    "appendUserAgent": "DropicardsApp/Android",
+    "appendUserAgent": "DropicardsApp/Android GP/1",
     "allowMixedContent": false,
     "captureInput": true,
     "webContentsDebuggingEnabled": false,
-    "includePlugins": []
+    "includePlugins": [
+      "@capgo/native-purchases"
+    ]
   },
   "ios": {
     "appendUserAgent": "DropicardsApp/iOS PK/1",

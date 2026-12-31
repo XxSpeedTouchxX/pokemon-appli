@@ -13,8 +13,8 @@
   const GEO_FAST = 900; // réponse « refusé » plus rapide que ça : le téléphone n'a pas posé la question
   const geoPlat = () => {
     const ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
-    if (typeof storeIap !== 'undefined' && storeIap) return 'ios-app';
-    if (typeof storeApp !== 'undefined' && storeApp && window.Capacitor) return 'app';
+    if (typeof storeIos !== 'undefined' && storeIos) return 'ios-app';
+    if (typeof storeNative !== 'undefined' && storeNative && window.Capacitor) return 'app';
     let home = false;
     try { home = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { home = false; }
     if (ios) return home ? 'ios-home' : 'ios';
