@@ -24,26 +24,33 @@
   // Recherche : les résultats du Marché (scellé, articles suivis, puis cartes du catalogue), 8 d'abord.
   // « Afficher plus » (2026-11-29, porteur : plus de page de recherche du Marché) : 16 de plus à chaque appui, sur place,
   // jusqu'aux 40 premières cartes ; au-delà, il faut préciser la recherche.
+  const homeBaseLook = proto.look;
+  proto.look = function (p) { return Object.assign(homeBaseLook.apply(this, arguments), { isItem: !!p && p.type === 'sealed' }); };
   let homeHits = null; // mêmes résultats tant que la requête et les données ne changent pas
   proto.homeSearch = function (x) {
     const s = x.s, q = String(s.hq || '').trim(), n = s.hqn >= HOME_HITS ? s.hqn : HOME_HITS;
-    const r = { q: s.hq, onQ: e => this.setState({ hq: e.target.value, hqn: HOME_HITS }), hasQ: !!s.hq, clear: () => this.setState({ hq: '', hqn: HOME_HITS }),
-      open: false, status: '', rows: [], hasRows: false, hasMore: false, moreLabel: '', more: null };
+    const r = { q: s.hq, onQ: e => this.setState({ hq: e.target.value, hqn: HOME_HITS, hqi: HOME_HITS }), hasQ: !!s.hq, clear: () => this.setState({ hq: '', hqn: HOME_HITS, hqi: HOME_HITS }),
+      open: false, status: '', groups: [], hasRows: false };
     if (q.length < 2) return r;
     const key = [q, TCG.status, SEALED.status, s.purchases, s.sales, s.extra];
     if (!homeHits || homeHits.key.some((v, i) => v !== key[i])) {
       const mk = this.vMarket(Object.assign({}, x, { s: Object.assign({}, s, { mq: q, mfilter: 'trend' }) }));
       homeHits = { key: key, list: mk.list, total: typeof mk.total === 'number' ? mk.total : mk.list.length };
     }
-    const list = homeHits.list, shown = list.slice(0, n), total = homeHits.total;
+    // Cartes d'abord, items (produits scellés) juste dessous, chacun avec son « Afficher plus » (2026-12-31, porteur).
+    const list = homeHits.list, total = homeHits.total, nI = s.hqi >= HOME_HITS ? s.hqi : HOME_HITS;
+    const items = list.filter(l => l.isItem), cards = list.filter(l => !l.isItem), nbCards = Math.max(cards.length, total - items.length);
+    const group = (label, all, nb, lim, key, word) => ({
+      label: label, count: nb.toLocaleString('fr-FR'), rows: all.slice(0, lim).map((l, i) => Object.assign({}, l, { border: x.line(i) })),
+      hasMore: all.length > lim, moreLabel: 'Afficher plus ' + word, more: () => this.setState({ [key]: lim + 16 }),
+      hint: all.length <= lim && nb > all.length, hintText: 'Les ' + all.length + ' premières sur ' + nb.toLocaleString('fr-FR') + ' : précise ta recherche pour voir les autres.'
+    });
+    const groups = [group('Cartes', cards, nbCards, n, 'hqn', 'de cartes'), group('Items', items, items.length, nI, 'hqi', 'd’items')].filter(g => g.rows.length);
     return Object.assign(r, {
-      open: true, rows: shown.map((l, i) => Object.assign({}, l, { border: x.line(i) })), hasRows: shown.length > 0,
+      open: true, groups: groups, hasRows: groups.length > 0,
       status: TCG.status === 'loading' ? 'Chargement du catalogue complet…'
         : total === 0 ? 'Aucun résultat pour « ' + q + ' »'
-        : total.toLocaleString('fr-FR') + (total > 1 ? ' résultats' : ' résultat') + (total > shown.length ? ' · les ' + shown.length + ' premiers'
-          + (shown.length >= list.length ? ' : précise ta recherche pour voir les autres' : '') : ''),
-      hasMore: list.length > shown.length, moreLabel: 'Afficher plus de résultats',
-      more: () => this.setState({ hqn: n + 16 })
+        : total.toLocaleString('fr-FR') + (total > 1 ? ' résultats' : ' résultat')
     });
   };
 

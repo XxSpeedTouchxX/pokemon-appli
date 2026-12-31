@@ -2807,6 +2807,11 @@ html, body { touch-action: pan-x pan-y; }
 @media (max-width: 359px) { .pkm-shop-tk-ok, .pkm-shop-tk-lock { font-size: 11px; } }
 @media (min-width: 380px) { .pkm-shop-tk-ok, .pkm-shop-tk-lock { font-size: 13px; } }
 
+/* Recherche de « Toutes les séries » : cartes d'abord, items dessous (2026-12-31, porteur). */
+.pkm-hs-h { margin: 6px 0 0; padding: 0 6px; display: flex; align-items: baseline; gap: 8px; font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600; }
+.pkm-hs-h span { font-family: inherit; font-size: 13px; opacity: .72; }
+.pkm-hs-hint { margin: 0; padding: 0 6px; font-size: 12.5px; opacity: .78; }
+
 /* Jeux sans hasard (skill.js, 2026-12-09) : calque de « Plus ou moins cher ? » et du « Mémo des cartes », dans le style
    du Safari éclair ; super booster dans la carte du Booster PK. */
 .pkm-sk { position: fixed; z-index: 3000; overflow: hidden; border-radius: inherit; background: radial-gradient(120% 70% at 50% 0%, rgba(255, 214, 10, 0.14), rgba(255, 214, 10, 0) 60%), #0B1120; color: #F3F6FC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; animation: pkmSfIn 0.3s ease-out both; }
@@ -6575,6 +6580,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=6d2eb0b4"></script>
+<script src="app.js?v=5339ec75"></script>
 </body>
 </html>

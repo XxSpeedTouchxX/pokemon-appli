@@ -2525,3 +2525,8 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-shop-tk-lock .pkm-shop-lockdp { width: 24px; height: 24px; margin: 0; }
 @media (max-width: 359px) { .pkm-shop-tk-ok, .pkm-shop-tk-lock { font-size: 11px; } }
 @media (min-width: 380px) { .pkm-shop-tk-ok, .pkm-shop-tk-lock { font-size: 13px; } }
+
+/* Recherche de « Toutes les séries » : cartes d'abord, items dessous (2026-12-31, porteur). */
+.pkm-hs-h { margin: 6px 0 0; padding: 0 6px; display: flex; align-items: baseline; gap: 8px; font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600; }
+.pkm-hs-h span { font-family: inherit; font-size: 13px; opacity: .72; }
+.pkm-hs-hint { margin: 0; padding: 0 6px; font-size: 12.5px; opacity: .78; }

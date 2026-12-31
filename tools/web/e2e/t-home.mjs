@@ -46,10 +46,14 @@ ok('« Toutes les séries » : la recherche des cartes et des produits en haut, 
 await page.fill('input[aria-label="Rechercher dans le catalogue"]', 'pika'); await page.waitForTimeout(800);
 const status = await page.locator('section[aria-label="Recherche dans le catalogue"] [role="status"]').innerText();
 const hits = await page.$$eval('section[aria-label="Recherche dans le catalogue"] button[style*="min-height: 76px"]', b => b.map(x => x.innerText.split('\n')[0]));
-ok('recherche « pika » : ' + status + ' · ' + hits.slice(0, 3).join(', '), hits.length > 0 && hits.length <= 8 && hits.some(h => /pikachu/i.test(h)));
-// « Afficher plus de résultats » sur place (2026-11-29, porteur : plus de page de recherche du Marché).
-const more = page.locator('section[aria-label="Recherche dans le catalogue"] button:has-text("Afficher plus de résultats")');
-ok('« Afficher plus de résultats », plus de lien vers le Marché', (await more.count()) === 1 && (await page.locator('section[aria-label="Recherche dans le catalogue"] button:has-text("Marché")').count()) === 0);
+ok('recherche « pika » : ' + status + ' · ' + hits.slice(0, 3).join(', '), hits.length > 0 && hits.length <= 16 && hits.some(h => /pikachu/i.test(h)));
+{ // Cartes d'abord, items juste dessous (2026-12-31, porteur).
+  const g = await page.$$eval('.pkm-hs-h', hs => hs.map(h => [h.firstChild.textContent, h.nextElementSibling.querySelectorAll('button').length, h.nextElementSibling.innerText]));
+  ok('recherche : « Cartes » puis « Items » (' + g.map(a => a[0] + ' ' + a[1]).join(', ') + ')', g.length === 2 && g[0][0] === 'Cartes' && g[1][0] === 'Items' && !/ETB|Display|Coffret|Pokébox|Booster/i.test(g[0][2]) && g[1][1] > 0);
+}
+// « Afficher plus de cartes » sur place (2026-11-29, porteur : plus de page de recherche du Marché).
+const more = page.locator('section[aria-label="Recherche dans le catalogue"] button:has-text("Afficher plus de cartes")');
+ok('« Afficher plus de cartes », plus de lien vers le Marché', (await more.count()) === 1 && (await page.locator('section[aria-label="Recherche dans le catalogue"] button:has-text("Marché")').count()) === 0);
 await page.screenshot({ path: shot('home-recherche.png') });
 await page.locator('section[aria-label="Recherche dans le catalogue"] button[style*="min-height: 76px"]').first().click(); await page.waitForTimeout(800);
 // Un résultat s'ouvre dans la fiche en panneau (prix du marché Cardmarket, eBay, Vinted), plus dans l'ancienne page.
