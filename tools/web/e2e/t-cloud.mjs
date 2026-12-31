@@ -364,6 +364,7 @@ ok('item rare acheté : « Bravo ! … un item semi-rare : Poster de la série 3
 // l'achat de l'admin retire un article du stock, tout de suite et après la relecture du serveur.
 ok('admin : item rare acheté, stock de 3 à 2 (« Plus que 2 ce mois-ci »)', /Plus que 2 ce mois-ci/.test(await rare.innerText()) && (await rare.locator('.pkm-stock-dot-on').count()) === 2);
 await page.waitForTimeout(1200);
+ok('booster : 5 par mois au plus, même si le serveur en compte encore 10 (2026-12-31)', (await page.locator('section[aria-label="Booster de la série du moment"] .pkm-stock-dot').count()) === 5);
 ok('stock relu sur le serveur : toujours 2', /Plus que 2 ce mois-ci/.test(await rare.innerText()) && calls.filter(c => c.startsWith('RPC shop_state')).length >= 2);
 await page.goto(E2E + '/?tksoon=0&start=settings' + Q, { waitUntil: 'load' }); await page.waitForTimeout(1500);
 await page.locator('button:has-text("Panneau Admin")').first().click(); await page.waitForTimeout(600);
