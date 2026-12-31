@@ -67,6 +67,9 @@ const dx = await page.evaluate(() => {
   const end = right(3400); let over = -999; for (let t = 2660; t <= 3400; t += 20) over = Math.max(over, right(t) - end); return { n: d.length, over: Math.round(over * 10) / 10 };
 });
 ok('le D ne dépasse jamais sa place, contre la carte (' + dx.over + ' px)', dx.n === 2 && dx.over <= 1);
+// Logo du booster comme l'icône de l'app (2026-12-31, porteur) : le blanc du D passe après le contour de la carte, partout.
+const lay = await page.evaluate(() => { const L = document.getElementById('piLogo'), u = L ? [...L.querySelectorAll('use')].map(e => e.getAttribute('href') + (e.getAttribute('fill') === '#FFFFFF' ? 'w' : '')) : []; return { u: u.join(' '), n: document.querySelectorAll('#piBody use[href="#piLogo"]').length }; });
+ok('logo du booster : le D entier devant le contour de la carte (' + lay.u + ')', lay.n === 1 && lay.u === '#piDp #piDp #piCp #piCp #piDpw #piMCf');
 // Mise à jour au démarrage (2026-12-03, porteur : « la languette bouge une fois et rien ne se passe, puis une seconde fois ») :
 // la page rechargée pour la mise à jour ne rejoue pas l'ouverture, déjà vue juste avant.
 const ctx3 = await browser.newContext({ viewport: { width: 360, height: 740 } }); await withFonts(ctx3);
