@@ -69,6 +69,9 @@ await ctx.route(/\/data\/hist\/me02\.5\.json/, r => {
   h.c['me02.5-276'] = h.c['me02.5-276'].map(v => typeof v === 'number' ? Math.round(v * k) : v); r.fulfill({ contentType: 'application/json', body: JSON.stringify(h) });
 });
 // Pikachu-ex de Héros Transcendants (n° 276) et cartes de démo servis en local (CDN de TCGdex inutile).
+// Sans son relevé des ventes eBay, qui remplacerait les 824 € (2026-12-31).
+await ctx.route(/\/data\/ebay-sold\.json/, r => { const e = JSON.parse(readFileSync(ROOT + 'web/data/ebay-sold.json', 'utf8')); delete e.cards['me02.5-276']; r.fulfill({ contentType: 'application/json', body: JSON.stringify(e) }); });
+await ctx.route(/\/app\.js(\?|$)/, r => r.fulfill({ contentType: 'text/javascript', body: readFileSync(ROOT + 'web/app.js', 'utf8').replace(/"me02\.5-276":\[[^\]]*\],?/, '') })); // cote mise par le build
 const PIKA = readFileSync(ROOT + 'web/img/onb/me02.5-276.webp');
 const DEMO = { 'sv08/238': 'card-pikachu-ex', 'me02.5/272': 'card-mega-meganium-ex', 'sm9/162': 'card-pikachu-zekrom-gx', 'me02.5/288': 'card-favianos-ex', '30th/155': 'card-jirachi-ex' };
 await ctx.route(/assets\.tcgdex\.net/, r => {

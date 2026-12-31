@@ -38,10 +38,7 @@ ok('japonais : cote ' + N(ja.dp) + ' (attendu ' + N(eur(top * 1.25)) + '), Cardm
 ok('japonais : fichier demandé une fois, mêmes blocs d’annonces que le français, rien ne dépasse', asked === 1 && ja.drops === fr.drops && ja.over <= 0);
 ok('japonais : recherches « ' + decodeURIComponent(ja.vt.split('=')[1]) + ' »', j[4] === '201/165' && ja.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 201/165 Japanese') + '&LH_Sold=1') && ja.vt.endsWith('search_text=Charizard-ex-201%2F165-Japanese'));
 ok('confiance affichée comme en français', [fr, en, ja].every(x => /(Confiance bonne|Confiance moyenne|Cote à confirmer) · \d+/.test(N(x.rows[0]))));
-await box.locator('.pkm-fm-tog-vt').click(); await page.waitForTimeout(400);
-const vt4 = await box.locator('a.pkm-vtl-card').evaluateAll(as => as.map(a => a.href.split('search_text=')[1]));
-ok('annonces Vinted japonaises : 4 vignettes', vt4.join() === ['', '-PSA', '-PCA', '-CCC'].map(x => 'Charizard-ex-201%2F165-Japanese' + x).join());
-await box.locator('.pkm-fm-tog-vt').click();
+ok('Vinted : plus de menu déroulant', (await box.locator('.pkm-fm-tog-vt, .pkm-vtl').count()) === 0);
 ok('grand prix de la fiche dans la langue choisie', N(await head()).includes(N(ja.dp)) && /Cote de la version japonaise/.test(await head()));
 await page.locator('section.pkm-fi .pkm-fi-src').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('langue-ja.png') });
 await pick('Français'); const back = await read();

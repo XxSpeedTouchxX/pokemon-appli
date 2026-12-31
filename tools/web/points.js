@@ -124,8 +124,7 @@
       const R = self.vRules(s), n = typeof paPending === 'function' ? paPending(s) : null;
       return {
         title: 'Mes PA', ico: ptsStill() ? 'img/brand/pa.svg' : 'img/brand/pa-anim.svg',
-        what: canRe ? 'Les PA sont tes points d’Aura : ils montrent le lien entre toi et ton compagnon. Tu les gagnes gratuitement chaque jour, et tu peux aussi en recharger ; ils n’ont aucune valeur en euros.'
-          : 'Les PA sont tes points d’Aura : ils montrent le lien entre toi et ton compagnon. Ils sont gratuits, ne s’achètent pas et n’ont aucune valeur en euros.',
+        what: 'Les PA sont tes points d’Aura. Ils montrent le lien entre toi et ton compagnon, tu les gagnes en te connectant chaque jour.',
         how: 'Chaque jour dès minuit, touche ton solde de PA pour les récupérer. Plus tu les récupères de jours d’affilée, plus tu gagnes de PA :',
         streak: R.streak, series: paSeries(s),
         note: (n ? '' : paNextText(s) + '. ') + 'Un jour sans les récupérer : retour au palier J3 (+40 PA) ; deux jours ou plus : palier J1. Une boîte mystère offerte tous les 7 jours d’affilée : 2XP PK pendant 2 jours.',
@@ -147,7 +146,7 @@
     const doneTxt = ok => ok ? ' · fait ✓' : '';
     return {
       title: 'Mes PL', ico: 'img/brand/pl.svg',
-      what: 'Les PL sont tes Points de loyauté. Ce n’est pas une monnaie : ils ne s’achètent pas et ne se dépensent pas. Ils te classent dans la saison de « Ma ligue » (60 jours) : plus tu en as, plus tu montes.',
+      what: 'Les PL sont tes Points de loyauté : tu les gagnes avec les missions et le parrainage. Ils te permettent de monter dans le classement des dresseurs et de remporter différents lots à la fin de chaque saison si tu termines dans le top 5.',
       earn: [
         step('img/brand/coin-parrain.svg', 'Parrainer un ami', 'Quand ton ami s’inscrit avec ton lien et valide son adresse e-mail. Lui reçoit 50 PL de bienvenue.', '+200 PL', () => self.ptsGo(() => self.coinGo('par')), 'Parrainer'),
         step('img/brand/coin-parrain.svg', 'Ton filleul prend le DropiPass', 'Après 14 jours de DropiPass payé par ton filleul.', '+400 PL')
@@ -158,7 +157,7 @@
         step('img/brand/coin-ligue.svg', 'Classement de la saison', 'Ta place parmi tous les dresseurs, saison après saison.', '', () => self.ptsGo(() => { self.setState({ pgTab: 'board' }); self.coinGo('lig'); }), 'Ma ligue'),
         step('img/brand/coin-ligue.svg', 'Lots de fin de saison', 'Les mieux classés gagnent des lots (boosters, DropiPass) : la liste est dans « Ma ligue ».', '')
       ],
-      tips: ['Chaque saison repart de zéro ; ton total de PL est gardé.'],
+      tips: ['Les PL ne s’achètent pas et ne se dépensent pas.', 'Chaque saison repart de zéro ; ton total de PL est gardé.'],
       isPa: false
     };
   };
