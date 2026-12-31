@@ -22,7 +22,7 @@ await ctx.route(FAKE + '/**', route => {
   S.calls[fn] = (S.calls[fn] || 0) + 1;
   const today = new Date().toISOString().slice(0, 10);
   if (fn === 'game_state') return send(200, { pk: S.pk, pa: S.pa, pk_earned: S.earned, today: today, pa_day: S.day, pa_streak: S.streak, pa_run: S.streak, pa_gain: S.day ? null : (S.prem ? 40 : 20),
-    grade: 1, booster_last: null, coin_last: null, unlocked: [], shop: {}, premium: { on: S.prem, status: S.prem ? 'active' : 'none', plan: 'month' } });
+    grade: S.grade == null ? 1 : S.grade, booster_last: null, coin_last: null, unlocked: [], shop: {}, premium: { on: S.prem, status: S.prem ? 'active' : 'none', plan: 'month' } });
   if (fn === 'pk_boost_state') return send(200, { on: S.boost, until: S.boost ? until : null, offers: [] });
   if (fn === 'mystery_state') return send(200, { scan_bonus: 0, pa_xp_until: null, free_boxes: 0 });
   if (fn === 'claim_daily_pa') { const g = S.prem ? 40 : 20; S.day = today; S.streak = 1; S.pa += g; return send(200, { gain: g, streak: 1, run: 1, pa: S.pa, pk: S.pk, pk_earned: S.earned, premium: S.prem }); }
@@ -107,6 +107,11 @@ await page.evaluate(() => window.__pkm.setState({ paClaim: true })); await page.
 ok('sans DropiPass : « +20 » annoncés, pas de badge « 2XP » sur les PA', /20/.test(N(await page.locator('section[aria-label="PA dispo aujourd’hui"] .pkm-pa-claim-gain').innerText()))
   && !/40/.test(N(await page.locator('section[aria-label="PA dispo aujourd’hui"] .pkm-pa-claim-gain').innerText())) && (await page.locator('header').first().locator('.pkm-xpb-pa').count()) === 0);
 
+// Paliers relevés (2026-12-30, porteur) : un grade que le serveur reconnaît encore n'est jamais affiché plus bas dans l'app.
+await page.evaluate(() => localStorage.removeItem('pkm-grade-force')); // sans grade forcé : seul le serveur parle
+S.earned = 26000; S.grade = 3; const g3 = await page.evaluate(() => window.__pkm.gcSync().then(() => window.__pkm.tierOf().i));
+S.grade = 1; const g1 = await page.evaluate(() => window.__pkm.gcSync().then(() => window.__pkm.tierOf().i));
+ok('grade du serveur gardé dans l’app : Dresseur à 26 000 PK (' + g3 + '), puis Chasseur si le serveur le dit (' + g1 + ')', g3 === 3 && g1 === 1);
 ok('aucune erreur JS', errors.length === 0);
 if (errors.length) console.log(errors.join('\n'));
 console.log(res.join('\n'));

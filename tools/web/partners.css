@@ -40,10 +40,6 @@
 .pkm-prt-badge { margin-left: 6px; }
 /* Sans DropiPass (2026-12-30, porteur) : les cartes se voient, un appui n'importe où ouvre « Accès verrouillé ». */
 .pkm-prt-card { position: relative; }
-.pkm-prt-hit { position: absolute; inset: 0; border: 0; padding: 0; border-radius: 22px; background: transparent; cursor: pointer; }
-.pkm-prt-lockbar { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 999px; background: #FFD60A; color: #0B1120; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
-.pkm-prt-lockbar svg { flex: none; }
-.pkm-prt-codelock { display: inline-flex; align-items: center; gap: 7px; font-style: normal; font-size: 13px; font-weight: 700; white-space: nowrap; }
 span.pkm-prt-go svg { fill: none; }
 /* Fiche mise en avant (2026-12-30, porteur, PokéPépites) : grande bannière, points forts et 2ᵉ bouton (ses lives). */
 .pkm-prt-hero { aspect-ratio: 16 / 10; }

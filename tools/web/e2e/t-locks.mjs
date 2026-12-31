@@ -33,7 +33,7 @@ await lw.locator('button:has-text("Découvrir le DropiPass")').click(); await pa
 ok('« Découvrir le DropiPass » ouvre l’offre Premium', (await page.locator('section[aria-label="DropiPass"]').count()) === 1 && (await lw.count()) === 0);
 // 2. Grades.
 const tiers = await page.evaluate(() => window.__pkm.tiers().map(t => t.cond));
-ok('conditions des grades : ' + tiers.slice(2).join(' | '), /7.500 PK gagnés \+ 30 compagnons/.test(tiers[2]) && /25.000 PK gagnés \+ 50 compagnons/.test(tiers[3]) && /50.000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(tiers[4]) && /150.000 PK gagnés \+ 156 compagnons débloqués \+ 15 méga-évolutions débloquées/.test(tiers[5]));
+ok('conditions des grades : ' + tiers.slice(2).join(' | '), /7.500 PK gagnés \+ 30 compagnons/.test(tiers[2]) && /30.000 PK gagnés \+ 50 compagnons/.test(tiers[3]) && /100.000 PK gagnés \+ 100 compagnons débloqués \+ 5 méga-évolutions débloquées/.test(tiers[4]) && /200.000 PK gagnés \+ 156 compagnons débloqués \+ 15 méga-évolutions débloquées/.test(tiers[5]));
 // 3. Barre du bas : scanner animé.
 ok('bouton du scan : scanner animé (laser) à la place de l’appareil photo', (await page.locator('button[aria-label="Scanner une carte ou un produit"] svg.pkm-navscan .pkm-prem-scan-laser').count()) === 1);
 // 4. Pokédex : 171, liste qui monte, Nouveau thème sous le prix, fermeture glissée.

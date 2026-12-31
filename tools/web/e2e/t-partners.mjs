@@ -1,5 +1,5 @@
 // « La vitrine de nos partenaires » (2026-12-30, porteur) : 2ᵉ bulle du coin des dresseurs, « Ma vitrine » mise de côté ;
-// boutiques ouvertes avec le DropiPass seulement, cartes de partenaires avec lien direct ; page d'attente tant que la liste est vide. Partenaires d'essai
+// boutiques ouvertes à tous, avec ou sans DropiPass, cartes de partenaires avec lien direct ; page d'attente tant que la liste est vide. Partenaires d'essai
 // inventés ici seulement, jamais publiés.
 import { withFonts, launch, BASE as E2E, shot } from './helpers.mjs';
 const browser = await launch(); const res = [], errors = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l);
@@ -47,31 +47,18 @@ const open = async (data, w = 390, pass = true, q = '') => {
   const [pop, rq] = await Promise.all([ctx.waitForEvent('page'), ctx.waitForEvent('request', r => /boutique\.example/.test(r.url())), c.nth(0).locator('.pkm-prt-go').click()]);
   ok('un appui : la boutique s’ouvre dans une autre page, code déjà copié', !!pop && /^https:\/\/boutique\.example\/pokemon\?x=1&utm_source=dropicards/.test(rq.url()) && (await page.evaluate(() => navigator.clipboard.readText().catch(() => window.__pkm.st().toast))).includes('DROPI10'));
 }
-const LW = 'section[aria-label="Accès verrouillé"]';
-{ // Sans DropiPass : les cartes se voient, un appui n'importe où ouvre « Accès verrouillé » ; ni lien ni code dans la page.
-  const { page, ctx } = await open(DEMO, 390, false);
-  const html = await page.locator('.pkm-prt-list').innerHTML();
-  ok('sans DropiPass : cartes visibles, ni lien ni code ni réseaux dans la page', (await page.locator('.pkm-prt-card').count()) === 2 && !/https?:|DROPI10|<a /.test(html));
-  ok('bandeau « Réservé au DropiPass »', N(await page.locator('.pkm-prt-lockbar').innerText()) === 'Réservé au DropiPass');
-  await page.screenshot({ path: shot('partners-verrou.png') });
-  const n = ctx.pages().length;
-  await page.locator('.pkm-prt-card').first().click({ position: { x: 60, y: 40 } }); await page.waitForTimeout(500);
-  const t = N(await page.locator(LW).innerText());
-  ok('un appui sur la carte : « ' + t.slice(0, 150) + ' »', /boutiques de nos partenaires sont réservées au DropiPass/.test(t) && /Découvrir le DropiPass/.test(t) && !/Voir le grade/.test(t) && ctx.pages().length === n && (await page.locator(LW + ' img[src="img/brand/coin-partenaires.svg"]').count()) === 1);
-  await page.screenshot({ path: shot('partners-verrou-fenetre.png') });
+for (const [q, label] of [['', 'sans DropiPass'], ['&store=1', 'app Android']]) { // Ouvertes à tous (2026-12-30 au soir, porteur).
+  const { page, ctx } = await open(DEMO, 390, false, q);
+  const c = page.locator('.pkm-prt-card').first(), m = N(await page.locator('main').innerText());
+  ok(label + ' : liens, code promo et réseaux ouverts, aucun verrou', (await page.locator('.pkm-prt-card').count()) === 2 && /DROPI10/.test(m) && (await c.locator('.pkm-prt-nets a').count()) === 2 && !/DropiPass|Bientôt disponible/.test(m));
+  const [pop] = await Promise.all([ctx.waitForEvent('page'), c.locator('.pkm-prt-go').click()]);
+  ok(label + ' : un appui ouvre la boutique, sans « Accès verrouillé »', !!pop && (await page.locator('section[aria-label="Accès verrouillé"]').count()) === 0);
+  await page.screenshot({ path: shot('partners-ouvert' + (q ? '-android' : '') + '.png') });
 }
-{ // App Android : jamais un mot du DropiPass.
-  const { page } = await open(DEMO, 390, false, '&store=1');
-  const a = N(await page.locator('main').innerText()); await page.locator('.pkm-prt-lockbar').click(); await page.waitForTimeout(500);
-  ok('app Android : « Bientôt disponible », sans DropiPass', /Bientôt disponible/.test(a) && !/DropiPass/.test(a + N(await page.locator(LW).innerText())));
-}
-{ // Offre DropiPass et fiches : la vitrine des joueurs a disparu.
+{ // Plus dans l'offre DropiPass.
   const { page } = await open({ partners: [] }, 390, false);
   await page.evaluate(() => window.__pkm.premOpen()); await page.waitForTimeout(900);
-  const li = page.locator('.pkm-prem-perks:visible').first().locator('li', { hasText: 'Les boutiques de nos partenaires' });
-  const all = N(await page.locator('.pkm-prem-perks:visible').first().innerText());
-  ok('DropiPass : « Les boutiques de nos partenaires », « arrivent bientôt » tant que la liste est vide', (await li.count()) === 1 && /arrivent bientôt/.test(await li.innerText()) && (await li.locator('img[src="img/brand/coin-partenaires.svg"]').count()) === 1 && !/[Vv]itrine/.test(all));
-  await li.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await page.screenshot({ path: shot('partners-dropipass.png') });
+  ok('offre DropiPass sans les partenaires ni la vitrine', !/partenaires|[Vv]itrine/.test(N(await page.locator('.pkm-prem-perks:visible').first().innerText())));
 }
 for (const w of [320, 360, 430]) {
   const { page } = await open(DEMO, w);
