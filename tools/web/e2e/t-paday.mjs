@@ -22,7 +22,7 @@ await at('2026-11-10T20:00');
 ok('même jour : rien à récupérer (' + await pill.getAttribute('aria-label') + ')', !/à récupérer/.test(await pill.getAttribute('aria-label')) && (await pill.locator('.pkm-pa-dot').count()) === 0);
 await pill.click(); await page.waitForTimeout(500);
 const note = N(await mesPa.locator('.pkm-pa-sheet-note').innerText().catch(() => ''));
-ok('Mes PA : « ' + note + ' »', /^Prochains PA à minuit \(dans 4 h 00\) : \+50 PA\. Un jour sans les récupérer : retour au palier J3 \(\+40 PA\) ; deux jours ou plus : palier J1\. Une boîte mystère offerte tous les 7 jours d’affilée\.$/.test(note));
+ok('Mes PA : « ' + note + ' »', /^Prochains PA à minuit \(dans 4 h 00\) : \+50 PA\. Un jour sans les récupérer : retour au palier J3 \(\+40 PA\) ; deux jours ou plus : palier J1\. Une boîte mystère offerte tous les 7 jours d’affilée : 2XP PK pendant 2 jours\.$/.test(note));
 ok('Mes PA : « Chaque jour dès minuit… »', /Chaque jour dès minuit, touche ton solde de PA/.test(await mesPa.innerText()));
 // Le lendemain dès minuit (5 min après) : PA prêts, série gardée (+50), à récupérer avant ce soir minuit.
 await at('2026-11-11T00:05');

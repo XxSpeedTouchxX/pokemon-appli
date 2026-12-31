@@ -47,6 +47,9 @@
     { id: 'groudon', label: 'Groudon', short: 'Groudon', w: 5, poke: 383 },
     { id: 'rayquaza', label: 'Rayquaza', short: 'Rayquaza', w: 5, poke: 384 }
   ];
+  // Boîte offerte (7 jours d'affilée de PA du jour) : toujours 2XP PK pendant 2 jours, sans tirage (2026-12-31, porteur :
+  // « je veux que uniquement il y ait un double XP PK pendant 2 j qui soit offert, rien d'autre »). Serveur : 074.
+  const MY_GIFT = { id: 'xp-2', label: '2XP PK · 2 jours', short: '2XP 2 j', days: 2 };
   const myOwns = (s, n) => (typeof dexOwn === 'function' ? dexOwn(s, n) : (s.pkOwn || []).indexOf(n) >= 0);
   // Chances selon les légendaires déjà débloqués (2026-11-11, porteur) : un légendaire déjà au Pokédex sort des lots
   // (barré) et ses chances vont sur un 2XP PK : 1 légendaire → +5 sur 2XP 3 j (25 → 30 %), 2 → +10 sur 2XP 7 j (15 → 25 %),
@@ -108,7 +111,7 @@
   // titre en haut, le lot qui tombe et rebondit au centre, sa durée dessous, étincelles ; « Touche pour continuer ».
   // Depuis le 2026-11-10, l'animation part dès l'appui : la boîte sautille tant que le serveur n'a pas répondu (avant,
   // une erreur du serveur empêchait toute animation) ; en cas d'échec, elle repart et le message s'affiche.
-  const MY_SCENE = { 'xp-3': ['#11A89A', '#0B5E57'], 'xp-7': ['#7B4FE0', '#3A1F86'], 'xp-10': ['#E3A90C', '#8A5A00'], 'xppa-7': ['#D3409A', '#6E1E52'],
+  const MY_SCENE = { 'xp-2': ['#11A89A', '#0B5E57'], 'xp-3': ['#11A89A', '#0B5E57'], 'xp-7': ['#7B4FE0', '#3A1F86'], 'xp-10': ['#E3A90C', '#8A5A00'], 'xppa-7': ['#D3409A', '#6E1E52'],
     'scans-20': ['#1BA7C8', '#0B4F6E'], kyogre: ['#2B6FE0', '#0E2F7A'], groudon: ['#D9432B', '#6E1408'], rayquaza: ['#1F9E5A', '#0B4A2A'] };
   const myTitle = lot => lot.days ? '2XP PK' : lot.paDays ? '2XP PA' : lot.scans ? 'Scans bonus' : 'Pokémon légendaire';
   const myCount = lot => lot.days ? lot.days + ' jours' : lot.paDays ? lot.paDays + ' jours' : lot.scans ? '× ' + lot.scans : lot.label;
@@ -178,7 +181,7 @@
       this.setState({ myBusy: true, myAsk: false });
       const stage = myStage(this);
       Cloud.rpc(gift ? 'open_gift_box' : 'open_mystery_box', { req: Cloud.reqId() }).then(r => {
-        const lot = MY_LOTS.find(x => x.id === r.lot) || { id: r.lot, label: r.label || 'Lot', short: r.label || 'Lot' };
+        const lot = MY_LOTS.concat([MY_GIFT]).find(x => x.id === r.lot) || { id: r.lot, label: r.label || 'Lot', short: r.label || 'Lot' };
         const patch = { pa: typeof gcPa === 'function' ? gcPa(this.st(), r.pa | 0) : (r.pa | 0), pk: typeof gcPk === 'function' ? gcPk(this.st(), r.pk | 0) : (r.pk | 0), scanBonus: r.scan_bonus | 0 };
         if (r.until) patch.xpUntil = r.until;
         if (r.pa_until) patch.paXpUntil = r.pa_until;
@@ -198,7 +201,7 @@
         // l'ouverture, en aperçu (rien n'est débité ni gagné) ; un joueur lit « Bientôt disponible ».
         if (e && e.code === 'not_installed') {
           this.setState({ myOff: true });
-          if (myAdmin()) { stage.win(myDraw(this, this.st()), () => this.setState({ myBusy: false, myAsk: false, toast: 'Aperçu admin : rien n’est débité. Pour les vraies boîtes, installe tools/supabase/install_011_a_023.sql dans Supabase Studio.' })); return; }
+          if (myAdmin()) { stage.win(gift ? MY_GIFT : myDraw(this, this.st()), () => this.setState({ myBusy: false, myAsk: false, toast: 'Aperçu admin : rien n’est débité. Pour les vraies boîtes, installe tools/supabase/install_011_a_023.sql dans Supabase Studio.' })); return; }
           stage.fail(); this.setState({ myBusy: false, myAsk: false, toast: 'La boîte mystère arrive très bientôt !' }); return;
         }
         stage.fail(); this.setState({ myBusy: false, myAsk: false }); if (this.gcFail) this.gcFail(e); else this.setState({ toast: 'Ouverture impossible pour le moment' });
@@ -206,7 +209,7 @@
       return;
     }
     // Sur l'appareil (démo, tests) : même tirage que le serveur.
-    const lot = myDraw(this, s);
+    const lot = gift ? MY_GIFT : myDraw(this, s);
     const patch = gift ? { myFree: free - 1 } : { pa: pa - MY_PRICE };
     if (lot.days) patch.xpUntil = new Date(Math.max(Date.now(), this.xpUntilMs()) + lot.days * 86400000).toISOString();
     if (lot.paDays) patch.paXpUntil = new Date(Math.max(Date.now(), this.paXpUntilMs()) + lot.paDays * 86400000).toISOString();
@@ -238,8 +241,8 @@
       buyLabel: 'Ouvrir une boîte · ' + xpNum(MY_PRICE) + ' PA', confirmText: 'Échanger ' + xpNum(MY_PRICE) + ' PA contre une boîte mystère ?',
       openAsk: () => this.setState({ myAsk: true }), cancel: () => this.setState({ myAsk: false }), buy: () => this.myOpen(false),
       // Boîtes offertes (7 jours d'affilée de PA du jour) : bouton à part, sans confirmation ni PA.
-      hasFree: (Number(s.myFree) || 0) > 0, freeLabel: (Number(s.myFree) || 0) > 1 ? 'Ouvrir ma boîte offerte (' + s.myFree + ')' : 'Ouvrir ma boîte offerte', openFree: () => this.myOpen(true),
-      freeNote: 'Une boîte offerte tous les 7 jours d’affilée de PA du jour.',
+      hasFree: (Number(s.myFree) || 0) > 0, freeLabel: 'Ouvrir ma boîte offerte' + ((Number(s.myFree) || 0) > 1 ? ' (' + s.myFree + ')' : '') + ' · 2XP PK 2 jours', openFree: () => this.myOpen(true),
+      freeNote: 'Une boîte offerte tous les 7 jours d’affilée de PA du jour : 2XP PK pendant 2 jours.',
       // Chances repliées à l'arrivée, ouvertes par « Voir les lots et leurs chances » (2026-12-28, porteur ; dépliées
       // d'office depuis le 2026-12-05). Règle 3.1.1 d'Apple : elles restent toujours affichées dans la confirmation,
       // avant de dépenser des PA.
