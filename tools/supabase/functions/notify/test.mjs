@@ -72,7 +72,7 @@ ok('ticket de tirage : jamais d’e-mail au joueur', !B.mails.slice(0, 2).some(m
 ok('achat direct : e-mail de félicitations au joueur, à l’adresse de son compte', j.players === 1 && m3.to && m3.to[0].email === email && (m3.tags || []).includes('pk-shop-joueur') && m3.sender.email === 'noreply@dropicards.fr');
 ok('« Répondre » écrit à contact@dropicards.fr', !!m3.replyTo && m3.replyTo.email === 'contact@dropicards.fr');
 ok('objet : « Félicitations Ondine ! Ton item rare t’attend 🎉 »', m3.subject === 'Félicitations Ondine ! Ton item rare t’attend 🎉');
-ok('le lot remontré : visuel, nom, PK, référence', /https:\/\/dropicards\.fr\/email\/lots\/etb-30-ans\.png/.test(m3.htmlContent || '') && /Item rare/.test(m3.htmlContent || '')
+ok('le lot remontré : visuel, nom, PK, référence', /https:\/\/dropicards\.fr\/email\/lots\/etb-regne-delta\.png/.test(m3.htmlContent || '') && /Item rare/.test(m3.htmlContent || '')
   && /Obtenu avec 50 000 PK/.test(m3.htmlContent || '') && /Référence&nbsp;: <b[^>]*>DC-[0-9A-F]{8}<\/b>/.test(m3.htmlContent || ''));
 ok('fiche : nom, prénom, adresse, code postal, ville, e-mail, téléphone', ['Nom', 'Prénom', 'Adresse', 'Code postal', 'Ville', 'Adresse e-mail', 'Numéro de téléphone']
   .every(f => (m3.htmlContent || '').includes('>' + f + '&nbsp;:<') && (m3.textContent || '').includes('\n' + f + ' : ')));

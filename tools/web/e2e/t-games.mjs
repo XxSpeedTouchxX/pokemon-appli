@@ -87,7 +87,7 @@ ok('ticket Or verrouillé, toujours dans sa couleur (filtre : ' + orF + ')', orF
 ok('sans DropiPass : logo et nom du DropiPass sur les 3 tickets, plus aucun grade ni emblème', (tkTxt.match(/DropiPass/g) || []).length === 3 && (await tks.locator('img[src="img/brand/dropipass-2b.svg"]').count()) === 3 && !/Chasseur|Collectionneur|Dresseur|Maître/.test(tkTxt) && (await tks.locator('img[src*="grades/"]').count()) === 0);
 const lot = page.locator('section[aria-label="Item rare"]');
 const shopTxt = (await page.locator('main').innerText()).replace(/[\u202f\u00a0]/g, ' ');
-ok('achats directs : booster 15 000, item semi-rare 30 000, item rare 60 000 PK, avec visuels', ['15000PK', '30000PK', '60000PK'].every(t => shopTxt.replace(/\s/g, '').includes(t)) && (await lot.locator('img[src="img/products/30th-celebration-elite-trainer-box.webp"]').count()) === 1);
+ok('achats directs : booster 15 000, item semi-rare 30 000, item rare 60 000 PK, avec visuels', ['15000PK', '30000PK', '60000PK'].every(t => shopTxt.replace(/\s/g, '').includes(t)) && (await lot.locator('img[src="img/products/coffret-dresseur-delite-regne-delta.webp"]').count()) === 1);
 ok('item rare « Réservé au DropiPass », plus aucun grade dans la page', !/grade/i.test(shopTxt) && /Réservé au DropiPass/.test(await lot.innerText()));
 await lot.locator('button:has-text("Réservé au DropiPass")').click(); await page.waitForTimeout(500);
 const lw = page.locator('section[aria-label="Accès verrouillé"]');

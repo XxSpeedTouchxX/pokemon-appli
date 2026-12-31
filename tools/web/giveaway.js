@@ -6,7 +6,7 @@
   // s'il touche « Lancer le tirage ». Jamais de valeur en euros (porteur). Noms : GW ou gw.
   const gwProto = Component.prototype;
   const GW_LOTS = [['Booster Règne Delta', 'img/shop-booster-regne-delta.webp'], ['Booster 30 ans', 'img/shop-booster-30-anniversaire.webp'],
-    ['Coffret classeur 30 ans', 'img/products/30th-celebration-binder-collection.webp'], ['Coffret Dresseur d’élite 30 ans', 'img/products/30th-celebration-elite-trainer-box.webp']];
+    ['Coffret classeur 30 ans', 'img/products/30th-celebration-binder-collection.webp'], ['Coffret Dresseur d’élite Règne Delta', 'img/products/coffret-dresseur-delite-regne-delta.webp'], ['Coffret Dresseur d’élite 30 ans', 'img/products/30th-celebration-elite-trainer-box.webp']];
   const GW_WHY = ['N’habite pas en France', 'Plusieurs comptes', 'Règlement non respecté', 'Le gagnant refuse le lot'];
   const GW_RULES = [
     ['Organisateur', 'Dropicards (contact@dropicards.fr, voir Mentions légales). Apple et Google n’organisent pas ce jeu et n’en sont ni partenaires, ni sponsors.'],

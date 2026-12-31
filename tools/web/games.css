@@ -100,7 +100,9 @@
 .pkm-shop-head { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .pkm-shop-head h2 { margin: 0; font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: var(--pkm-t1); }
 .pkm-shop-head p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--pkm-t3); }
-.pkm-shop-img-wide { width: 104px; transform: rotate(-3deg); }
+/* Items semi-rare et rare agrandis (2026-12-31, porteur) : le visuel 16:9 est recadré sur la boîte. Deux classes pour passer devant .pkm-shop-img. */
+.pkm-shop-img.pkm-shop-img-wide { width: min(136px, 36vw); height: 118px; object-fit: cover; border-radius: 16px; transform: rotate(-3deg); }
+@media (max-width: 359px) { .pkm-shop-img.pkm-shop-img-wide { width: 88px; height: 92px; } }
 .pkm-shop-choices { display: flex; flex-wrap: wrap; gap: 6px; }
 .pkm-shop-choice { min-height: 40px; padding: 0 13px; border-radius: 999px; border: 1px solid #2A3A5C; background: transparent; color: #F3F6FC; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .pkm-shop-choice-on { border-color: #FFD60A; background: rgba(255, 214, 10, 0.16); color: #FFE46B; }

@@ -381,7 +381,9 @@ html.pkm-calm #pkm-scene { display: none !important; }
 .pkm-shop-head { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
 .pkm-shop-head h2 { margin: 0; font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; color: var(--pkm-t1); }
 .pkm-shop-head p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--pkm-t3); }
-.pkm-shop-img-wide { width: 104px; transform: rotate(-3deg); }
+/* Items semi-rare et rare agrandis (2026-12-31, porteur) : le visuel 16:9 est recadré sur la boîte. Deux classes pour passer devant .pkm-shop-img. */
+.pkm-shop-img.pkm-shop-img-wide { width: min(136px, 36vw); height: 118px; object-fit: cover; border-radius: 16px; transform: rotate(-3deg); }
+@media (max-width: 359px) { .pkm-shop-img.pkm-shop-img-wide { width: 88px; height: 92px; } }
 .pkm-shop-choices { display: flex; flex-wrap: wrap; gap: 6px; }
 .pkm-shop-choice { min-height: 40px; padding: 0 13px; border-radius: 999px; border: 1px solid #2A3A5C; background: transparent; color: #F3F6FC; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .pkm-shop-choice-on { border-color: #FFD60A; background: rgba(255, 214, 10, 0.16); color: #FFE46B; }
@@ -5866,7 +5868,7 @@ button.pkm-gw-bt:active { transform: translateY(3px); box-shadow: 0 1px 0 #B88F0
 .pkm-gw-lotl span { flex: 1; min-width: 0; }
 .pkm-gw-lotl small { display: block; color: #AFBCD9; font-size: 11.5px; }
 .pkm-gw-lotl button, .pkm-gw-lnk { color: #FFD60A; }
-.pkm-gw-lots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pkm-gw-lots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .pkm-gw-lotb { height: 72px; padding: 5px; border: 2px solid #2B3B62; border-radius: 14px; background: #0B1328; cursor: pointer; }
 .pkm-gw-lotb.on { border-color: #FFD60A; }
 .pkm-gw-lotb img { width: 100%; height: 100%; object-fit: contain; }
@@ -6696,6 +6698,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=4f06c5c6"></script>
+<script src="app.js?v=83bd3abf"></script>
 </body>
 </html>

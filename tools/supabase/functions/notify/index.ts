@@ -53,7 +53,7 @@ const SITE = 'https://dropicards.fr';
 const LOTS = {
   'achat-booster': { name: 'Booster Pokémon Règne Delta', short: 'ton booster Règne Delta', line: 'Booster de la série du moment, avec Méga-Rayquaza', img: 'booster-regne-delta.png', w: 88, h: 160 },
   'achat-rare': { name: 'Item semi-rare', short: 'ton item semi-rare', line: 'De la série 30ᵉ anniversaire', img: 'item-rare-30-ans.png', w: 240, h: 135 },
-  'achat-etb-30': { name: 'Item rare', short: 'ton item rare', line: 'Coffret Dresseur d’élite 30ᵉ anniversaire', img: 'etb-30-ans.png', w: 240, h: 135 }
+  'achat-etb-30': { name: 'Item rare', short: 'ton item rare', line: 'Coffret Dresseur d’élite Règne Delta', img: 'etb-regne-delta.png', w: 240, h: 135 }
 };
 // Référence courte, la même dans l'e-mail du joueur et dans celui de Dropicards (DC- et les 8 premiers caractères).
 export const refOf = p => 'DC-' + String(p.id || '').replace(/-/g, '').slice(0, 8).toUpperCase();

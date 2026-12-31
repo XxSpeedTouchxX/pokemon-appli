@@ -50,8 +50,9 @@
     // (042_shop_bientot.sql : active = false). Rouvrir : retirer soon ici et passer active à true (requetes_boutique.sql).
     { id: 'achat-rare', kind: 'lot', soon: true, name: 'Item semi-rare', prize: 'Coffret, classeur… de la série du moment, envoyé chez toi', value: 'Valeur : 20 à 60 €', price: 30000,
       img: 'img/products/30th-celebration-binder-collection.webp', imgAlt: 'Coffret classeur 30ᵉ anniversaire Pokémon', wide: true, choices: SHOP_RARE },
-    { id: 'achat-etb-30', kind: 'lot', soon: true, name: 'Item rare', prize: 'Coffret Dresseur d’élite 30ᵉ anniversaire, envoyé chez toi', value: 'Valeur : 60 à 200 €', price: 60000,
-      img: 'img/products/30th-celebration-elite-trainer-box.webp', imgAlt: 'Coffret Dresseur d’élite 30ᵉ anniversaire', wide: true },
+    // ETB Règne Delta à la place de l'ETB 30 ans (2026-12-31, porteur) ; l'identifiant du serveur ne change pas.
+    { id: 'achat-etb-30', kind: 'lot', soon: true, name: 'Item rare', prize: 'Coffret Dresseur d’élite Règne Delta, envoyé chez toi', value: 'Valeur : 60 à 200 €', price: 60000,
+      img: 'img/products/coffret-dresseur-delite-regne-delta.webp', imgAlt: 'Coffret Dresseur d’élite Règne Delta avec Méga-Rayquaza', wide: true },
     // Item « Deluxe » retiré du shop le 2026-11-06 (porteur).
   ];
   // Stock des achats directs, comme le serveur (018) ; avec le serveur, ses chiffres font foi (shop_state).
