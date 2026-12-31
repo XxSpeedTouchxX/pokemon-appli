@@ -21,7 +21,7 @@ ok('prochain tirage : le 1er à 20 h, dans moins d’un mois (' + cal.p + ')', /
 // PK shop réservé au DropiPass (2026-12-29, porteur) : joueur abonné pour ces essais.
 await page.evaluate(() => { window.__pkm.dpOpen = () => true; window.__pkm.setState({ pk: 100000, shopLots: [], tickets: {} }); window.__pkm.tab('pkshop'); }); await page.waitForTimeout(700);
 const boosterCard = page.locator('section.pkm-shop-item[aria-label="Booster de la série du moment"]');
-ok('booster : « Plus que 10 ce mois-ci » et 10 points', /Plus que 10 ce mois-ci/.test(N(await boosterCard.innerText())) && (await boosterCard.locator('.pkm-stock-dot-on').count()) === 10);
+ok('booster : « Plus que 5 ce mois-ci » et 5 points', /Plus que 5 ce mois-ci/.test(N(await boosterCard.innerText())) && (await boosterCard.locator('.pkm-stock-dot-on').count()) === 5);
 // Booster à 15 000 PK (2026-12-30) ; item rare et ETB « Bientôt disponible » à la place du stock et de « Épuisé » (2026-11-25, porteur).
 ok('booster : 15 000 PK', /15 000\s*PK/.test(N(await boosterCard.innerText())));
 for (const name of ['Item semi-rare', 'Item rare']) {
@@ -40,17 +40,17 @@ await boosterCard.locator('button:has-text("Acheter")').click(); await page.wait
 await boosterCard.locator('button:has-text("Confirmer")').click(); await page.waitForTimeout(900);
 await page.locator('.pkm-lotfx-ok').click().catch(() => {}); await page.waitForTimeout(500);
 let t = N(await boosterCard.innerText());
-ok('après l’achat : « Plus que 9 ce mois-ci »', /Plus que 9 ce mois-ci/.test(t));
+ok('après l’achat : « Plus que 4 ce mois-ci »', /Plus que 4 ce mois-ci/.test(t));
 ok('« Tu as déjà fait ton achat du mois », prochain achat le 1er à 20 h, compte à rebours', /Tu as déjà fait ton achat du mois/.test(t) && /Prochain achat possible le 1er \S+ à 20 h/.test(t) && (await boosterCard.locator('.pkm-cdx[data-end]').count()) === 1 && (await boosterCard.locator('button:has-text("Acheter")').count()) === 0);
 const pk1 = await page.evaluate(() => window.__pkm.st().pk);
 await page.evaluate(() => window.__pkm.shopBuy('achat-booster'));
 ok('2ᵉ achat direct le même mois : refusé, aucun PK débité', (await page.evaluate(() => window.__pkm.st().pk)) === pk1);
-// Épuisé : 10 achats ce mois-ci (un mois plus tôt, ils ne comptent plus).
-await page.evaluate(() => { const now = Date.now(); window.__pkm.setState({ shopLots: Array.from({ length: 10 }, (_, k) => ({ id: 'achat-booster', at: new Date(now - (k ? 50 : 0) * 864e5 - k * 1000).toISOString() })) }); }); await page.waitForTimeout(400);
-ok('achats du mois dernier : plus comptés (Plus que 9)', /Plus que 9 ce mois-ci/.test(N(await boosterCard.innerText())));
-await page.evaluate(() => { const now = Date.now(); window.__pkm.setState({ shopLots: Array.from({ length: 10 }, (_, k) => ({ id: 'achat-booster', at: new Date(now - k * 1000).toISOString() })) }); }); await page.waitForTimeout(400);
+// Épuisé : 5 achats ce mois-ci (un mois plus tôt, ils ne comptent plus).
+await page.evaluate(() => { const now = Date.now(); window.__pkm.setState({ shopLots: Array.from({ length: 5 }, (_, k) => ({ id: 'achat-booster', at: new Date(now - (k ? 50 : 0) * 864e5 - k * 1000).toISOString() })) }); }); await page.waitForTimeout(400);
+ok('achats du mois dernier : plus comptés (Plus que 4)', /Plus que 4 ce mois-ci/.test(N(await boosterCard.innerText())));
+await page.evaluate(() => { const now = Date.now(); window.__pkm.setState({ shopLots: Array.from({ length: 5 }, (_, k) => ({ id: 'achat-booster', at: new Date(now - k * 1000).toISOString() })) }); }); await page.waitForTimeout(400);
 t = N(await boosterCard.innerText());
-ok('10 achats ce mois-ci : « Épuisé », « Retour le 1er … à 20 h », compte à rebours', /Épuisé/i.test(t) && /Retour le 1er \S+ à 20 h/.test(t) && (await boosterCard.locator('.pkm-lotwait-out .pkm-cdx').count()) === 1 && (await boosterCard.locator('.pkm-shop-img-out').count()) === 1);
+ok('5 achats ce mois-ci : « Épuisé », « Retour le 1er … à 20 h », compte à rebours', /Épuisé/i.test(t) && /Retour le 1er \S+ à 20 h/.test(t) && (await boosterCard.locator('.pkm-lotwait-out .pkm-cdx').count()) === 1 && (await boosterCard.locator('.pkm-shop-img-out').count()) === 1);
 const c1 = await boosterCard.locator('.pkm-cdx [data-u="s"]').innerText(); await page.waitForTimeout(2300);
 const c2 = await boosterCard.locator('.pkm-cdx [data-u="s"]').innerText();
 ok('compte à rebours qui avance chaque seconde (' + c1 + ' → ' + c2 + ')', c1 !== c2);

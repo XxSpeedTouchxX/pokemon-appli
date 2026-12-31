@@ -55,7 +55,7 @@
     // Item « Deluxe » retiré du shop le 2026-11-06 (porteur).
   ];
   // Stock des achats directs, comme le serveur (018) ; avec le serveur, ses chiffres font foi (shop_state).
-  const SHOP_STOCK = { 'achat-booster': { qty: 10, months: 1 }, 'achat-rare': { qty: 3, months: 1 }, 'achat-etb-30': { qty: 1, months: 2 } };
+  const SHOP_STOCK = { 'achat-booster': { qty: 5, months: 1 }, 'achat-rare': { qty: 3, months: 1 }, 'achat-etb-30': { qty: 1, months: 2 } };
   // Calendrier du PK shop, à l'heure de Paris : un mois va du 1er à 20 h au 1er suivant à 20 h ; les périodes de 2 mois
   // (ETB) commencent en novembre 2026, puis tous les 2 mois.
   const shopPart = (t, opt) => { try { const o = {}; new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'Europe/Paris' }, opt)).formatToParts(new Date(t)).forEach(x => { o[x.type] = x.value; }); return o; } catch (e) { return {}; } };
@@ -302,7 +302,9 @@
     const lim = SHOP_STOCK[id];
     if (!lim) return null;
     const c = shopCloud(s) && s.cloudShop.stock && s.cloudShop.stock[id];
-    if (c) return { left: Math.max(0, c.left | 0), total: c.total | 0, months: c.months | 0 || 1, restock: Date.parse(c.restock) || shopPeriod(Date.now(), lim.months).end };
+    // 5 boosters par mois (2026-12-31, porteur) : jamais plus que SHOP_STOCK, même si le serveur en a encore 10 (avant 070).
+    const cut = c ? Math.max(0, (c.total | 0) - lim.qty) : 0;
+    if (c) return { left: Math.max(0, (c.left | 0) - cut), total: (c.total | 0) - cut, months: c.months | 0 || 1, restock: Date.parse(c.restock) || shopPeriod(Date.now(), lim.months).end };
     const p = shopPeriod(Date.now(), lim.months), used = (s.shopLots || []).filter(x => x.id === id && Date.parse(x.at) >= p.start).length;
     return { left: Math.max(0, lim.qty - used), total: lim.qty, months: lim.months, restock: p.end };
   };
