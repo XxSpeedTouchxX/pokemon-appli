@@ -71,7 +71,24 @@ const CARDS = [
   ['me05-094', 'Bazoucan', '3,90', 5, '4,08'],
   ['me05-093', 'Bastiodon', '3,70', 5, '3,89'],
   ['me05-092', 'Roublenard', '3,20', 5, '3,33'],
-];
+  ['me04-116', 'Méga-Amphinobi-ex', '125', 5, '132,09'],
+  ['me04-117', 'Méga-Floette-ex', '29', 5, '30,56'],
+  ['me04-118', 'Méga-Kravarech-ex', '32', 5, '34,14'],
+  ['me04-119', 'Pashmilla-ex', '29', 5, '30,88'],
+  ["me04-120", "Tranquillité d'A.Z.", "23", 5, "24,48"],
+  ['me04-121', 'Performance de Strykna', '15,30', 5, '16,07'],
+  ['me04-087', 'Marisson', '5,30', 5, '5,62'],
+  ['me04-088', 'Grenousse', '7,60', 5, '7,96'],
+  ['me04-089', 'Croâporal', '5,40', 5, '5,65'],
+  ['me04-090', 'Pharamp', '7,10', 5, '7,42'],
+  ['me04-091', 'Xerneas', '8,30', 8, '8,71'],
+  ['me04-092', 'Kaorine', '3,70', 5, '3,92'],
+  ['me04-093', 'Nostenfer', '4,20', 5, '4,39'],
+  ['me04-094', 'Métang', '4,70', 5, '4,98'],
+  ['me04-095', 'Colimucus', '4,60', 5, '4,80'],
+  ['me04-096', 'Tauros', '4,50', 5, '4,78'],
+  ['me04-097', 'Miradar', '1,90', 5, '2,02'],
+].filter((x, i) => !process.env.EBS_PART || i % 3 === +process.env.EBS_PART); // EBS_PART=0, 1 ou 2 : un tiers des cartes, pour lancer les trois parties en même temps
 // Pages ouvertes 3 par 3 (plus : la machine sature et les attentes échouent)
 const jobs = [['2026-12-27', 'me06-138'], ['2027-02-10', 'me06-138'], ['2026-12-27', 'me06-134'], ['2026-12-27', 'me06-138', 320], ...CARDS.map(x => ['2026-12-27', x[0]])], outs = [];
 let nx = 0; await Promise.all([1, 2, 3].map(async () => { while (nx < jobs.length) { const k = nx++; outs[k] = await run(...jobs[k]); } }));
