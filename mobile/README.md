@@ -1,6 +1,6 @@
 # Apps Android et iPhone de Dropicards (Google Play, App Store)
 
-> **App iPhone (2026-12-04)** : projet `ios/` (Capacitor 8.6.0, identifiant `fr.dropicards.app`, nom de navigateur « DropicardsApp/iOS », toujours à la verticale, iPhone seulement), achats intégrés d'Apple avec le module `@capgo/native-purchases` 8.11.2 (seulement sur iPhone : `android.includePlugins` vide), icône et écran de démarrage par `tools/brand/make_ios_icons.mjs`, produits d'essai `ios/Dropicards.storekit`, fabrication sans Mac par Codemagic (`codemagic.yaml` à la racine). Tout le pas à pas : `docs/50-guide-paiements-apple.md`. Le reste de ce fichier décrit l'app Android.
+> **App iPhone (2026-12-04)** : projet `ios/` (Capacitor 8.6.0, identifiant `fr.dropicards.app`, nom de navigateur « DropicardsApp/iOS », toujours à la verticale, iPhone seulement), achats intégrés d'Apple avec le module `@capgo/native-purchases` 8.11.2 (aussi dans l'app Android depuis la 1.1.0), icône et écran de démarrage par `tools/brand/make_ios_icons.mjs`, produits d'essai `ios/Dropicards.storekit`, fabrication sans Mac par Codemagic (`codemagic.yaml` à la racine). Tout le pas à pas : `docs/50-guide-paiements-apple.md`. Le reste de ce fichier décrit l'app Android.
 
 *Créé le 2026-11-09 à la demande du porteur (« prépare la version Android qui passera la validation ») ; suite de `docs/23-guide-publication-app-store-play-store.md`.*
 
@@ -8,9 +8,9 @@
 
 - Une vraie app Android (identifiant **`fr.dropicards.app`**, nom **Dropicards**) faite avec **Capacitor 8**.
 - Elle ouvre **dropicards.fr** : l'app et le site sont le même code, donc une correction publiée sur le site arrive aussi dans l'app, sans nouvelle version. Les prix restent ceux du jour.
-- L'app se signale par son nom de navigateur (« DropicardsApp/Android ») ; le site passe alors en **mode store** (`tools/web/store.js`) :
-  - aucune offre payante : ni bannière ni écran Premium, ni « Recharger mes PA », ni « Découvrir Premium » (Google Play impose son propre paiement, pas encore branché) ;
-  - un compte déjà Premium garde ses avantages.
+- L'app se signale par son nom de navigateur (« DropicardsApp/Android GP/1 ») ; `tools/web/store.js` le lit :
+  - **version 1.1.0 et après** (« GP/1 », 2026-12-31) : DropiPass et packs de PA vendus par Google Play, comme sur l'app iPhone (`docs/60-guide-paiements-google.md`) ;
+  - **version 12 (1.0.0) et avant** (sans « GP/1 ») : aucune offre payante ; un compte déjà abonné garde ses avantages.
 - Autorisations demandées par le téléphone : **caméra** (scan des cartes) et **position** (Radar, boutiques autour de toi), seulement au moment où on s'en sert.
 - **Caméra refusée** (2026-11-30) : dans la pré-gradation, après un « Ne pas autoriser » gardé par Android, la fenêtre « Autoriser la caméra » ouvre en un appui la page « Infos sur l'appli » de Dropicards (module natif `Reglages`, `android/app/src/main/java/fr/dropicards/app/ReglagesPlugin.java`, enregistré dans `MainActivity.java`) ; la caméra repart toute seule au retour. Il faut **publier une nouvelle version** de l'app pour en profiter ; d'ici là, la fenêtre écrit le chemin (Réglages › Applications › Dropicards › Autorisations › Appareil photo).
 - L'app reste **toujours à la verticale**, même si on tourne le téléphone (verrou `android:screenOrientation="portrait"` dans `android/app/src/main/AndroidManifest.xml`, 2026-11-16).

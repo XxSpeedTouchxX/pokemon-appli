@@ -135,6 +135,8 @@ if (sql("select to_regprocedure('public.trial_reminders_claim(integer)') is not 
 }
 const tm = buildTrialMail({ pseudo: '<b>', ends_at: '2027-01-11T09:00:00Z', plan: 'month' });
 ok('fin d’essai : sans prix connu, renvoi vers Apple ; pseudo échappé ; date et heure de Paris', /Le prix est affiché dans tes abonnements Apple/.test(tm.text) && /&lt;b&gt;/.test(tm.html) && tm.subject === 'Ton essai gratuit se termine lundi 11 janvier' && /avant dimanche 10 janvier à 09 h 00/.test(tm.text));
+const tg = buildTrialMail({ pseudo: 'Ondine', ends_at: '2027-01-11T09:00:00Z', plan: 'month', cents: 999, cur: 'eur', store: 'google' });
+ok('fin d’essai pris sur Android : Google Play, jamais Apple', /play\.google\.com\/store\/account\/subscriptions/.test(tg.html) && /compte Google/.test(tg.text) && /Play Store/.test(tg.text) && !/Apple|iPhone/.test(tg.html + tg.text));
 r = await handle(new Request('http://x/notify/autre', { method: 'POST' }));
 ok('chemin inconnu : 404', r.status === 404);
 console.log(res.join('\n'));

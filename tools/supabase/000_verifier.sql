@@ -46,6 +46,7 @@ from (values
   ('045_grade_admin', coalesce(obj_description(to_regprocedure('public.admin_force_grade(integer)'), 'pg_proc'), '') like '045%', 'mode Admin : le grade choisi vaut aussi sur le serveur (pièce, Safari)'),
   ('041_messages_modifier', to_regprocedure('public.quick_msg_sent(integer)') is not null and position('41' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.quick_msg_state()')), '')) > 0, 'Mes messages : messages envoyés, modifier ou supprimer un message'),
   ('070_stock_boosters', coalesce((select qty = 5 from public.shop_stock where item = 'achat-booster'), false), 'PK shop : 5 boosters par mois'),
+  ('071_paiements_google', to_regclass('public.google_subs') is not null, 'achats Google Play de l''app Android (DropiPass, recharges de PA ; fonction google, docs/60)'),
   ('068_prix_shop', coalesce((select price_pk = 3000 from public.game_items where id = 'ticket-bronze'), false) and coalesce((select prosrc like '%Ticket déjà acheté%' and prosrc like '%réservé au DropiPass%' from pg_proc where oid = to_regprocedure('public.buy_item(text,uuid,text)')), false), 'PK shop : nouveaux prix (tickets 3 000, 5 000, 10 000 PK ; booster 15 000)'),
   ('067_lots_ligue', position('2 boosters Règne Delta' in coalesce((select prosrc from pg_proc where oid = to_regprocedure('public.season_winners(integer)')), '')) > 0, 'Ma ligue : lots des 5 premiers (remplace 046)'),
   ('047_alerte_cherche', to_regclass('public.want_alerts') is not null, 'alerte « Je la cherche » : notification quand la carte arrive dans une vitrine'),

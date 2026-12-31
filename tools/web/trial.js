@@ -17,7 +17,7 @@
   const trSave = patch => { Object.assign(trMem, patch); try { localStorage.setItem(TR_KEY, JSON.stringify(trMem)); } catch (e) { /* stockage indisponible */ } };
   const trDaysOf = p => {
     const o = p && p.introductoryPrice, u = o && o.subscriptionPeriod;
-    if (!o || !u || Number(o.paymentMode) !== 0 || Number(p.introEligibility) !== 2) return 0;
+    if (!o || !u || Number(o.paymentMode) !== 0 || (Number(p.introEligibility) !== 2 && !storeGoogle)) return 0; // Google Play ne donne l'offre qu'aux joueurs qui y ont droit
     const n = (Number(o.numberOfPeriods) || 1) * (Number(u.numberOfUnits) || 0) * (TR_UNIT[Number(u.unit)] || 0);
     return n > 0 && n <= 366 ? n : 0;
   };
@@ -157,7 +157,7 @@
         plans: [TR_LEAD, 'month'].concat(more ? ['semester', 'year'] : []).map(line),
         hasMore: !more, more: () => this.setState({ trMore: true }),
         pay: trZero(plan) + ' aujourd’hui, puis ' + price + ' ' + trPer(P) + ' à partir du ' + trDate(end, true) + '.',
-        cta: busy ? 'Connexion à l’App Store…' : trLabel(days), go: () => this.iapBuy('sub', plan),
+        cta: busy ? 'Connexion ' + IAPW.to + '…' : trLabel(days), go: () => this.iapBuy('sub', plan),
         steps: [
           { when: 'Aujourd’hui', text: 'Tout le DropiPass est débloqué. Tu ne paies rien.' },
           // Ni rappel ni « pense à arrêter » ici (porteur, 2026-12-30) : la marche à suivre reste dans les conditions, en bas (Apple).
@@ -165,9 +165,9 @@
         ]
       };
       pr.terms = [
-        'Essai gratuit de ' + days + ' jours, une seule fois par identifiant Apple.',
-        'À la fin de l’essai, l’abonnement commence automatiquement : ' + price + ' ' + P.per + ', débités sur ton compte Apple, puis renouvelés ' + P.renew + '.',
-        'Pour ne pas être débité, arrête l’essai au moins 24 heures avant sa fin dans Réglages › ton nom › Abonnements, ou avec « Gérer mon abonnement ». Tu gardes les avantages jusqu’à la fin de l’essai.',
+        'Essai gratuit de ' + days + ' jours, une seule fois par ' + IAPW.who + '.',
+        'À la fin de l’essai, l’abonnement commence automatiquement : ' + price + ' ' + P.per + ', débités sur ton ' + IAPW.acc + ', puis renouvelés ' + P.renew + '.',
+        'Pour ne pas être débité, arrête l’essai au moins 24 heures avant sa fin dans ' + IAPW.subs + ', ou avec « Gérer mon abonnement ». Tu gardes les avantages jusqu’à la fin de l’essai.',
         'Le 2XP PK de 30 jours est offert au premier paiement, pas pendant l’essai.'
       ].map(t => ({ text: t }));
     }

@@ -235,7 +235,7 @@
     passkeyOk(cb) {
       try {
         if (typeof storeNative !== 'undefined' && storeNative) {
-          if (!(typeof storeIap !== 'undefined' && storeIap && /PK\/1/.test(navigator.userAgent || ''))) return false;
+          if (!(typeof storeIos !== 'undefined' && storeIos && /PK\/1/.test(navigator.userAgent || ''))) return false;
           cloudAasa(cb);
           if (localStorage.getItem('pkm-aasa') !== '1') return false;
         }

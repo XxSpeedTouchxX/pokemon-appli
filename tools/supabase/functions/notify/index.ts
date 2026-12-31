@@ -165,25 +165,29 @@ export function buildSecurityMail(p) {
 const TRIAL_PER = { month: 'par mois', quarter: 'tous les 3 mois', semester: 'tous les 6 mois', year: 'par an' };
 const day = (t, o = {}) => new Date(t).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', ...o });
 const APPLE_SUBS = 'https://apps.apple.com/account/subscriptions';
+const GOOGLE_SUBS = 'https://play.google.com/store/account/subscriptions?package=fr.dropicards.app';
 export function buildTrialMail(p) {
+  // Essai pris dans l'app Android (071) : Google Play à la place d'Apple.
+  const g = p.store === 'google', store = g ? 'Google' : 'Apple', subs = g ? GOOGLE_SUBS : APPLE_SUBS;
+  const where = g ? 'Sur ton téléphone, ouvre le Play Store, touche ta photo, puis Paiements et abonnements, Abonnements.' : 'Sur ton iPhone, ouvre Réglages, touche ton nom, puis Abonnements.';
   const who = p.pseudo || 'dresseur', end = Date.parse(p.ends_at), date = day(end, { weekday: 'long' });
   const price = Number(p.cents) > 0 && p.cur ? new Intl.NumberFormat('fr-FR', { style: 'currency', currency: String(p.cur).toUpperCase() }).format(Number(p.cents) / 100) + ' ' + (TRIAL_PER[p.plan] || '') : '';
   // 24 h avant la fin (règle d'Apple), avec une heure de marge.
   const last = new Date(end - 25 * 3600000), stop = day(last, { weekday: 'long' }) + ' à ' + last.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
   const subject = 'Ton essai gratuit se termine ' + date;
-  const pay = price ? 'Le premier paiement sera de ' + price + ', sur ton compte Apple.' : 'Le premier paiement se fera ce jour-là sur ton compte Apple. Le prix est affiché dans tes abonnements Apple.';
+  const pay = price ? 'Le premier paiement sera de ' + price + ', sur ton compte ' + store + '.' : 'Le premier paiement se fera ce jour-là sur ton compte ' + store + '. Le prix est affiché dans tes abonnements ' + store + '.';
   const html = '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.55;color:#0B1120;max-width:560px">'
     + '<p style="margin:0 0 14px;">Bonjour ' + esc(who) + ',</p>'
     + '<p style="margin:0 0 14px;">Ton essai gratuit du DropiPass se termine <b>' + esc(date) + '</b>. ' + esc(pay) + '</p>'
     + '<p style="margin:0 0 6px;"><b>Tu veux continuer ?</b> Tu n’as rien à faire. Tu recevras aussi 30 jours de PK doublés au premier paiement.</p>'
     + '<p style="margin:0 0 16px;"><b>Tu préfères arrêter ?</b> Fais-le avant ' + esc(stop) + ' et tu ne paieras rien. Tu gardes tes avantages jusqu’à la fin de l’essai.</p>'
-    + '<p style="margin:0 0 18px;"><a href="' + APPLE_SUBS + '" style="display:inline-block;padding:13px 20px;background:#FFD60A;color:#0B1120;border:2px solid #0B1120;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;">Gérer mon abonnement</a></p>'
-    + '<p style="margin:0 0 14px;font-size:14px;">Le bouton ne marche pas ? Sur ton iPhone, ouvre Réglages, touche ton nom, puis Abonnements.</p>'
+    + '<p style="margin:0 0 18px;"><a href="' + subs + '" style="display:inline-block;padding:13px 20px;background:#FFD60A;color:#0B1120;border:2px solid #0B1120;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;">Gérer mon abonnement</a></p>'
+    + '<p style="margin:0 0 14px;font-size:14px;">Le bouton ne marche pas ? ' + where + '</p>'
     + '<p style="margin:0;color:#5A6B8C;font-size:12px">E-mail envoyé une seule fois, parce que tu as commencé un essai gratuit. Une question ? Réponds à cet e-mail. Dropicards est une application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p></div>';
   const text = 'Bonjour ' + who + ',\n\nTon essai gratuit du DropiPass se termine ' + date + '. ' + pay + '\n\n'
     + 'Tu veux continuer ? Tu n’as rien à faire. Tu recevras aussi 30 jours de PK doublés au premier paiement.\n\n'
     + 'Tu préfères arrêter ? Fais-le avant ' + stop + ' et tu ne paieras rien. Tu gardes tes avantages jusqu’à la fin de l’essai.\n\n'
-    + 'Gérer mon abonnement : ' + APPLE_SUBS + '\nOu sur ton iPhone : Réglages, ton nom, puis Abonnements.\n\n'
+    + 'Gérer mon abonnement : ' + subs + '\n' + (g ? where : 'Ou sur ton iPhone : Réglages, ton nom, puis Abonnements.') + '\n\n'
     + 'E-mail envoyé une seule fois, parce que tu as commencé un essai gratuit. Une question ? Réponds à cet e-mail.';
   return { subject, html, text };
 }

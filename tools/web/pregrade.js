@@ -150,7 +150,7 @@
     const ua = navigator.userAgent || '', ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
     let home = false;
     try { home = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { home = false; }
-    if (!ios && pgStore() && window.Capacitor) return 'app';
+    if (!ios && typeof storeNative !== 'undefined' && storeNative && window.Capacitor) return 'app';
     if (ios) return home ? 'ios-home' : 'ios';
     if (/Android/.test(ua)) return home ? 'android-home' : 'android';
     return 'desktop';

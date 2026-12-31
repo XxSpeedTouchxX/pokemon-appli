@@ -277,6 +277,7 @@ export function makeHandler(env, fetchImpl = fetch) {
     const row = await premiumSub(u.id);
     // Abonnement pris dans l'app iPhone (store « apple », 048) : seul le joueur peut l'arrêter chez Apple ; rien à faire ici.
     if (row && row.store === 'apple') return json(200, { ok: true, canceled: false, apple: true });
+    if (row && row.store === 'google') return json(200, { ok: true, canceled: false, google: true }); // app Android (071) : même règle, chez Google
     const live = row && row.stripe_subscription && ['active', 'trialing', 'past_due', 'unpaid', 'paused', 'incomplete'].includes(row.status);
     if (!live) return json(200, { ok: true, canceled: false });
     await stripe('DELETE', '/subscriptions/' + encodeURIComponent(row.stripe_subscription), null, 'dropicards-cancel-' + row.stripe_subscription);

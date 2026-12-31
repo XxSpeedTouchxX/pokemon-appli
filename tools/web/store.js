@@ -10,27 +10,34 @@
   // à Android (navigateur du téléphone, ou l'app Vinted si elle est installée). Rien à faire ici.
   // App iPhone (2026-12-04, porteur : « passer tous les paiements sur Apple », option A) : l'abonnement DropiPass et les
   // recharges de PA s'achètent avec l'achat intégré d'Apple (iap.js), jamais avec Stripe ni un lien vers le site.
-  // storeNative : toute app des stores (Android, iPhone ; essai : ?store=1 ou ?store=ios) ; storeIap : l'app iPhone, qui
-  // a ses achats intégrés ; storeApp : une app des stores SANS achat intégré (Android pour l'instant), qui n'affiche
-  // aucune offre payante.
+  // App Android (2026-12-31, porteur : « que tout soit similaire à ce qui se passe sur Apple, mais sur Android ») : mêmes
+  // achats avec Google Play, dans les versions de l'app qui contiennent le module d'achat (nom de navigateur « GP/1 »,
+  // mobile/capacitor.config.json ; docs/60). Les versions plus anciennes (12 et avant) restent sans aucune offre payante.
+  // storeNative : toute app des stores (essai : ?store=1, ?store=ios ou ?store=google) ; storeIos : l'app iPhone ;
+  // storeGoogle : l'app Android avec achats ; storeIap : une app avec achats intégrés (les deux) ; storeApp : une app
+  // des stores SANS achat intégré (anciennes versions Android), qui n'affiche aucune offre payante.
   const storeNative = (() => {
     try {
-      const m = /[?&]store=(1|ios)\b/.exec(location.search);
+      const m = /[?&]store=(1|ios|google)\b/.exec(location.search);
       if (m) sessionStorage.setItem('pkm-store', m[1]);
       return /DropicardsApp\//.test(navigator.userAgent || '')
         || !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
         || !!sessionStorage.getItem('pkm-store');
     } catch (e) { return false; }
   })();
-  const storeIap = storeNative && (() => {
+  const storeIos = storeNative && (() => {
     try {
       return /DropicardsApp\/iOS/.test(navigator.userAgent || '')
         || !!(window.Capacitor && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() === 'ios')
         || sessionStorage.getItem('pkm-store') === 'ios';
     } catch (e) { return false; }
   })();
+  const storeGoogle = storeNative && !storeIos && (() => {
+    try { return /DropicardsApp\/Android\b.*\bGP\/1\b/.test(navigator.userAgent || '') || sessionStorage.getItem('pkm-store') === 'google'; } catch (e) { return false; }
+  })();
+  const storeIap = storeIos || storeGoogle;
   const storeApp = storeNative && !storeIap;
-  try { if (storeIap) document.documentElement.classList.add('pkm-store-ios'); } catch (e) { /* page sans racine */ }
+  try { if (storeIos) document.documentElement.classList.add('pkm-store-ios'); } catch (e) { /* page sans racine */ }
   if (storeApp) {
     try { document.documentElement.classList.add('pkm-store'); } catch (e) { /* page sans racine */ }
     const stProto = Component.prototype;
@@ -57,7 +64,7 @@
   const nobuyProto = Component.prototype;
   const nobuyAdmin = () => typeof Cloud !== 'undefined' && (Cloud.on() ? Cloud.isAdmin() : true);
   // App iPhone (2026-12-11, porteur : refus d'Apple 2.1(b), le testeur ne trouvait pas les achats intégrés) : les achats
-  // Apple sont ouverts à tous les comptes connectés ; le site (Stripe) reste réservé aux admins, Android sans offre.
+  // Apple (et Google Play, 2026-12-31) sont ouverts à tous les comptes connectés ; le site (Stripe) reste réservé aux admins.
   nobuyProto.buyLocked = function () { return NOBUY_ON && !storeApp && !storeIap && !nobuyAdmin(); };
   const nobuyBaseOpen = nobuyProto.premOpen;
   nobuyProto.premOpen = function () {
