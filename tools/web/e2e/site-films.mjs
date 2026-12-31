@@ -2,7 +2,7 @@
 // calendrier JCC (frise sur un an puis zoom sur Règne Delta), Ma ligue (gains de PL, rang qui monte, cœur enflammé).
 // Horloge de la page arrêtée (page.clock) : chaque image avance le temps de 1/30 s (minuteries, requestAnimationFrame et
 // animations CSS), puis une capture nette (×2) est prise ; site-films-encode.py monte les images à 30 i/s.
-//   E2E_BASE=http://localhost:8765 node e2e/site-films.mjs [radar|cal|ligue|classeur|shop|evo|…|probe]
+//   E2E_BASE=http://localhost:8765 node e2e/site-films.mjs [radar|cal|ligue|classeur|jeux|shop|dex|evo|…|probe]
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { launch, BASE as E2E, ROOT } from './helpers.mjs';
 const OUT = ROOT + 'tools/web/e2e/out/films/'; mkdirSync(OUT, { recursive: true });
@@ -25,6 +25,7 @@ async function fake(route) {
   const fn = p.replace('/rest/v1/rpc/', '');
   if (fn === 'game_state') return send(200, { unlimited: false, pk: 8500, pa: 1500, pk_earned: 26000, pa_day: TODAY, pa_streak: 6, today: TODAY, grade: 4,
     unlocked: [1, 2, 4, 5, 7, 25, 133], shop: {}, buddy: 4, premium: { on: true, plan: 'mensuel', status: 'active' }, ...GAME });
+  if (fn === 'open_booster') { GAME = { ...GAME, pk: 8600, pk_earned: 26100, booster_last: new Date().toISOString() }; return send(200, { pk: 8600, won: 100, base: 100, boost: false, jackpot: false, run: 1, day: TODAY, pk_earned: 26100 }); }
   if (fn === 'unlock_pokemon') GAME = { ...GAME, pa: 1300, unlocked: (GAME.unlocked || []).concat(6), buddy: 6 };
   if (fn === 'unlock_pokemon') return send(200, { pa: 1300, price: 200 });
   if (fn === 'season_board') return send(200, { unit: 'pl', season: { n: 1, start: '2026-12-01T23:00:00Z', end: '2027-01-30T23:00:00Z' }, players: 1284, ranked: 1284,
@@ -158,6 +159,14 @@ if (ONLY === 'probe') {
 // Doigt dessiné à l'endroit touché, pour que le visiteur voie le geste.
 const tapAt = async (x, y) => {
   await frames(11); await page.touchscreen.tap(x, y);
+};
+// Appui bien visible : le bouton s'allume et s'enfonce, puis l'app reçoit le toucher (2026-12-30, porteur).
+const pressEl = async sel => {
+  await page.evaluate(sel => { const e = document.querySelector(sel); e.animate([{ transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,214,10,0)', filter: 'brightness(1)' },
+    { transform: 'scale(1.05)', boxShadow: '0 0 0 7px rgba(255,214,10,.45), 0 0 34px rgba(255,214,10,.8)', filter: 'brightness(1.5)', offset: .45 },
+    { transform: 'scale(.93)', boxShadow: '0 0 0 3px rgba(255,214,10,.8), 0 0 18px rgba(255,214,10,.9)', filter: 'brightness(1.8)', offset: .8 },
+    { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(255,214,10,0)', filter: 'brightness(1)' }], { duration: 900, easing: 'ease-in-out' }); }, sel);
+  await frames(24); const b = await page.locator(sel).first().boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
 };
 const tapEl = async loc => { const b = await loc.boundingBox(); await tapAt(b.x + b.width / 2, b.y + b.height / 2); };
 
@@ -370,35 +379,55 @@ if (ONLY === 'all' || ONLY === 'classeur') {
   });
   await page.evaluate(() => localStorage.setItem('pkm-grade-force', '4')); GAME = {};
 }
+if (ONLY === 'all' || ONLY === 'jeux') {
+  // Jeux à PK (2026-12-30, porteur) : ouverture d'un Booster PK, les PK gagnés rejoignent le solde, puis la page descend
+  // doucement jusqu'au Safari éclair et aux Cartes éclair.
+  GAME = { premium: { on: false } };
+  await go('home'); await page.evaluate(() => { const p = window.__pkm; p.setState({ gameTab: 'pk' }); p.tab('market'); }); await wait(3500);
+  await pinNav();
+  await film('jeux', async () => {
+    await frames(30);
+    await tapEl(page.getByRole('button', { name: 'Ouvrir mon booster' })); await wait(300); await frames(200);
+    console.log(await glide({ to: 99999, ms: 9000 })); await frames(270 + 55);
+  });
+  GAME = {};
+}
 if (ONLY === 'all' || ONLY === 'shop') {
-  // PK shop (2026-12-30, porteur) : onglet Jeux, puis PK shop ; la page descend peu à peu et s'arrête à « Item rare ».
-  await go('home'); await page.evaluate(() => { window.__pkm.tab('pkshop'); }); await wait(3500); await calmHead(); await navTake('shop');
-  await page.evaluate(() => { window.__pkm.setState({ gameTab: 'pk' }); window.__pkm.tab('market'); }); await wait(2500); await navTake('jeux'); await navShow('jeux');
+  // PK shop (2026-12-30, porteur) : le film commence directement sur le PK shop ; la page descend peu à peu, à la même
+  // vitesse qu'avant, et s'arrête à « Item rare ».
+  await go('home'); await page.evaluate(() => { window.__pkm.tab('pkshop'); }); await wait(3500); await calmHead(); await pinNav();
   await film('shop', async () => {
-    await frames(34);
-    const b = await page.locator('nav[aria-label="Navigation principale"] button[aria-label="PK shop"]').boundingBox();
-    await tapAt(b.x + b.width / 2, b.y + b.height / 2); await navShow('shop'); await frames(75);
+    await frames(45);
     const info = await page.evaluate(() => { const t = [...document.querySelectorAll('main *, section *')].filter(e => e.childElementCount === 0 && /^Item rare$/.test(e.textContent.trim()) && e.getBoundingClientRect().height > 0).pop(); let c = t; while (c && c.getBoundingClientRect().height < 130) c = c.parentElement; if (c) c.id = '__rare'; const m = document.querySelector('.pkm-my-sec'); return { rare: !!c, h: c && c.getBoundingClientRect(), my: m && m.getBoundingClientRect().top }; });
     console.log(JSON.stringify(info));
     console.log(await glide({ sel: '#__rare', top: 727 - info.h.height - 40, ms: 9500 })); await frames(285 + 60);
   });
 }
 if (ONLY === 'all' || ONLY === 'evo') {
-  // Évolution (2026-12-30, porteur) : Accueil → Jeux → Pokédex → OK : Reptincel évolue en Dracaufeu.
+  // Évolution (2026-12-30, porteur) : directement l'arbre de Pokévolution, Reptincel évolue en Dracaufeu, puis l'accueil
+  // pendant 2 s : Dracaufeu est devenu le compagnon.
   GAME = { buddy: 5, pa: 1500, unlocked: [1, 4, 5, 7, 25] };
   await go('home');
+  // Quelques cartes dans le classeur : l'accueil de la fin montre une vraie valeur et sa courbe.
+  const CARDS = ['me02.5-276', 'sv08-238', 'base1-4', '30th-c-029', 'me02.5-272', 'sm9-162', 'me02.5-288', '30th-155', 'base1-2'];
+  await page.evaluate(() => window.__pkm.tab('collection')); await wait(1500);
+  await page.evaluate(cards => window.__pkm.setState({ extra: cards }), CARDS); await wait(1500);
+  await page.evaluate(cards => { const p = window.__pkm, cat = p.catalog(), ok = cards.filter(id => cat.some(q => q.id === id)), days = ['2026-12-01', '2026-12-04', '2026-12-08', '2026-12-12', '2026-12-16', '2026-12-20', '2026-12-23', '2026-12-26', '2026-12-28'];
+    p.setState({ hkFold: true, hvFold: false, purchases: ok.map((id, i) => ({ id: 'shot-' + i, date: days[i], where: 'Boutique', total: null, lines: [{ pid: id, qty: 1, lang: 'FR', cond: 'NM' }] })), sales: [], extra: ok }); }, CARDS);
   const own = { buddy: 5, dexTips: 2, dexSel: 5, pkOwn: [1, 4, 5, 7, 25], pa: 1500 };
-  const NAVJ = () => page.locator('nav[aria-label="Navigation principale"] button[aria-label="Jeux"]');
-  await page.evaluate(o => { const p = window.__pkm; p.paChoose && p.paChoose('sala', true); p.setState(Object.assign({ gameTab: 'pk' }, o)); p.tab('market'); }, own); await wait(2500); await navTake('jeux');
-  await page.evaluate(o => { const p = window.__pkm; p.setState(o); p.tab('home'); window.scrollTo(0, 0); }, own); await wait(3000); await calmHead(); await navTake('home'); await navShow('home');
+  await page.evaluate(o => { const p = window.__pkm; p.paChoose && p.paChoose('sala', true); p.setState(o); p.tab('home'); window.scrollTo(0, 0); }, own); await wait(2500); await navTake('home');
+  await page.evaluate(o => { const p = window.__pkm; p.setState(Object.assign({ gameTab: 'dex' }, o)); p.tab('market'); }, own); await wait(2500); await calmHead(); await navTake('jeux'); await navShow('jeux');
+  await page.evaluate(() => window.__pkm.setState({ dexSel: 5 }));
+  console.log(await glide({ sel: '.pkm-dex-node', top: 330, ms: 10 })); await wait(1200);
   await film('evo', async () => {
-    await frames(24);
-    const b = await NAVJ().boundingBox(); await tapAt(b.x + b.width / 2, b.y + b.height / 2); await navShow('jeux'); await frames(42);
-    await page.evaluate(() => window.__pkm.setState({ dexSel: 5 }));
-    await tapEl(page.getByRole('tab', { name: /Pokédex/ }).or(page.getByRole('button', { name: /^Pokédex$/ })).first()); await frames(75);
-    await tapEl(page.locator('.pkm-dex-k-right')); await frames(66); // flèche : l'évolution suivante, Dracaufeu
+    await frames(40);
+    await tapEl(page.locator('.pkm-dex-node[aria-label^="Dracaufeu"]').first()); await frames(36);
+    await glide({ to: 0, ms: 900 }); await frames(38);
     await tapEl(page.locator('.pkm-dex-k-a')); await wait(400);
-    for (let i = 0; i < 330; i++) { const on = await page.locator('.pkm-evo-fx').count(); await navOff(on > 0); await frames(1); }
+    let seen = 0, off = 0;
+    for (let i = 0; i < 400 && off < 28; i++) { const on = await page.locator('.pkm-evo-fx').count(); if (on) seen = 1; if (seen && !on) off++; await navOff(on > 0); await frames(1); }
+    const b = await page.locator('nav[aria-label="Navigation principale"] button[aria-label="Accueil"]').boundingBox();
+    await tapAt(b.x + b.width / 2, b.y + b.height / 2); await navShow('home'); await frames(95);
   });
   GAME = {};
 }
@@ -428,21 +457,20 @@ if (ONLY === 'all' || ONLY === 'pg') {
   });
 }
 if (ONLY === 'all' || ONLY === 'dex') {
-  // Pokédex à la vitesse réelle de l'app : appareil, Salamèche animé, puis l'arbre d'évolution.
+  // Pokédex (2026-12-30, porteur) : 2 s sur l'appareil, appui bien visible sur « Tous les Pokémon », puis la liste défile
+  // rapidement jusqu'en bas pour montrer tout ce que les PA débloquent.
+  GAME = { buddy: 4, pa: 1500, unlocked: [1, 2, 4, 5, 7, 25, 133] };
   await go('home');
-  await page.evaluate(() => { const p = window.__pkm; p.setState({ gameTab: 'dex' }); p.tab('market'); window.scrollTo(0, 0); }); await wait(1500);
-  await page.evaluate(() => { const p = window.__pkm; p.setState({ buddy: 4, pkOwn: [1, 2, 4, 5, 7, 25, 133] }); if (p.paChoose) p.paChoose('sala', true); p.setState({ buddy: 4, dexTips: 2, pkOwn: [1, 2, 4, 5, 7, 25, 133] }); if (p.dexOpen) p.dexOpen(4); }); await wait(2500);
-  await pinNav();
+  await page.evaluate(() => { const p = window.__pkm; if (p.paChoose) p.paChoose('sala', true); p.setState({ gameTab: 'dex', buddy: 4, dexSel: 4, dexTips: 2, pkOwn: [1, 2, 4, 5, 7, 25, 133] }); p.tab('market'); window.scrollTo(0, 0); }); await wait(3000);
+  await calmHead(); await navTake('jeux'); await navShow('jeux');
   await film('dex', async () => {
-    SPEED = 0.5; // Pokémon animés deux fois plus lentement (demande d'Axi)
-    await frames(45);
-    for (const [n, d] of [[5, 'right'], [6, 'right'], [5, 'left'], [4, 'left']]) { await page.evaluate(([n, d]) => window.__pkm.dexPadGo(n, d), [n, d]); await frames(60); }
-    await page.evaluate(() => { const el = [...document.querySelectorAll('h1,h2,h3,h4,b,strong,span,div')].filter(e => /^\s*Arbre de Pok[ée]volution\s*$/i.test(e.textContent)).pop(); if (!el) return;
-      const els = [...document.querySelectorAll('body *')].filter(e => e.scrollHeight > e.clientHeight + 200 && /auto|scroll/.test(getComputedStyle(e).overflowY)); const sc = els.sort((x, y) => y.clientHeight - x.clientHeight)[0] || document.scrollingElement;
-      const from = sc.scrollTop, to = from + el.getBoundingClientRect().top - 150, T = 1500, t0 = performance.now();
-      const f = t => { const k = Math.min(1, (t - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; sc.scrollTop = from + (to - from) * e; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
-    await frames(150); SPEED = 1;
+    await frames(60);
+    await pressEl('.pkm-dex-all'); await navOff(true); await frames(40);
+    await page.evaluate(() => { document.querySelectorAll('.pkm-dexl-grid img').forEach(i => { i.loading = 'eager'; }); }); await wait(1500);
+    await page.evaluate(() => { let e = document.querySelector('.pkm-dexl-grid'); while (e && !(e.scrollHeight > e.clientHeight + 100 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; e.id = '__dexl'; });
+    console.log(await glide({ in: '#__dexl', to: 999999, ms: 9000 })); await frames(270 + 50);
   });
+  GAME = {};
 }
 if (ONLY === 'series') {
   // Capture haute de « Toutes les séries » (sans la barre du bas) pour faire défiler l'écran sur le site.
@@ -453,6 +481,12 @@ if (ONLY === 'series') {
   let h = await full();
   await page.setViewportSize({ width: W, height: h }); await wait(3000); h = await full(); await page.setViewportSize({ width: W, height: h }); await wait(2500);
   await page.screenshot({ path: OUT + 'series-long.png', clip: { x: 0, y: 0, width: W, height: h } }); console.log('✓ series-long.png (' + h + ')');
+}
+if (ONLY === 'partenaires') {
+  // Capture haute de « La vitrine de nos partenaires » (sans la barre du bas), avec les vrais partenaires de partners.json.
+  await go('home'); await page.evaluate(() => { window.scrollTo(0, 0); window.__pkm.coinGo('vit'); }); await wait(3500);
+  await page.setViewportSize({ width: W, height: 1500 }); await wait(2500); await hideNav();
+  await page.screenshot({ path: OUT + 'partenaires.png' }); console.log(await page.evaluate(() => document.body.innerText.slice(0, 1500)));
 }
 if (ONLY === 'radarprobe') {
   await go('radar', 6000); await page.screenshot({ path: OUT + 'radar-0.png' });

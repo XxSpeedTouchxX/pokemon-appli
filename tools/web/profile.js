@@ -171,9 +171,9 @@
     { name: 'Recrue', safariH: 24, pk: 0, comp: 0, mega: 0, scans: 10, boosterH: 24, coinH: 0, cards: 72, sealed: 9, color: '#F2A35E', glow: 'rgba(240, 160, 85, 0.28)' },
     { name: 'Chasseur', safariH: 24, pk: 1500, comp: 0, mega: 0, scans: 20, boosterH: 20, coinH: 0, cards: 144, sealed: 27, color: '#C9D1DE', glow: 'rgba(201, 209, 222, 0.24)' },
     { name: 'Collectionneur', safariH: 12, pk: 7500, comp: 30, mega: 0, scans: 50, boosterH: 12, coinH: 24, cards: 288, sealed: 54, calendar: true, color: '#FFC93C', glow: 'rgba(255, 201, 60, 0.26)' },
-    { name: 'Dresseur Pokémon', safariH: 8, pk: 25000, comp: 50, mega: 0, scans: 100, boosterH: 8, coinH: 12, cards: 576, sealed: 108, calendar: true, color: '#5BE08F', glow: 'rgba(47, 211, 122, 0.26)' },
-    { name: 'Maître Pokémon', safariH: 6, pk: 50000, comp: 100, mega: 5, scans: 200, boosterH: 6, coinH: 6, cards: 0, sealed: 0, calendar: true, color: '#7CF5FF', glow: 'rgba(124, 245, 255, 0.26)' },
-    { name: 'Grand maître Pokémon', safariH: 4, pk: 150000, comp: 171, all: true, mega: 0, scans: 500, boosterH: 4, coinH: 4, cards: 0, sealed: 0, calendar: true, color: '#FF7E66', glow: 'rgba(227, 53, 13, 0.30)' }
+    { name: 'Dresseur Pokémon', safariH: 8, pk: 30000, comp: 50, mega: 0, scans: 100, boosterH: 8, coinH: 12, cards: 576, sealed: 108, calendar: true, color: '#5BE08F', glow: 'rgba(47, 211, 122, 0.26)' },
+    { name: 'Maître Pokémon', safariH: 6, pk: 100000, comp: 100, mega: 5, scans: 200, boosterH: 6, coinH: 6, cards: 0, sealed: 0, calendar: true, color: '#7CF5FF', glow: 'rgba(124, 245, 255, 0.26)' },
+    { name: 'Grand maître Pokémon', safariH: 4, pk: 200000, comp: 171, all: true, mega: 0, scans: 500, boosterH: 4, coinH: 4, cards: 0, sealed: 0, calendar: true, color: '#FF7E66', glow: 'rgba(227, 53, 13, 0.30)' }
   ];
   // 2026-12-28 (porteur) : nombre de cartes du classeur doublé à chaque grade (36, 72, 144, 288 avant), scellé inchangé.
   // Avantages de chaque grade (2026-11-07, listes du porteur, mot pour mot) : classeur limité (cartes et items scellés,
@@ -182,17 +182,15 @@
   // à tous les grades, Recrue compris (2026-11-18, porteur).
   const pfN = n => Number(n).toLocaleString('fr-FR');
   PF_GRADES.forEach((g, i) => {
+    // Liste du porteur du 2026-12-30, mot pour mot (la même que sur le site) ; « Nouveau » se calcule tout seul d'un grade à l'autre.
     g.perks = [
-      'Accès à la valeur de toute ta collection',
-      g.cards ? 'Accès à ton classeur de cartes et d’items scellés (' + pfN(g.cards) + ' cartes et ' + pfN(g.sealed) + ' items scellés au maximum)' : 'Accès illimité à ton classeur de cartes et d’items scellés',
-      'Accès à toutes les séries Pokémon et à leurs extensions',
-      pfN(g.scans) + ' scans disponibles par jour',
-      '« Booster PK » toutes les ' + g.boosterH + ' h'
+      g.cards ? 'Classeur de ' + pfN(g.cards) + ' cartes et ' + pfN(g.sealed) + ' items scellés' : 'Classeur illimité (cartes et items scellés)',
+      pfN(g.scans) + ' scans de cartes par jour',
+      '« Booster PK » toutes les ' + g.boosterH + ' h',
+      // Safari éclair dès Recrue, Cartes éclair dès Collectionneur : échange du 2026-12-18 (porteur).
+      '« Safari éclair » toutes les ' + g.safariH + ' h'
     ].concat(g.coinH ? ['« Cartes éclair » toutes les ' + g.coinH + ' h'] : [],
-      // Safari éclair dès Recrue (24, 24, 12, 8, 6, 4 h) et Cartes éclair dès Collectionneur (24, 12, 6, 4 h) : échange du 2026-12-18 (porteur).
-      g.safariH ? ['« Safari éclair » toutes les ' + g.safariH + ' h'] : [],
-      // PK shop : plus un avantage des grades (2026-12-29, porteur), DropiPass seulement.
-      // Calendrier JCC dès Collectionneur ; Radar et vitrine réservés au DropiPass, à tous les grades (2026-12-23, porteur).
+      // PK shop, Radar et vitrine : jamais un avantage des grades (DropiPass, 2026-12-23 et 2026-12-29, porteur).
       g.calendar ? ['Le calendrier JCC Pokémon'] : []);
   });
   const pfNum = n => Number(n || 0).toLocaleString('fr-FR');
@@ -200,6 +198,7 @@
   // Pokémon 30 000 + 100 + 5 méga-évolutions, Grand maître Pokémon 100 000 + tout le Pokédex (171 Pokémon, méga-évolutions comprises).
   // Paliers de PK relevés le 2026-12-09 (porteur) : Dresseur Pokémon 25 000, Maître Pokémon 50 000, Grand maître Pokémon
   // 150 000 PK (Pokémon et méga-évolutions demandés inchangés ; serveur : 051_paliers_grades.sql).
+  // Paliers relevés le 2026-12-30 (porteur) : 30 000, 100 000 et 200 000 PK ; un grade déjà atteint est gardé (069_paliers_grades.sql).
   // Les compagnons débloqués comptent tout le Pokédex (156 Pokémon + 15 méga-évolutions). Aussi sur le serveur (011).
   // Grand maître Pokémon (2026-12-17, porteur) : même présentation que Maître Pokémon. Tout le Pokédex = les compagnons
   // (171 − nombre de méga-évolutions) + toutes les méga-évolutions, sur deux lignes.
@@ -218,6 +217,9 @@
     const s = this.st(), T = this.tiers(), pk = pfEarned(s), comp = pfComp(s), mega = pfMega(s);
     let i = 0;
     T.forEach((t, k) => { if (pk >= t.pk && comp >= t.comp && mega >= t.mega) i = k; });
+    // Le serveur fait foi : un grade qu'il reconnaît n'est jamais affiché plus bas (paliers relevés le 2026-12-30, avant et après 069).
+    const cg = s.cloudGame;
+    if (cg && cg.at && Cloud.on() && Cloud.signedIn() && T[cg.grade]) i = Math.max(i, cg.grade);
     const f = pfForced();
     if (f >= 0) i = f;
     const cur = T[i], next = T[i + 1] || null;

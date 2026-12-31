@@ -33,11 +33,8 @@
     // 2026-12-30 ; le bonus part au premier paiement, pas pendant l'essai gratuit : dit dans le texte.
     { kind: 'xppk', ico: '', title: 'Double XP PK offert dès le premier mois', text: 'Tes PK des jeux (Booster PK, Cartes éclair, Safari) doublés pendant 30 jours, à partir de ton premier paiement.' },
     { kind: 'hist', ico: '', title: 'Historique des prix complet', text: 'Toute l’évolution de la cote de chaque carte.' },
-    // Boutiques des partenaires (2026-12-30, porteur), à la place de « Ta vitrine débloquée » (mise de côté, VIT_ON) :
-    // leurs liens s'ouvrent avec le DropiPass seulement (partners.js). « Les premières arrivent bientôt » tant que la
-    // liste est vide (web/data/partners.json).
-    { kind: 'prt', ico: '', title: 'Les boutiques de nos partenaires', text: 'Un appui, et tu es dans leur boutique, avec leurs codes promo.' },
-    // PK shop (2026-12-28, porteur : « Tous les items du PK shop débloqués », juste sous les partenaires) : le PK shop
+    // Boutiques des partenaires : ouvertes à tous depuis le 2026-12-30 au soir (porteur), plus dans l'offre.
+    // PK shop (2026-12-28, porteur : « Tous les items du PK shop débloqués ») : le PK shop
     // demande le DropiPass, à tout grade (2026-12-29 ; pkshop.js, shopOpen ; serveur 066) ; les prix en PK, le stock et les limites ne changent pas.
     { kind: 'shop', ico: '', title: 'Tous les items du PK shop débloqués', text: 'Tickets Bronze, Argent et Or, booster, item semi-rare et item rare.' },
     // Calendrier JCC (2026-11-20, porteur : « Le calendrier JCC Pokémon mis à jour régulièrement avec les toutes dernières
@@ -180,7 +177,7 @@
       // PK n'est offert que 30 jours au 1er abonnement).
       banner: { title: PREM_NAME, text: on ? 'DropiPass actif · voir ou gérer mon abonnement.' : 'Scans illimités, double XP de PA, Radar des boutiques, pré-gradation des cartes et plein d’autres avantages…', open: () => this.premOpen() },
       open: !!s.premOpen, close: () => this.premClose(),
-      perks: PREM_PERKS.map(p => Object.assign({}, p, p.kind === 'prt' && !this.prtAny() ? { text: 'Un appui, et tu seras dans leur boutique. Les premières arrivent bientôt.' } : {}, { isScan: p.kind === 'scan', isRadar: p.kind === 'radar', isPg: p.kind === 'pg', hasProto: !!p.proto, isXp: p.kind === 'xp', isXpPk: p.kind === 'xppk', isHeart: p.kind === 'heart', isBinder: p.kind === 'binder', isHist: p.kind === 'hist', isCal: p.kind === 'cal', isVit: p.kind === 'prt', isShop: p.kind === 'shop', isEmoji: !p.kind, icoCls: 'pkm-prem-ico' })),
+      perks: PREM_PERKS.map(p => Object.assign({}, p, { isScan: p.kind === 'scan', isRadar: p.kind === 'radar', isPg: p.kind === 'pg', hasProto: !!p.proto, isXp: p.kind === 'xp', isXpPk: p.kind === 'xppk', isHeart: p.kind === 'heart', isBinder: p.kind === 'binder', isHist: p.kind === 'hist', isCal: p.kind === 'cal', isShop: p.kind === 'shop', isEmoji: !p.kind, icoCls: 'pkm-prem-ico' })),
       buy: !on, isOn: on,
       mine: { title: mineTitle, text: mineText },
       manage: () => this.premGo('portal'),

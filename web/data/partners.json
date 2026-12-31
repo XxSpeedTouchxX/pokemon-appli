@@ -6,11 +6,11 @@
       "name": "PokéPépites",
       "type": "boutique",
       "tagline": "Boosters, ETB, displays et cartes à prix accessibles. Des pépites pour tous les budgets, et des ouvertures en direct.",
-      "url": "https://www.whatnot.com/fr-FR/user/pokepepites/shop",
-      "cta": "Voir sa boutique Whatnot",
+      "url": "https://www.whatnot.com/fr-FR/invite/lekingduwizard",
+      "cta": "Voir son Whatnot",
       "more": {
         "label": "Voir ses lives Whatnot",
-        "url": "https://www.whatnot.com/fr-FR/user/pokepepites/shows"
+        "url": "https://www.whatnot.com/fr-FR/user/lekingduwizard/shows"
       },
       "logo": "img/partners/pokepepites-logo.webp",
       "cover": "img/partners/pokepepites-cover.webp",
@@ -22,14 +22,12 @@
         "Colis soignés"
       ],
       "offer": {
-        "text": "Nouveau sur Whatnot ? Un crédit de bienvenue t’attend avec son invitation.",
-        "url": "https://www.whatnot.com/fr-FR/invite/lekingduwizard",
-        "cta": "M’inscrire"
+        "text": "Nouveau sur Whatnot ? Un crédit de bienvenue t’attend en passant par ce bouton."
       },
       "socials": {
         "tiktok": "https://www.tiktok.com/@pokepepitesoff",
         "instagram": "https://www.instagram.com/pokepepitesoff",
-        "whatnot": "https://www.whatnot.com/fr-FR/user/pokepepites"
+        "whatnot": "https://www.whatnot.com/fr-FR/user/lekingduwizard"
       }
     }
   ]

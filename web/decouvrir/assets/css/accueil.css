@@ -14,8 +14,8 @@
 .hdr { grid-template-columns: auto 1fr auto; column-gap: 40px; }
 .hdr nav { justify-self: center; }
 @media (max-width: 1320px) { .pnav { gap: 0; } .pnav a { padding: 7px 10px; font-size: 13.5px; } .hdr { column-gap: 20px; } }
-@media (max-width: 1220px) { .pnav a { padding: 6px 8px; font-size: 13px; } .pnav li:last-child, .pnav li:nth-child(3) { display: none; } }
-@media (max-width: 1040px) { .pnav li:nth-child(6) { display: none; } }
+@media (max-width: 1220px) { .pnav a { padding: 6px 8px; font-size: 13px; } .pnav li:last-child, .pnav li:nth-child(2) { display: none; } }
+@media (max-width: 1040px) { .pnav li:nth-child(5) { display: none; } }
 
 /* — Héros — */
 .top { position: relative; padding: calc(var(--hdr) + clamp(36px, 6vh, 72px)) 0 clamp(48px, 8vh, 96px); overflow: hidden;
@@ -631,11 +631,20 @@ html.lenis, html.lenis body { height: auto; }
 @media (min-width: 901px) { .hdr .hdr__r { gap: 10px; } }
 /* Les onglets se resserrent pour laisser la place au bouton */
 @media (min-width: 961px) and (max-width: 1540px) { .pnav { gap: 0; } .pnav a { padding: 6px 8px; font-size: 13px; } .hdr { column-gap: 14px; } .hdr .btn { font-size: 13px; } .hdr .hdr__prt { padding: 0 13px; } }
-@media (max-width: 1420px) { .pnav li:nth-child(3) { display: none; } }
+@media (max-width: 1420px) { .pnav li:nth-child(2) { display: none; } }
 @media (min-width: 1221px) and (max-width: 1320px) { .pnav li:last-child { display: none; } }
-@media (max-width: 1140px) { .pnav li:nth-child(6), .pnav li:nth-child(2) { display: none; } }
+@media (max-width: 1140px) { .pnav li:nth-child(5) { display: none; } }
 /* Menu du téléphone : « Fermer » lisible, bouton Télécharger centré, lignes assez basses pour tout voir */
 .hdr .hdr__menu:hover, .hdr .hdr__menu[aria-expanded="true"] { color: var(--jaune); }
 .hdr .hdr__menu:hover::before, .hdr .hdr__menu[aria-expanded="true"]::before { background: var(--noir); }
 .mnav .btn { padding: 0 22px; justify-content: center; gap: 10px; }
 .mnav > a:not(.btn) { font-size: clamp(24px, 4.2vh, 38px); padding-top: 1.3vh; padding-bottom: 1.3vh; }
+
+/* 31 déc. 2026 (porteur) : 4 petites rubriques sur une ligne, ligue moins rapide, encadré des PA */
+.minis > .mini { flex-basis: calc((100% - 48px) / 4); }
+@media (max-width: 1240px) { .minis > .mini { flex-basis: calc((100% - 16px) / 2); } }
+@media (max-width: 760px) { .minis > .mini { flex-basis: 100%; } }
+.minis > .mini--duo { flex-basis: 100%; }
+.scr--ligue .scr__long { animation-duration: 9s; }
+.pl-def--pa { background: rgba(190, 96, 255, .09); border-color: rgba(190, 96, 255, .3); }
+.pl-def--pa img { object-fit: contain; filter: drop-shadow(0 0 10px rgba(190, 96, 255, .4)); }
