@@ -106,6 +106,7 @@ const CARDS = [
   ['me03-096', 'Tarinorme', '1,70', 5, '1,76'],
   ['me03-124', 'Méga-Zygarde-ex', '109', 4, '115'],
   ['me04-122', 'Méga-Amphinobi-ex', '121', 4, '127,82'],
+  ['me05-120', 'Méga-Darkrai-ex', '136', 5, '143,57'],
 ].filter((x, i) => !process.env.EBS_PART || i % 3 === +process.env.EBS_PART); // EBS_PART=0, 1 ou 2 : un tiers des cartes, pour lancer les trois parties en même temps
 // Pages ouvertes 3 par 3 (plus : la machine sature et les attentes échouent)
 const jobs = [['2026-12-27', 'me06-138'], ['2027-02-10', 'me06-138'], ['2026-12-27', 'me06-134'], ['2026-12-27', 'me06-138', 320], ...CARDS.map(x => ['2026-12-27', x[0]])], outs = [];
