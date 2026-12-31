@@ -58,12 +58,21 @@ ok('éclair : ' + (Date.now() - t0) + ' ms', !(await has()) && Date.now() - t0 <
 // Navigateur de test sans forçage : rien.
 await page.goto(B, { waitUntil: 'domcontentloaded' });
 ok('navigateur de test : pas d’animation', !(await has()));
+// Le D s'arrête à sa place (2026-12-31, porteur : « que le D ne cache pas la carte ») : jamais plus à droite que sa position finale.
+await page.goto(B + '?intro=1', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => { const e = document.getElementById('pkm-intro'); return e && e.className === 'pi-full'; }, null, { timeout: 4000 });
+const dx = await page.evaluate(() => {
+  const an = document.getElementById('pkm-intro').getAnimations({ subtree: true }), d = [...document.querySelectorAll('#pkm-intro .pi-endD')]; an.forEach(a => a.pause());
+  const right = t => { an.forEach(a => { a.currentTime = t; }); return Math.max(...d.map(e => e.getBoundingClientRect().right)); };
+  const end = right(3400); let over = -999; for (let t = 2660; t <= 3400; t += 20) over = Math.max(over, right(t) - end); return { n: d.length, over: Math.round(over * 10) / 10 };
+});
+ok('le D ne dépasse jamais sa place, contre la carte (' + dx.over + ' px)', dx.n === 2 && dx.over <= 1);
 // Mise à jour au démarrage (2026-12-03, porteur : « la languette bouge une fois et rien ne se passe, puis une seconde fois ») :
 // la page rechargée pour la mise à jour ne rejoue pas l'ouverture, déjà vue juste avant.
 const ctx3 = await browser.newContext({ viewport: { width: 360, height: 740 } }); await withFonts(ctx3);
 const p3 = await ctx3.newPage();
 await p3.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); });
-await p3.goto(B, { waitUntil: 'domcontentloaded' }); await p3.waitForTimeout(150);
+await p3.goto(B + '?app=1', { waitUntil: 'domcontentloaded' }); await p3.waitForTimeout(150);
 const shown = await p3.evaluate(() => { const e = document.getElementById('pkm-intro'); return !!(e && e.className); });
 await p3.evaluate(() => sessionStorage.setItem('pkm-intro-skip', '1'));
 await p3.reload({ waitUntil: 'domcontentloaded' }); await p3.waitForTimeout(150);
