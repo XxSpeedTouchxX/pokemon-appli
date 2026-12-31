@@ -652,7 +652,7 @@
         const price = it.price.toLocaleString('fr-FR') + ' PK';
         const choice = ask && it.choices && it.choices.indexOf(s.shopChoice) >= 0 ? s.shopChoice : '';
         // ETB (tous les 2 mois, porteur 2026-11-09) : « 1 article disponible jusqu'au 1er janvier ».
-        const stockText = !st ? '' : st.left <= 0 ? 'Épuisé' : st.months > 1 ? st.left + (st.left > 1 ? ' articles disponibles' : ' article disponible') + ' jusqu’' + shopWhen(st.restock).replace(/^le /, 'au ').replace(/ à 20 h$/, '') : 'Plus que ' + st.left + ' ce mois-ci';
+        const stockText = !st ? '' : st.left <= 0 ? 'Épuisé' : st.months > 1 ? st.left + (st.left > 1 ? ' articles disponibles' : ' article disponible') + ' jusqu’' + shopWhen(st.restock).replace(/^le /, 'au ').replace(/ à 20 h$/, '') : st.left + (st.left > 1 ? ' disponibles' : ' disponible');
         return {
           name: it.name, prize: it.prize, price: price, priceN: it.price.toLocaleString('fr-FR'), value: it.value || '', hasValue: !!it.value,
           hasHead: !!it.head, head: it.head || '', headSub: it.headSub || '', hasHeadSub: !!it.headSub,
