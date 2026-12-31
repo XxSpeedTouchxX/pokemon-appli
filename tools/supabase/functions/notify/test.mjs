@@ -3,7 +3,7 @@
 // vrai serveur ni le vrai Brevo.
 //   node tools/supabase/functions/notify/test.mjs        (PGPORT=5499, PGDB=t7, PGHOST=/tmp par défaut)
 import { execFileSync } from 'node:child_process';
-import { makeHandler, buildMail, buildPlayerMail, buildSecurityMail, buildTrialMail, refOf } from './index.ts';
+import { makeHandler, buildMail, buildPlayerMail, buildSecurityMail, buildTrialMail, buildGiveawayMail, refOf } from './index.ts';
 
 const PORT = process.env.PGPORT || '5499', DB = process.env.PGDB || 't7', HOST = process.env.PGHOST || '/tmp';
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l);
@@ -137,6 +137,19 @@ const tm = buildTrialMail({ pseudo: '<b>', ends_at: '2027-01-11T09:00:00Z', plan
 ok('fin d’essai : sans prix connu, renvoi vers Apple ; pseudo échappé ; date et heure de Paris', /Le prix est affiché dans tes abonnements Apple/.test(tm.text) && /&lt;b&gt;/.test(tm.html) && tm.subject === 'Ton essai gratuit se termine lundi 11 janvier' && /avant dimanche 10 janvier à 09 h 00/.test(tm.text));
 const tg = buildTrialMail({ pseudo: 'Ondine', ends_at: '2027-01-11T09:00:00Z', plan: 'month', cents: 999, cur: 'eur', store: 'google' });
 ok('fin d’essai pris sur Android : Google Play, jamais Apple', /play\.google\.com\/store\/account\/subscriptions/.test(tg.html) && /compte Google/.test(tg.text) && /Play Store/.test(tg.text) && !/Apple|iPhone/.test(tg.html + tg.text));
+// Giveaway (072).
+if (sql("select to_regprocedure('public.giveaway_mails_claim(integer)') is not null") === 't') {
+  sql("insert into public.giveaways (lot, img, draw_at, status, winner, announced_at, deadline) values ('Booster <test>', 'img/a.webp', now(), 'announced', " + lit(UID) + ", now(), now() + interval '5 days')");
+  const go = async () => (await handle(new Request('http://x/notify/giveaway', { method: 'POST', body: '{}' }))).json(), n0 = B.mails.length;
+  B.down = true; const d = await go(); B.down = false;
+  ok('giveaway, Brevo en panne : rien de perdu', d.sent === 0 && d.failed === 1);
+  const g = await go(), m = B.mails[n0] || {};
+  ok('giveaway : e-mail au gagnant, une seule fois', g.sent === 1 && m.to && m.to[0].email === email && (await go()).sent === 0 && B.mails.length === n0 + 1);
+  ok('giveaway : lot échappé, bouton vers le PK shop, 5 jours, aucun montant', /Booster &lt;test&gt;/.test(m.htmlContent) && /start=pkshop/.test(m.htmlContent) && /5 jours/.test(m.textContent) && !/€/.test(m.htmlContent));
+  sql("update public.giveaways set status = 'sent', sent_at = now() where winner = " + lit(UID));
+  ok('giveaway : e-mail « Ton lot est parti »', (await go()).sent === 1 && /^Ton lot est parti/.test(B.mails[n0 + 1].subject));
+  sql('delete from public.giveaways');
+} else ok('giveaway : modèle', /Tu as gagné/.test(buildGiveawayMail({ lot: 'X' }).subject));
 r = await handle(new Request('http://x/notify/autre', { method: 'POST' }));
 ok('chemin inconnu : 404', r.status === 404);
 console.log(res.join('\n'));

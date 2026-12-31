@@ -17,6 +17,8 @@
 // quelqu'un essaie d'y créer un compte (au plus un par 24 h, 5 par heure pour une connexion ; la base décide).
 // POST /notify/trial (2026-12-28, 061) : e-mail 2 jours avant la fin de l'essai gratuit du DropiPass (appelée par la base
 // toutes les heures ; chaque essai n'est prévenu qu'une fois, c'est la base qui décide).
+// POST /notify/giveaway (2026-12-31, 072) : « Tu as gagné » et « Ton lot est parti » au gagnant du giveaway du PK shop
+// (appelée par l'app de l'admin et par la base tous les quarts d'heure ; la base décide, un seul e-mail de chaque).
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY : déjà fournis par Supabase au service.
 // Testée sous Node (tools/supabase/functions/notify/test.mjs) avec un faux Brevo et la base locale.
 
@@ -192,6 +194,21 @@ export function buildTrialMail(p) {
   return { subject, html, text };
 }
 
+// ——— E-mails du giveaway (072, 2026-12-31) : le gagnant est annoncé, puis son lot est parti ———
+export function buildGiveawayMail(p) {
+  const who = p.pseudo || 'dresseur', lot = p.lot || 'ton lot', ship = p.kind === 'ship', end = Date.parse(p.deadline);
+  const d = new Date(end), last = end ? d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }) + ' à ' + d.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ') : '';
+  const url = SITE + '/?app=1&start=pkshop';
+  const subject = ship ? 'Ton lot est parti : ' + lot : 'Tu as gagné le giveaway Dropicards : ' + lot;
+  const lines = ship ? ['Ton lot du giveaway, ' + lot + ', est parti. Il arrive à l’adresse que tu nous as donnée.', 'Un souci à la réception ? Réponds à cet e-mail.']
+    : ['Bravo, tu as été tiré au sort : ' + lot + ' est pour toi !', 'Donne ton adresse dans l’app, dans le PK shop' + (last ? ', avant le ' + last : '') + '. Tu as 5 jours : ensuite, un autre gagnant sera tiré au sort.', 'L’envoi est offert. Dropicards ne te demandera jamais de paiement ni ton mot de passe.'];
+  const html = '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.55;color:#0B1120;max-width:560px"><p style="margin:0 0 14px;">Bonjour ' + esc(who) + ',</p>'
+    + lines.map(l => '<p style="margin:0 0 14px;">' + esc(l) + '</p>').join('')
+    + (ship ? '' : '<p style="margin:0 0 18px;"><a href="' + url + '" style="display:inline-block;padding:13px 20px;background:#FFD60A;color:#0B1120;border:2px solid #0B1120;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;">Donner mon adresse</a></p>')
+    + '<p style="margin:0;color:#5A6B8C;font-size:12px">E-mail envoyé parce que tu as participé au giveaway du PK shop. Dropicards est une application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p></div>';
+  return { subject, html, text: 'Bonjour ' + who + ',\n\n' + lines.join('\n\n') + (ship ? '' : '\n\nDonner mon adresse : ' + url) + '\n\nDropicards' };
+}
+
 export function makeHandler(env, fetchImpl = fetch) {
   const E = k => (env(k) || '').trim();
   const SB = E('SUPABASE_URL').replace(/\/+$/, '');
@@ -276,6 +293,21 @@ export function makeHandler(env, fetchImpl = fetch) {
     if (failed.length) await rpc('trial_reminders_release', { ids: failed });
     return json(200, { sent: list.length - failed.length, failed: failed.length });
   }
+  // POST /notify/giveaway : comme /notify/trial, sans risque (la base ne donne que le gagnant à prévenir, une fois).
+  async function giveaway() {
+    const key = E('BREVO_API_KEY');
+    if (!key) return fail(503, 'BREVO_API_KEY pas réglée');
+    const list = (await rpc('giveaway_mails_claim', { lim: 20 }, true)) || [];
+    let failed = 0;
+    for (const p of list) {
+      const m = buildGiveawayMail(p);
+      const res = await fetchImpl(BREVO, { method: 'POST', headers: { 'api-key': key, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ sender: { name: 'Dropicards', email: E('NOTIFY_FROM') || 'noreply@dropicards.fr' }, to: [{ email: p.email }], replyTo: { email: E('NOTIFY_TO') || 'contact@dropicards.fr', name: 'Dropicards' },
+          subject: m.subject, htmlContent: m.html, textContent: m.text, tags: ['giveaway'] }) }).catch(() => null);
+      if (!res || !res.ok) { failed++; console.error('Brevo', res ? res.status : 'injoignable'); await rpc('giveaway_mail_release', { gid: p.id, uid: p.user_id, k: p.kind }); }
+    }
+    return json(200, { sent: list.length - failed, failed });
+  }
   return async req => {
     try {
       const path = new URL(req.url).pathname.replace(/\/+$/, '');
@@ -283,6 +315,7 @@ export function makeHandler(env, fetchImpl = fetch) {
       if (req.method === 'POST' && /\/notify\/shop$/.test(path)) return await shop(req);
       if (req.method === 'POST' && /\/notify\/signup-attempt$/.test(path)) return await signupAttempt(req);
       if (req.method === 'POST' && /\/notify\/trial$/.test(path)) return await trial();
+      if (req.method === 'POST' && /\/notify\/giveaway$/.test(path)) return await giveaway();
       return fail(404, 'Chemin inconnu');
     } catch (e) {
       return fail(e && e.status ? e.status : 500, (e && e.message) || 'Erreur du serveur.');
