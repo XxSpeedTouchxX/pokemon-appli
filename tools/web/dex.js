@@ -40,52 +40,40 @@
   const dexSprite = (n, still) => 'img/pokemon/' + n + (still ? '.png' : '.gif');
   const dexNum = n => Number(n).toLocaleString('fr-FR');
   const dexProto = Component.prototype;
-  // Tailles proportionnelles (2026-10-28, demande du porteur) : dans une famille, chaque Pokémon est dessiné à la
-  // hauteur de sa taille réelle (fiche du Pokédex), le plus grand à DEX_PX px ; une méga-évolution est toujours un peu
-  // plus grande que sa forme de base (au moins 10 %), même quand le Pokédex leur donne la même taille. Plancher de
-  // DEX_PX_MIN px pour qu'un tout petit Pokémon reste visible (Magicarpe à côté de Léviator).
-  const DEX_PX = 84, DEX_PX_MIN = 26, DEX_CAPW = 140;
+  // Tailles dans l'arbre (2026-12-31, porteur : « la taille entre Miaouss et Persian est énorme […] pour qu'aucune
+  // évolution ne paraisse trop petite ou trop grande ») : avant, chaque Pokémon avait la hauteur de sa vraie taille, et
+  // Persian paraissait 3,2 fois plus gros que Miaouss. Maintenant on règle la taille PERÇUE (surface dessinée et plus
+  // grande dimension, mesurées sur chaque sprite : « vg » et « vp » de dex.json, tools/sprites/dex_visual.mjs) : chaque
+  // évolution paraît 1,32 à 1,45 fois plus grande que la forme d'avant, une méga-évolution 1,15 à 1,28 fois, d'autant
+  // plus que l'écart réel est grand. Plus aucune retouche Pokémon par Pokémon.
+  const DEX_PX = 84, DEX_CAPW = 140;
   // Fiche (2026-10-30, porteur) : le Pokémon touché est montré en grand, comme mis en avant, quelle que soit sa taille
   // sur la route (Salamèche y reste petit à côté de Dracaufeu) ; jamais plus large que 136 px.
   const DEX_PX_FOCUS = 120, DEX_CAPW_FOCUS = 136;
-  // Ordre croissant le long de l'évolution (2026-10-29, porteur) : chaque forme est au moins 10 % plus grande que la
-  // précédente, même quand le Pokédex la donne plus petite (Ectoplasma 1,5 m après Spectrum 1,6 m, Dracolosse 2,2 m après
-  // Draco 4,0 m) ; les méga-évolutions suivent la même règle. La taille affichée dans la fiche reste la vraie.
-  const DEX_HEFF = {};
-  const dexH = e => {
-    if (DEX_HEFF[e.n]) return DEX_HEFF[e.n];
-    const prev = e.from && DEX[e.from] ? DEX[e.from] : null;
-    return (DEX_HEFF[e.n] = prev ? Math.max(e.h, Math.ceil(dexH(prev) * 1.1)) : e.h);
+  const DEX_STEP = [1.32, 1.45], DEX_STEP_MEGA = [1.15, 1.28];
+  // Taille perçue, la forme de base de la famille valant 1.
+  const DEX_LOOK = {};
+  const dexLook = e => {
+    if (DEX_LOOK[e.n]) return DEX_LOOK[e.n];
+    const prev = e.from && DEX[e.from] && DEX[e.from].fam === e.fam ? DEX[e.from] : null, lim = e.mega ? DEX_STEP_MEGA : DEX_STEP;
+    return (DEX_LOOK[e.n] = prev ? dexLook(prev) * Math.max(lim[0], Math.min(lim[1], Math.sqrt(e.h / Math.max(1, prev.h)))) : 1);
   };
+  // Hauteur relative du dessin (GIF animé ou image fixe) qui donne cette taille perçue.
+  const dexH = (e, still) => dexLook(e) / ((still ? e.vp : e.vg) || 0.8);
   const dexFam = n => DEX_DATA.filter(e => e.fam === DEX[n].fam && (e.mega || DEX_IDS.indexOf(e.n) >= 0));
-  const dexFamMax = n => Math.max(...dexFam(n).map(dexH));
+  const dexFamMax = (n, still) => Math.max(...dexFam(n).map(e => dexH(e, still)));
   // Largeur du Pokémon pour 1 px de hauteur : GIF animé (cadre serré), ou boîte du Pokémon dans l'image fixe de 96 px
   // (tools/sprites/dex_boxes.py). Un sprite très large (Méga-Roucarnage) réduit toute sa famille d'autant : les
   // proportions restent justes et rien ne déborde de plus d'une colonne.
   const dexAsp = (e, still) => (still ? (e.box[2] - e.box[0]) / Math.max(1, e.box[3] - e.box[1]) : e.gif[0] / Math.max(1, e.gif[1]));
-  const dexFamFit = (n, max, top, cap, still) => Math.min(1, ...dexFam(n).map(e => cap * (DEX_BOOST[e.n] || 1) / Math.max(1, top * dexH(e) / max * dexAsp(e, still))));
+  const dexFamFit = (n, max, top, cap, still) => Math.min(1, ...dexFam(n).map(e => cap / Math.max(1, top * dexH(e, still) / max * dexAsp(e, still))));
   // Style de l'image : hauteur voulue du Pokémon ; image fixe agrandie d'après sa boîte, pieds recalés (décalage en px
   // par « translate », jamais en %). La fiche ne déborde pas de sa colonne de 128 px (DEX_CAPW_BIG).
   // Centrage (2026-10-29, porteur) : c'est le centre d'équilibre du Pokémon (corps et pieds, tools/sprites/dex_boxes.py :
   // « gc » pour le GIF, « pc » pour l'image fixe) qui se pose au milieu du socle, pas le milieu de son cadre : la queue de
   // Reptincel ne le décale plus ; décalage limité à 22 % de la largeur. Depuis le 2026-10-30, ce centre est celui du corps
   // seul (queue, flamme et ailes effacées par érosion, tools/sprites/dex_boxes.py) : Reptincel était encore à gauche.
-  // Hauteur en px sur la route : proportionnelle à la taille, au moins DEX_PX_MIN ; et toujours au moins 25 % de plus que
-  // la forme précédente (2026-10-31, porteur : « Herbizarre est de la même taille que Bulbizarre », tous deux ramenés au
-  // minimum à côté de Méga-Florizarre).
-  // Un peu plus grands (2026-11-01, porteur) : Herbizarre (2) et Dracaufeu (6), +20 % après la règle des 25 % ; leurs
-  // évolutions gardent leur taille ; la famille entière reste dans la largeur de l'écran.
-  // Puis (2026-11-01, soir, porteur) : Roucoups plus grand (entre Roucool et Roucarnage ; son GIF qui vole le montrait
-  // petit), Rattatac, Mélodelfe et Triopikeur un peu plus petits (seuls à leur stade, ils prenaient toute la hauteur).
-  // Encore (même soir, porteur) : Triopikeur plus petit (0,82 → 0,7), Roucoups un peu plus grand (1,3 → 1,36).
-  const DEX_BOOST = { 2: 1.2, 6: 1.2, 17: 1.36, 20: 0.85, 36: 0.85, 51: 0.7 };
-  const dexPx0 = (e, max, top, fit) => {
-    const p = Math.max(DEX_PX_MIN, Math.round(top * fit * dexH(e) / max)), prev = e.from && DEX[e.from] && DEX[e.from].fam === e.fam ? DEX[e.from] : null;
-    return prev ? Math.max(p, Math.round(dexPx0(prev, max, top, fit) * 1.25)) : p;
-  };
-  // Agrandissement à l'affichage seulement : les formes suivantes gardent leur taille (Méga-Dracaufeu reste plus grand).
-  // Route seulement (top = DEX_PX) : la fiche montre chaque Pokémon à la même taille de mise en avant.
-  const dexPx = (e, max, top, fit) => Math.round(dexPx0(e, max, top, fit) * (top === DEX_PX ? DEX_BOOST[e.n] || 1 : 1));
+  const dexPx = (e, max, top, fit, still) => Math.round(top * fit * dexH(e, still) / max);
   const dexShift = (px, w) => Math.round(Math.max(-0.22 * w, Math.min(0.22 * w, px)));
   // Retouche à l'œil, en part de la largeur de l'image, après le centrage calculé (2026-11-13, porteur : « Reptincel est
   // décalé trop à gauche sur l'écran du Pokédex, recentre-le un peu vers la droite ») : sa grande queue enflammée
@@ -93,7 +81,7 @@
   const DEX_NUDGE = { 5: 0.09 };
   const dexNudge = (n, w) => Math.round((DEX_NUDGE[n] || 0) * w);
   const dexSize = (e, max, top, still, fit) => {
-    const p = dexPx(e, max, top, fit);
+    const p = dexPx(e, max, top, fit, still);
     if (!still) {
       const w = p * e.gif[0] / Math.max(1, e.gif[1]);
       // Un Pokémon qui vole ou rebondit est posé d'après l'image médiane de son animation (« gb »).
@@ -366,7 +354,7 @@
 
   // Étendue horizontale du Pokémon dessiné (par rapport au centre de son socle), animé ou fixe, pour une taille donnée.
   const dexExt = (e, max, fit, still) => {
-    const p = dexPx(e, max, DEX_PX, fit);
+    const p = dexPx(e, max, DEX_PX, fit, still);
     if (!still) { const w = p * e.gif[0] / Math.max(1, e.gif[1]), sh = dexShift((0.5 - (e.gc || 0.5)) * w, w); return [sh - w / 2, sh + w / 2]; }
     const [x0, y0, x1, y1] = e.box, H = Math.round(p * 96 / Math.max(1, y1 - y0)), bw = (x1 - x0) * H / 96, sh = dexShift((48 - (e.pc || 48)) * H / 96, bw);
     return [sh - H / 2 + x0 * H / 96, sh - H / 2 + x1 * H / 96];
@@ -375,7 +363,7 @@
   // par rapport au haut du nœud. Étiquette : DEX_TAG_H px de haut.
   const DEX_TAG_H = 20, DEX_TAG_GAP = 5;
   const dexHead = (e, max, fit, still) => {
-    const p = dexPx(e, max, DEX_PX, fit);
+    const p = dexPx(e, max, DEX_PX, fit, still);
     if (!still) return 88 + Math.round((e.gb || 0) * p) - p - (DEX_ON - 1) / 2 * p;
     const [, y0, , y1] = e.box, H = Math.round(p * 96 / Math.max(1, y1 - y0));
     return 88 + Math.round((96 - y1) * H / 96) - H - (DEX_ON - 1) / 2 * H + y0 * H / 96 * DEX_ON;
@@ -413,7 +401,7 @@
     return { f: f, ws: ws, xs: xs, w: Math.round(acc), cx: cx, solid: solid, dots: dots };
   };
   dexProto.dexRouteGaps = function (n, still) {
-    const route = dexRoute(n), hmax = dexFamMax(n), g = dexGeom(route, hmax, dexFamFit(n, hmax, DEX_PX, DEX_CAPW, !!still), !!still);
+    const route = dexRoute(n), hmax = dexFamMax(n, !!still), g = dexGeom(route, hmax, dexFamFit(n, hmax, DEX_PX, DEX_CAPW, !!still), !!still);
     return route.nodes.filter(a => route.nodes.some(b => b.row === a.row && b.col === a.col + 1)).map(a => {
       const b = route.nodes.find(x => x.row === a.row && x.col === a.col + 1);
       return { a: a.n, b: b.n, gap: Math.round(g.cx(b.col) - g.cx(a.col) + dexExt(b.e, hmax, g.f, !!still)[0] * DEX_ON - dexExt(a.e, hmax, g.f, !!still)[1] * DEX_ON) };
@@ -421,7 +409,7 @@
   };
   dexProto.vDex = function (s) {
     const still = dexStill(), pa = Number(s.pa) || 0, b = DEX[s.buddy] ? s.buddy : 25;
-    const sel = DEX[s.dexSel] ? s.dexSel : b, e = DEX[sel], route = dexRoute(sel), hmax = dexFamMax(sel);
+    const sel = DEX[s.dexSel] ? s.dexSel : b, e = DEX[sel], route = dexRoute(sel), hmax = dexFamMax(sel, still);
     const geo = dexGeom(route, hmax, dexFamFit(sel, hmax, DEX_PX, DEX_CAPW, still), still), fit = geo.f, fitFocus = Math.min(1, DEX_CAPW_FOCUS / Math.max(1, DEX_PX_FOCUS * dexAsp(e, still)));
     const owned = dexAllIds().filter(k => dexOwn(s, k)).length;
     const status = x => {
@@ -463,7 +451,7 @@
     // l'écran, d'où « je n'arrive pas à méga-évoluer » et « un bouton en trop ») : un seul bouton, comme une évolution.
     v.sel = {
       isTheme: [382, 383, 384].indexOf(sel) >= 0,
-      img: dexSprite(sel, still), sz: dexSize(e, dexH(e), DEX_PX_FOCUS, still, fitFocus), size: (e.h / 10).toLocaleString('fr-FR') + ' m', cls: 'pkm-dex-big' + (dexSeen(s, sel) ? '' : ' pkm-dex-sil'), name: e.name, no: dexNo(e), genus: e.genus, own: own, lock: !own,
+      img: dexSprite(sel, still), sz: dexSize(e, dexH(e, still), DEX_PX_FOCUS, still, fitFocus), size: (e.h / 10).toLocaleString('fr-FR') + ' m', cls: 'pkm-dex-big' + (dexSeen(s, sel) ? '' : ' pkm-dex-sil'), name: e.name, no: dexNo(e), genus: e.genus, own: own, lock: !own,
       secret: '🔒 Débloque-le avec tes PA pour découvrir sa description.',
       types: e.types.map(t => ({ t: t, style: 'background: ' + (DEX_TYPE[t] || '#5A6B8C') + '; color: ' + (dexLight(DEX_TYPE[t] || '#5A6B8C') ? '#0B1120' : '#FFFFFF') })),
       // Fiche allégée (2026-10-30, porteur) : talents, capture, rareté, prix et état dans le Pokédex retirés.
