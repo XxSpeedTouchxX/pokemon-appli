@@ -7,9 +7,9 @@
     { name: 'Recrue', pk: 0, comp: 0, mega: 0, scans: 10, booster: 24, cartes: 0, safari: 24, cards: 72, sealed: 9 },
     { name: 'Chasseur', pk: 1500, comp: 0, mega: 0, scans: 20, booster: 20, cartes: 0, safari: 24, cards: 144, sealed: 27 },
     { name: 'Collectionneur', pk: 7500, comp: 30, mega: 0, scans: 50, booster: 12, cartes: 24, safari: 12, cards: 288, sealed: 54, calendrier: true },
-    { name: 'Dresseur Pokémon', pk: 25000, comp: 50, mega: 0, scans: 100, booster: 8, cartes: 12, safari: 8, cards: 576, sealed: 108, calendrier: true },
-    { name: 'Maître Pokémon', pk: 50000, comp: 100, mega: 5, scans: 200, booster: 6, cartes: 6, safari: 6, cards: 0, calendrier: true },
-    { name: 'Grand maître Pokémon', pk: 150000, comp: 156, mega: 15, all: true, scans: 500, booster: 4, cartes: 4, safari: 4, cards: 0, calendrier: true }
+    { name: 'Dresseur Pokémon', pk: 30000, comp: 50, mega: 0, scans: 100, booster: 8, cartes: 12, safari: 8, cards: 576, sealed: 108, calendrier: true },
+    { name: 'Maître Pokémon', pk: 100000, comp: 100, mega: 5, scans: 200, booster: 6, cartes: 6, safari: 6, cards: 0, calendrier: true },
+    { name: 'Grand maître Pokémon', pk: 200000, comp: 156, mega: 15, all: true, scans: 500, booster: 4, cartes: 4, safari: 4, cards: 0, calendrier: true }
   ];
   function cond(g) {
     if (!g.pk) return ['Crée ton compte Dropicards : tu commences Recrue.'];
@@ -28,8 +28,7 @@
       '«\u00a0Booster PK\u00a0» toutes les ' + g.booster + '\u00a0h',
       '«\u00a0Safari éclair\u00a0» toutes les ' + g.safari + '\u00a0h'
     ].concat(g.cartes ? ['«\u00a0Cartes éclair\u00a0» toutes les ' + g.cartes + '\u00a0h'] : [],
-      g.calendrier ? ['Le calendrier JCC Pokémon'] : [],
-      ['Ton emblème de grade sur ton profil']);
+      g.calendrier ? ['Le calendrier JCC Pokémon'] : []);
   }
   var img = dlg.querySelector('.grd__img'), num = dlg.querySelector('.grd__n'), tit = dlg.querySelector('#grd-t'),
     ulC = dlg.querySelector('.grd__cond'), ulP = dlg.querySelector('.grd__perks'),
