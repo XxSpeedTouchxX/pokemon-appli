@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "note": "Ventes réussies eBay.fr relevées à la main par le porteur ; « avg » = moyenne des ventes gardées, décision du porteur (cartes françaises non gradées ; offres acceptées, cartes gradées, lots et ventes à une enchère très basses écartés). Aucun vendeur gardé. « coef » (décision du porteur, 2026-12-27) : cote Dropicards de chaque carte de ce fichier = avg × coef, pendant 30 jours après « seen ». « cote » : cote fixée à la main par le porteur, à la place de avg × coef ; les ventes de la carte ne changent pas.",
+  "note": "Ventes réussies eBay.fr relevées à la main par le porteur ; « avg » = moyenne des ventes gardées, décision du porteur (cartes françaises non gradées ; offres acceptées, cartes gradées, lots et ventes à une enchère très basses écartés). Aucun vendeur gardé. « coef » (décision du porteur, 2026-12-27) : cote Dropicards de chaque carte de ce fichier = avg × coef, sans limite de durée (porteur, 2026-12-31), jusqu'à ce que la carte soit retirée du fichier. « cote » : cote fixée à la main par le porteur, à la place de avg × coef ; les ventes de la carte ne changent pas.",
   "coef": 0.95,
   "cards": {
     "me06-138": {
@@ -309,6 +309,142 @@
       "last": 3.99,
       "lastDay": "2026-12-27",
       "seen": "2026-12-27"
+    },
+    "me05-116": {
+      "avg": 237.46,
+      "n": 5,
+      "from": "2026-12-07",
+      "last": 238.86,
+      "lastDay": "2026-12-31",
+      "seen": "2026-12-31"
+    },
+    "me05-117": {
+      "avg": 43.32,
+      "n": 5,
+      "from": "2026-12-02",
+      "last": 47.5,
+      "lastDay": "2026-12-29",
+      "seen": "2026-12-31"
+    },
+    "me05-114": {
+      "avg": 51.91,
+      "n": 5,
+      "from": "2026-12-10",
+      "last": 36.06,
+      "lastDay": "2026-12-26",
+      "seen": "2026-12-31"
+    },
+    "me05-115": {
+      "avg": 31.34,
+      "n": 5,
+      "from": "2026-11-30",
+      "last": 39.0,
+      "lastDay": "2026-12-26",
+      "seen": "2026-12-31"
+    },
+    "me05-118": {
+      "avg": 23.43,
+      "n": 5,
+      "from": "2026-11-11",
+      "last": 24.62,
+      "lastDay": "2026-12-20",
+      "seen": "2026-12-31"
+    },
+    "me05-119": {
+      "avg": 20.57,
+      "n": 5,
+      "from": "2026-11-11",
+      "last": 19.36,
+      "lastDay": "2026-12-28",
+      "seen": "2026-12-31"
+    },
+    "me05-087": {
+      "avg": 10.81,
+      "n": 5,
+      "from": "2026-12-06",
+      "last": 12.94,
+      "lastDay": "2026-12-15",
+      "seen": "2026-12-31"
+    },
+    "me05-090": {
+      "avg": 7.04,
+      "n": 5,
+      "from": "2026-12-14",
+      "last": 7.0,
+      "lastDay": "2026-12-27",
+      "seen": "2026-12-31"
+    },
+    "me05-088": {
+      "avg": 4.17,
+      "n": 5,
+      "from": "2026-12-13",
+      "last": 4.38,
+      "lastDay": "2026-12-28",
+      "seen": "2026-12-31"
+    },
+    "me05-091": {
+      "avg": 5.37,
+      "n": 6,
+      "from": "2026-12-17",
+      "last": 4.2,
+      "lastDay": "2026-12-31",
+      "seen": "2026-12-31"
+    },
+    "me05-086": {
+      "avg": 3.7,
+      "n": 5,
+      "from": "2026-12-05",
+      "last": 3.99,
+      "lastDay": "2026-12-27",
+      "seen": "2026-12-31"
+    },
+    "me05-089": {
+      "avg": 4.65,
+      "n": 5,
+      "from": "2026-12-13",
+      "last": 4.5,
+      "lastDay": "2026-12-27",
+      "seen": "2026-12-31"
+    },
+    "me05-085": {
+      "avg": 4.68,
+      "n": 5,
+      "from": "2026-12-08",
+      "last": 2.61,
+      "lastDay": "2026-12-28",
+      "seen": "2026-12-31"
+    },
+    "me05-095": {
+      "avg": 3.58,
+      "n": 5,
+      "from": "2026-12-13",
+      "last": 3.31,
+      "lastDay": "2026-12-24",
+      "seen": "2026-12-31"
+    },
+    "me05-094": {
+      "avg": 4.08,
+      "n": 5,
+      "from": "2026-11-16",
+      "last": 4.38,
+      "lastDay": "2026-12-17",
+      "seen": "2026-12-31"
+    },
+    "me05-093": {
+      "avg": 3.89,
+      "n": 5,
+      "from": "2026-10-10",
+      "last": 3.31,
+      "lastDay": "2026-12-19",
+      "seen": "2026-12-31"
+    },
+    "me05-092": {
+      "avg": 3.33,
+      "n": 5,
+      "from": "2026-11-11",
+      "last": 2.8,
+      "lastDay": "2026-12-17",
+      "seen": "2026-12-31"
     }
   }
 }

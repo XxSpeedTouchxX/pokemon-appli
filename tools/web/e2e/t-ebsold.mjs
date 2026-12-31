@@ -1,5 +1,5 @@
 // Ventes réussies eBay relevées à la main (2026-12-27, data/ebay-sold.json) : affichées sur la ligne eBay de la fiche, à la
-// place de l'estimation, jamais dans la cote ; périmées après 30 jours ; les autres cartes gardent l'estimation.
+// place de l'estimation, sans date ni limite de durée (porteur, 2026-12-31) ; les autres cartes gardent l'estimation.
 import { launch, BASE as E2E, shot } from './helpers.mjs';
 const browser = await launch(), res = [], errors = [];
 const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l), N = t => String(t || '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
@@ -54,17 +54,34 @@ const CARDS = [
   ['30th-146', 'Famignol', '4,70', 13, '4,97'],
   ['30th-130', 'Sulfura', '5,50', 12, '5,77'],
   ['30th-132', 'Artikodin', '4,40', 17, '4,59'],
+  ['me05-116', 'Méga-Darkrai-ex', '226', 5, '237,46'],
+  ['me05-117', 'Morpeko-ex', '41', 5, '43,32'],
+  ['me05-114', 'Méga-Zeraora-ex', '49', 5, '51,91'],
+  ['me05-115', 'Méga-Lugulabre-ex', '30', 5, '31,34'],
+  ['me05-118', 'Combat Final de Gladio', '22', 5, '23,43'],
+  ['me05-119', 'Albia', '19,50', 5, '20,57'],
+  ['me05-087', 'Poissirène', '10,30', 5, '10,81'],
+  ['me05-090', 'Flagadoss', '6,70', 5, '7,04'],
+  ['me05-088', 'Oratoria', '4', 5, '4,17'],
+  ['me05-091', 'Sinistrail', '5,10', 6, '5,37'],
+  ['me05-086', 'Carmadura', '3,50', 5, '3,70'],
+  ['me05-089', 'Élecsprint', '4,40', 5, '4,65'],
+  ['me05-085', 'Mimantis', '4,50', 5, '4,68'],
+  ['me05-095', 'Silvallié', '3,40', 5, '3,58'],
+  ['me05-094', 'Bazoucan', '3,90', 5, '4,08'],
+  ['me05-093', 'Bastiodon', '3,70', 5, '3,89'],
+  ['me05-092', 'Roublenard', '3,20', 5, '3,33'],
 ];
 // Pages ouvertes 3 par 3 (plus : la machine sature et les attentes échouent)
 const jobs = [['2026-12-27', 'me06-138'], ['2027-02-10', 'me06-138'], ['2026-12-27', 'me06-134'], ['2026-12-27', 'me06-138', 320], ...CARDS.map(x => ['2026-12-27', x[0]])], outs = [];
 let nx = 0; await Promise.all([1, 2, 3].map(async () => { while (nx < jobs.length) { const k = nx++; outs[k] = await run(...jobs[k]); } }));
 const [a, b, c, d, ...cards] = outs;
-ok('eBay : « ' + a.t + ' »', /9 ventes réussies Prix moyen 472,68 € Relevé 27\/12/.test(a.t) && !/Estimation|≈/.test(a.t));
-ok('cote = 472,68 × 0,95 = 449 € (« ' + a.head + ' »), puis Cardmarket après 30 jours (« ' + b.head + ' »)', /^449 €/.test(a.head) && !/449|472/.test(b.head));
-ok('Dropicards : « ' + a.dp + ' », Cardmarket inchangé : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 449 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Toutes langues/.test(a.cm) && !/449|472/.test(a.cm) && /Confiance/.test(b.dp));
+ok('eBay : « ' + a.t + ' »', /9 ventes réussies Prix moyen 472,68 €/.test(a.t) && !/Estimation|≈|Relevé/.test(a.t));
+ok('cote = 472,68 × 0,95 = 449 € (« ' + a.head + ' »), toujours la même 45 jours après (« ' + b.head + ' »)', /^449 €/.test(a.head) && /^449 €/.test(b.head));
+ok('Dropicards : « ' + a.dp + ' », Cardmarket inchangé : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 449 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Toutes langues/.test(a.cm) && !/449|472/.test(a.cm) && !/Confiance/.test(b.dp));
 CARDS.forEach(([id, nm, cote, n, avg, set], k) => { const o = cards[k]; ok(id.slice(5) + ' ' + nm + ' relevée : « ' + o.dp + ' · ' + o.t + ' »', o.dp.includes((set ? 'Cote Dropicards ' : 'ventes eBay ') + cote + ' €') && o.t.includes(' ' + n + (n > 1 ? ' ventes réussies' : ' vente réussie') + ' Prix moyen ' + avg + ' €')); });
 ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 449) < 0.06 && a.jump < 1.25);
-ok('relevé de plus de 30 jours : l’estimation revient (« ' + b.t + ' »)', /≈.*Estimation/.test(b.t) && !/Relevé/.test(b.t));
+ok('45 jours après : ventes eBay toujours affichées (« ' + b.t + ' »)', /9 ventes réussies Prix moyen 472,68 €/.test(b.t) && !/Estimation|Relevé/.test(b.t));
 ok('autre carte : estimation (« ' + c.t + ' »)', /≈.*Estimation/.test(c.t));
 ok('bulles à la même hauteur, rien ne déborde (390 et 320 px) ' + a.h + ' / ' + d.h, new Set(a.h).size === 1 && new Set(d.h).size === 1 && !a.over && !d.over);
 ok('aucune erreur JavaScript ' + errors.join(' | '), !errors.length);
