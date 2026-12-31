@@ -1307,7 +1307,7 @@
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <sc-for list="{{ adm.pkActions }}" as="apa" hint-placeholder-count="5"><button type="button" onClick="{{ apa.go }}" style="display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #2A3A5C; background: transparent; color: #F3F6FC; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer">{{ apa.label }}</button></sc-for>
 </div>
-<section aria-label="{{ adm.prz.head }}" class="pkm-admz">
+<sc-if value="{{ adm.przOn }}" hint-placeholder-val="{{ false }}"><section aria-label="{{ adm.prz.head }}" class="pkm-admz">
 <h3>{{ adm.prz.head }}</h3>
 <p>{{ adm.prz.text }}</p>
 <div role="group" aria-label="Tirage" class="pkm-admz-row"><sc-for list="{{ adm.prz.draws }}" as="azd" hint-placeholder-count="2"><button type="button" onClick="{{ azd.pick }}" aria-pressed="{{ azd.on }}" class="{{ azd.cls }}">{{ azd.label }}</button></sc-for></div>
@@ -1326,7 +1326,7 @@
 <span><b>{{ azf.name }}</b><small>{{ azf.info }}</small></span>
 <sc-if value="{{ azf.can }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ azf.add }}" aria-label="{{ azf.addAria }}" class="pkm-admz-add">+ Ajouter</button></sc-if>
 <sc-if value="{{ azf.added }}" hint-placeholder-val="{{ false }}"><small class="pkm-admz-ok">Ajoutée</small></sc-if></li></sc-for></ul>
-</section>
+</section></sc-if>
 <h3 style="margin: 4px 0 0; font-size: 14px; font-weight: 700; color: #C9D3EA">Prix des compagnons</h3>
 <span style="font-size: 12.5px; color: #9AA8C3">{{ adm.pricesNote }}Cherche un Pokémon ; un prix vide reprend la règle des stades, 0 le rend gratuit.</span>
 <input type="search" aria-label="Chercher un compagnon à mettre à prix" placeholder="Dracaufeu, 6…" value="{{ adm.pq }}" onChange="{{ adm.onPq }}" style="height: 44px; box-sizing: border-box; padding: 0 14px; border-radius: 14px; border: 1px solid #1E2B45; background: #0B1120; color: #F3F6FC; font: inherit; font-size: 15px">
@@ -1484,7 +1484,7 @@
 <section aria-label="PK shop" class="pkm-rules-card">
 <h3><span class="pkm-rules-ico" aria-hidden="true">🛍️</span>PK shop</h3>
 <div class="pkm-rules-shop"><sc-for list="{{ legal.pk.shop }}" as="lrp" hint-placeholder-count="3"><div><sc-if value="{{ lrp.isTicket }}" hint-placeholder-val="{{ false }}"><span class="pkm-rules-tkbox" aria-hidden="true"><span class="{{ lrp.ticketCls }}"><span class="pkm-shop-ticket-in">{{ lrp.tag }}</span></span></span></sc-if><sc-if value="{{ lrp.notTicket }}" hint-placeholder-val="{{ true }}"><img src="{{ lrp.img }}" alt="" width="44" height="44"></sc-if><sc-if value="{{ lrp.isBox }}" hint-placeholder-val="{{ false }}"><span class="pkm-rules-box" aria-hidden="true"><img src="{{ lrp.boxBase }}" alt=""><img src="{{ lrp.boxLid }}" alt=""></span></sc-if><span><b>{{ lrp.name }}</b><em>{{ lrp.grade }}</em></span><strong class="pkm-rules-price" aria-label="{{ lrp.price }}"><span aria-hidden="true">{{ lrp.priceNum }}</span><sc-if value="{{ lrp.hasIco }}" hint-placeholder-val="{{ true }}"><img src="{{ lrp.priceIco }}" alt="" width="20" height="20" class="pkm-rules-cur"></sc-if></strong></div></sc-for></div>
-<p class="pkm-rules-note pkm-rules-draw">Le tirage au sort suivra un règlement publié avant le tirage. L’envoi des lots demandera un compte et une adresse.</p>
+<p class="pkm-rules-note pkm-rules-draw">L’envoi des lots demandera un compte et une adresse.</p>
 </section>
 </div>
 </sc-if>
@@ -1982,7 +1982,7 @@
 <!-- fragment: pkshop -->
 <sc-if value="{{ ui.isPkShop }}" hint-placeholder-val="{{ false }}">
 <sc-if value="{{ pks.isStore }}" hint-placeholder-val="{{ true }}">
-<section aria-label="Tickets du tirage au sort" class="pkm-shop-tks">
+<sc-if value="{{ pks.hasTk }}" hint-placeholder-val="{{ false }}"><section aria-label="Tickets du tirage au sort" class="pkm-shop-tks">
 <div class="pkm-shop-head"><h2>{{ pks.ticketsHead }}</h2><p>{{ pks.ticketsSub }}</p></div>
 <div class="pkm-shop-tkrow"><sc-for list="{{ pks.tickets }}" as="stk" hint-placeholder-count="3"><button type="button" onClick="{{ stk.pick }}" aria-label="{{ stk.aria }}" class="{{ stk.cls }}">
 <span class="{{ stk.ticketCls }}" aria-hidden="true"><span class="pkm-shop-ticket-in">{{ stk.tag }}</span></span>
@@ -1992,7 +1992,7 @@
 <sc-if value="{{ stk.gradeOk }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-ok"><img src="{{ stk.lockImg }}" alt="" width="22" height="22"><b>{{ stk.okName }}</b><i class="pkm-ok-pad" aria-hidden="true"></i></span></sc-if>
 <sc-if value="{{ stk.locked }}" hint-placeholder-val="{{ false }}"><span class="pkm-shop-tk-lock"><img src="{{ stk.lockImg }}" alt="" width="22" height="22"><b>{{ stk.lockName }}</b><sc-if value="{{ stk.lockDp }}" hint-placeholder-val="{{ true }}"><img src="img/brand/dropipass-2b.svg" alt="" width="18" height="18" class="pkm-shop-lockdp"></sc-if></span></sc-if>
 </button></sc-for></div>
-</section>
+</section></sc-if>
 <sc-for list="{{ pks.items }}" as="si" hint-placeholder-count="1">
 <sc-if value="{{ si.hasHead }}" hint-placeholder-val="{{ false }}"><div class="pkm-shop-head"><h2>{{ si.head }}</h2><sc-if value="{{ si.hasHeadSub }}" hint-placeholder-val="{{ false }}"><p>{{ si.headSub }}</p></sc-if></div></sc-if>
 <section aria-label="{{ si.name }}" class="pkm-dark pkm-shop-item" style="flex: none; display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; border: 1px solid #24345C; color: #F3F6FC">

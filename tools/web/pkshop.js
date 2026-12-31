@@ -42,7 +42,7 @@
       // Booster Règne Delta au Méga-Rayquaza (2026-11-24, porteur) à la place du booster des 30 ans : visuel officiel du
       // kit presse de The Pokémon Company (version anglaise, comme l'ancien), fond rendu transparent.
       img: 'img/shop-booster-regne-delta.webp', imgAlt: 'Booster Méga-Évolution Règne Delta avec Méga-Rayquaza',
-      head: 'Achat direct', headSub: 'Sans tirage : l’article est pour toi. Quantités limitées ; 1 achat direct par compte et par mois, pour donner sa chance à tout le monde. Envoi après vérification de ton identité.' },
+      head: 'Achat direct', headSub: 'Quantités limitées ; 1 achat direct par compte et par mois, pour donner sa chance à tout le monde. Envoi après vérification de ton identité.' },
     // Noms affichés (2026-12-29, porteur) : achat-rare = « Item semi-rare » (« Item au choix » avant), achat-etb-30 =
     // « Item rare » (« ETB 30 ans » avant). Les identifiants du serveur ne changent pas.
     // Item rare et ETB « Bientôt disponible » (2026-11-25, porteur : « remplace "Épuisé" sur l'item rare au choix et l'ETB
@@ -255,6 +255,13 @@
   // partout »). Pour les ouvrir : SHOP_TK_SOON = false. ?tksoon=0 les rouvre pour les tests, sur l'ordinateur de test seulement.
   const SHOP_TK_SOON = true;
   const shopTkSoon = () => { try { return SHOP_TK_SOON && !(/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]tksoon=0(&|$)/.test(location.search)); } catch (e) { return SHOP_TK_SOON; } };
+  // Tickets Bronze, Argent et Or retirés pour l'instant (2026-12-31, porteur : « enlève-moi les 3 tickets, on verra pour les
+  // remettre plus tard, laisse uniquement les achats directs ») : plus affichés ni achetables nulle part ; rien n'est supprimé.
+  // Pour les remettre : SHOP_TK_ON = true (puis SHOP_TK_SOON), et les phrases retirées de legal.js (CGU, CGV, règles).
+  // Sur l'ordinateur de test, ?tksoon=0 les remet, ouverts.
+  const SHOP_TK_ON = false;
+  const shopTkOn = () => SHOP_TK_ON || !shopTkSoon();
+  const shopList = () => SHOP_ITEMS.filter(x => x.kind !== 'ticket' || shopTkOn());
   const shopSoon = it => { if (it && it.kind === 'ticket' && shopTkSoon()) return true; if (!it || !it.soon) return false; try { return !/[?&]shopsoon=0(&|$)/.test(location.search); } catch (e) { return true; } };
   shopProto.shopSync = function () {
     if (!shopOnline()) return Promise.resolve(null);
@@ -320,7 +327,7 @@
   };
   shopProto.shopBuy = function (id, choice) {
     const s = this.st(), item = SHOP_ITEMS.find(x => x.id === id), pk = Number(s.pk) || 0;
-    if (!item || shopSoon(item) || pk < item.price || !this.shopOpen(item) || (item.choices && item.choices.indexOf(choice) < 0)) return;
+    if (!item || (item.kind === 'ticket' && !shopTkOn()) || shopSoon(item) || pk < item.price || !this.shopOpen(item) || (item.choices && item.choices.indexOf(choice) < 0)) return;
     const patch = {};
     if (item.kind === 'ticket') {
       if (!this.shopPrizes(s, id).some(c => c.id === choice)) return;
@@ -564,7 +571,7 @@
   shopProto.vPkShop = function (s) {
     const pk = Number(s.pk) || 0, tickets = s.tickets || {}, free = shopFree(s);
     const drawAt = this.shopDrawAt(s), draw = shopDrawText(new Date(drawAt));
-    const tks = SHOP_ITEMS.filter(it => it.kind === 'ticket');
+    const tks = shopList().filter(it => it.kind === 'ticket');
     const cur = tks.find(it => it.id === s.shopTk);
     shopCdStart(this);
     // Fiche d'un ticket (appui sur un ticket) : lot du mois, cartes à choisir, achat.
@@ -623,7 +630,7 @@
     const month = this.shopMonthBuy(s);
     return {
       pk: pk.toLocaleString('fr-FR'),
-      ticketsHead: 'Tickets du tirage au sort', ticketsSub: 'Un tirage par mois pour chaque ticket avec une carte à gagner à chaque fois.',
+      hasTk: tks.length > 0, ticketsHead: 'Tickets du tirage au sort', ticketsSub: 'Un tirage par mois pour chaque ticket avec une carte à gagner à chaque fois.',
       tickets: tks.map(it => {
         const open = this.shopOpen(it), n = this.shopBought(s, it.id), tkSoon = shopSoon(it) && !n;
         return {
@@ -671,14 +678,14 @@
       // « Recharger mes PA » n'est plus une rubrique du PK shop (2026-11-20, porteur : « qu'elle disparaisse complètement
       // de l'onglet PK shop et qu'elle apparaisse quand l'utilisateur clique sur son solde de PA ») : page à part (r.pas).
       ...shopTabs(this, Object.assign({}, s, { shopTab: 'store', shopPaAsk: null })),
-      rules: 'PK shop réservé aux abonnés du DropiPass ; les PK se gagnent en jouant et n’ont aucune valeur en euros. Un tirage au sort par mois pour chaque ticket, le 1er à 20 h, avec une carte à gagner (Bronze : AR ; Argent et Or : ALT), un ticket de chaque catégorie par mois, fait par l’équipe Dropicards selon un règlement publié avant le premier tirage ; le gagnant est prévenu par e-mail. Achats directs en quantité limitée, réassort le 1er de chaque mois à 20 h, un par compte et par mois. Tickets et achats ouverts 7 jours après la confirmation de ton adresse ; pièce d’identité vérifiée avant tout envoi. Google et Apple ne sont ni organisateurs, ni partenaires, ni sponsors de ces tirages.',
+      rules: 'PK shop réservé aux abonnés du DropiPass ; les PK se gagnent en jouant et n’ont aucune valeur en euros. Achats directs en quantité limitée, réassort le 1er de chaque mois à 20 h, un par compte et par mois, ouverts 7 jours après la confirmation de ton adresse ; pièce d’identité vérifiée avant tout envoi. Google et Apple ne sont ni organisateurs, ni partenaires, ni sponsors de ces lots.',
       openRules: () => this.legalOpen('pk')
     };
   };
   // Barre des tickets sous le compteur de PK (seulement si on en a) ; elle ouvre le PK shop.
   const shopBasePk = shopProto.pkView;
   shopProto.pkView = function (s) {
-    const v = shopBasePk.call(this, s), n = shopTickets(s);
+    const v = shopBasePk.call(this, s), n = shopTkOn() ? shopTickets(s) : 0;
     // Avec des tickets, le compteur se resserre et la barre se place juste dessous (sans cacher le sous-titre).
     return Object.assign(v, { wrapCls: n > 0 ? 'pkm-pk-tk' : '', hasTickets: n > 0, tickets: n > 1 ? n + ' tickets' : n + ' ticket',
       ticketsAria: 'Mes tickets du tirage au sort : ' + n + '. Ouvrir le PK shop', openShop: () => this.tab('pkshop') });
@@ -821,6 +828,7 @@
   const shopBaseAdm = shopProto.admView;
   shopProto.admView = function (s) {
     const r = shopBaseAdm.call(this, s);
+    r.przOn = shopTkOn();
     r.prz = r.sheet ? this.shopAdmView(s) : { list: [], found: [], draws: [], tks: [] };
     return r;
   };

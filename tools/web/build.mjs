@@ -383,7 +383,7 @@ patch('<sc-if value="{{ ui.hasToast }}"', FRAG['admin-sheet'] + FRAG['admin-lock
 // au-dessus de sa carte de dresseur.
 patch('<sc-if value="{{ ui.hasToast }}"', FRAG['quick-msgs'] + FRAG['player-card'] + FRAG['trade-sheet'] + '\n<sc-if value="{{ ui.hasToast }}"');
 // Abonnement Premium (premium.js, 2026-11-06, porteur) : bannière en haut du PK shop (Magasin) et de Mon profil.
-patch('<section aria-label="Tickets du tirage au sort" class="pkm-shop-tks">', FRAG['premium-banner'] + '<section aria-label="Tickets du tirage au sort" class="pkm-shop-tks">');
+patch('<sc-if value="{{ pks.hasTk }}" hint-placeholder-val="{{ false }}"><section aria-label="Tickets du tirage au sort" class="pkm-shop-tks">', FRAG['premium-banner'] + '<sc-if value="{{ pks.hasTk }}" hint-placeholder-val="{{ false }}"><section aria-label="Tickets du tirage au sort" class="pkm-shop-tks">');
 patch(FRAG['profile-trainer'], FRAG['premium-banner'] + FRAG['profile-trainer']);
 // Informations légales (legal.js) : panneau ouvert depuis À propos et « Mes PK ».
 patch('<sc-if value="{{ ui.hasToast }}"', FRAG['legal-sheet'] + '\n<sc-if value="{{ ui.hasToast }}"');

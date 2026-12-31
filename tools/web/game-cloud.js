@@ -171,6 +171,7 @@
       if (!gcOn()) return base.call(this, id, choice);
       if (busy || this.gcNeed()) return;
       // Article « Bientôt disponible » (2026-11-25) : jamais envoyé au serveur (qui le refuse aussi, 042).
+      if (id.indexOf('ticket') === 0 && !shopTkOn()) return; // tickets retirés (2026-12-31, porteur)
       const why = shopSoon(SHOP_ITEMS.find(x => x.id === id)) ? 'Bientôt disponible' : id.indexOf('ticket') === 0 ? '' : this.shopLotBlock(this.st(), id);
       if (why === 'Bientôt disponible') { this.setState({ toast: why, shopAsk: null, shopChoice: null }); return; }
       // Un ticket de chaque catégorie par mois, admin compris (2026-11-13, porteur).

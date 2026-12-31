@@ -42,7 +42,7 @@ const sheet = page.locator('section[aria-label="Mes points"] section[aria-label=
 const sheetText = (await sheet.innerText()).replace(/\s+/g, ' ');
 const cardPk = (await page.locator('section[aria-label="Mes points"] [role="tab"]').first().innerText()).replace(/\s+/g, ' ');
 ok('onglet PK : solde sur la carte (' + cardPk + '), c’est quoi, jeux, bienvenue (sans +10), à quoi ils servent', /^100 PK Monnaie des jeux/.test(cardPk) && /C’est quoi \? Les PK sont la monnaie de Dropicards/.test(sheetText) && /Booster PK/.test(sheetText) && !/\+10 /.test(sheetText) && /\+100 PK/.test(sheetText)
-  && /À quoi servent-ils \?/.test(sheetText) && /Tickets du tirage/.test(sheetText));
+  && /À quoi servent-ils \?/.test(sheetText) && /Achats directs/.test(sheetText) && !/ticket/i.test(sheetText));
 ok('onglet PK : plus de « Compagnons à thème » ni de « Mon Pokédex »', !/Compagnons à thème|Mon Pokédex|Kyogre/.test(sheetText) && (await sheet.locator('button[aria-label^="Voir "][aria-label$=" PA"]').count()) === 0);
 ok('« Mes points » : bouton « Règles complètes des PK et PA »', (await page.locator('section[aria-label="Mes points"] button', { hasText: 'Règles complètes des PK et PA' }).count()) === 1);
 const order = await sheet.locator('.pkm-pts-block').nth(1).locator('.pkm-pts-st b').allInnerTexts();
