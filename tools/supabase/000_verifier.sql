@@ -58,6 +58,7 @@ from (values
   ('066_shop_dropipass_seul', coalesce((select prosrc like '%réservé au DropiPass%' from pg_proc where oid = to_regprocedure('public.buy_item(text,uuid,text)')), false) and coalesce((select prosrc like '%réservée au DropiPass%' from pg_proc where oid = to_regprocedure('public._mystery_open(uuid,boolean)')), false), 'PK shop et boîte mystère : DropiPass seulement (remplace 062, 063 et 064)'),
   ('063_prix_boite', coalesce((select prosrc like '%else -1000 end%' from pg_proc where oid = to_regprocedure('public._mystery_open(uuid,boolean)')), false), 'boîte mystère à 1 000 PA'),
   ('072_giveaway', to_regprocedure('public.admin_giveaway_draw(uuid,text)') is not null and coalesce((select prosrc like '%push_due_base%' from pg_proc where oid = to_regprocedure('public.push_due(timestamptz,int)')), false), 'giveaway du PK shop (essai admin, puis ouverture depuis le panneau Admin)'),
+  ('073_partenaires', to_regprocedure('public.partner_state(integer,text)') is not null, 'espace partenaire : codes, inscriptions, abonnés, versements'),
   ('065_classeur_en_ligne', to_regprocedure('public.binder_save(bigint,jsonb)') is not null, 'classeur gardé avec le compte, remis à la connexion'),
   ('061_essai_gratuit', to_regprocedure('public.trial_reminders_claim(integer)') is not null, 'essai gratuit du DropiPass (avec les fonctions apple et notify à relancer)'),
   ('060_pubs_apple_ads', to_regprocedure('public.admin_ads(integer)') is not null, 'suivi des pubs Apple Ads, du mot-clé à l''abonné (avec la fonction attribution à relancer, docs/56)'),

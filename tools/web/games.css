@@ -2478,6 +2478,10 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-ada-go { min-height: 46px; border-radius: 999px; border: 0; background: #FFD60A; color: #0B1120; font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; }
 .pkm-ada-go:disabled { opacity: 0.6; }
 .pkm-ada-ok { margin: 0; font-size: 12.5px; color: #3BD37A; }
+.pkm-pta-f { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #9AA8C3; }
+.pkm-pta-f input { width: 100%; min-width: 0; box-sizing: border-box; height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid #2A3A5C; background: #0B1120; color: #F3F6FC; font: inherit; font-size: 16px; }
+.pkm-pta a.pkm-admz-chip { text-decoration: none; display: inline-flex; align-items: center; }
+.pkm-pta .pkm-sig-stats, .pkm-pta .pkm-ply-grid { grid-template-columns: 1fr 1fr; }
 
 /* ——— Temps par page (usage.js, 2026-12-26) : question d'accord, panneau Admin ——— */
 .pkm-uga { border-color: rgba(255, 214, 10, 0.5); background: #111A2C; }

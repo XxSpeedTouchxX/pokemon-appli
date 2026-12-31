@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espace partenaire Dropicards</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFD60A">
+<link rel="icon" href="/decouvrir/assets/img/icon-512.png" type="image/png">
+<link rel="stylesheet" href="/partenaire/espace/espace.css?v=1">
+</head>
+<body>
+<header class="top"><a href="/decouvrir/" aria-label="Dropicards, le site"><img src="/decouvrir/assets/img/dropicards-header.png" alt="Dropicards" width="562" height="76"></a><button type="button" id="out" hidden>Me déconnecter</button></header>
+<main>
+<p class="s" id="wait" role="status">Chargement…</p>
+<section id="login" hidden><h1>Espace partenaire</h1><p class="s" style="margin-top:8px">Connecte-toi avec ton compte Dropicards, le même que dans l'app.</p>
+  <form id="form"><label class="f">Adresse e-mail<input type="email" name="email" autocomplete="username" required></label><label class="f">Mot de passe<input type="password" name="pwd" autocomplete="current-password" required></label>
+  <p class="err" id="lerr" role="alert" hidden></p><button class="btn" id="lgo">Me connecter</button></form>
+  <p class="s" style="margin-top:18px">Mot de passe oublié ? Change-le depuis l'app Dropicards, puis reviens ici.</p>
+  <p class="s" style="margin-top:10px">Pas encore partenaire ? <a href="/partenaire/">Réserve un appel</a>.</p></section>
+<section id="none" hidden><h1>Ce compte n'a pas d'espace partenaire</h1><p class="s" style="margin-top:10px">Si tu es partenaire, écris-nous à <a href="mailto:contact@dropicards.fr">contact@dropicards.fr</a> avec l'adresse de ton compte Dropicards. Sinon, <a href="/partenaire/">découvre le programme</a>.</p></section>
+<section id="fail" hidden><h1>Chiffres indisponibles</h1><p class="s" id="ferr" style="margin-top:10px"></p><button type="button" class="btn" id="retry">Réessayer</button></section>
+
+<section id="res" hidden><div class="id"><span class="av" id="ini"></span><img id="lg" alt="" hidden><div><h1 id="nm" style="font-size:22px"></h1><p class="s" id="kd"></p></div></div>
+  <div class="seg" role="group" aria-label="Période"><button type="button" data-p="1">Aujourd'hui</button><button type="button" data-p="7">7 jours</button><button type="button" data-p="30">30 jours</button><button type="button" data-p="0">Total</button></div>
+  <div class="k"><div><b id="k-clicks"></b><span>clics sur ton lien</span></div><div><b id="k-signups"></b><span>inscriptions</span></div><div><b id="k-news"></b><span>nouveaux abonnés DropiPass</span></div><div><b id="k-stops"></b><span>abonnements arrêtés</span></div></div>
+  <div class="c"><h2>Tes abonnés en ce moment</h2><div class="l"><span>Abonnés qui paient</span><b id="v-subs"></b></div><div class="l"><span>En essai gratuit<small>Comptés dès leur premier paiement</small></span><b id="v-trials"></b></div></div>
+  <div class="c"><h2>Inscriptions par jour</h2><p class="s" id="tip" aria-live="polite"></p><div id="bars"></div><div class="ax"><span>il y a 30 jours</span><span>aujourd'hui</span></div></div>
+  <div class="c"><h2>Ta fiche dans l'app</h2><p class="s">Sur 30 jours</p><div class="l"><span>Fois où elle a été vue</span><b id="c-vue"></b></div><div class="l"><span>Clics vers ta boutique ou ton lien</span><b id="c-boutique"></b></div><div class="l"><span>Clics vers tes réseaux</span><b id="c-reseau"></b></div></div>
+  <p class="s" style="margin-top:16px">Tu vois des totaux seulement : jamais le nom ni l'adresse d'un joueur.</p></section>
+
+<section id="gains" hidden><h1>Mes gains</h1>
+  <div class="c gain"><span class="s" id="g-m"></span><b id="g-e"></b><p class="s">Estimation du mois en cours. Versée après vérification, au début du mois suivant.</p></div>
+  <div class="c" id="g-tier"></div>
+  <div class="c"><h2>Comment c'est calculé</h2><div id="g-calc"></div>
+  <p class="s" style="margin-top:8px">Ta part est calculée sur ce que Dropicards reçoit, une fois retirées la TVA et la part d'Apple ou de Google. Une formule de plusieurs mois est comptée en une fois, le mois du paiement. Un remboursement est retiré du mois où il a lieu. Les essais gratuits ne comptent pas.</p></div>
+  <div class="c"><h2>Mes versements</h2><div id="g-list"></div><button type="button" class="btn w" id="csv">Télécharger mon relevé</button></div></section>
+
+<section id="lien" hidden><h1>Mon lien</h1>
+  <div class="c"><span class="s">Ton code, à dire en live</span><div class="code" id="l-code"></div><p class="s">Tes abonnés le tapent en créant leur compte.</p><button type="button" class="btn" id="cp-code">Copier le code</button></div>
+  <div class="c"><span class="s">Ton lien, pour ta bio et tes descriptions</span><p style="font-weight:700;margin-top:4px;overflow-wrap:anywhere" id="l-link"></p><button type="button" class="btn" id="cp-link">Copier le lien</button><button type="button" class="btn w" id="share">Partager</button></div>
+  <div class="c"><h2>Ton QR code</h2><p class="s">À montrer à l'écran pendant un live.</p><div class="qr" id="qr" role="img" aria-label="QR code de ton lien"></div><button type="button" class="btn w" id="qrdl">Enregistrer l'image</button></div>
+  <div class="c"><h2>Pour que chaque inscription compte</h2><p class="s" id="l-tip" style="margin-top:6px"></p></div></section>
+</main>
+<nav id="nav" aria-label="Espace partenaire" hidden><button type="button" data-go="res">Résultats</button><button type="button" data-go="gains">Mes gains</button><button type="button" data-go="lien">Mon lien</button></nav>
+<div id="toast" role="status"></div>
+<script src="/partenaire/espace/qrcode.js?v=1"></script>
+<script src="/partenaire/espace/api.js?v=1"></script>
+<script src="/partenaire/espace/espace.js?v=1"></script>
+</body>
+</html>

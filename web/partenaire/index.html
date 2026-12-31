@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Devenir partenaire Dropicards : réserve ton appel gratuit</title>
-<meta name="description" content="Tu parles de cartes Pokémon à ta communauté ? Deviens partenaire Dropicards et touche 30 à 40 % de chaque abonnement. 20 minutes d'appel WhatsApp, gratuit et sans engagement.">
+<meta name="description" content="Tu parles de cartes Pokémon à ta communauté ? Deviens partenaire Dropicards et touche 30 à 40 % de ce que Dropicards reçoit sur chaque abonnement. 20 minutes d'appel WhatsApp, gratuit et sans engagement.">
 <link rel="canonical" href="https://dropicards.fr/partenaire/">
 <meta name="theme-color" content="#FFD60A">
 <meta property="og:type" content="website">
@@ -25,7 +25,7 @@
 <section class="hero"><div class="w">
   <div>
     <h1>Ta communauté scanne. <em>Toi, tu touches ta part.</em></h1>
-    <p class="s">Tu fais des lives, des vidéos ou des ouvertures Pokémon ? Deviens partenaire Dropicards et touche 30 à 40 % du prix du DropiPass, chaque mois, tant que tes abonnés le gardent.</p>
+    <p class="s">Tu fais des lives, des vidéos ou des ouvertures Pokémon ? Deviens partenaire Dropicards et touche 30 à 40 % de ce que Dropicards reçoit sur chaque DropiPass, tant que tes abonnés le gardent.</p>
     <a class="btn" href="#reserver">Réserver mon appel gratuit</a>
     <p class="sous">20 minutes sur WhatsApp, sans engagement.</p>
   </div>
@@ -38,8 +38,8 @@
   <div class="sim">
     <label for="ab"><b id="nb">50</b> abonnés DropiPass avec ton code</label>
     <input id="ab" type="range" min="5" max="500" step="5" value="50">
-    <div class="sim__r"><output id="eur" for="ab">≈ 150 €</output><span>par mois, soit <b id="tx">30 %</b> pour toi</span></div>
-    <small>Estimation sur le DropiPass mensuel à 9,99 €, ce n'est pas un revenu garanti. Ta part : 30 % jusqu'à 50 abonnés, 35 % de 51 à 100, 40 % au-delà.</small>
+    <div class="sim__r"><output id="eur" for="ab">≈ 85 €</output><span>par mois, soit <b id="tx">30 %</b> pour toi</span></div>
+    <small>Estimation, pas un revenu garanti. Sur un DropiPass à 9,99 € par mois, Dropicards reçoit environ 5,83 € une fois retirées la TVA et la part d'Apple ou de Google : ta part se calcule sur ce montant. 30 % jusqu'à 50 abonnés, 35 % de 51 à 100, 40 % au-delà.</small>
   </div>
 </div></section>
 
@@ -56,7 +56,7 @@
 <section><div class="w">
   <h2>Deux façons <em>de bosser ensemble</em></h2>
   <div class="off">
-    <article class="is-y"><h3>Partenaire Dropicards</h3><p class="prix">30 à 40 % chaque mois</p>
+    <article class="is-y"><h3>Partenaire Dropicards</h3><p class="prix">30 à 40 % de ce qu'on reçoit</p>
       <ul><li>Ton code créateur, donné à ta communauté</li><li>Ta part versée tous les mois, tant que l'abonné garde son DropiPass</li><li>DropiPass offert à vie et badge Partenaire</li><li>Mise en avant dans la vitrine des partenaires de l'app</li><li>Les nouveautés en avant-première</li></ul>
       <p class="s">En échange : des lives ou des contenus réguliers chaque mois, format libre.</p></article>
     <article><h3>Vidéo sponsorisée</h3><p class="prix">Payée aux vues</p>
@@ -79,17 +79,18 @@
   <div class="faq">
     <details><summary>Il faut combien d'abonnés ?</summary><p>On n'a pas fixé de minimum. Ce qui compte, c'est une communauté qui aime vraiment les cartes Pokémon. On en parle pendant l'appel.</p></details>
     <details><summary>Est-ce que ça me coûte quelque chose ?</summary><p>Non. L'appel est gratuit, et devenir partenaire aussi.</p></details>
-    <details><summary>Comment sont comptés mes abonnés ?</summary><p>Avec ton code. Chaque mois, tu reçois un relevé avec tes abonnés, les prix payés et ta part, puis un virement.</p></details>
+    <details><summary>Comment sont comptés mes abonnés ?</summary><p>Avec ton code, tapé à l'inscription. Dans ton Espace partenaire, tu vois tes clics, tes inscriptions, tes abonnés et ta part, puis tu reçois un virement au début du mois suivant.</p></details>
+    <details><summary>Ma part est calculée sur quoi ?</summary><p>Sur ce que Dropicards reçoit vraiment : le prix payé, moins la TVA et la part d'Apple ou de Google. Les essais gratuits et les remboursements ne comptent pas.</p></details>
     <details><summary>Je suis une boutique, ça marche aussi ?</summary><p>Oui. Réserve un appel et dis-nous ce que tu vends : l'app a une vitrine pour les partenaires.</p></details>
   </div>
 </div></section>
 </main>
-<footer><div class="w"><a href="/decouvrir/">Voir l'app</a><a href="/mentions-legales.html">Mentions légales</a><a href="/confidentialite.html">Confidentialité</a><p>Dropicards n'est ni affilié ni approuvé par Nintendo, GAME FREAK ou The Pokémon Company.</p></div></footer>
+<footer><div class="w"><a href="/partenaire/espace/">Espace partenaire</a><a href="/decouvrir/">Voir l'app</a><a href="/mentions-legales.html">Mentions légales</a><a href="/confidentialite.html">Confidentialité</a><p>Dropicards n'est ni affilié ni approuvé par Nintendo, GAME FREAK ou The Pokémon Company.</p></div></footer>
 <div class="bar off-b" id="bar"><a class="btn" href="#reserver">Réserver mon appel gratuit</a></div>
 <script>
 (() => {
   const $ = (i) => document.getElementById(i), r = $('ab');
-  const calc = () => { const n = +r.value, t = n <= 50 ? 30 : n <= 100 ? 35 : 40, e = n * 9.99 * t / 100;
+  const calc = () => { const n = +r.value, t = n <= 50 ? 30 : n <= 100 ? 35 : 40, e = n * 5.83 * t / 100;
     $('nb').textContent = n; $('tx').textContent = t + ' %';
     $('eur').textContent = '≈ ' + (Math.round(e / 5) * 5).toLocaleString('fr-FR') + ' €'; };
   r.addEventListener('input', calc); calc();
