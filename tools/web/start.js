@@ -190,7 +190,7 @@
       ref: s.obRef !== undefined ? s.obRef : (inv && !inv.bad ? inv.code : ''),
       onRef: e => this.setState({ obRef: String(e.target.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12) }),
       refWho: inv && !inv.bad && inv.pseudo && (s.obRef === undefined || s.obRef === inv.code) ? 'Code de ' + inv.pseudo + ' : 50 PL de bienvenue pour toi.' : '',
-      refBad: /parrainage/.test(s.obErr || '') ? 'true' : 'false',
+      refBad: /invitation/.test(s.obErr || '') ? 'true' : 'false',
       nickBad: /pseudo/.test(s.obErr || '') ? 'true' : 'false', news: s.obNews !== undefined ? !!s.obNews : !!(acc && acc.news),
       title: T[0], lead: T[1], go: busy ? 'Un instant…' : T[2], busy: busy ? 'true' : 'false',
       isSignup: mode === 'signup', isLogin: mode === 'login', isReset: mode === 'reset', showPwd: mode !== 'reset' || resetSent, showCode: resetSent,
@@ -268,7 +268,7 @@
         // pour pl_set_parrain à la première connexion (serveur sans 037).
         const inv0 = typeof this.plInvite === 'function' ? this.plInvite() : null;
         const ref0 = String(f && f.parrain ? f.parrain.value : t.obRef !== undefined ? t.obRef : (inv0 && !inv0.bad ? inv0.code : '')).toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (cloud && !signed && ref0 && !/^[A-Z0-9]{4,12}$/.test(ref0)) { this.setState({ obEmail: email, obPwd: pwd, obNick: nick0, obRef: ref0, obErr: 'Code de parrainage : 4 à 12 lettres ou chiffres (ou laisse la case vide).' }); return; }
+        if (cloud && !signed && ref0 && !/^[A-Z0-9]{4,12}$/.test(ref0)) { this.setState({ obEmail: email, obPwd: pwd, obNick: nick0, obRef: ref0, obErr: 'Code d’invitation : 4 à 12 lettres ou chiffres (ou laisse la case vide).' }); return; }
         // Compte créé tout de suite sur le serveur (2026-11-08, porteur : « l'adresse mail est directement enregistrée
         // dans notre serveur »), puis connexion sans attendre la vérification de l'adresse (lien ou code reçu par e-mail,
         // à faire plus tard) et proposition de Face ID / Touch ID / empreinte. Si le serveur exige encore la vérification

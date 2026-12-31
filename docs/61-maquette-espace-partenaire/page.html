@@ -1,0 +1,60 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Espace partenaire (maquette)</title><style>/*CSS*/</style></head><body>
+<p class="demo">Maquette : tous les chiffres sont des exemples.</p>
+<div class="jump"><button data-go="login">Connexion</button><button data-go="res">Côté partenaire</button><button data-go="code">Côté joueur</button><button data-go="admin">Côté admin (toi)</button></div>
+<header class="top"><img src="%LOGO%" alt="Dropicards"><span id="where">Espace partenaire</span></header>
+<main>
+<section id="login"><h1>Espace partenaire</h1><p class="s" style="margin-top:8px">Connecte-toi avec ton compte Dropicards, le même que dans l'app.</p>
+ <label class="f">Adresse e-mail<input type="email" autocomplete="username" placeholder="toi@exemple.fr"></label><label class="f">Mot de passe<input type="password" autocomplete="current-password"></label>
+ <button class="btn" data-go="res">Me connecter</button><button class="btn w">Mot de passe oublié</button>
+ <p class="s" style="margin-top:20px">Pas encore partenaire ? Réserve un appel depuis la page « Devenir partenaire ».</p></section>
+
+<section id="res"><div class="id"><img src="%PEP%" alt=""><div><h2>PokéPépites</h2><p class="s">Boutique partenaire</p></div></div>
+ <div class="seg"><button data-p="1">Aujourd'hui</button><button data-p="7">7 jours</button><button data-p="30" class="on">30 jours</button><button data-p="0">Total</button></div>
+ <div class="k"><div><b id="k-clic"></b><span>clics sur ton lien</span></div><div><b id="k-ins"></b><span>inscriptions</span></div><div><b id="k-ab"></b><span>nouveaux abonnés DropiPass</span></div><div><b id="k-stop"></b><span>abonnements arrêtés</span></div></div>
+ <div class="c"><h2>Tes abonnés en ce moment</h2><div class="l"><span>Abonnés qui paient</span><b>62</b></div><div class="l"><span>En essai gratuit<small>Comptés dès leur premier paiement</small></span><b>23</b></div></div>
+ <div class="c"><h2>Inscriptions par jour</h2><p class="s" id="tip">Touche une barre pour voir le jour</p><div id="bars"></div><div class="ax"><span>il y a 30 jours</span><span>aujourd'hui</span></div></div>
+ <div class="c"><h2>Ta fiche dans l'app</h2><p class="s">Sur 30 jours</p><div class="l"><span>Joueurs qui l'ont vue</span><b>2 140</b></div><div class="l"><span>Clics vers ta boutique</span><b>386</b></div><div class="l"><span>Clics vers tes réseaux</span><b>94</b></div></div>
+ <p class="s" style="margin-top:16px">Tu vois des totaux seulement : jamais le nom ni l'e‑mail d'un joueur.</p></section>
+
+<section id="gains"><h1>Mes gains</h1>
+ <div class="c gain"><span class="s">Ta part de décembre</span><b>130,01 €</b><p class="s">Versée après vérification, en début de mois suivant.</p></div>
+ <div class="c"><h2>Ton palier : 35 %</h2><div class="bar"><i style="width:62%"></i></div><p class="s"><b style="color:var(--tx)">62 abonnés.</b> Encore 39 pour passer à 40 %.</p>
+  <div class="l" style="margin-top:8px"><span>Jusqu'à 50 abonnés</span><b>30 %</b></div><div class="l"><span>De 51 à 100 abonnés</span><b class="wait">35 %, toi</b></div><div class="l"><span>À partir de 101 abonnés</span><b>40 %</b></div></div>
+ <div class="c"><h2>Comment c'est calculé</h2>
+  <div class="l"><span>54 abonnés sur l'App Store<small>9,99 € payés, 5,83 € reçus par Dropicards</small></span><b>314,82 €</b></div>
+  <div class="l"><span>8 abonnés sur Google Play<small>9,99 € payés, 7,08 € reçus par Dropicards</small></span><b>56,64 €</b></div>
+  <div class="l"><span>Reçu par Dropicards</span><b>371,46 €</b></div><div class="l tot"><span>Ta part, 35 %</span><b>130,01 €</b></div>
+  <p class="s" style="margin-top:8px">Ta part est calculée sur ce que Dropicards reçoit, une fois retirées la TVA et la part d'Apple ou de Google. Un remboursement est retiré du mois en cours. Les essais gratuits ne comptent pas.</p></div>
+ <div class="c"><h2>Mes versements</h2><div class="l"><span>Décembre<small>62 abonnés, 35 %</small></span><b>130,01 € <small class="wait">À venir</small></b></div><div class="l"><span>Novembre<small>47 abonnés, 30 %</small></span><b>84,08 € <small class="ok">Versé</small></b></div><div class="l"><span>Octobre<small>31 abonnés, 30 %</small></span><b>55,34 € <small class="ok">Versé</small></b></div><button class="btn w" data-t="Relevé téléchargé (exemple)">Télécharger mon relevé</button></div></section>
+
+<section id="lien"><h1>Mon lien</h1>
+ <div class="c"><span class="s">Ton code, à dire en live</span><div class="code">PEPITES</div><p class="s">Tes abonnés le tapent en créant leur compte.</p><button class="btn" data-t="Code copié">Copier le code</button></div>
+ <div class="c"><span class="s">Ton lien, pour ta bio et tes descriptions</span><p style="font-weight:700;margin-top:4px;overflow-wrap:anywhere">dropicards.fr/p/pokepepites</p><button class="btn" data-t="Lien copié">Copier le lien</button><button class="btn w" data-t="Fenêtre de partage du téléphone">Partager</button></div>
+ <div class="c"><h2>Ton QR code</h2><p class="s">À montrer à l'écran pendant un live.</p><div class="qr">%QR%</div><button class="btn w" data-t="Image enregistrée (exemple)">Enregistrer l'image</button></div>
+ <div class="c"><h2>Pour que chaque inscription compte</h2><p class="s" style="margin-top:6px">Quand quelqu'un passe par l'App Store, ton lien peut se perdre. Rappelle toujours ton code : « Tape PEPITES en créant ton compte. »</p></div></section>
+
+<section id="code"><h1>Crée ton compte</h1><p class="s" style="margin-top:8px">Ce que voit un joueur qui arrive par le lien de PokéPépites.</p>
+ <div class="c id" style="margin-bottom:0"><img src="%PEP%" alt=""><p><b>PokéPépites t'invite</b><br><span class="s">Son code est déjà rempli.</span></p></div>
+ <label class="f">Pseudo de dresseur<input placeholder="Sacha"></label><label class="f">Adresse e-mail<input type="email" placeholder="toi@exemple.fr"></label><label class="f">Mot de passe<input type="password"></label>
+ <label class="f">Code d'un ami ou d'un créateur (facultatif)<input value="PEPITES"></label><p class="ok" style="font-size:14px;margin-top:7px">Code de PokéPépites reconnu</p><button class="btn">Créer mon compte</button></section>
+
+<section id="admin"><h1>Partenaires</h1><p class="s" style="margin-top:6px">Dans le mode Admin de l'app.</p>
+ <div class="k"><div><b>161,49 €</b><span>à verser pour décembre</span></div><div><b>314,91 €</b><span>te restent, avant tes charges</span></div><div><b>80</b><span>abonnés apportés</span></div><div><b>402</b><span>inscriptions sur 30 jours</span></div></div>
+ <div class="c"><div class="id"><img src="%PEP%" alt=""><div><h2>PokéPépites</h2><span class="tag">Actif</span></div></div><div class="l"><span>Code</span><b>PEPITES</b></div><div class="l"><span>Inscriptions, 30 jours</span><b>318</b></div><div class="l"><span>Abonnés qui paient</span><b>62</b></div><div class="l tot"><span>À verser, 35 %</span><b>130,01 €</b></div><button class="btn pay">Marquer comme payé</button><button class="btn w" data-go="res">Voir son espace</button></div>
+ <div class="c"><div class="id"><span class="av">EX</span><div><h2>Créateur d'exemple</h2><span class="tag">Actif</span></div></div><div class="l"><span>Code</span><b>EXEMPLE</b></div><div class="l"><span>Inscriptions, 30 jours</span><b>84</b></div><div class="l"><span>Abonnés qui paient</span><b>18</b></div><div class="l tot"><span>À verser, 30 %</span><b>31,48 €</b></div><button class="btn pay">Marquer comme payé</button></div>
+ <div class="c"><h2>Nouveau partenaire</h2><label class="f">Nom<input placeholder="Nom de la chaîne ou de la boutique"></label><label class="f">E-mail de son compte Dropicards<input type="email"></label><label class="f">Code (4 à 12 lettres ou chiffres)<input placeholder="MONCODE"></label><label class="f">Sa part<select><option>Paliers : 30, 35 puis 40 %</option><option>30 % fixe</option><option>Aucune, statistiques seulement</option></select></label><button class="btn" data-t="Partenaire créé (exemple)">Créer le partenaire</button></div></section>
+</main>
+<nav id="nav"><button data-go="res">Résultats</button><button data-go="gains">Mes gains</button><button data-go="lien">Mon lien</button></nav><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const D={1:[58,14,1,0],7:[342,81,6,1],30:[1284,318,19,4],0:[3960,902,71,9]};
+const J=[6,7,5,9,8,12,10,7,8,11,9,13,10,8,9,12,14,11,10,13,15,9,21,8,9,11,16,13,10,14];
+const per=p=>{$$('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p==p));['clic','ins','ab','stop'].forEach((k,i)=>$('#k-'+k).textContent=D[p][i].toLocaleString('fr-FR'))};
+$$('[data-p]').forEach(b=>b.onclick=()=>per(b.dataset.p));per(30);
+const mx=Math.max(...J);J.forEach((n,i)=>{const b=document.createElement('button'),d=new Date(2026,11,31-(29-i)).toLocaleDateString('fr-FR',{day:'numeric',month:'long'}),t=d+' : '+n+' inscriptions';b.setAttribute('aria-label',t);b.innerHTML='<i style="height:'+n/mx*100+'%"></i>';b.onclick=()=>{$$('#bars button').forEach(x=>x.classList.toggle('on',x===b));$('#tip').textContent=t};$('#bars').append(b)});$('#bars').lastChild.classList.add('on');
+const go=g=>{if(!document.getElementById(g)||!$('section#'+g))g='res';$$('section').forEach(s=>s.classList.toggle('on',s.id===g));const p=['res','gains','lien'].includes(g);$('#nav').style.display=p?'':'none';$$('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===g||(p&&b.dataset.go==='res'&&!!b.closest('.jump'))));$('#where').textContent={admin:'Mode Admin',code:'Inscription'}[g]||'Espace partenaire';scrollTo(0,0)};
+$$('[data-go]').forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.go);go(b.dataset.go)});go(location.hash.slice(1));
+let tm;const toast=t=>{$('#toast').textContent=t;$('#toast').classList.add('on');clearTimeout(tm);tm=setTimeout(()=>$('#toast').classList.remove('on'),1800)};
+$$('[data-t]').forEach(b=>b.onclick=()=>toast(b.dataset.t));
+$$('.pay').forEach(b=>b.onclick=()=>{b.classList.add('done');b.textContent='Payé aujourd’hui'});
+</script></body></html>

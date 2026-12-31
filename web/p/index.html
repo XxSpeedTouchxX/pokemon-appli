@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tu es invité sur Dropicards</title>
+<meta name="description" content="Dropicards : scanne tes cartes Pokémon, connais leur valeur et range ta collection. Sur iPhone et Android.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFD60A">
+<meta property="og:title" content="Tu es invité sur Dropicards">
+<meta property="og:description" content="Scanne tes cartes Pokémon, connais leur valeur et range ta collection.">
+<meta property="og:image" content="https://dropicards.fr/decouvrir/assets/img/og-dropicards.jpg">
+<link rel="icon" href="/decouvrir/assets/img/icon-512.png" type="image/png">
+<link rel="stylesheet" href="/partenaire/espace/espace.css?v=1">
+</head>
+<body style="padding-bottom:36px">
+<header class="top"><a href="/decouvrir/" aria-label="Dropicards, le site"><img src="/decouvrir/assets/img/dropicards-header.png" alt="Dropicards" width="562" height="76"></a></header>
+<main><div class="inv">
+  <img class="lg" id="logo" src="/decouvrir/assets/img/icon-512.png" alt="" width="104" height="104">
+  <h1 id="h">Bienvenue sur Dropicards</h1>
+  <p class="s">Scanne tes cartes Pokémon, connais leur valeur et range ta collection.</p>
+  <div class="c" id="codebox" hidden><span class="s">Ton code d'invitation</span><div class="code" id="code"></div><p class="s">Tape-le en créant ton compte : 50 PL de bienvenue pour toi. Il est copié quand tu touches un bouton ci-dessous.</p></div>
+  <a class="btn" id="ios" href="https://apps.apple.com/fr/app/dropicards/id6843051391">Télécharger sur iPhone</a>
+  <a class="btn" id="and" href="https://play.google.com/store/apps/details?id=fr.dropicards.app">Télécharger sur Android</a>
+  <a class="btn w" id="web" href="/?app=1">Continuer sur le site</a>
+</div>
+<p class="legal"><a href="/mentions-legales.html">Mentions légales</a> · <a href="/confidentialite.html">Confidentialité</a><br>Dropicards n'est ni affilié ni approuvé par Nintendo, GAME FREAK ou The Pokémon Company.</p></main>
+<div id="toast" role="status"></div>
+<script src="/partenaire/espace/api.js?v=1"></script>
+<script>
+// Lien d'un partenaire : dropicards.fr/p/?CODE. Le clic est compté en total du jour, sans cookie ni identifiant.
+(() => {
+  const $ = i => document.getElementById(i), raw = location.search.slice(1).split('&')[0] || location.pathname.split('/')[2] || '';
+  const code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12), ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), and = /Android/.test(ua);
+  if (ios) $('and').hidden = true; else if (and) $('ios').hidden = true;
+  if (code.length < 4) return;
+  const show = () => { $('code').textContent = code; $('codebox').hidden = false; $('web').href = '/?app=1&parrain=' + code;
+    $('and').href += '&referrer=' + encodeURIComponent('utm_source=partenaire&utm_campaign=' + code); };
+  ['ios', 'and', 'web'].forEach(i => $(i).addEventListener('click', () => { try { navigator.clipboard.writeText(code).catch(() => {}); } catch (e) { /* copie refusée : le code reste à l'écran */ } }));
+  PA_API.anon('pl_invite', { code: code }).then(r => {
+    if (!r) return;
+    show(); $('h').textContent = (r.pseudo || 'Un ami') + ' t’invite sur Dropicards';
+    if (r.partner && /^[a-z0-9-]+$/.test(r.slug || '')) { const im = new Image(); im.onload = () => { $('logo').src = im.src; }; im.src = '/img/partners/' + r.slug + '-logo.webp'; PA_API.anon('partner_hit', { p_ref: code, p_kind: 'clic' }).catch(() => {}); }
+  }, show);
+})();
+</script>
+</body>
+</html>

@@ -1246,6 +1246,39 @@
 <sc-if value="{{ adm.ply.hasMore }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ adm.ply.showMore }}" class="pkm-admz-chip pkm-ply-more">{{ adm.ply.more }}</button></sc-if>
 </sc-if>
 </section>
+<section aria-label="Partenaires" class="pkm-ply pkm-ada pkm-pta">
+<div class="pkm-sig-top"><h3>Partenaires</h3><button type="button" onClick="{{ adm.pta.refresh }}" class="pkm-admz-chip">Actualiser</button></div>
+<sc-if value="{{ adm.pta.online }}" hint-placeholder-val="{{ true }}">
+<p role="status" class="pkm-sig-live">{{ adm.pta.live }}</p>
+<sc-if value="{{ adm.pta.hasErr }}" hint-placeholder-val="{{ false }}"><p role="alert" class="pkm-admz-err">{{ adm.pta.err }}</p></sc-if>
+<div class="pkm-sig-stats"><sc-for list="{{ adm.pta.stats }}" as="pts" hint-placeholder-count="4"><span><b>{{ pts.n }}</b><small>{{ pts.label }}</small></span></sc-for></div>
+<sc-if value="{{ adm.pta.hasList }}" hint-placeholder-val="{{ true }}"><ul aria-label="Liste des partenaires" class="pkm-ply-list"><sc-for list="{{ adm.pta.list }}" as="ptl" hint-placeholder-count="2"><li class="pkm-ply-row">
+<div class="pkm-ada-head"><b>{{ ptl.name }}</b><small>{{ ptl.sub }}</small></div>
+<div class="pkm-ply-grid"><sc-for list="{{ ptl.cells }}" as="ptc" hint-placeholder-count="4"><span><b>{{ ptc.n }}</b><small>{{ ptc.label }}</small></span></sc-for></div>
+<sc-for list="{{ ptl.pays }}" as="ptp" hint-placeholder-count="1"><button type="button" onClick="{{ ptp.go }}" class="pkm-ada-go">{{ ptp.label }}</button></sc-for>
+<div class="pkm-ply-chips"><button type="button" onClick="{{ ptl.edit }}" class="pkm-admz-chip">Modifier</button><a href="{{ ptl.link }}" target="_blank" rel="noopener" class="pkm-admz-chip">Voir son espace</a></div>
+</li></sc-for></ul></sc-if>
+<p class="pkm-ply-line">Part gardée par Apple : 15 % si tu es inscrit au « Small Business Program », sinon 30 %.</p>
+<div role="group" aria-label="Part d’Apple" class="pkm-ply-chips"><sc-for list="{{ adm.pta.apple }}" as="pta" hint-placeholder-count="2"><button type="button" onClick="{{ pta.pick }}" aria-pressed="{{ pta.on }}" class="{{ pta.cls }}">{{ pta.label }}</button></sc-for></div>
+<button type="button" onClick="{{ adm.pta.add }}" aria-expanded="{{ adm.pta.addOpen }}" class="pkm-admz-chip">{{ adm.pta.addLabel }}</button>
+<sc-if value="{{ adm.pta.open }}" hint-placeholder-val="{{ false }}"><div class="pkm-ada-imp">
+<div class="pkm-ada-head"><b>{{ adm.pta.title }}</b></div>
+<label class="pkm-pta-f">Nom<input type="text" maxlength="60" placeholder="Chaîne ou boutique" value="{{ adm.pta.name }}" onInput="{{ adm.pta.onName }}"></label>
+<label class="pkm-pta-f">Code, à dire en live<input type="text" maxlength="12" autocapitalize="characters" placeholder="4 à 12 lettres ou chiffres" value="{{ adm.pta.code }}" onInput="{{ adm.pta.onCode }}"></label>
+<label class="pkm-pta-f">E-mail de son compte Dropicards<input type="email" autocapitalize="none" placeholder="Pour qu’il ouvre son espace" value="{{ adm.pta.email }}" onInput="{{ adm.pta.onEmail }}"></label>
+<label class="pkm-pta-f">Identifiant de sa fiche (facultatif)<input type="text" autocapitalize="none" placeholder="ex. : pokepepites" value="{{ adm.pta.slug }}" onInput="{{ adm.pta.onSlug }}"></label>
+<div role="group" aria-label="Type" class="pkm-ply-chips"><sc-for list="{{ adm.pta.kinds }}" as="ptk" hint-placeholder-count="2"><button type="button" onClick="{{ ptk.pick }}" aria-pressed="{{ ptk.on }}" class="{{ ptk.cls }}">{{ ptk.label }}</button></sc-for></div>
+<div role="group" aria-label="Sa part" class="pkm-ply-chips"><sc-for list="{{ adm.pta.schemes }}" as="pth" hint-placeholder-count="3"><button type="button" onClick="{{ pth.pick }}" aria-pressed="{{ pth.on }}" class="{{ pth.cls }}">{{ pth.label }}</button></sc-for></div>
+<sc-if value="{{ adm.pta.isFixed }}" hint-placeholder-val="{{ false }}"><label class="pkm-pta-f">Part fixe, en %<input type="text" inputmode="numeric" value="{{ adm.pta.pct }}" onInput="{{ adm.pta.onPct }}"></label></sc-if>
+<button type="button" onClick="{{ adm.pta.save }}" disabled="{{ adm.pta.busy }}" class="pkm-ada-go">{{ adm.pta.saveLabel }}</button>
+<sc-if value="{{ adm.pta.canPause }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ adm.pta.pause }}" class="pkm-admz-chip">{{ adm.pta.pauseLabel }}</button>
+<p class="pkm-ply-line">Corriger le mois en cours (remboursement Google ou du site) : montant en euros, avec un moins pour retirer.</p>
+<div class="pkm-ada-dates"><label>Montant<input type="text" inputmode="text" placeholder="−1,75" value="{{ adm.pta.fixE }}" onInput="{{ adm.pta.onFixE }}"></label><label>Motif<input type="text" maxlength="200" value="{{ adm.pta.fixN }}" onInput="{{ adm.pta.onFixN }}"></label></div>
+<button type="button" onClick="{{ adm.pta.fix }}" disabled="{{ adm.pta.busy }}" class="pkm-admz-chip">Enregistrer la correction</button></sc-if>
+</div></sc-if>
+<sc-if value="{{ adm.pta.hasNote }}" hint-placeholder-val="{{ false }}"><p role="status" class="{{ adm.pta.noteCls }}">{{ adm.pta.note }}</p></sc-if>
+</sc-if>
+</section>
 <section aria-label="Pubs Apple Ads" class="pkm-ply pkm-ada">
 <div class="pkm-sig-top"><h3>Pubs Apple Ads</h3><button type="button" onClick="{{ adm.ada.refresh }}" class="pkm-admz-chip">Actualiser</button></div>
 <sc-if value="{{ adm.ada.online }}" hint-placeholder-val="{{ true }}">
@@ -2738,8 +2771,8 @@ PKCOUNTER
 <sc-if value="{{ ob.acc.askNick }}" hint-placeholder-val="{{ false }}"><label class="pkm-acc-l">Pseudo de dresseur
 <input class="pkm-tr-in" type="text" name="nickname" autocomplete="nickname" maxlength="24" placeholder="Ex. : Sacha du Bourg" value="{{ ob.acc.nick }}" onChange="{{ ob.acc.onNick }}" aria-invalid="{{ ob.acc.nickBad }}">
 </label></sc-if>
-<sc-if value="{{ ob.acc.askRef }}" hint-placeholder-val="{{ false }}"><label class="pkm-acc-l">Code de parrainage (facultatif)
-<input class="pkm-tr-in pkm-acc-ref" type="text" name="parrain" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Code d’un ami, ex. : SACHA7X" value="{{ ob.acc.ref }}" onChange="{{ ob.acc.onRef }}" aria-invalid="{{ ob.acc.refBad }}"></label>
+<sc-if value="{{ ob.acc.askRef }}" hint-placeholder-val="{{ false }}"><label class="pkm-acc-l">Code d’un ami ou d’un créateur (facultatif)
+<input class="pkm-tr-in pkm-acc-ref" type="text" name="parrain" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Ex. : SACHA7X" value="{{ ob.acc.ref }}" onChange="{{ ob.acc.onRef }}" aria-invalid="{{ ob.acc.refBad }}"></label>
 <sc-if value="{{ ob.acc.refWho }}" hint-placeholder-val="{{ false }}"><span class="pkm-acc-hint pkm-acc-refok">{{ ob.acc.refWho }}</span></sc-if></sc-if>
 <sc-if value="{{ ob.acc.showCode }}" hint-placeholder-val="{{ false }}"><label class="pkm-acc-l">Code reçu par e-mail
 <input class="pkm-tr-in pkm-acc-code" type="text" name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" placeholder="6 chiffres" value="{{ ob.acc.code }}" onChange="{{ ob.acc.onCode }}">
@@ -3471,10 +3504,10 @@ PKCOUNTER
 <sc-if value="{{ prp.hasCover }}" hint-placeholder-val="{{ false }}"><a href="{{ prp.url }}" target="_blank" rel="noopener sponsored" onClick="{{ prp.go }}" aria-hidden="true" tabindex="-1" class="{{ prp.coverCls }}"><img src="{{ prp.cover }}" alt="" loading="lazy"></a></sc-if>
 <div class="pkm-prt-in"><a href="{{ prp.url }}" target="_blank" rel="noopener sponsored" onClick="{{ prp.go }}" aria-hidden="true" tabindex="-1" class="pkm-prt-id"><sc-if value="{{ prp.tile }}" hint-placeholder-val="{{ true }}"><span class="pkm-prt-logo"><sc-if value="{{ prp.hasLogo }}" hint-placeholder-val="{{ true }}"><img src="{{ prp.logo }}" alt="" loading="lazy"></sc-if><sc-if value="{{ prp.noLogo }}" hint-placeholder-val="{{ false }}"><i style="font-style: normal">{{ prp.initial }}</i></sc-if></span></sc-if><span class="pkm-prt-t"><small>{{ prp.kind }} partenaire</small><b>{{ prp.name }}</b><sc-if value="{{ prp.hasTag }}" hint-placeholder-val="{{ true }}"><span>{{ prp.tagline }}</span></sc-if></span></a>
 <sc-if value="{{ prp.hasPerks }}" hint-placeholder-val="{{ false }}"><ul class="pkm-prt-perks"><sc-for list="{{ prp.perks }}" as="prq" hint-placeholder-count="3"><li><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"></path></svg>{{ prq.t }}</li></sc-for></ul></sc-if>
-<sc-if value="{{ prp.hasOffer }}" hint-placeholder-val="{{ false }}"><div class="pkm-prt-offer"><span>{{ prp.offer }}</span><sc-if value="{{ prp.hasInv }}" hint-placeholder-val="{{ false }}"><a href="{{ prp.inv }}" target="_blank" rel="noopener sponsored" aria-label="{{ prp.invAria }}">{{ prp.invCta }}</a></sc-if><sc-if value="{{ prp.hasCode }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ prp.copy }}" aria-label="{{ prp.copyAria }}">{{ prp.code }}</button></sc-if></div></sc-if>
+<sc-if value="{{ prp.hasOffer }}" hint-placeholder-val="{{ false }}"><div class="pkm-prt-offer"><span>{{ prp.offer }}</span><sc-if value="{{ prp.hasInv }}" hint-placeholder-val="{{ false }}"><a href="{{ prp.inv }}" target="_blank" rel="noopener sponsored" onClick="{{ prp.hit }}" aria-label="{{ prp.invAria }}">{{ prp.invCta }}</a></sc-if><sc-if value="{{ prp.hasCode }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ prp.copy }}" aria-label="{{ prp.copyAria }}">{{ prp.code }}</button></sc-if></div></sc-if>
 <a href="{{ prp.url }}" target="_blank" rel="noopener sponsored" onClick="{{ prp.go }}" aria-label="{{ prp.aria }}" class="pkm-prt-go">{{ prp.cta }}<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L17 7M9.500 7H17v7.500"></path></svg></a>
-<sc-if value="{{ prp.hasMore }}" hint-placeholder-val="{{ false }}"><a href="{{ prp.moreUrl }}" target="_blank" rel="noopener sponsored" aria-label="{{ prp.moreAria }}" class="pkm-prt-more"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"></path></svg>{{ prp.more }}</a></sc-if>
-<div class="pkm-prt-nets"><sc-for list="{{ prp.nets }}" as="prn" hint-placeholder-count="2"><a href="{{ prn.href }}" target="_blank" rel="noopener sponsored" aria-label="{{ prn.aria }}">{{ prn.label }}</a></sc-for></div></div></li></sc-for></ul></sc-if>
+<sc-if value="{{ prp.hasMore }}" hint-placeholder-val="{{ false }}"><a href="{{ prp.moreUrl }}" target="_blank" rel="noopener sponsored" onClick="{{ prp.hit }}" aria-label="{{ prp.moreAria }}" class="pkm-prt-more"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.500v13l10.500-6.500z"></path></svg>{{ prp.more }}</a></sc-if>
+<div class="pkm-prt-nets"><sc-for list="{{ prp.nets }}" as="prn" hint-placeholder-count="2"><a href="{{ prn.href }}" target="_blank" rel="noopener sponsored" onClick="{{ prn.hit }}" aria-label="{{ prn.aria }}">{{ prn.label }}</a></sc-for></div></div></li></sc-for></ul></sc-if>
 <sc-if value="{{ prt.empty }}" hint-placeholder-val="{{ false }}"><div class="pkm-prt-soon pkm-dark"><h3>Nos premiers partenaires arrivent bientôt</h3><p>Leurs boutiques, leurs chaînes et leurs offres seront ici.</p></div></sc-if>
 <div class="pkm-prt-join pkm-dark"><h3>Tu as une boutique ou une chaîne Pokémon ?</h3><p>Rejoins le projet : ta vitrine ici, avec un lien direct vers chez toi.</p><a href="{{ prt.mail }}">Devenir partenaire</a></div>
 <p class="pkm-prt-legal">Collaborations commerciales. Chaque partenaire vend sur son propre site, sous sa responsabilité ; Dropicards ne vend rien ici.</p>
@@ -3529,7 +3562,7 @@ PKCOUNTER
 <sc-if value="{{ prf.hasMeText }}" hint-placeholder-val="{{ false }}"><p class="pkm-ple-sub">{{ prf.meText }}</p></sc-if>
 <sc-if value="{{ prf.hasMeSteps }}" hint-placeholder-val="{{ false }}"><ul class="pkm-prf-checks"><sc-for list="{{ prf.meSteps }}" as="pms" hint-placeholder-count="2"><li class="{{ pms.cls }}"><i aria-hidden="true"></i>{{ pms.label }}</li></sc-for></ul></sc-if>
 <sc-if value="{{ prf.canVerify }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ prf.verify }}" class="pkm-ple-btn">Recevoir l’e-mail pour valider mon adresse</button></sc-if>
-<sc-if value="{{ prf.canCode }}" hint-placeholder-val="{{ false }}"><p class="pkm-ple-sub">Un ami t’a invité ? Entre son code dans les 14 premiers jours de ton compte : 50 PL pour toi.</p><div class="pkm-ple-codein"><input type="text" aria-label="Code de parrainage d’un ami" placeholder="Code d’un ami" autocomplete="off" autocapitalize="characters" maxlength="12" value="{{ prf.codeIn }}" onInput="{{ prf.onCode }}"><button type="button" onClick="{{ prf.sendCode }}" disabled="{{ prf.codeBusy }}">Valider</button></div></sc-if>
+<sc-if value="{{ prf.canCode }}" hint-placeholder-val="{{ false }}"><p class="pkm-ple-sub">Un ami ou un créateur t’a invité ? Entre son code dans les 14 premiers jours de ton compte : 50 PL pour toi.</p><div class="pkm-ple-codein"><input type="text" aria-label="Code de parrainage d’un ami" placeholder="Code d’un ami" autocomplete="off" autocapitalize="characters" maxlength="12" value="{{ prf.codeIn }}" onInput="{{ prf.onCode }}"><button type="button" onClick="{{ prf.sendCode }}" disabled="{{ prf.codeBusy }}">Valider</button></div></sc-if>
 </section>
 </sc-if>
 <section aria-label="Mes filleuls" class="pkm-prf-list pkm-dark">

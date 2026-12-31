@@ -53,10 +53,10 @@
         perks: perks, hasPerks: perks.length > 0, hasMore: !!more, more: more ? p.more.label : '', moreUrl: more, moreAria: more ? p.more.label + ' : ' + p.name + ' (s’ouvre dans une nouvelle page)' : '', initial: String(p.name).trim().charAt(0).toUpperCase(), cover: cover, hasCover: !!cover,
         cta: p.cta || (shop ? 'Voir la boutique' : 'Découvrir'), aria: (shop ? 'Voir la boutique ' : 'Découvrir ') + p.name + ', partenaire de Dropicards (s’ouvre dans une nouvelle page)',
         // Le code part dans le presse-papiers en même temps que la boutique s'ouvre : il reste à le coller au paiement.
-        go: () => { if (code) this.prtCopy(code); },
+        go: () => { ptaHit(p.id, 'boutique'); if (code) this.prtCopy(code); }, hit: () => ptaHit(p.id, 'boutique'),
         inv: prtLink(p.offer && p.offer.url), hasInv: !!prtLink(p.offer && p.offer.url), invCta: (p.offer && p.offer.cta) || 'En profiter', invAria: ((p.offer && p.offer.cta) || 'En profiter') + ' : invitation de ' + p.name + ' (s’ouvre dans une nouvelle page)',
         hasOffer: !!(p.offer && p.offer.text), offer: (p.offer && p.offer.text) || '', hasCode: !!code, code: code, copy: () => this.prtCopy(code), copyAria: 'Copier le code ' + code,
-        nets: PRT_NETS.map(([k, label]) => ({ label: label, href: prtLink((p.socials || {})[k]), aria: label + ' de ' + p.name })).filter(n => n.href)
+        nets: PRT_NETS.map(([k, label]) => ({ label: label, href: prtLink((p.socials || {})[k]), aria: label + ' de ' + p.name, hit: () => ptaHit(p.id, 'reseau') })).filter(n => n.href)
       };
     });
     return {
@@ -75,6 +75,7 @@
       r.coin.hasVtabs = VIT_ON;
       r.coin.vtabs = !VIT_ON ? [] : [['prt', 'Nos partenaires'], ['ech', 'Échanges']].map(([k, label]) => ({ label: label, on: t === k, cls: 'pkm-pg-tab' + (t === k ? ' pkm-pg-tab-on' : ''), pick: () => this.prtTab(k), hasN: k === 'ech' && !!qn, n: qn }));
       r.prt = this.vPartners(s);
+      if (PRT.data) this.prtLive().forEach(x => { if (!ptaSeen[x.p.id]) { ptaSeen[x.p.id] = 1; ptaHit(x.p.id, 'vue'); } }); // partadm.js, 073
       if (!PRT.status) setTimeout(() => this.prtLoad(false), 0);
     } else { r.coin.vtabs = []; r.prt = { list: [], kinds: [] }; }
     return r;
