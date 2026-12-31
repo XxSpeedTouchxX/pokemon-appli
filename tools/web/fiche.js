@@ -26,7 +26,7 @@
     const nv = opts && opts.nav;
     FI_NAV = nv && Array.isArray(nv.list) && nv.list.length > 1 && nv.i >= 0 && nv.list[nv.i] && nv.list[nv.i].id === id ? { list: nv.list, i: nv.i } : null;
     const ex = this.st().extra || [], p = this.catalog().find(q => q.id === id);
-    this.setState(Object.assign({ fiId: id, fiPer: 'COMPLET', fiCond: false, fiZoom: false, fiEtat: null, fiLang: 'fr', fiLangOpen: false, fiEbOpen: false, fiVtOpen: false, fiFrom: opts && opts.from || '' }, p ? {} : { extra: ex.indexOf(id) >= 0 ? ex : ex.concat([id]) }));
+    this.setState(Object.assign({ fiId: id, fiPer: 'COMPLET', fiCond: false, fiZoom: false, fiEtat: null, fiLang: 'fr', fiLangOpen: false, fiEbOpen: false, fiFrom: opts && opts.from || '' }, p ? {} : { extra: ex.indexOf(id) >= 0 ? ex : ex.concat([id]) }));
   };
   fiProto.fiClose = function () { FI_NAV = null; this.setState({ fiId: null, fiZoom: false, fiEtat: null }); };
 
@@ -699,7 +699,7 @@
       chevCls: 'pkm-fm-chev' + (s.fiLangOpen ? ' pkm-fm-chev-up' : ''),
       toggleLang: () => this.setState({ fiLangOpen: !this.st().fiLangOpen }),
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang, cls: 'pkm-fm-langopt' + (l[0] === lang ? ' pkm-fm-langopt-on' : ''),
-        pick: () => { if (l[0] === 'ja') fiJp(this, p.id); this.setState({ fiLang: l[0], fiLangOpen: false, fiEbOpen: false, fiVtOpen: false }); } })),
+        pick: () => { if (l[0] === 'ja') fiJp(this, p.id); this.setState({ fiLang: l[0], fiLangOpen: false, fiEbOpen: false }); } })),
       dpVal: dp !== null ? this.eur(dp) : '—',
       dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards' + (p.tcg && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
       // Confiance = accord des prix Cardmarket : sans objet quand la cote vient des ventes eBay.
@@ -837,9 +837,7 @@
       // Depuis le 2026-12-14 (porteur) : rangé sous la ligne eBay du prix du marché, ouvert par une petite flèche ;
       // les annonces ne sont demandées au serveur qu'à l'ouverture.
       ebl: Object.assign(EB.view(this, p, sealed, !!s.fiEbOpen, mkt.lang, mkt.jnum), { toggle: () => this.setState({ fiEbOpen: !s.fiEbOpen }) }),
-      // Annonces Vinted (2026-12-14, ebay.js) : vignettes au visuel Dropicards, chacune un lien de recherche exacte.
-      // Rangé sous la ligne Vinted du prix du marché, ouvert par une petite flèche (2026-12-14, porteur).
-      vtl: Object.assign(VT.view(p, sealed, it.img, !!s.fiVtOpen, mkt.lang, mkt.jnum), { toggle: () => this.setState({ fiVtOpen: !s.fiVtOpen }) }),
+      // Vinted : seulement la ligne « Voir sur Vinted » du prix du marché (2026-12-31, porteur : bloc déroulant retiré).
       // Carte du catalogue : page du produit Cardmarket (cmLink, catalog.js) ; scellé et démo : recherche par le nom.
       cmUrl: p.tcg ? cmLink(p) : 'https://www.cardmarket.com/fr/Pokemon/Products/Search?searchString=' + q,
       ebayUrl: it.ebayUrl || 'https://www.ebay.fr/sch/i.html?_nkw=' + q + '&LH_Sold=1&LH_Complete=1',

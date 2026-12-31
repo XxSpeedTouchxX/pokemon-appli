@@ -2653,17 +2653,6 @@ PKCOUNTER
 </sc-if>
 </div></sc-if>
 <a href="{{ fi.mkt.vintedUrl }}" target="_blank" rel="noopener" class="pkm-fm-row pkm-fm-link pkm-fm-vt"><span class="pkm-fm-logo"><img src="img/market/vinted.svg" alt="" width="20" height="28"></span><span class="pkm-fm-txt"><span class="pkm-fm-name">Vinted</span><span class="pkm-fm-sub">{{ fi.mkt.vtSub }}</span></span><span class="pkm-fm-end"><span class="pkm-fm-v pkm-fm-est">{{ fi.mkt.vtVal }}</span><sc-if value="{{ fi.mkt.hasEst }}" hint-placeholder-val="{{ true }}"><span class="pkm-fm-conf pkm-fm-conf-est pkm-fm-est-chip">Estimation</span></sc-if><span class="pkm-fm-see">Voir sur Vinted<span class="pkm-fm-ext"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></span></a>
-<sc-if value="{{ fi.vtl.show }}" hint-placeholder-val="{{ true }}"><div class="pkm-fm-drop">
-<button type="button" aria-expanded="{{ fi.vtl.open }}" aria-controls="pkm-fm-vtl" onClick="{{ fi.vtl.toggle }}" class="{{ fi.vtl.togCls }}"><span>{{ fi.vtl.togLabel }}</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" class="pkm-fm-chev"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<sc-if value="{{ fi.vtl.open }}" hint-placeholder-val="{{ false }}">
-<section aria-label="Annonces Vinted" id="pkm-fm-vtl" class="pkm-vtl pkm-fm-panel">
-<p class="pkm-ebl-sub">{{ fi.vtl.sub }}</p>
-<div class="pkm-ebl-row"><sc-for list="{{ fi.vtl.tiles }}" as="vti" hint-placeholder-count="4"><a href="{{ vti.href }}" target="_blank" rel="noopener" aria-label="{{ vti.aria }}" class="{{ vti.cls }}"><span class="pkm-vtl-pic"><sc-if value="{{ vti.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ vti.img }}" alt="" loading="lazy" class="pkm-vtl-img"></sc-if><sc-if value="{{ vti.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="pkm-vtl-badge"><img src="{{ vti.badge }}" alt=""></span></sc-if></span><span class="pkm-ebl-t pkm-vtl-t">{{ vti.label }}</span><span class="pkm-vtl-go">Voir sur Vinted ↗</span></a></sc-for></div>
-<a href="{{ fi.vtl.moreUrl }}" target="_blank" rel="noopener" class="pkm-ebl-more pkm-vtl-more">{{ fi.vtl.moreLabel }}<span class="pkm-ebl-ext"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-<p class="pkm-ebl-foot">{{ fi.vtl.foot }}</p>
-</section>
-</sc-if>
-</div></sc-if>
 </div>
 </section>
 <sc-if value="{{ fi.hist.has }}" hint-placeholder-val="{{ true }}">
@@ -3005,7 +2994,7 @@ PKCOUNTER
 <img src="img/brand/pl.svg" alt="" width="68" height="68" class="pkm-ple-logo">
 <span class="pkm-ple-tot"><small>Mes PL de la saison</small><b>{{ ple.season }}</b></span>
 </section>
-<p class="pkm-ple-what">Les Points de loyauté (PL) récompensent ta fidélité. Remplis les missions pour en gagner et monter au classement de ta ligue. Ils ne s’achètent pas et ne se dépensent pas.</p>
+<p class="pkm-ple-what">Les PL sont tes Points de loyauté : tu les gagnes avec les missions et le parrainage. Ils te permettent de monter dans le classement des dresseurs et de remporter différents lots à la fin de chaque saison si tu termines dans le top 5.</p>
 <section aria-label="Missions" class="pkm-ple-list pkm-dark">
 <h2>Missions</h2>
 <sc-for list="{{ ple.rows }}" as="plr" hint-placeholder-count="7"><div class="{{ plr.cls }}">
