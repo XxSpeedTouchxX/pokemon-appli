@@ -23,8 +23,8 @@ const TODAY = new Date().toISOString().slice(0, 10); // PA du jour déjà récup
 let GIVE = { on: false };
 const GIVE_ON = { on: true, test: false, pass: true, res: null, mine: null, winners: [], cur: { id: 'g1', draw_at: '2027-01-17T20:30:00Z', closed: false, in: false, n: 0, lot: 'Booster Règne Delta', img: 'img/shop-booster-regne-delta.webp' } };
 // Annonces eBay d'exemple pour le Pikachu forêt (aucun vrai vendeur) : le film montre le vrai bloc de la fiche.
-const EBAY = [[799, 'Pikachu ex 276/217 Héros Transcendants FR', 0, 'Non gradée'], [815, 'Carte Pokémon Pikachu ex 276/217 ME2.5 Near Mint', 4.5, 'Non gradée'], [824, 'Pikachu-ex 276/217 illustration spéciale rare', 0, 'Non gradée'],
-  [835, 'Pikachu ex forêt 276/217 Héros Transcendants neuve', 5.9, 'Non gradée'], [849, 'Pikachu ex 276/217 SIR français sous toploader', 0, 'Non gradée'], [869, 'Pokémon Pikachu ex 276/217 Méga-Évolution FR', 4.5, 'Non gradée']]
+const EBAY = [[759, 'Pikachu ex 276/217 Héros Transcendants FR', 0, 'Non gradée'], [775, 'Carte Pokémon Pikachu ex 276/217 ME2.5 Near Mint', 4.5, 'Non gradée'], [784, 'Pikachu-ex 276/217 illustration spéciale rare', 0, 'Non gradée'],
+  [795, 'Pikachu ex forêt 276/217 Héros Transcendants neuve', 5.9, 'Non gradée'], [809, 'Pikachu ex 276/217 SIR français sous toploader', 0, 'Non gradée'], [829, 'Pokémon Pikachu ex 276/217 Méga-Évolution FR', 4.5, 'Non gradée']]
   .map(([price, title, ship, cond], i) => ({ id: 'ex-' + i, title, price, cur: 'EUR', url: '#', img: E2E + '/img/onb/me02.5-276.webp', ship, cond }));
 async function fake(route) {
   const req = route.request(), p = new URL(req.url()).pathname;
@@ -55,9 +55,9 @@ const ctx = await browser.newContext({ viewport: { width: W, height: H }, device
   permissions: ['geolocation', 'camera'], geolocation: { latitude: 45.1885, longitude: 5.7245, accuracy: 30 } });
 await ctx.route(/fonts\.(googleapis|gstatic)|pokemontcg|scrydex|ebay\.(com|fr)|ebayimg/, r => r.abort());
 await ctx.route(FAKE + '/**', fake);
-// Pikachu forêt (me02.5-276) à 824 € sur le site (2026-12-31, porteur) : cote et historique ramenés à ce prix dans les films
+// Pikachu forêt (me02.5-276) à 784 € sur le site (2026-12-31, porteur) : cote et historique ramenés à ce prix dans les films
 // seulement, les données de l'app ne changent pas.
-const PIKA_EUR = 824, pikaRow = JSON.parse(readFileSync(ROOT + 'web/data/cards.json', 'utf8').match(/\["me02\.5-276",[^\]]*\]/)[0]);
+const PIKA_EUR = 784, pikaRow = JSON.parse(readFileSync(ROOT + 'web/data/cards.json', 'utf8').match(/\["me02\.5-276",[^\]]*\]/)[0]);
 const PIKA_K = PIKA_EUR / (Math.max(pikaRow[6], pikaRow[8], pikaRow[9]) * 1.25);
 await ctx.route(/\/data\/cards-base\.json/, r => r.fulfill({ status: 404, body: '' })); // l'app lit alors cards.json
 await ctx.route(/\/data\/cards\.json/, r => {
@@ -69,7 +69,7 @@ await ctx.route(/\/data\/hist\/me02\.5\.json/, r => {
   h.c['me02.5-276'] = h.c['me02.5-276'].map(v => typeof v === 'number' ? Math.round(v * k) : v); r.fulfill({ contentType: 'application/json', body: JSON.stringify(h) });
 });
 // Pikachu-ex de Héros Transcendants (n° 276) et cartes de démo servis en local (CDN de TCGdex inutile).
-// Sans son relevé des ventes eBay, qui remplacerait les 824 € (2026-12-31).
+// Sans son relevé des ventes eBay, qui remplacerait les 784 € (2026-12-31).
 await ctx.route(/\/data\/ebay-sold\.json/, r => { const e = JSON.parse(readFileSync(ROOT + 'web/data/ebay-sold.json', 'utf8')); delete e.cards['me02.5-276']; r.fulfill({ contentType: 'application/json', body: JSON.stringify(e) }); });
 await ctx.route(/\/app\.js(\?|$)/, r => r.fulfill({ contentType: 'text/javascript', body: readFileSync(ROOT + 'web/app.js', 'utf8').replace(/"me02\.5-276":\[[^\]]*\],?/, '') })); // cote mise par le build
 const PIKA = readFileSync(ROOT + 'web/img/onb/me02.5-276.webp');
@@ -358,7 +358,7 @@ if (ONLY === 'all' || ONLY === 'cote') {
   });
 }
 if (ONLY === 'all' || ONLY === 'fiche') {
-  // Fiche du Pikachu forêt (2026-12-31, porteur) : 824 €, les 4 prix (Dropicards, Cardmarket, eBay, Vinted), arrêt, appui
+  // Fiche du Pikachu forêt (2026-12-31, porteur) : 784 €, les 4 prix (Dropicards, Cardmarket, eBay, Vinted), arrêt, appui
   // bien visible sur « Voir les annonces eBay », puis quelques annonces qui défilent.
   await go('home'); await page.evaluate(id => window.__pkm.fiOpen(id), 'me02.5-276'); await wait(4000);
   await page.evaluate(() => { const b = document.querySelector('.pkm-fm-tog-eb'); let e = b; while (e && !(e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; e.id = '__fi';
