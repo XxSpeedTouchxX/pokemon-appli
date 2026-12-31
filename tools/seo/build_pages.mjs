@@ -35,11 +35,11 @@ const ranked = r => {
   return (r[F.q] !== 1 && (v.length < 2 || Math.max(...v) / Math.min(...v) <= SPREAD)) || (k > 0 && num(t) && k <= CONFIRM * t && t <= CONFIRM * k);
 };
 
-// Cote d'après les ventes eBay relevées (même règle que coteEbay, catalog.js) : 30 jours après le relevé.
+// Cote d'après les ventes eBay relevées (même règle que coteEbay, catalog.js), sans limite de durée.
 const EBAY = JSON.parse(read(new URL('../../web/data/ebay-sold.json', import.meta.url)));
 // Arrondi de l'app (coteRound, catalog.js) : à l'euro dès 20 €, au dixième en dessous.
 const coteRound = v => { const c = Math.round(v * 100) / 100; return c >= 20 ? Math.round(c) : c < 0.05 ? c : Math.round(c * 10 + 1e-9) / 10; };
-const coteOf = c => { const v = EBAY.cards[c.id]; return v && (Date.parse(doc.generated.slice(0, 10)) - Date.parse(v.seen)) / 864e5 <= 30 ? coteRound(v.cote || v.avg * EBAY.coef) : coteRound(c.ref * MULT); };
+const coteOf = c => { const v = EBAY.cards[c.id]; return v ? coteRound(v.cote || v.avg * EBAY.coef) : coteRound(c.ref * MULT); };
 
 // ——— Outils ———
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

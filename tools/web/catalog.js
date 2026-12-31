@@ -189,10 +189,10 @@
   // 2026-11-13, « go » du porteur) : moyenne 30 jours de Cardmarket (Dracaufeu ex : 863 € au lieu de 1 867 €).
   const coteC30 = (r, F) => F.c30 !== undefined && r[F.c30] === 1 && coteNum(r[F.avg30]);
   // Cote d'après les ventes eBay relevées (2026-12-27, porteur : prix moyen eBay × 0,95 pour toutes les cartes relevées) :
-  // toutes les cartes de web/data/ebay-sold.json, × son « coef », mises par le build ; 30 jours après le relevé, la cote redevient
+  // toutes les cartes de web/data/ebay-sold.json, × son « coef », mises par le build, sans limite de durée (porteur, 2026-12-31) : retirer la carte du fichier pour revenir à
   // celle de Cardmarket. La ligne Cardmarket du « Prix du marché » garde son vrai prix (coteRef).
-  const COTE_EBAY = __COTE_EBAY__, COTE_EBAY_DAYS = 30;
-  const coteEbay = id => { const v = COTE_EBAY[id]; return v && (Date.parse(realToday()) - Date.parse(v[1])) / 864e5 <= COTE_EBAY_DAYS ? v[0] : 0; };
+  const COTE_EBAY = __COTE_EBAY__;
+  const coteEbay = id => { const v = COTE_EBAY[id]; return v ? v[0] : 0; };
   function coteOf(r, F) { return coteEbay(r[F.id]) || (TCG.dup.has(r[F.id]) ? 0 : coteC30(r, F) ? r[F.avg30] * COTE_MULT : coteMed(r[F.cm], r[F.avg30], r[F.avg7])); }
   // Marché assez régulier pour figurer dans « Les plus chères ».
   const coteSteady = (r, F) => coteSpread(r[F.cm], r[F.avg30], r[F.avg7]) <= COTE_SPREAD;

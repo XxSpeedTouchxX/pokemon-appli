@@ -659,10 +659,9 @@
     return v && typeof v[0] === 'number' && v[0] > 0 ? v : null;
   };
   // Ventes réussies eBay relevées à la main (2026-12-27, porteur : « Go affichage fiche ») : data/ebay-sold.json. La ligne
-  // eBay montre alors le prix moyen de vraies ventes à la place de l'estimation ; × coef, il devient la cote (coteEbay). Un relevé
-  // de plus de 30 jours n'est plus montré : l'estimation revient.
+  // eBay montre alors le prix moyen de vraies ventes à la place de l'estimation ; × coef, il devient la cote (coteEbay). Sans
+  // limite de durée ni date affichée (porteur, 2026-12-31) : retirer la carte du fichier pour revenir à l'estimation.
   let FI_SOLD = null, fiSoldAsk = false;
-  const FI_SOLD_DAYS = 30;
   const fiSold = (app, id) => {
     if (!fiSoldAsk) {
       fiSoldAsk = true;
@@ -671,9 +670,7 @@
       }).catch(() => { FI_SOLD = {}; });
     }
     const v = FI_SOLD && FI_SOLD[id];
-    if (!v || !(v.avg > 0) || !(v.last > 0) || !(v.n > 0)) return null;
-    const age = (Date.parse(realToday()) - Date.parse(v.seen)) / 864e5;
-    return age <= FI_SOLD_DAYS ? v : null;
+    return v && v.avg > 0 && v.last > 0 && v.n > 0 ? v : null;
   };
   const fmLevel = (n, spread, doubt) => (doubt || n < 2 || spread > COTE_SPREAD ? 'low' : n === 3 && spread < 1.5 ? 'ok' : 'mid');
   const fmPct = (lvl, n, spread, doubt) => (!lvl ? 0 : lvl === 'ok' ? Math.max(75, 100 - (spread - 1) / 0.5 * 25)
@@ -694,7 +691,7 @@
     // Ligne Cardmarket = le vrai prix Cardmarket de départ (le plus haut des 3, sans les 25 %, choix du porteur du
     // 2026-12-02) ; ligne Dropicards = la cote de l'app (ce prix × 1,25).
     const ref = k !== null ? (this.coteRef(p) || k / TCG.COTE_MULT) : null;
-    const nf = sealed ? null : fiNmfr(this, p.id), sold = sealed ? null : fiSold(this, p.id), dm = d => String(d).slice(8, 10) + '/' + String(d).slice(5, 7);
+    const nf = sealed ? null : fiNmfr(this, p.id), sold = sealed ? null : fiSold(this, p.id);
     const cmV = ref, ebV = ref !== null ? cardVal(p, ref * FM_EST.ebay) : null, vtV = ref !== null ? cardVal(p, ref * FM_EST.vinted) : null, dp = k;
     const view = {
       hasLang: !sealed && !!p.tcg, fixed: sealed || !p.tcg,
@@ -714,7 +711,7 @@
       hasEst: k !== null,
       ebVal: sold ? this.eur(sold.avg) : ebV !== null ? '≈ ' + this.eur(ebV) : '—', vtVal: vtV !== null ? '≈ ' + this.eur(vtV) : '—',
       ebEst: k !== null && !sold, hasSold: !!sold, ebCls: 'pkm-fm-v' + (sold ? '' : ' pkm-fm-est'),
-      ebSold: sold ? 'Relevé ' + dm(sold.seen) : '', ebLast: sold ? 'Prix moyen' : '',
+      ebLast: sold ? 'Prix moyen' : '',
       ebSub: sold ? sold.n + ' vente' + (sold.n > 1 ? 's réussies' : ' réussie') : 'Ventes réussies', vtSub: 'Annonces en ligne',
       cmUrl: links.cm, ebayUrl: links.ebay, vintedUrl: links.vinted,
       detail: detail, hasDetail: detail.length > 0, hasDate: !!day,
@@ -737,7 +734,7 @@
       cmVal: lang === 'ja' ? (jref > 0 ? this.eur(jref) : '—') : cmV !== null ? this.eur(cmV) : '—',
       cmSub: lang === 'ja' ? (jref > 0 ? 'Version japonaise · au ' + this.d2(all.day) : none) : cmV === null ? 'Pas encore de prix' : 'Toutes langues' + (day ? ' · au ' + this.d2(day) : ''),
       cmUrl: j ? 'https://www.cardmarket.com/fr/Pokemon/Products?idProduct=' + j[0] : links.cm,
-      hasCmAlt: false, hasEst: lk !== null, ebEst: lk !== null, hasSold: false, ebCls: 'pkm-fm-v pkm-fm-est', ebSold: '', ebLast: '', ebSub: 'Ventes réussies',
+      hasCmAlt: false, hasEst: lk !== null, ebEst: lk !== null, hasSold: false, ebCls: 'pkm-fm-v pkm-fm-est', ebLast: '', ebSub: 'Ventes réussies',
       ebVal: base !== null ? '≈ ' + this.eur(cardVal(p, base * FM_EST.ebay)) : '—', vtVal: base !== null ? '≈ ' + this.eur(cardVal(p, base * FM_EST.vinted)) : '—'
     });
   }

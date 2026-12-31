@@ -648,3 +648,6 @@ html.lenis, html.lenis body { height: auto; }
 .scr--ligue .scr__long { animation-duration: 9s; }
 .pl-def--pa { background: rgba(190, 96, 255, .09); border-color: rgba(190, 96, 255, .3); }
 .pl-def--pa img { object-fit: contain; filter: drop-shadow(0 0 10px rgba(190, 96, 255, .4)); }
+/* Précision du radar et giveaway du DropiPass (2026-12-31, porteur). */
+.ticks__note { font-size: .82em; font-weight: 500; opacity: .72; }
+.ticks__fete { display: inline-block; width: 24px; height: 24px; vertical-align: -6px; }
