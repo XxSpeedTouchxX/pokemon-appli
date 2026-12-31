@@ -135,6 +135,7 @@
     cal: 'Tu peux aussi l’avoir tout de suite avec le DropiPass, qui inclut le calendrier JCC.',
     hist: 'Avec le DropiPass, tu vois toute l’évolution du prix de chaque carte.',
     vit: 'Avec le DropiPass, ta vitrine peut montrer 30 cartes.',
+    gw: 'Avec le DropiPass, tu participes au giveaway en un appui.',
     ticket: 'Avec le DropiPass, tous les items du PK shop sont débloqués.',
     lot: 'Avec le DropiPass, tous les items du PK shop sont débloqués.',
     box: 'Avec le DropiPass, tous les items du PK shop sont débloqués.'
@@ -148,6 +149,7 @@
     cal: 'Le DropiPass arrive très bientôt. Le calendrier JCC y sera inclus.',
     hist: 'Le DropiPass arrive très bientôt. L’historique du prix y sera inclus.',
     vit: 'Le DropiPass arrive très bientôt. Ta vitrine y sera débloquée.',
+    gw: 'Le DropiPass arrive très bientôt. Le giveaway y sera inclus.',
     ticket: 'Le DropiPass arrive très bientôt. Tous les items du PK shop y seront débloqués.',
     lot: 'Le DropiPass arrive très bientôt. Tous les items du PK shop y seront débloqués.',
     box: 'Le DropiPass arrive très bientôt. Tous les items du PK shop y seront débloqués.'
@@ -181,6 +183,8 @@
     if (lk.kind === 'safari') return 'Tu ne peux pas jouer au Safari éclair tant que tu n’as pas atteint le grade « ' + g + ' ». Il reste ensuite ouvert à tous les grades au-dessus.';
     if (lk.kind === 'coin') return 'Tu ne peux pas jouer à « Cartes éclair » tant que tu n’as pas atteint le grade « ' + g + ' ». Le jeu reste ensuite ouvert à tous les grades au-dessus.';
     if (lk.kind === 'binder') return 'Ton classeur est plein. Au grade ' + shopGradeName(lk.cur) + ', il contient ' + lk.lim + ' ' + lk.what + ' au maximum. Tu dois d’abord déverrouiller le grade ' + g + ' pour en ajouter plus.';
+    if (lk.kind === 'gw') return store ? 'Le giveaway n’est pas encore disponible dans cette version.'
+      : 'Le giveaway est réservé au DropiPass. Toutes les 3 semaines, un gagnant est tiré au sort parmi les abonnés qui ont touché « Je participe ».';
     if (store) return (lk.kind === 'box' ? 'La boîte mystère n’est' : lk.kind === 'ticket' ? 'Les tickets ne sont' : 'Cet item n’est') + ' pas encore disponible' + (lk.kind === 'ticket' ? 's' : '') + ' dans cette version.';
     return (lk.kind === 'box' ? 'La boîte mystère est réservée' : lk.kind === 'ticket' ? 'Les tickets du tirage au sort sont réservés' : 'Cet item est réservé') + ' au DropiPass, comme tout le PK shop. Les prix en PK et en PA restent les mêmes.';
   };
@@ -714,7 +718,7 @@
     r.tkz = tz ? { open: true, img: tz.img || '', name: tz.name || '', info: tz.info || '', close: () => this.setState({ tkZoom: null }) } : { open: false };
     const lk = s.shopLock;
     if (typeof window !== 'undefined' && window.__pkmLockGuardSet) window.__pkmLockGuardSet(!!lk);
-    const hasG = !!lk && lk.g >= 0, dpOnly = { pg: 'img/brand/pregrade.svg', hist: 'img/brand/historique.svg', cal: 'img/brand/calendrier.svg', radar: 'img/brand/radar.svg', vit: 'img/brand/vitrine.svg', ticket: 'img/brand/pkshop.svg', lot: 'img/brand/pkshop.svg', box: 'img/brand/pkshop.svg' };
+    const hasG = !!lk && lk.g >= 0, dpOnly = { pg: 'img/brand/pregrade.svg', hist: 'img/brand/historique.svg', cal: 'img/brand/calendrier.svg', radar: 'img/brand/radar.svg', vit: 'img/brand/vitrine.svg', gw: 'img/brand/pkshop.svg', ticket: 'img/brand/pkshop.svg', lot: 'img/brand/pkshop.svg', box: 'img/brand/pkshop.svg' };
     r.lockw = lk ? {
       open: true, hasGrade: hasG, grade: hasG ? shopGradeName(lk.g) : '', text: shopNb(shopLockText(lk)),
       img: hasG ? 'img/grades/grade-' + (lk.g + 1) + '.svg' : lk.icon || dpOnly[lk.kind] || 'img/grades/grade-' + (this.shopGrade() + 1) + '.svg',

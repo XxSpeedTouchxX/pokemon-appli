@@ -5773,6 +5773,121 @@ span.pkm-prt-go svg { fill: none; }
 .pkm-prt-more:active { transform: scale(0.98); }
 .pkm-prt-more svg { flex: none; fill: currentColor; }
 
+/* Giveaway du PK shop (giveaway.js, 2026-12-31) : d'après les maquettes validées (docs/59-maquette-giveaway/v2/). */
+.pkm-gw { position: relative; flex: none; border-radius: 24px; padding: 3px; background: conic-gradient(from 210deg, #FFD60A, #FF8AD8, #8B7BFF, #4FE3FF, #6CF5B5, #FFD60A); box-shadow: 0 10px 26px rgba(70, 50, 190, 0.35); color: #F3F6FC; font-family: 'Plus Jakarta Sans', sans-serif; }
+.pkm-gw-in { position: relative; overflow: hidden; border-radius: 21px; padding: 14px; background: radial-gradient(circle at 22% 38%, #5B45E0 0, #2A1C7E 42%, #120C3C 86%); }
+.pkm-gw-rays { position: absolute; left: 78px; top: 112px; width: 700px; height: 700px; margin: -350px 0 0 -350px; background: repeating-conic-gradient(rgba(255, 255, 255, 0.1) 0 9deg, transparent 9deg 22.5deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 58%); mask: radial-gradient(circle, #000 10%, transparent 58%); }
+.pkm-gw-in > *:not(.pkm-gw-rays):not(.pkm-gw-cf) { position: relative; }
+.pkm-gw-t { font: 400 30px/1.08 'Luckiest Guy', 'Sora', sans-serif; letter-spacing: 0.02em; color: #FFD60A; -webkit-text-stroke: 6px #0B1120; paint-order: stroke fill; margin: 4px 0 0; }
+.pkm-gw-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pkm-gw-tag { font-size: 11.5px; font-weight: 800; background: #0B0830; border: 1px solid #6F60DA; border-radius: 99px; padding: 5px 10px; color: #DCD6FF; }
+.pkm-gw-test { margin: 8px 0 0; padding: 6px 10px; border-radius: 10px; background: #2B2410; color: #FFE46B; font-size: 12.5px; font-weight: 700; text-align: center; }
+.pkm-gw-mid { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
+.pkm-gw-pz { width: 112px; flex: none; text-align: center; }
+.pkm-gw-pz img { max-width: 112px; height: 126px; object-fit: contain; transform: rotate(-6deg); display: block; margin: auto; }
+.pkm-gw-pod { width: 112px; height: 16px; margin: -7px auto 6px; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #FFF3A6, #FFD60A 45%, #C28A00 82%); box-shadow: 0 6px 0 #8A5F00; }
+.pkm-gw-pz img { position: relative; z-index: 1; }
+.pkm-gw-x { flex: 1; min-width: 0; }
+.pkm-gw-lot { font: 700 17px/1.25 'Sora', sans-serif; margin: 0; color: #FFFFFF; overflow-wrap: anywhere; }
+.pkm-gw-sub { font-size: 13px; line-height: 1.45; color: #D3CCFA; margin: 3px 0 10px; }
+.pkm-gw-sub b { color: #FFFFFF; }
+.pkm-gw-cd.pkm-cdx { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.pkm-gw-cd.pkm-cdx > span { min-width: 0; background: #0B0830; border: 1px solid #5E50C8; border-radius: 10px; padding: 6px 0 4px; box-shadow: none; }
+.pkm-gw-cd.pkm-cdx b { font: 700 17px/1 'Sora', sans-serif; }
+.pkm-gw-cd.pkm-cdx small { font-size: 9.5px; color: #C4BCF4; margin-top: 2px; }
+.pkm-gw-bt { box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 50px; padding: 6px 12px; border: 0; border-radius: 15px; background: #FFD60A; color: #0B1120; font: 700 16.5px/1.2 'Sora', sans-serif; box-shadow: 0 4px 0 #B88F00; margin-top: 14px; flex: none; text-align: center; }
+button.pkm-gw-bt { cursor: pointer; }
+button.pkm-gw-bt:active { transform: translateY(3px); box-shadow: 0 1px 0 #B88F00; }
+.pkm-gw-ok { background: #0F3B33; color: #7CF5C0; border: 2px solid #35D69B; box-shadow: none; }
+.pkm-gw-wt { background: #2B2410; color: #FFE46B; border: 2px solid #FFD60A; box-shadow: none; }
+.pkm-gw-bt.pkm-gw-lk { background: #2A1D2C; color: #FFB8BD; border: 1.5px dashed #E2737D; box-shadow: none; font-size: 15px; }
+.pkm-gw-bt.pkm-gw-out { background: transparent; border: 1.5px solid #6F7FA8; color: #F3F6FC; box-shadow: none; margin-top: 10px; font-size: 15px; }
+.pkm-gw-off { background: #1A2747; color: #B4C0DC; box-shadow: none; }
+.pkm-gw-ln { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #D3CCFA; margin: 6px 0 -8px; }
+.pkm-gw-ln button, .pkm-gw-mine button, .pkm-gw-lnk, .pkm-gw-lotl button { min-height: 40px; padding: 0 2px; border: 0; background: none; color: #FFFFFF; font: inherit; font-weight: 700; cursor: pointer; }
+.pkm-gw-mine { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: #0F3B33; color: #B9FBDD; font-size: 13px; font-weight: 600; }
+.pkm-gw-mine span { flex: 1; }
+/* Fiches et fenêtres. */
+.pkm-gw-veil { z-index: 36; }
+.pkm-gw-veil.pkm-gw-over { z-index: 38; }
+.pkm-gw-sheet { flex: none; box-sizing: border-box; width: 100%; max-height: 92%; overflow-y: auto; scrollbar-width: none; background: #0B1328; border-top: 1px solid #34446E; border-radius: 28px 28px 0 0; padding: 8px 16px calc(22px + env(safe-area-inset-bottom)); color: #F3F6FC; font-size: 14px; line-height: 1.45; }
+.pkm-gw-hd { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 12px; }
+.pkm-gw-hd h2 { font: 700 20px 'Sora', sans-serif; margin: 0; color: #F3F6FC; }
+.pkm-gw-b { display: block; box-sizing: border-box; width: 100%; background: #121D3B; border: 1px solid #2B3B62; border-radius: 18px; padding: 12px 14px; margin-top: 11px; color: #F3F6FC; }
+.pkm-gw-b h3 { font: 700 15px/1.3 'Sora', sans-serif; margin: 0 0 4px; color: #F3F6FC; }
+.pkm-gw-b p { margin: 0; color: #C9D3EA; font-size: 13px; }
+.pkm-gw-more { min-height: 50px; font: 700 15px 'Sora', sans-serif; text-align: left; cursor: pointer; }
+.pkm-gw-ol { list-style: none; margin: 0; padding: 0; }
+.pkm-gw-ol li { display: flex; gap: 10px; margin-top: 8px; font-size: 13.5px; }
+.pkm-gw-ol i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #FFD60A; color: #0B1120; font: 800 12.5px/22px 'Plus Jakarta Sans', sans-serif; text-align: center; }
+.pkm-gw-w { display: flex; align-items: center; gap: 11px; margin-top: 8px; font-weight: 700; }
+.pkm-gw-w > img { object-fit: contain; }
+.pkm-gw-w b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pkm-gw-w > span:last-child { margin-left: auto; font-size: 12.5px; font-weight: 500; color: #B4C0DC; text-align: right; }
+.pkm-gw-f { display: block; box-sizing: border-box; background: #0B1328; border: 1px solid #4A5C8C; border-radius: 13px; padding: 8px 13px; margin-top: 9px; color: #F3F6FC; }
+.pkm-gw-f small { display: block; color: #AFBCD9; font-size: 11.5px; }
+.pkm-gw-f b { font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
+.pkm-gw-f input { width: 100%; box-sizing: border-box; height: 28px; padding: 0; border: 0; outline: 0; background: transparent; color: #FFFFFF; font: 700 16px 'Plus Jakarta Sans', sans-serif; }
+.pkm-gw-f:focus-within { border-color: #FFD60A; }
+.pkm-gw-2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 9px; }
+.pkm-gw-okl { display: flex; gap: 11px; align-items: center; font-size: 13.5px; cursor: pointer; }
+.pkm-gw-okl input { flex: none; width: 24px; height: 24px; accent-color: #FFD60A; }
+.pkm-gw-err { margin: 10px 0 0; padding: 9px 12px; border-radius: 12px; background: #3A1420; color: #FFC2C8; font-size: 13.5px; font-weight: 700; }
+.pkm-gw-no { text-align: center; font-size: 12.5px; color: #B4C0DC; margin: 10px 6px 0; }
+.pkm-gw-c { text-align: center; }
+.pkm-gw-popw { position: fixed; inset: 0; z-index: 44; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(5, 8, 18, 0.8); overflow-y: auto; }
+.pkm-gw-popw.pkm-gw-over { z-index: 46; }
+.pkm-gw-pop { width: 100%; max-width: 380px; margin: auto; animation: pkmGwPop 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+@keyframes pkmGwPop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+.pkm-gw-pop .pkm-gw-in { text-align: center; padding: 26px 18px 20px; background: radial-gradient(circle at 50% 38%, #5B45E0 0, #2A1C7E 42%, #120C3C 84%); }
+.pkm-gw-pop .pkm-gw-rays { left: 50%; top: 38%; animation: pkmGwTurn 40s linear infinite; }
+@keyframes pkmGwTurn { to { transform: rotate(360deg); } }
+.pkm-gw-pop .pkm-gw-pz { width: auto; margin: 18px 0 20px; }
+.pkm-gw-pop .pkm-gw-pz img { height: 170px; max-width: 240px; }
+.pkm-gw-pop .pkm-gw-pod { width: 170px; height: 22px; }
+.pkm-gw-pop .pkm-gw-f { text-align: center; }
+.pkm-gw-cf { position: absolute; width: 8px; height: 13px; border-radius: 2px; }
+.pkm-pg-ava-m.pkm-gw-av { width: 112px; height: 112px; margin: 16px auto 8px; border-radius: 30px; border: 3px solid #FFD60A; box-shadow: 0 0 34px rgba(255, 214, 10, 0.5); }
+.pkm-gw-b .pkm-pg-ava-m.pkm-gw-av { width: 92px; height: 92px; }
+.pkm-gw-b p.pkm-gw-who, .pkm-gw-who { font-size: 24px; color: #FFFFFF; }
+/* Admin. */
+.pkm-gw-try { border-color: #B99A1D; background: #221D10; }
+.pkm-gw-tabs { display: flex; gap: 8px; margin-top: 11px; overflow-x: auto; scrollbar-width: none; }
+.pkm-gw-tabs > button { flex: none; }
+.pkm-gw-wrap { flex-wrap: wrap; }
+.pkm-gw-st { list-style: none; display: flex; justify-content: space-between; margin: 14px 0 0; padding: 0; }
+.pkm-gw-st li { flex: 1; font-size: 11px; font-weight: 700; color: #9FADCB; text-align: center; }
+.pkm-gw-st i { display: block; width: 26px; height: 26px; margin: 0 auto 4px; border-radius: 50%; background: #1A2747; font: 800 12.5px/26px 'Plus Jakarta Sans', sans-serif; color: #C9D3EA; }
+.pkm-gw-st .on { color: #FFD60A; }
+.pkm-gw-st .on i { background: #FFD60A; color: #0B1120; }
+.pkm-gw-st .ok i { background: #0F3B33; color: #7CF5C0; }
+.pkm-gw-lotl { display: flex; align-items: center; gap: 12px; }
+.pkm-gw-lotl img { width: 52px; height: 52px; object-fit: contain; }
+.pkm-gw-lotl span { flex: 1; min-width: 0; }
+.pkm-gw-lotl small { display: block; color: #AFBCD9; font-size: 11.5px; }
+.pkm-gw-lotl button, .pkm-gw-lnk { color: #FFD60A; }
+.pkm-gw-lots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pkm-gw-lotb { height: 72px; padding: 5px; border: 2px solid #2B3B62; border-radius: 14px; background: #0B1328; cursor: pointer; }
+.pkm-gw-lotb.on { border-color: #FFD60A; }
+.pkm-gw-lotb img { width: 100%; height: 100%; object-fit: contain; }
+.pkm-gw-b p.pkm-gw-ck { display: flex; gap: 9px; align-items: center; margin-top: 7px; font-size: 14px; }
+.pkm-gw-ck i { flex: none; width: 21px; height: 21px; border-radius: 50%; background: #0F3B33; color: #7CF5C0; font: 800 12px/21px sans-serif; text-align: center; }
+.pkm-gw-ck i.no { background: #3A1420; color: #FFC2C8; }
+.pkm-gw-roll { height: 226px; margin: 20px 0 14px; overflow: hidden; background: #0B0830; border: 1px solid #6F60DA; border-radius: 18px; }
+.pkm-gw-roll::after { content: ''; position: absolute; left: 8px; right: 8px; top: 89px; height: 48px; border-radius: 12px; border: 3px solid #FFD60A; }
+.pkm-gw-strip { padding-top: 90px; animation: pkmGwRoll 3.4s cubic-bezier(0.12, 0.7, 0.1, 1) both; }
+.pkm-gw-strip b { display: block; height: 46px; padding: 0 16px; font: 600 20px/46px 'Sora', sans-serif; color: #D3CCFA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pkm-gw-strip b.win { margin: 0 10px; border-radius: 10px; animation: pkmGwWin 0.3s 3.3s both; }
+@keyframes pkmGwRoll { from { transform: none; } to { transform: translateY(calc(-26 * 46px)); } }
+@keyframes pkmGwWin { to { background: #FFD60A; color: #0B1120; } }
+@media (prefers-reduced-motion: reduce) { .pkm-gw-pop, .pkm-gw-pop .pkm-gw-rays { animation: none; } }
+.pkm-gw-k0 { background: #FFD60A; }
+.pkm-gw-k1 { background: #4FE3FF; }
+.pkm-gw-k2 { background: #FF8AD8; }
+.pkm-gw-k3 { background: #6CF5B5; }
+.pkm-gw-k4 { background: #FFFFFF; }
+.pkm-gw-sheet .pkm-pa-sheet-grip { margin: 0 auto; }
+
 /* « Mon avatar » (2026-11-08, porteur, d'après sa vidéo) : aperçu, rubriques, styles PRO, choix du Pokémon. */
 .pkm-av-top { flex: none; position: relative; display: flex; justify-content: center; padding: 4px 0; }
 .pkm-av-side { position: absolute; left: 0; top: 10px; display: flex; flex-direction: column; gap: 10px; z-index: 2; }
@@ -6581,6 +6696,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=6ee011d7"></script>
+<script src="app.js?v=4f06c5c6"></script>
 </body>
 </html>
