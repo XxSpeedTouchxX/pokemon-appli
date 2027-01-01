@@ -150,7 +150,11 @@ const agreeAll = async pairs => { // [[carte, visuel]] → [[clarté, couleur, t
   }
   return res;
 };
-const good = a => !!a && a[2] > 0.5 && (a[0] >= 0.72 || (a[0] >= 0.55 && a[1] >= 0.45)), score = a => a[0] + 0.5 * a[1];
+// Règle réglée sur les planches du 2027-01-01 : clarté (a[0]) et couleur (a[1]) ensemble ; une carte sombre ou dorée, presque sans
+// couleur, passe si l'empreinte est très proche (d ≤ 26).
+const good = (a, d) => { if (!a) return false; const t = a[0] + a[1]; if (a[2] <= (t >= 1.4 ? 0.25 : 0.5)) return false;
+  return t >= 1.17 || (a[1] >= 0.65 && a[0] >= 0.48) || (d <= 26 && a[0] >= 0.72) || (d <= 32 && t >= 1.03 && a[0] >= 0.5); };
+const score = a => a[0] + 0.5 * a[1];
 
 // 4. Japonais : extensions qui se répondent (dessins identiques), puis carte à carte.
 const withP = cards.filter(c => ours[c.id] && c.img), bySet = {}; withP.forEach(c => { (bySet[c.set] = bySet[c.set] || []).push(c); });
@@ -180,13 +184,20 @@ console.log(pairs.length + ' comparaisons fines');
 const fine = await agreeAll(pairs), byC = {};
 of.forEach((x, i) => { x.a = fine[i]; (byC[x.c.id] = byC[x.c.id] || []).push(x); });
 for (const l of Object.values(byC)) {
-  const c = l[0].c, n = l[0].n, g = l.filter(x => good(x.a) && !(x.own === 0 && score(x.a) < 1)).sort((a, z) => score(z.a) - score(a.a));
+  const c = l[0].c, n = l[0].n, g = l.filter(x => good(x.a, x.d) && !(x.own === 0 && score(x.a) < 1)).sort((a, z) => score(z.a) - score(a.a));
   if (!g.length) continue;
   const top = score(g[0].a), close = g.filter(x => score(x.a) >= top - 0.2); // versions au même dessin
   const pick = close.find(x => n && x.own && x.j.n === n && !DECK.test(x.j.s)) || close.find(x => x.own && !DECK.test(x.j.s)) || close.find(x => !DECK.test(x.j.s)) || g[0];
   if (n && pick.j.n !== n) clash.push(c.id + ' ' + c.name + ' ' + jp[c.id][4] + ' → ' + pick.j.id);
-  ja[c.id] = pick.j.id.replace('_ja', ''); all.push({ c: c, id: pick.j.id, d: pick.d, s: score(pick.a), t: pick.a.map(v => v.toFixed(2)).join('/') });
+  ja[c.id] = pick.j.id.replace('_ja', ''); all.push({ c: c, n: n, j: pick.j, own: pick.own, id: pick.j.id, d: pick.d, s: score(pick.a), t: pick.a.map(v => v.toFixed(2)).join('/') });
 }
+// Numéro imprimé de la carte montrée, quand celui du fichier des prix (rang dans la liste de Cardmarket) est faux ou inconnu : le
+// numéro du visuel, avec le total imprimé de l'extension (celui des autres cartes de la même extension japonaise).
+const totals = {}, num = {};
+all.forEach(x => { if (x.n && x.n === x.j.n) { const t = jp[x.c.id][4].split('/')[1], m = totals[x.j.s] = totals[x.j.s] || {}; m[t] = (m[t] || 0) + 1; } });
+all.forEach(x => { if (x.n && x.n !== x.j.n && !totals[x.j.s]) { const m = totals['?' + x.j.s] = totals['?' + x.j.s] || {}, t = jp[x.c.id][4].split('/')[1]; m[t] = (m[t] || 0) + 1; } });
+all.forEach(x => { const m = totals[x.j.s] || totals['?' + x.j.s]; if (x.n !== x.j.n && m && !DECK.test(x.j.s)) num[x.c.id] = String(x.j.n).padStart(3, '0') + '/' + Object.entries(m).sort((a, z) => z[1] - a[1])[0][0]; });
+console.log('numéros corrigés ou ajoutés : ' + Object.keys(num).length, Object.entries(num).slice(0, 60).join(' '));
 Object.entries(bySet).forEach(([set, list]) => { rep[set] = list.filter(c => ja[c.id]).length + '/' + list.length + ' ' + (partners[set] || []).join(','); });
 console.log('JAPONAIS ' + Object.keys(ja).length + ' cartes sur ' + cards.length + ' ; avec un prix japonais et sans visuel : ' + Object.keys(jp).filter(id => !ja[id]).length);
 Object.entries(rep).forEach(([s, t]) => console.log('SET ' + s + ' ' + t));
@@ -200,12 +211,12 @@ cards.forEach(c => {
   const e = enImg[c.id];
   if (e) { if (c.img.replace(/^[a-z-]+\//, 'en/') !== e) alt[c.id] = e; return; }
   const t = enTry[c.id];
-  if (t && (!c.img || good(enFine[c.id]))) alt[c.id] = 'sdx:' + t; else { no.push(c.id); if (t) enBad.push(c.id + ':' + t + ':' + (enFine[c.id] || []).map(v => v.toFixed(2)).join('/')); }
+  if (t && (!c.img || good(enFine[c.id], ours[c.id] && pr[t] ? dist(pr[t], ours[c.id]) : 99))) alt[c.id] = 'sdx:' + t; else { no.push(c.id); if (t) enBad.push(c.id + ':' + t + ':' + (enFine[c.id] || []).map(v => v.toFixed(2)).join('/')); }
 });
 console.log('ANGLAIS ' + (cards.length - no.length) + ' cartes sur ' + cards.length + ', dont ' + Object.keys(alt).length + ' chemins particuliers ; dessin différent, écarté : ' + enBad.length, enBad.slice(0, 40).join(' '));
 if (Object.keys(ja).length < 8000 || no.length > 4000) { console.error('::error::Trop peu de visuels : rien écrit.'); process.exit(1); }
 const day = new Date().toISOString().slice(0, 10);
-writeFileSync(ROOT + 'web/data/img-ja.json', JSON.stringify({ made: day, p: ja }));
+writeFileSync(ROOT + 'web/data/img-ja.json', JSON.stringify({ made: day, p: ja, n: num }));
 writeFileSync(ROOT + 'web/data/img-en.json', JSON.stringify({ made: day, no: no, alt: alt }));
 
 // 6. Planches de contrôle : notre carte à gauche, la japonaise à droite (les plus éloignées, puis au hasard).
