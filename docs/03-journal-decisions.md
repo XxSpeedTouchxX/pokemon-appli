@@ -6,6 +6,8 @@
 
 ---
 
+- **2027-01-01 (nuit, suite 4) — Fonds par langue plus discrets : 6 maquettes (porteur).** Demande : « quelque chose de plus discret, tout en reconnaissant les pays, avec des symboles discrets et sobres ». A Monuments au trait, B Petit ruban, C Lumière du drapeau, D Motif discret, E Drapeau en lignes, F Horizon, les trois langues dans la même famille (`tools/brand/langues/make_sobre.mjs`, `planche-sobre-1.png`, `planche-sobre-2.png`) ; essai `?app=1&lgfond=a` à `f` ; fond actuel gardé, **choix du porteur attendu**. Cache v558.
+- **2027-01-01 (nuit, suite 3) — DropiPass offert à un compte (porteur, futur partenaire).** Requête `tools/supabase/requetes_dropipass.sql` à coller dans Studio (DropiPass seul, 12 mois par défaut, **durée à confirmer**) ; jamais sur un abonnement payé ; adresse jamais écrite dans le dépôt ; essayée sur une base jetable.
 - **2027-01-01 (nuit, suite 2) — L'app prend tout l'écran du téléphone (porteur).**
   - Demande : « une bande en haut sur l'iPhone et une bande en bas […] j'aimerais que l'application prenne le full screen de mon téléphone ».
   - Cause : la page était rétrécie entre la barre d'état et le trait du bas (marges posées sur toute la page). Maintenant le fond, les décors, la caméra, la carte du Radar, les voiles et les fenêtres vont d'un bord à l'autre ; textes et boutons restent sous l'heure et au-dessus du trait (`tools/web/fullscreen.css`, `--sat` et `--sab`) ; barre du bas 18 px plus bas sur iPhone à encoche ; rien ne change sans encoche ni sur iPad.

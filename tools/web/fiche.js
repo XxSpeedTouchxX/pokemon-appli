@@ -833,8 +833,8 @@
   const fiJnum = (app, p) => { const d = fiLangImgs(app, 'ja') || {}, j = (fiJp(app, p.id) || {}).prices; return (d.n || {})[p.id] || (j && j[p.id] && j[p.id][4]) || fiJpNum((d.p || {})[p.id]) || ''; };
   // Fond de la carte selon la langue : 3 styles proposés le 2027-01-01 (tools/brand/langues/make.mjs, img/lang/) ; choix du
   // porteur : 2 « Nuit » pour le japonais ; français et anglais : 4, le drapeau seul et sobre, sans monument (même jour).
-  // Les autres pour essai (?lgfond=1 Drapeau, 2 Nuit, 3 Estampe, 0 sans fond).
-  const FI_SCENE = (() => { try { const v = new URLSearchParams(location.search).get('lgfond'); return /^[0-3]$/.test(v || '') ? Number(v) : 4; } catch (e) { return 4; } })();
+  // Les autres pour essai (?lgfond=1 Drapeau, 2 Nuit, 3 Estampe, 0 sans fond ; a à f : fonds sobres proposés, make_sobre.mjs).
+  const FI_SCENE = (() => { try { const v = new URLSearchParams(location.search).get('lgfond'); return /^[a-f]$/.test(v || '') ? v : /^[0-3]$/.test(v || '') ? Number(v) : 4; } catch (e) { return 4; } })();
   const FM_CM_LANG = { fr: 2, en: 1 };
   const fmLinks = (p, lang, sealed, jnum) => {
     const frName = p.name || '';
