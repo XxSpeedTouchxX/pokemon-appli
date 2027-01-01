@@ -1,0 +1,38 @@
+# Logo officiel de TCGplayer (2027-01-01, porteur), candidats écrits dans tools/market/tcgplayer.
+name: Logo TCGplayer
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths:
+      - .github/workflows/tcgplayer-logo.yml
+      - tools/market/fetch_tcgplayer.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tcgplayer-logo
+  cancel-in-progress: false
+
+jobs:
+  logos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Logos
+        run: python tools/market/fetch_tcgplayer.py
+      - name: Commit
+        run: |
+          git add tools/market/tcgplayer
+          if git diff --cached --quiet; then echo "Aucun changement"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Logo TCGplayer (candidats)"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
