@@ -3,7 +3,7 @@
 // deux doigts (1 à 6 fois), déplacer la carte zoomée, toucher deux fois (×2,5 puis retour), un toucher ne ferme plus
 // la carte, le fond ou la croix la ferment ; visuel en haute qualité (high.png de TCGdex).
 import { withFonts, withDemoCards, launch, BASE as E2E, shot } from './helpers.mjs';
-const BASE = E2E + '/?today=2026-10-04&debug';
+const BASE = E2E + '/?today=2026-10-04&debug&hd=0';
 const SEC = 'section[aria-label="Mon classeur"]', PANEL = SEC + ' [role="tabpanel"]', TILE = PANEL + ' button[aria-label$="Ouvrir la fiche"]';
 const FI = 'section.pkm-fi[role="dialog"]', Z = '#pkm-zoom';
 const browser = await launch();
@@ -29,6 +29,8 @@ const drag = (dx, dy) => page.evaluate(([dx, dy]) => {
   const fire = (type, x, y) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [t(x, y)], changedTouches: [t(x, y)] }));
   fire('touchstart', x0, y0); for (let k = 1; k <= 6; k++) fire('touchmove', x0 + dx * k / 6, y0 + dy * k / 6); fire('touchend', x0 + dx, y0 + dy);
 }, [dx, dy]);
+// Deux touchers à 80 ms, envoyés depuis la page : l'écart ne dépend pas de la vitesse de la machine.
+const twice = () => page.evaluate(async () => { const el = document.querySelector('#pkm-zoom img'), b = el.parentElement.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: b.x + b.width / 2, clientY: b.y + b.height / 2 }; el.dispatchEvent(new MouseEvent('click', o)); await new Promise(r => setTimeout(r, 80)); el.dispatchEvent(new MouseEvent('click', o)); });
 const translate = () => page.evaluate(() => { const t = getComputedStyle(document.querySelector('#pkm-zoom img')).transform; const m = t.match(/matrix\(([^)]+)\)/); return m ? m[1].split(',').slice(4).map(Number) : [0, 0]; });
 // 1. Classeur : 2ᵉ carte, fiche, appui sur le visuel.
 await page.locator(SEC).scrollIntoViewIfNeeded();
@@ -36,7 +38,7 @@ await page.locator(TILE).nth(1).tap(); await page.waitForTimeout(900);
 await page.locator(FI + ' button.pkm-fi-visual').tap(); await page.waitForTimeout(600);
 ok('carte agrandie ouverte depuis le classeur', await page.locator(Z).isVisible());
 const src = await page.locator(Z + ' img').getAttribute('src');
-ok('visuel en haute qualité (' + (src || '').split('/').slice(-1)[0] + ')', /high\.png$|\/img\/(local|fix|c30)\//.test(src || ''));
+ok('visuel en haute qualité (' + (src || '').split('/').slice(-1)[0] + ')', /high\.(png|webp)$|\/img\/(local|fix|c30)\//.test(src || ''));
 ok('aide « Pince à deux doigts ou touche deux fois la carte pour zoomer »', /Pince à deux doigts ou touche deux fois/.test(await page.locator(Z + ' .pkm-zoom-hint').innerText().catch(() => '')));
 const p0 = await pos();
 await pinch(60, 220); await page.waitForTimeout(400);
@@ -56,13 +58,13 @@ ok('déplacer la carte zoomée ne change pas de carte', (await pos()) === p0);
 await page.locator(Z + ' img').tap(); await page.waitForTimeout(500);
 ok('un seul toucher ne ferme plus la carte', await page.locator(Z).isVisible());
 // Toucher deux fois : retour à la taille normale, puis zoom × 2,5.
-await page.locator(Z + ' img').tap(); await page.waitForTimeout(80); await page.locator(Z + ' img').tap(); await page.waitForTimeout(500);
+await twice(); await page.waitForTimeout(500);
 ok('toucher deux fois une carte zoomée : retour à la taille normale (× ' + (await scale()).toFixed(2) + ')', (await scale()) < 1.01);
 await page.waitForTimeout(400);
-await page.locator(Z + ' img').tap(); await page.waitForTimeout(80); await page.locator(Z + ' img').tap(); await page.waitForTimeout(500);
+await twice(); await page.waitForTimeout(500);
 ok('toucher deux fois : zoom × 2,5 (× ' + (await scale()).toFixed(2) + ')', Math.abs((await scale()) - 2.5) < 0.05);
 await page.screenshot({ path: shot('zoompinch-zoome.png') });
-await page.locator(Z + ' img').tap(); await page.waitForTimeout(80); await page.locator(Z + ' img').tap(); await page.waitForTimeout(500);
+await twice(); await page.waitForTimeout(500);
 ok('pincement refermé sous × 1 : carte revenue à sa taille', s2 < 1.01);
 // À taille normale, le glissement change toujours de carte.
 await drag(-140, 0); await page.waitForTimeout(800);

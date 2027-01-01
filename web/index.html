@@ -2761,6 +2761,11 @@ html, body { touch-action: pan-x pan-y; }
 
 /* Carte agrandie zoomée (2026-12-12) : les flèches restent au-dessus de la carte. */
 .pkm-zoom-nav { position: relative; z-index: 2; }
+/* Carte en grand : toute la largeur, même quand son visuel est petit (2027-01-01, porteur : « une carte très grande »). */
+@supports (width: 1cqw) {
+  #pkm-zoom .pkm-zoom-box { container-type: size; }
+  #pkm-zoom img[data-full="1"] { width: min(100cqw, 600px, 71cqh) !important; max-width: none !important; max-height: none !important; }
+}
 
 /* ——— Pubs Apple Ads (adsadm.js, 2026-12-28) : panneau Admin ——— */
 .pkm-ada-head { display: flex; flex-direction: column; gap: 2px; }
@@ -6736,6 +6741,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=c821cb59"></script>
+<script src="app.js?v=b1f8d2db"></script>
 </body>
 </html>
