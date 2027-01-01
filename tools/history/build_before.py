@@ -1,9 +1,9 @@
 """Prix d'avant l'archive Dropicards (commencée le 3 octobre 2026), par langue : web/data/hist0/<extension>.json
 (2027-01-01, porteur : « que l'historique des prix suive aussi, depuis la création et la sortie de la carte »).
 
-Relevés d'origine : tools/history/raw (fetch_raw.py), lus une seule fois. Trois courbes par carte, chacune dans l'unité de
+Relevés d'origine : tools/history/raw (fetch_raw.py, from_rarebox.py), lus une seule fois. Trois courbes par carte, chacune dans l'unité de
 la cote de sa langue (catalog.js, fiche.js) :
-  e  anglais   : prix TCGplayer converti au cours du dollar du jour (TCGCSV, depuis le 8 février 2024) ; de novembre 2022 à
+  e  anglais   : prix TCGplayer converti au cours du dollar du jour (Rarebox, depuis le 8 février 2024) ; de novembre 2022 à
                  janvier 2024, médiane mensuelle des ventes TCGplayer relevées par TCGdex, remise au niveau de ce prix ;
   f  français  : tendance Cardmarket. Vrais prix le 30 décembre 2024, le 17 juin 2026 et chaque jour depuis le 9 septembre
                  2026 (copies d'Internet Archive) ; entre ces dates, mouvement de la version américaine, recalé sur elles ;
@@ -61,17 +61,24 @@ class Fx:
 
 
 def variants(tcg, pid):
-    out = {}
-    for sub in ("Normal", "Holofoil", "Reverse Holofoil", "1st Edition", "1st Edition Holofoil", "1st Edition Normal", "Unlimited", "Unlimited Holofoil", "Unlimited Normal"):
-        a = tcg["p"].get(f"{pid}|{sub}")
-        if a:
-            out[sub] = a
-    return out
+    """{tirage: courbe} d'un produit TCGplayer."""
+    if "by" not in tcg:
+        tcg["by"] = collections.defaultdict(dict)
+        for key, a in tcg["p"].items():
+            i, sub = key.split("|")
+            tcg["by"][i][sub] = a
+    return tcg["by"].get(str(pid), {})
 
 
 def series(tcg, a, fx):
-    """{jour: centimes d'euro} d'un tirage TCGplayer."""
-    return {tcg["days"][k]: v * fx(tcg["days"][k]) for k, v in a}
+    """{jour: centimes d'euro} d'un tirage TCGplayer, sans les prix isolés : plus de 2,2 fois au-dessus ou au-dessous de la
+    médiane des onze semaines autour (erreur de relevé, pas un vrai mouvement)."""
+    out = {}
+    for i, (k, v) in enumerate(a):
+        near = st.median([x for _, x in a[max(0, i - 5):i + 6]])
+        if len(a) < 8 or near / 2.2 <= v <= near * 2.2 or v < 100:
+            out[tcg["days"][k]] = v * fx(tcg["days"][k])
+    return out
 
 
 def pick(tcg, pids, ref, fx, first=False):
@@ -83,7 +90,7 @@ def pick(tcg, pids, ref, fx, first=False):
                 continue
             s = series(tcg, a, fx)
             last = s[max(s)] / 100
-            gap = abs(math.log(last / ref)) if ref else (0 if sub != "Reverse Holofoil" else 5) + 1 / len(s)
+            gap = abs(math.log(last / ref)) if ref else 1 / len(s)
             if best is None or gap < best[0]:
                 best = (gap, s)
     return best
@@ -111,10 +118,8 @@ def match_en(cards, F, by, products):
             cand[r[F["id"]]] = c
             votes.update({g for g, _, _ in c})
         good = {g for g, n in votes.items() if n >= max(3, 0.25 * len(rows)) or n >= 0.5 * len(products[g]["cards"])}
-        if sid == "base1":  # cote du premier tirage
-            good = {g for g in good if "hadowless" in products[g]["name"]} or good
-        elif sid not in ("base1",):
-            good = {g for g in good if "hadowless" not in products[g]["name"]}
+        # Set de Base : mouvement du tirage courant (Shadowless absent de Rarebox), recalé sur les prix du premier tirage.
+        good = {g for g in good if "hadowless" not in products[g]["name"]}
         top = max((votes[g] for g in good), default=0)
         for cid, c in cand.items():
             c = [x for x in c if x[0] in good and votes[x[0]] >= 0.3 * top]
@@ -177,15 +182,13 @@ def main(check=False):
             t = str(n).split("/")
             jby[(norm(name), num(n), num(t[1]) if len(t) > 1 else "")].append(pid)
     stat, by_set = collections.Counter(), collections.defaultdict(lambda: {"f": {}, "e": {}, "j": {}})
-    guide_days = sorted(cm)
+    guide_days, skip = sorted(cm), {}
     for r in cards:
         cid, sid = r[F["id"]], r[F["set"]]
         start = max(sets.get(sid, ["", "", ""])[2] or "", "2022-11-01")
         out = by_set[sid]
         # Anglais
         tcp = r[F["tcp"]]
-        if tcp is None and sid == "base1":
-            tcp = None
         p = pick(tcg, en.get(cid, []), tcp, fx)
         shape, E = {}, {}
         if p:
@@ -212,22 +215,39 @@ def main(check=False):
                             E = {**ext, **E}
                         stat["2022"] += 1
                         break
+        if not shape and old.get(cid):
+            # Extension absente de Rarebox : ventes américaines de novembre 2022 à septembre 2024, prolongées jusqu'au
+            # premier vrai prix Cardmarket (30 décembre 2024) ; ensuite, seulement les vrais prix.
+            m = max(old[cid].values(), key=len)
+            D = sorted(m)
+            if len(D) >= 8 and st.median([m[d][0] for d in D]) >= 300:
+                shape = {d + "-15": st.median([m[x][0] * fx(x + "-15") for x in D[max(0, i - 1):i + 2]]) for i, d in enumerate(D)}
+                shape["2024-12-30"] = st.median([shape[d + "-15"] for d in D[-3:]])
+                stat["2022 seul"] += 1
         if E:
             out["e"][cid] = E
             stat["e"] += 1
 
         # Français et japonais : vrais prix Cardmarket, et mouvement TCGplayer entre eux.
-        def european(idp, now, shape, until):
+        def european(idp, now, shape, until, grp=None):
             g = {d: cm[d].get(str(idp)) for d in guide_days if d < until and cm[d].get(str(idp))}
             if not g:
                 return {}
-            # Groupe de prix (normal ou holo) : celui qui continue vers la cote d'aujourd'hui.
-            last = g[max(g)]
-            k = 0
-            if now and last[3] and (not last[0] or abs(math.log(last[3] / now)) < abs(math.log(last[0] / now))):
-                k = 3
+            # Groupe de prix (normal ou holo) : celui de la cote d'aujourd'hui (cmv), sinon le plus proche d'elle.
+            def level(k):
+                v = [st.median([x for x in y[k:k + 3] if x]) for d, y in g.items() if d >= "2026-09-01" and any(y[k:k + 3])]
+                return st.median(v) if v else 0
+            L = (level(0), level(3))
+            k = {"n": 0, "h": 3}.get(grp, 0)
+            if not L[k // 3] or now and L[1 - k // 3] and abs(math.log(L[1 - k // 3] / now)) + 1 < abs(math.log(L[k // 3] / now)):
+                k = 3 - k
             real = {d: next((x for x in v[k:k + 2] + [v[k + 2]] if x), 0) for d, v in g.items()}
             real = {d: v for d, v in real.items() if v}
+            # Tendance aberrante d'un jour (0,02 €…) : plus de 4 fois loin de la médiane des relevés proches et d'aujourd'hui.
+            late = [v for d, v in real.items() if d >= "2026-09-01"] + ([now] if now else [])
+            if late:
+                m = st.median(late)
+                real = {d: v for d, v in real.items() if d < "2026-09-01" or v < 300 and m < 300 or m / 4 <= v <= m * 4}
             mid = {d: st.median([x for x in g[d][k:k + 3] if x]) for d in real}
             res = anchored(shape, mid) if shape else {}
             first = min((d for d in real if d >= "2026-07-01"), default="9")
@@ -235,10 +255,24 @@ def main(check=False):
 
         h = hist.get(sid) if sid in hist else hist.setdefault(sid, (json.loads((DATA / "hist" / f"{sid}.json").read_text("utf-8")) if (DATA / "hist" / f"{sid}.json").exists() else {"days": [], "c": {}}))
         arr = h["c"].get(cid) or []
-        now = next((v for v in arr if v), None)
+        now = (r[F["cm"]] or 0) * 100 or next((v for v in arr if v), None)
         if r[F["cmid"]]:
-            f = european(r[F["cmid"]], now or (r[F["cm"]] or 0) * 100, shape, ARCHIVE)
+            f = european(r[F["cmid"]], now, shape, ARCHIVE, r[F["cmv"]])
             if f:
+                # Jours d'archive au prix d'un autre produit ou d'un autre tirage (carte reliée plus tard au bon) : quand le
+                # fichier de Cardmarket de septembre et la cote d'aujourd'hui s'accordent, un prix à plus de 3 fois des deux
+                # est une erreur de relevé, pas un mouvement.
+                # Une tendance à quelques centimes pour une carte qui vaut plusieurs euros n'est jamais un vrai prix.
+                late = [v for d, v in f.items() if d >= "2026-09-09"]
+                tiny = {h["days"][i] for i, v in enumerate(arr) if v and v <= 20 and now >= 300}
+                if tiny:
+                    skip[cid] = sorted(tiny)
+                if late and now >= 300:
+                    lo, hi = sorted((st.median(late), now))
+                    if hi / lo < 2.5:
+                        bad = [h["days"][i] for i, v in enumerate(arr) if v and not lo / 3 <= v <= hi * 3]
+                        if bad:
+                            skip[cid] = sorted(tiny | set(bad))
                 out["f"][cid] = f
                 stat["f"] += 1
                 stat["f courbe"] += bool(shape)
@@ -267,6 +301,8 @@ def main(check=False):
     print(dict(stat), "sur", len(cards))
     if check:
         return by_set
+    (ROOT / "tools/tcgdex/hist-skip.json").write_text(json.dumps(skip, indent=0), "utf-8")
+    print(len(skip), "cartes dont l'archive commence plus tard (tools/tcgdex/hist-skip.json)")
     OUT.mkdir(parents=True, exist_ok=True)
     size = 0
     # Une date sur deux semaines pour les relevés TCGplayer (fichiers légers), toutes les autres gardées.

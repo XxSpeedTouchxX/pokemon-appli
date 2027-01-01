@@ -181,6 +181,8 @@
   // Mode choisi : la caméra repart (4K demandée en multi-scan, 1080p pour une carte).
   msProto.msSetMode = function (on) {
     const s = this.st();
+    // Réservé au DropiPass (2027-01-01, porteur) : la même fenêtre « Accès verrouillé » que les autres avantages.
+    if (on && !this.dpOpen()) { this.dpLock('ms'); return; }
     if (!!s.scanMulti === !!on) return;
     MSCAN.gen++;
     this.setState({ scanMulti: !!on, msPhase: null, msCells: [], msEdit: null, scanMsg: '', scanCands: [], scanPid: null, scanSheet: false });
@@ -205,13 +207,11 @@
       });
     }).then(res => {
       if (!res || gen !== MSCAN.gen) return;
-      // Scans du jour : un par carte trouvée ; une case de trop reste sans carte.
-      const q = this.scanQuota(), prem = this.premOn && this.premOn(), lim = prem || q.left === Infinity ? Infinity : q.left;
+      // Scans du jour : une page = un seul scan (2027-01-01, porteur ; un par carte trouvée avant). Page vide : aucun.
       let used = 0;
       const cells = res.map(r => {
         if (r.state === 'empty' || (!r.id && !(r.cands || []).length)) return Object.assign({ lang: null }, r);
-        if (used >= lim) return { state: 'quota', id: null, cands: [] };
-        used++;
+        used = 1;
         const p = TCG.item(r.id);
         return Object.assign({}, r, { lang: p && p.lang === 'EN' ? 'EN' : 'FR' });
       });
@@ -225,6 +225,7 @@
   msProto.msShoot = function () {
     const s = this.st();
     if (s.msPhase) return;
+    if (!this.dpOpen()) { this.msSetMode(false); this.dpLock('ms'); return; }
     if (this.scanLockNeeded()) { this.scanLock(); return; }
     if (this.scanQuota().left <= 0 && !(this.premOn && this.premOn())) { this.setState({ scanMsg: this.scanQuota().over }); return; }
     const frames = [], gen = MSCAN.gen;
@@ -243,6 +244,7 @@
   // Photo prise ou importée en multi-scan : la grille est la plus grande zone de la forme de la page au centre (94 %).
   msProto.msPhoto = function (file) {
     if (!file || this.st().msPhase) return;
+    if (!this.dpOpen()) { this.msSetMode(false); this.dpLock('ms'); return; }
     const url = URL.createObjectURL(file), img = new Image();
     img.onerror = () => { URL.revokeObjectURL(url); this.setState({ scanMsg: 'Photo illisible : essaie une photo en JPEG' }); };
     img.onload = () => {
@@ -302,13 +304,15 @@
   const MS_OFF = { on: false, off: true, live: false, running: false, cells: [], tabs: [], layouts: [], res: false, edit: false, conds: [], ecands: [], efound: [], elangs: [], tiles: [] };
   msProto.vMulti = function (s) {
     if (s.screen !== 'scan') return MS_OFF;
+    // DropiPass terminé, ou scan ouvert sans passer par son bouton : retour à « 1 carte ».
+    if (s.scanMulti && !this.dpOpen()) queueMicrotask(() => { if (this.st().scanMulti) this.msSetMode(false); });
     const n = msN(s), on = !!s.scanMulti, ph = s.msPhase || null, cells = s.msCells && s.msCells.length ? s.msCells : msBlank(n);
     const L = MSCAN.L[n], cond = typeof s.msCond === 'number' ? s.msCond : 1, condCode = COPY.conds.card[cond][0];
     const eur = v => this.eur(v), val = c => { const p = c.id && TCG.item(c.id), k = p ? this.cote(p) : null; return k ? cardVal(p, k * valCoef(c.lang || 'FR', condCode, k, c.id)) : 0; };
     const r = {
       on: on, off: !(on && (!ph || ph === 'run')), setOne: () => this.msSetMode(false), setMulti: () => this.msSetMode(true),
-      tabs: [{ label: '1 carte', on: !on, pick: () => this.msSetMode(false) }, { label: 'Multi-scan', on: on, pick: () => this.msSetMode(true) }]
-        .map(t => Object.assign(t, { cls: 'pkm-ms-tab' + (t.on ? ' pkm-ms-tab-on' : '') })),
+      tabs: [{ label: '1 carte', on: !on, pick: () => this.msSetMode(false) }, { label: 'Multi-scan', on: on, lock: !this.dpOpen(), pick: () => this.msSetMode(true) }]
+        .map(t => Object.assign(t, { cls: 'pkm-ms-tab' + (t.on ? ' pkm-ms-tab-on' : '') + (t.lock ? ' pkm-ms-tab-lock' : '') })),
       layouts: [9, 12].map(k => ({ label: k + ' cartes', sub: MSCAN.L[k][0] + ' × ' + MSCAN.L[k][1], on: n === k, cls: 'pkm-ms-lay' + (n === k ? ' pkm-ms-lay-on' : ''), pick: () => this.msSetLayout(k), aria: 'Page de ' + k + ' cartes (' + MSCAN.L[k][0] + ' colonnes, ' + MSCAN.L[k][1] + ' lignes)' })),
       live: on && !ph, running: ph === 'run', res: ph === 'res',
       // Grille un peu plus grande (2026-12-03, porteur : « agrandis un tout petit peu, c'est très petit ») : 9 cartes 44 → 50 % de
@@ -331,7 +335,7 @@
     r.cols = 'grid-template-columns: repeat(' + L[0] + ', minmax(0, 1fr))';
     r.tiles = cells.map((c, i) => {
       const p = c.id && TCG.item(c.id), v = val(c);
-      return { has: !!p, none: !p, img: p ? p.img : '', fallback: p ? p.fallback || '' : '', name: p ? p.name : c.state === 'quota' ? 'Plus de scan' : c.state === 'empty' ? 'Vide' : 'Non reconnue',
+      return { has: !!p, none: !p, img: p ? p.img : '', fallback: p ? p.fallback || '' : '', name: p ? p.name : c.state === 'empty' ? 'Vide' : 'Non reconnue',
         num: p ? (p.numShort || '') : '', set: p ? p.setName || '' : '', val: p ? (v ? eur(v) : 'Pas de cote') : '', lang: c.lang || 'FR',
         cls: 'pkm-ms-tile pkm-ms-t-' + (p ? (c.state === 'check' ? 'check' : 'ok') : c.state === 'empty' ? 'empty' : 'miss'),
         badge: p ? (c.state === 'check' ? 'À vérifier' : '✓') : '', hasBadge: !!p,

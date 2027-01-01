@@ -134,6 +134,7 @@
     binder: 'Avec le DropiPass, ton classeur devient illimité.',
     pg: 'Avec le DropiPass, tu as 60 pré-gradations par mois.',
     cal: 'Tu peux aussi l’avoir tout de suite avec le DropiPass, qui inclut le calendrier JCC.',
+    ms: 'Avec le DropiPass, tu scannes une page de 9 ou 12 cartes d’un seul coup, autant que tu veux.',
     hist: 'Avec le DropiPass, tu vois toute l’évolution du prix de chaque carte.',
     vit: 'Avec le DropiPass, ta vitrine peut montrer 30 cartes.',
     gw: 'Avec le DropiPass, tu participes au giveaway en un appui.',
@@ -148,6 +149,7 @@
     binder: 'Le DropiPass arrive très bientôt. Ton classeur y sera illimité.',
     pg: 'Le DropiPass arrive très bientôt. 60 pré-gradations par mois y seront incluses.',
     cal: 'Le DropiPass arrive très bientôt. Le calendrier JCC y sera inclus.',
+    ms: 'Le DropiPass arrive très bientôt. Le multi-scan y sera inclus.',
     hist: 'Le DropiPass arrive très bientôt. L’historique du prix y sera inclus.',
     vit: 'Le DropiPass arrive très bientôt. Ta vitrine y sera débloquée.',
     gw: 'Le DropiPass arrive très bientôt. Le giveaway y sera inclus.',
@@ -175,6 +177,8 @@
     if (lk.kind === 'pg') return store ? 'La pré-gradation n’est pas encore disponible dans cette version.'
       : 'La pré-gradation est réservée au DropiPass. Elle analyse le centrage, les coins, les bords et la surface de ta carte, puis estime la note qu’elle pourrait obtenir chez PSA, PCA et CCC.';
     if (lk.kind === 'cal') return 'Le calendrier JCC se débloque au grade « ' + g + ' »' + (store ? '' : ' ou avec le DropiPass') + '. Tu y retrouves toutes les sorties, de l’Édition 1 aux prochaines extensions, avec les rappels « Préviens-moi ».';
+    if (lk.kind === 'ms') return store ? 'Le multi-scan n’est pas encore disponible dans cette version.'
+      : 'Le multi-scan est réservé au DropiPass. Il lit une page de classeur entière, de 9 ou 12 cartes, en une seule photo.';
     if (lk.kind === 'hist') return store ? 'L’historique du prix n’est pas encore disponible dans cette version.'
       : 'L’historique du prix est réservé au DropiPass. Tu y vois l’évolution de la cote sur 1 semaine, 1 mois et depuis le début.';
     if (lk.kind === 'vit') return store ? 'Ta vitrine n’est pas encore disponible dans cette version.'
@@ -719,7 +723,7 @@
     r.tkz = tz ? { open: true, img: tz.img || '', name: tz.name || '', info: tz.info || '', close: () => this.setState({ tkZoom: null }) } : { open: false };
     const lk = s.shopLock;
     if (typeof window !== 'undefined' && window.__pkmLockGuardSet) window.__pkmLockGuardSet(!!lk);
-    const hasG = !!lk && lk.g >= 0, dpOnly = { pg: 'img/brand/pregrade.svg', hist: 'img/brand/historique.svg', cal: 'img/brand/calendrier.svg', radar: 'img/brand/radar.svg', vit: 'img/brand/vitrine.svg', gw: 'img/brand/pkshop.svg', ticket: 'img/brand/pkshop.svg', lot: 'img/brand/pkshop.svg', box: 'img/brand/pkshop.svg' };
+    const hasG = !!lk && lk.g >= 0, dpOnly = { pg: 'img/brand/pregrade.svg', hist: 'img/brand/historique.svg', cal: 'img/brand/calendrier.svg', radar: 'img/brand/radar.svg', vit: 'img/brand/vitrine.svg', ms: 'img/brand/dropipass-2b.svg', gw: 'img/brand/pkshop.svg', ticket: 'img/brand/pkshop.svg', lot: 'img/brand/pkshop.svg', box: 'img/brand/pkshop.svg' };
     r.lockw = lk ? {
       open: true, hasGrade: hasG, grade: hasG ? shopGradeName(lk.g) : '', text: shopNb(shopLockText(lk)),
       img: hasG ? 'img/grades/grade-' + (lk.g + 1) + '.svg' : lk.icon || dpOnly[lk.kind] || 'img/grades/grade-' + (this.shopGrade() + 1) + '.svg',

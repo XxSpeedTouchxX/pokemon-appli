@@ -43,7 +43,7 @@ const open = async (w, h, route, prem = true) => {
   const yl = (await H.locator('.pkm-fh-y span').allInnerTexts()).map(N);
   ok('axe des montants : ' + yl.join(' | '), yl.length >= 3 && yl.every(t => /^[\d ]+(,\d+)? €$/.test(t)));
   const xl = (await H.locator('.pkm-fh-x span').allInnerTexts()).map(N);
-  ok('dates : ' + xl.join(' | '), /^3 oct\./.test(xl[0]) && /^\d+(er)? (oct|nov|déc|janv|févr)\.$/.test(xl[xl.length - 1]));
+  ok('dates : ' + xl.join(' | '), xl[0] === 'févr. 2024' && /^(oct|nov|déc|janv|févr)\. \d{4}$/.test(xl[xl.length - 1]));
   ok('prix d’achat : « ' + N(await H.locator('.pkm-fh-buyl').innerText()) + ' » en pointillés', N(await H.locator('.pkm-fh-buyl').innerText()) === '🛒 375 €' && (await H.locator('path.pkm-fh-buy').count()) === 1);
   ok('courbe lissée', /C/.test(await H.locator('path.pkm-fh-line').getAttribute('d')));
   ok('source et début de l’archive', /Tendance Cardmarket/.test(await H.innerText()));
@@ -60,7 +60,7 @@ const open = async (w, h, route, prem = true) => {
   const off = await per.evaluateAll(bs => bs.filter(b => b.getAttribute('aria-disabled') === 'true' || b.disabled).map(b => b.textContent));
   ok('6M et 1A retirées, aucune bulle grisée', (await per.count()) === 3 && (await per.filter({ hasText: /^(6M|1A|MAX)$/ }).count()) === 0 && !off.length);
   await per.filter({ hasText: 'COMPLET' }).click(); await page.waitForTimeout(900);
-  ok('COMPLET : toute l’archive, du 3 octobre à aujourd’hui', (await per.filter({ hasText: 'COMPLET' }).getAttribute('aria-pressed')) === 'true' && N((await H.locator('.pkm-fh-x span').allInnerTexts())[0]).startsWith('3 oct.'));
+  ok('COMPLET : depuis le plus ancien relevé connu (février 2024)', (await per.filter({ hasText: 'COMPLET' }).getAttribute('aria-pressed')) === 'true' && N((await H.locator('.pkm-fh-x span').allInnerTexts())[0]).startsWith('févr. 2024'));
   await H.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('fihist-2.png') });
   // Lecture au doigt : trait, point et bulle « prix · date » à l'endroit touché.
   const box = H.locator('.pkm-fh-box'), bb = await box.boundingBox();
@@ -70,8 +70,14 @@ const open = async (w, h, route, prem = true) => {
   ok('lecture au doigt (fin de courbe) : « ' + tipEnd + ' » = dernière cote ' + big, tipEnd.startsWith(big) && /\d{4}$/.test(tipEnd) && await H.locator('.pkm-fh-scrub.pkm-fh-on').count() === 1);
   await page.mouse.move(bb.x + 1, bb.y + bb.height * 0.5, { steps: 4 }); await page.waitForTimeout(150);
   const tipStart = N(await H.locator('.pkm-fh-tip').innerText());
-  ok('lecture au doigt (début) : « ' + tipStart + ' » (3 oct. 2026)', /€ ?3 oct\. 2026$/.test(tipStart));
+  ok('lecture au doigt (début) : « ' + tipStart + ' » (8 févr. 2024, estimation)', /^≈ .*€ ?8 févr\. 2024$/.test(tipStart));
   await page.screenshot({ path: shot('fihist-scrub.png') });
+  // La courbe suit le drapeau et finit sur le prix affiché (2027-01-01, porteur).
+  for (const [lg, src] of [['en', /Prix TCGplayer, version anglaise/], ['ja', /version japonaise/], ['fr', /Tendance Cardmarket/]]) {
+    await page.evaluate(l => window.__pkm.setState({ fiLang: l }), lg); await page.waitForTimeout(900);
+    const top = N(await FI.locator('.pkm-fi-cote').innerText()), end = N(await H.locator('.pkm-fi-big').innerText());
+    ok('courbe ' + lg + ' : finit sur ' + end + ', prix affiché ' + top, top.startsWith(end) && src.test(await H.innerText()));
+  }
   await page.mouse.up(); await page.waitForTimeout(1900);
   ok('la bulle s’efface après le doigt levé', (await H.locator('.pkm-fh-scrub.pkm-fh-on').count()) === 0);
   // Prix gradés
@@ -100,7 +106,7 @@ const open = async (w, h, route, prem = true) => {
   await page.locator('section.pkm-fi button[aria-label="Fermer"]').click(); await page.waitForTimeout(400);
   // Scellé : historique, sans prix gradés.
   await page.evaluate(id => window.__pkm.fiOpen(id), SEALED); await page.waitForTimeout(1200);
-  ok('scellé : historique sans prix gradés', (await H.count()) === 1 && (await G.count()) === 0 && /Tendance Cardmarket archivée/.test(await H.innerText()));
+  ok('scellé : historique sans prix gradés (' + (await H.count()) + ', ' + (await G.count()) + ', ' + N(await H.innerText()).slice(-200) + ')', (await H.count()) === 1 && (await G.count()) === 0 && /Tendance Cardmarket archivée/.test(await H.innerText()));
   await ctx.close();
 }
 // Archive absente (hors ligne) : repli sur les moyennes Cardmarket ; pas de débord à 360 px.
