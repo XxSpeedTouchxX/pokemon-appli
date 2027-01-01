@@ -842,14 +842,15 @@
     // Lignes Cardmarket et Dropicards : la moyenne des ventes Cardmarket sur 30 jours (porteur, 2027-01-01).
     const ref = k !== null ? ((p.tcg || p.real) && this.coteRef(p) || k) : null;
     const nf = sealed || lang !== 'fr' ? null : fiNmfr(this, p.id), sold = sealed || lang !== 'fr' ? null : fiSold(this, p.id);
-    const cmV = ref, ebV = ref !== null ? cardVal(p, ref * FM_EST.ebay) : null, vtV = ref !== null ? cardVal(p, ref * FM_EST.vinted) : null, dp = k;
+    // Vinted d'une carte relevée sur eBay (2027-01-01, porteur) : part de la moyenne eBay, avec le même rapport (1,15 / 1,30).
+    const cmV = ref, ebV = ref !== null ? cardVal(p, ref * FM_EST.ebay) : null, vtV = ref !== null ? cardVal(p, sold ? sold.avg * FM_EST.vinted / FM_EST.ebay : ref * FM_EST.vinted) : null, dp = k;
     const view = {
       hasLang: !sealed && !!p.tcg, fixed: sealed || !p.tcg,
       lang: lang,
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang ? 'true' : 'false', cls: 'pkm-fm-fl' + (l[0] === lang ? ' pkm-fm-fl-on' : ''),
         pick: () => { if (l[0] === lang) return; fiPreArt(this, p); if (l[0] === 'ja') fiJp(this, p.id); fiSpin(p, lang, l[0]); this.setState({ fiLang: l[0], fiEbOpen: false }); fiShowArt(); } })),
       dpVal: dp !== null ? this.eur(dp) : '—',
-      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : isEst ? 'Estimation Dropicards' : 'Cote Dropicards' + (p.tcg && !enEb && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
+      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : lang === 'en' ? (isEst ? 'Estimation · version anglaise' : 'Cote de la version anglaise') : isEst ? 'Estimation Dropicards' : 'Cote Dropicards' + (p.tcg && !enEb && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
       // Confiance = accord des prix Cardmarket : sans objet quand la cote vient des ventes eBay.
       hasConf: !!lvl && !isEst && !(p.tcg && !enEb && TCG.coteEbay(p.id)), conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
       cmVal: nf ? this.eur(nf[0]) : cmV !== null ? (isEst ? '≈ ' : '') + this.eur(cmV) : '—',

@@ -6,6 +6,7 @@
 
 ---
 
+- **2027-01-01 · Vinted des cartes relevées et libellé anglais (porteur) :** estimation Vinted des 248 cartes relevées sur eBay = moyenne eBay × 1,15 / 1,30 (Méga-Rayquaza 138 : 418 € au lieu de 280 €) ; les autres restent à Cardmarket × 1,15 ; drapeau anglais : « Cote de la version anglaise » sous le prix (même montant que le français : Cardmarket ne sépare pas l'anglais). Lecture des annonces Vinted toujours impossible (403, aucun contournement). Cache v544.
 - **2027-01-01 (porteur : « sur les 248 cartes que j'ai dit eBay, tu gardes les cotes eBay »)** : les cartes de `ebay-sold.json` gardent leur cote d'après les ventes eBay (moyenne × 0,95, ou cote fixée), pour la version française ; toutes les autres cartes, et leurs versions anglaise et japonaise : moyenne 30 jours Cardmarket (`COTE_EBAY_ON = true`). Cache v543.
 - **2027-01-01 (porteur : « ne prends plus en compte les ajouts de pourcentage ; prends la cote Cardmarket "moyenne des 30 jours" pour toutes les cartes de toutes les langues »)** :
   - **Cote Dropicards = moyenne des ventes Cardmarket sur 30 jours**, telle quelle (sinon 7 jours, sinon tendance). Fin du × 1,25 (cartes et scellé), du × 0,95 des ventes eBay relevées (248 cartes : ventes toujours affichées sur la ligne eBay, `COTE_EBAY_ON = false` dans `catalog.js` ; `true` les remet dans la cote), du prix américain TCGplayer en anglais (Cardmarket ne sépare pas l'anglais du français : même montant) et du coefficient 70 % des exemplaires japonais du classeur (prix de la version japonaise à la place).
