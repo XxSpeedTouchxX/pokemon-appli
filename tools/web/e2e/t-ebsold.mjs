@@ -1,10 +1,10 @@
 // Ventes réussies eBay relevées à la main (2026-12-27, data/ebay-sold.json) : affichées sur la ligne eBay de la fiche, à la
 // place de l'estimation, sans date ni limite de durée (porteur, 2026-12-31) ; les autres cartes gardent l'estimation.
-// Cartes relevées : cote = ventes eBay ; ligne Cardmarket et version anglaise = moyenne 30 jours (porteur, 2027-01-01).
+// Cartes relevées : cote = ventes eBay ; ligne Cardmarket = moyenne 30 jours ; version anglaise = TCGplayer (porteur, 2027-01-01).
 import fs from 'node:fs';
 import { launch, BASE as E2E, shot } from './helpers.mjs';
 const DOC = JSON.parse(fs.readFileSync(new globalThis.URL('../../../web/data/cards.json', import.meta.url), 'utf8')), FX = Object.fromEntries(DOC.fields.map((f, i) => [f, i]));
-const want = id => { const v = DOC.cards.find(r => r[0] === id)[FX.avg30], n = v >= 20 ? Math.round(v) : Math.round(v * 10) / 10; return n.toLocaleString('fr-FR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).replace(/[\s\u00a0\u202f]+/g, ' '); };
+const want = (id, k = 'avg30') => { const v = DOC.cards.find(r => r[0] === id)[FX[k]], n = v >= 20 ? Math.round(v) : Math.round(v * 10) / 10; return n.toLocaleString('fr-FR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).replace(/[\s\u00a0\u202f]+/g, ' '); };
 const browser = await launch(), res = [], errors = [];
 const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l), N = t => String(t || '').replace(/[\s\u00a0\u202f]+/g, ' ').trim();
 const run = async (today, id, w) => {
@@ -278,7 +278,7 @@ ok('eBay : « ' + a.t + ' »', /9 ventes réussies Prix moyen 472,68 €/.test(a
 ok('cote = 472,68 × 0,95 = 449 € (« ' + a.head + ' »), toujours la même 45 jours après (« ' + b.head + ' »)', /^449 €/.test(a.head) && /^449 €/.test(b.head));
 ok('Dropicards : « ' + a.dp + ' », Cardmarket : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 449 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Moyenne 30 jours/.test(a.cm) && !/449|472/.test(a.cm));
 ok('Vinted : part de la moyenne eBay, 472,68 × 1,15 / 1,30 = 418 € (« ' + a.vt + ' »)', /≈ 418 €/.test(a.vt) && /Estimation/.test(a.vt));
-ok('anglais : moyenne 30 jours Cardmarket, « ' + a.en + ' »', a.en.includes(want('me06-138') + ' €') && !/ventes eBay/.test(a.en));
+ok('anglais : prix TCGplayer, « ' + a.en + ' »', a.en.includes(want('me06-138', 'tcp') + ' €') && !/ventes eBay/.test(a.en));
 CARDS.forEach(([id, nm, cote, n, avg, set], k) => { const o = cards[k]; ok(id.slice(5) + ' ' + nm + ' relevée : « ' + o.dp + ' · ' + o.t + ' »', o.dp.includes((set ? 'Cote Dropicards ' : 'ventes eBay ') + cote + ' €') && o.t.includes(' ' + n + (n > 1 ? ' ventes réussies' : ' vente réussie') + ' Prix moyen ' + avg + ' €')); });
 ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 449) < 0.06 && a.jump < 1.25);
 ok('45 jours après : ventes eBay toujours affichées (« ' + b.t + ' »)', /9 ventes réussies Prix moyen 472,68 €/.test(b.t) && !/Estimation|Relevé/.test(b.t));

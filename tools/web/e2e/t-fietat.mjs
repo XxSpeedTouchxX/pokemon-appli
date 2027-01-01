@@ -95,7 +95,7 @@ ok('scellé (' + sname + ') : Vinted et eBay avec son nom (« ' + sl.vt + ' »)'
 await page.locator('section.pkm-fi button[aria-label="Fermer"]').click().catch(() => {}); await page.waitForTimeout(300);
 // Carte du catalogue (extension) : date de la cote dans la ligne Cardmarket.
 await page.goto(URL + '&debug&start=set&setId=sv08', { waitUntil: 'load' }); await page.waitForTimeout(3000);
-await page.evaluate(() => window.__pkm.fiOpen('sv08-238')); await page.waitForTimeout(900);
+await page.evaluate(() => window.__pkm.fiOpen('sv08-241')); await page.waitForTimeout(900);
 const fm3 = fi.locator('section.pkm-fm'), r3 = await rowsOf(fm3), l3 = await linksOf(fm3);
 ok('carte d’une extension : Cardmarket « Moyenne 30 jours · au jj/mm » (« ' + (r3[1] || {}).text + ' »)', r3.length === 4 && /^Cardmarket Moyenne 30 jours · au \d{2}\/\d{2}/.test((r3[1] || {}).text));
 ok('carte d’une extension : Dropicards avec sa confiance en % (« ' + (r3[0] || {}).text + ' »)', /^Dropicards /.test((r3[0] || {}).text) && (confBand(r3[0].text) || /Pas encore de cote/.test(r3[0].text)));
