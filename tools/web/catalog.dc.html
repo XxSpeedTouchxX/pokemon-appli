@@ -2946,7 +2946,7 @@ PKCOUNTER
 <section aria-label="{{ pg.card.aria }}" class="{{ pg.card.cls }}">
 <sc-if value="{{ pg.card.zone }}" hint-placeholder-val="{{ false }}"><span class="pkm-pg-zonetag">Zone des récompenses</span></sc-if>
 <div class="pkm-pg-card-top">
-<span class="pkm-pg-ava"><img src="{{ pg.card.avatar }}" alt="" width="84" height="84"><img src="{{ pg.card.gImg }}" alt="" width="40" height="40" class="pkm-pg-ava-g"></span>
+<span class="pkm-pg-ava"><img src="{{ pg.card.avatar }}" alt="" width="84" height="84"></span>
 <span class="pkm-pg-id"><b class="pkm-pg-pseudo">{{ pg.card.pseudo }}</b><span class="pkm-pg-grade" style="{{ pg.card.gStyle }}"><img src="{{ pg.card.gImg }}" alt="" width="22" height="22">{{ pg.card.gName }}</span></span>
 <span class="pkm-pg-rank"><small>Classement</small><b>{{ pg.card.rank }}</b><small>{{ pg.card.of }}</small></span>
 </div>
@@ -2982,6 +2982,7 @@ PKCOUNTER
 </section>
 <section aria-label="Lots de la saison" class="pkm-pg-rewards pkm-dark">
 <h2>Lots de la saison</h2>
+<sc-if value="{{ pg.soon }}" hint-placeholder-val="{{ true }}"><p class="pkm-pg-rwwarn"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.2"></path><path d="M12 7.6v.2"></path></svg><span>Les lots sont susceptibles de changer avant le commencement officiel de la saison.</span></p></sc-if>
 <sc-for list="{{ pg.rewards }}" as="pgw" hint-placeholder-count="3"><div class="{{ pgw.cls }}"><span class="pkm-pg-rwvis" aria-hidden="true"><sc-if value="{{ pgw.hasImg }}" hint-placeholder-val="{{ true }}"><span class="{{ pgw.imgCls }}"><img src="{{ pgw.img }}" alt="" width="64" height="64"><sc-if value="{{ pgw.two }}" hint-placeholder-val="{{ false }}"><img src="{{ pgw.img }}" alt="" width="64" height="64" class="pkm-pg-rwimg-b"></sc-if><sc-if value="{{ pgw.three }}" hint-placeholder-val="{{ false }}"><img src="{{ pgw.img }}" alt="" width="64" height="64" class="pkm-pg-rwimg-c"></sc-if></span></sc-if><sc-if value="{{ pgw.plus }}" hint-placeholder-val="{{ false }}"><small class="pkm-pg-rwplus">+</small></sc-if><sc-if value="{{ pgw.dp }}" hint-placeholder-val="{{ false }}"><span class="pkm-pg-rwdp"><img src="img/brand/dropipass-2b.svg" alt="" width="64" height="64"><i>1M</i></span></sc-if><sc-if value="{{ pgw.hasTk }}" hint-placeholder-val="{{ false }}"><span class="{{ pgw.tkCls }}"><span class="pkm-shop-ticket-in">{{ pgw.tag }}</span></span></sc-if></span><span class="pkm-pg-rwt"><b>{{ pgw.range }}</b><span>{{ pgw.prize }}</span><sc-if value="{{ pgw.hasNote }}" hint-placeholder-val="{{ true }}"><small>{{ pgw.note }}</small></sc-if></span></div></sc-for>
 <p class="pkm-pg-rules">{{ pg.rewardsNote }}</p>
 <p class="pkm-pg-rules">{{ pg.rules }}</p>

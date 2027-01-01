@@ -121,7 +121,7 @@
         pkSeason: progNum(me ? pts(me) : 0),
         // Zone des récompenses (2026-12-21, porteur, comme le film du site) : top 5 des PL (10 jusqu'au 2026-12-30) = cœur enflammé.
         zone: inZone, cls: 'pkm-pg-card pkm-dark' + (inZone ? ' pkm-pg-zone' : ''),
-        unitImg: isPl ? (inZone ? 'img/brand/pl-feu.svg' : 'img/brand/pl.svg') : 'img/brand/pk.svg', unitSize: inZone ? 48 : 22, seasonLabel: unit + ' de la saison',
+        unitImg: isPl ? (inZone ? 'img/brand/pl-feu.svg' : 'img/brand/pl.svg') : 'img/brand/pk.svg', unitSize: inZone ? 48 : 46, seasonLabel: unit + ' de la saison',
         rank: rankTxt, of: players ? 'sur ' + progNum(players) + ' joueur' + (players > 1 ? 's' : '') : '',
         prize: myPrize, hasPrize: !!myPrize,
         unranked: b && !me ? 'Les comptes admin ne sont pas classés.' : !b && !online ? 'Connecte-toi pour voir ta place au classement.' : '', hasUnranked: !!(b && !me) || (!b && !online),
