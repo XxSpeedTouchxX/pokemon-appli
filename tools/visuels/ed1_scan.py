@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import sys
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -53,19 +54,88 @@ def jobs(lang):
     return out
 
 
-def find(img, lang):
-    """(score, x, y, échelle) du tampon ; x, y : coin haut gauche du gabarit (points, carte de 600 × 825)."""
+# Petit « 1 EDITION » japonais : modèle pris sur un scan net (X et Y), fond uni.
+JREF, JBOX = ["https://images.scrydex.com/pokemon/xy6_ja-5/large", "https://images.scrydex.com/pokemon/xy5_ja-6/large"], (31, 776, 28, 25)
+SEEN, FAINT = .8, .62
+
+
+def dark(img):
+    """Ce qui est plus sombre que le fond juste autour (le tampon est noir, quelle que soit la couleur de la carte)."""
     g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    return cv2.subtract(cv2.morphologyEx(g, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8)), g)
+
+
+def jref():
+    """Modèle japonais : médiane du petit « 1 » de quelques cartes, recalées sur la première."""
+    c = [j for j in jobs("ja") if j[1] in ("xy5", "xy6", "xy9", "bw6", "bw9")][::9][:60]
+    with ThreadPoolExecutor(8) as ex:
+        L = [dark(bgr(i)) for i in ex.map(lambda j: get(j[2]), c) if i is not None]
+    x, y, w, h = JBOX
+    base = np.median([d[y - 6:y + h + 6, x - 6:x + w + 6] for d in L], axis=0).astype(np.uint8)
+    for _ in range(3):
+        t, al = base[6:-6, 6:-6], []
+        for d in L:
+            m = cv2.matchTemplate(d[y - 12:y + h + 12, x - 12:x + w + 12], t, cv2.TM_CCOEFF_NORMED); _, v, _, (a, b) = cv2.minMaxLoc(m)
+            a += x - 12; b += y - 12
+            if v > .6 and a >= 6 and b + h + 6 <= H:
+                al.append(d[b - 6:b + h + 6, a - 6:a + w + 6])
+        base = np.median(al, axis=0).astype(np.uint8)
+    t = base[6:-6, 6:-6].astype(np.float32)
+    print("modèle japonais :", len(al), "cartes")
+    return np.clip((t - 22) * 255 / max(1, np.percentile(t, 98) - 22), 0, 255).astype(np.uint8)
+
+
+def find(d, lang, t0, at=None, r=10):
+    """(score, x, y, échelle) du tampon ; x, y : coin haut gauche du modèle (points, carte de 600 × 825). at : près d'un point."""
     best = (-1, 0, 0, 1)
-    x1, y0, y1 = (110, 380, 815) if lang != "ja" else (90, 690, 815)
-    zone = g[y0:y1, 0:x1]
-    for k in ((.86, .93, 1, 1.07) if lang != "ja" else (.34, .4, .46, .52)):
-        t = 255 - cv2.resize(T, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-        m = cv2.matchTemplate(zone, t, cv2.TM_CCOEFF_NORMED)
-        _, v, _, (x, y) = cv2.minMaxLoc(m)
-        if v > best[0]:
-            best = (float(v), x, y + y0, k)
+    zones = [(22, 744, 92, H)] if lang == "ja" else [(0, 380, 190, 800), (440, 0, W, 90)]
+    if at:
+        zones = [(max(0, at[0] - r), max(0, at[1] - r), at[0] + 60 + r, min(H, at[1] + 48 + r))]
+    for x0, y0, x1, y1 in zones:
+        for k in ((.9, 1, 1.1) if lang == "ja" else (.8, .86, .93, 1, 1.07)):
+            t = cv2.resize(t0, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+            z = d[y0:y1, x0:x1]
+            if z.shape[0] < t.shape[0] or z.shape[1] < t.shape[1]:
+                continue
+            _, v, _, (x, y) = cv2.minMaxLoc(cv2.matchTemplate(z, t, cv2.TM_CCOEFF_NORMED))
+            if v > best[0]:
+                best = (float(v), x + x0, y + y0, k)
     return best
+
+
+def patch(img, x, y, k, t0):
+    """Case de 64 × 48 points sans le tampon : texture voisine, avec le grain du papier."""
+    px, py = int(np.clip(x - 6, 0, W - CELL[0])), int(np.clip(y - 3, 0, H - CELL[1]))
+    t = cv2.resize(t0, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    m = np.zeros((H, W), np.uint8); hh, ww = min(t.shape[0], H - y), min(t.shape[1], W - x); m[y:y + hh, x:x + ww] = t[:hh, :ww]
+    mask = cv2.dilate((m > 40).astype(np.uint8), np.ones((5, 5), np.uint8))
+    X0, Y0, X1, Y1 = max(0, px - 24), max(0, py - 24), min(W, px + CELL[0] + 24), min(H, py + CELL[1] + 24)
+    a, mk = img[Y0:Y1, X0:X1].copy(), mask[Y0:Y1, X0:X1]
+    f = cv2.inpaint(cv2.GaussianBlur(a, (0, 0), 1.2), mk, 5, cv2.INPAINT_TELEA).astype(np.float32)
+    f = np.where(mk[..., None] > 0, cv2.GaussianBlur(f, (0, 0), 1.6), f)
+    ring = (cv2.dilate(mk, np.ones((11, 11), np.uint8)) > 0) & (mk == 0)
+    hi = a.astype(np.float32) - cv2.GaussianBlur(a.astype(np.float32), (0, 0), 1.2)
+    sd = min(7., float(hi[ring].std())) if ring.any() else 2.
+    rng = np.random.default_rng(x * 1000 + y); n = cv2.GaussianBlur(rng.normal(0, 1, a.shape[:2]).astype(np.float32), (0, 0), .7); n *= sd / max(1e-3, n.std())
+    w = cv2.GaussianBlur(mk.astype(np.float32), (0, 0), .8)[..., None]
+    o = np.clip(a * (1 - w) + (f + n[..., None]) * w, 0, 255).astype(np.uint8)
+    return o[py - Y0:py - Y0 + CELL[1], px - X0:px - X0 + CELL[0]], px, py
+
+
+def prices(ids):
+    """Prix TCGplayer avec et sans tampon (fiches anglaises de TCGdex), en dollars : seul leur rapport sert."""
+    def one(i):
+        for _ in range(3):
+            try:
+                with urllib.request.urlopen(urllib.request.Request("https://api.tcgdex.net/v2/en/cards/" + i, headers={"User-Agent": "catalogue"}), timeout=20) as r:
+                    t = ((json.load(r).get("pricing") or {}).get("tcgplayer")) or {}
+                g = lambda ks: next((t[k]["marketPrice"] for k in ks if isinstance(t.get(k), dict) and t[k].get("marketPrice")), 0)
+                return i, g(("1st-edition-holofoil", "1st-edition")), g(("unlimited-holofoil", "unlimited", "holofoil", "normal"))
+            except Exception:
+                pass
+        return i, 0, 0
+    with ThreadPoolExecutor(8) as ex:
+        return {i: [round(a, 2), round(b, 2)] for i, a, b in ex.map(one, ids) if a or b}
 
 
 def main():
@@ -73,27 +143,86 @@ def main():
     ap.add_argument("--sets", default=""); ap.add_argument("--sample", type=int, default=0)
     a = ap.parse_args(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     L = [j for j in jobs(a.lang) if not a.sets or j[1] in a.sets.split(",")]
+    en = dict((j[0], j[2]) for j in jobs("en")) if a.lang == "fr" else {}
     if a.sample:
         by = {}
         for j in sorted(L, key=lambda j: hashlib.sha1(j[0].encode()).hexdigest()):
             by.setdefault(j[1], []).append(j)
         L = [j for v in by.values() for j in v[:a.sample]]
+    t0 = T
+    if a.lang == "ja":
+        t0 = jref(); cv2.imwrite(str(out / "ed1-tampon-ja.png"), t0)
+
+    def load(u):
+        im = cv2.imread(u, cv2.IMREAD_UNCHANGED) if u.startswith("/") else get(u)
+        return None if im is None else bgr(im)
 
     def one(j):
-        im = cv2.imread(j[2], cv2.IMREAD_UNCHANGED) if j[2].startswith("/") else get(j[2])
-        return j, None if im is None else bgr(im)
-    crops = []
-    with ThreadPoolExecutor(8) as ex:
-        for (cid, sid, u), im in ex.map(one, L):
-            if im is None:
-                print("ABSENT", cid, u); continue
-            v, x, y, k = find(im, a.lang)
-            print(f"S:{cid} {v:.2f} {x} {y} {k}")
-            c = im[max(0, y - 30):y + 60, 0:130] if a.lang != "ja" else im[735:825, 0:130]
-            c = cv2.resize(c, (260, 180)); cv2.putText(c, f"{cid} {v:.2f}", (4, 14), 0, .45, (0, 0, 255), 1, cv2.LINE_AA); crops.append(c)
+        im = load(j[2])
+        if im is None:
+            return j, None, (0, 0, 0, 1), None
+        d = dark(im); f = find(d, a.lang, t0); e = None
+        # Français sans tampon : même place que sur la carte anglaise (les visuels restaurés sont calés dessus).
+        if a.lang == "fr" and f[0] < SEEN and j[0] in en:
+            ei = load(en[j[0]])
+            e = find(dark(ei), "en", t0) if ei is not None else None
+            if e and e[0] >= SEEN:
+                g = find(d, "fr", t0, (e[1], e[2]), 14)
+                f = g if g[0] >= FAINT else (0, e[1], e[2], e[3])
+        return j, im, f, e
+    got = []
+    with ThreadPoolExecutor(6) as ex:
+        for j, im, f, e in ex.map(one, L):
+            print("ABSENT " + j[0] if im is None else f"S:{j[0]} {f[0]:.2f} {f[1]} {f[2]} {f[3]}")
+            if im is not None:
+                got.append((j, im, f, e))
+    # Place habituelle par extension, pour les cartes dont le tampon n'est ni vu ni donné par la carte anglaise (japonais).
+    lim = .6 if a.lang == "ja" else SEEN
+    use = {}
+    for j, im, f, e in got:
+        if f[0] >= lim:
+            use.setdefault(j[1], []).append(f[1:])
+    rows, cells, crops, n = {}, {}, [], dict(avec=0, sans=0, inconnu=0)
+    for j, im, f, e in got:
+        cid, sid = j[0], j[1]; on = f[0] >= (FAINT if e and e[0] >= SEEN else lim); v, x, y, k = f
+        if not on and not (e and e[0] >= SEEN):
+            u = use.get(sid, [])
+            if a.lang == "ja" and len(u) >= 3:
+                mx, my = (int(np.median([q[i] for q in u])) for i in (0, 1)); g = find(dark(im), "ja", t0, (mx, my), 5)
+                if g[0] >= .38:
+                    on, (v, x, y, k) = True, g   # tampon pâle sur fond sombre
+                else:
+                    v, x, y, k = 0, mx, my, 1
+            else:
+                n["inconnu"] += 1; continue
+        n["avec" if on else "sans"] += 1
+        if on:
+            p, px, py = patch(im, x, y, k, t0); c = cells.setdefault(sid, []); rows[cid] = [1, x, y, k, len(c), px, py]; c.append(p)
+            show = im.copy(); show[py:py + CELL[1], px:px + CELL[0]] = p
+        else:
+            rows[cid] = [0, x, y, k]; show = im.copy()
+            t = cv2.resize(t0, None, fx=k, fy=k, interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
+            hh, ww = min(t.shape[0], H - y), min(t.shape[1], W - x); t = t[:hh, :ww]
+            show[y:y + hh, x:x + ww] = (show[y:y + hh, x:x + ww] * (1 - t) + np.array([26, 26, 28]) * t).astype(np.uint8)
+        X, Y = int(np.clip(x - 30, 0, W - 120)), int(np.clip(y - 20, 0, H - 84))
+        c = np.hstack([im[Y:Y + 84, X:X + 120], show[Y:Y + 84, X:X + 120]]); c = cv2.resize(c, None, fx=1.3, fy=1.3)
+        cv2.putText(c, f"{cid} {v:.2f} {'-' if on else '+'}", (3, 11), 0, .38, (0, 0, 255), 1, cv2.LINE_AA); crops.append(c)
+    R = {}
+    for sid, c in cells.items():
+        r = (len(c) + 9) // 10; g = np.zeros((r * CELL[1], 10 * CELL[0], 3), np.uint8)
+        for i, p in enumerate(c):
+            g[i // 10 * CELL[1]:(i // 10 + 1) * CELL[1], i % 10 * CELL[0]:(i % 10 + 1) * CELL[0]] = p
+        cv2.imwrite(str(out / f"{a.lang}-{sid}.webp"), g, [cv2.IMWRITE_WEBP_QUALITY, 86]); R[f"{a.lang}-{sid}"] = r
+    doc = {a.lang: rows, "rows": R}
+    if a.lang == "en":
+        doc["price"] = prices([j[0] for j, *_ in got])
+    (out / f"{a.lang}.json").write_text(json.dumps(doc, separators=(",", ":")), "utf-8")
+    print("bilan", a.lang, n)
+    k = max(1, len(crops) // 400)
+    crops = crops[::k] if a.sample == 0 else crops
     for i in range(0, len(crops), 80):
-        g = crops[i:i + 80]; g += [np.zeros_like(crops[0])] * (-len(g) % 10)
-        cv2.imwrite(str(out / f"sheet-{a.lang}-{i // 80}.jpg"), np.vstack([np.hstack(g[z:z + 10]) for z in range(0, len(g), 10)]), [cv2.IMWRITE_JPEG_QUALITY, 72])
+        g = crops[i:i + 80]; g += [np.zeros_like(crops[0])] * (-len(g) % 8)
+        cv2.imwrite(str(out / f"sheet-{a.lang}-{i // 80}.jpg"), np.vstack([np.hstack(g[z:z + 8]) for z in range(0, len(g), 8)]), [cv2.IMWRITE_JPEG_QUALITY, 74])
 
 
 if __name__ == "__main__":
