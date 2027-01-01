@@ -1,0 +1,12 @@
+# Essai à la main : les serveurs d'images autorisent-ils la lecture par l'app (traitement de netteté au zoom) ?
+name: Essai lecture des visuels
+on:
+  workflow_dispatch:
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          for u in https://assets.tcgdex.net/fr/sv/sv08/238/high.png https://assets.tcgdex.net/fr/sv/sv08/238/high.webp https://assets.tcgdex.net/ja/SV/SV8/132/high.png https://images.scrydex.com/pokemon/me55c-4/large https://images.pokemontcg.io/base1/4_hires.png; do
+            echo "== $u"; curl -s -o /tmp/f -D - -H 'Origin: https://dropicards.fr' "$u" | tr -d '\r' | grep -i -E '^HTTP|access-control|content-type|content-length|cache-control|^vary|^server'; file /tmp/f
+          done
