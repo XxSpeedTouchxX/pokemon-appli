@@ -14,9 +14,9 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   if (w === 390) {
     const rows = (await C.locator('.pkm-pc-row').allInnerTexts()).map(N);
     ok('Communauté : ' + rows.join(' | '), rows.length === 5 && /Discord/.test(rows[0]) && /App Store/.test(rows[1]) && /Google Play/.test(rows[2]) && /TikTok/.test(rows[3]) && /Instagram/.test(rows[4])
-      && /Bientôt$/.test(rows[0]) && !/Bientôt/.test(rows.slice(1).join()));
+      && !/Bientôt/.test(rows.join()));
     const links = await C.locator('a.pkm-pc-row').evaluateAll(as => as.map(a => a.getAttribute('href') + ' ' + a.target));
-    ok('stores, TikTok et Instagram ouverts dans un nouvel onglet : ' + links.join(', '), links.join() === 'https://apps.apple.com/app/id6843051391?action=write-review _blank,https://play.google.com/store/apps/details?id=fr.dropicards.app _blank,https://www.tiktok.com/@dropicards _blank,https://www.instagram.com/dropicards/ _blank');
+    ok('stores, TikTok et Instagram ouverts dans un nouvel onglet : ' + links.join(', '), links.join() === 'https://discord.gg/r7tc2XzX4 _blank,https://apps.apple.com/app/id6843051391?action=write-review _blank,https://play.google.com/store/apps/details?id=fr.dropicards.app _blank,https://www.tiktok.com/@dropicards _blank,https://www.instagram.com/dropicards/ _blank');
     const icons = await C.locator('img').evaluateAll(im => im.map(i => i.getAttribute('src').split('/').pop() + ':' + (i.naturalWidth > 0)));
     ok('icônes : ' + icons.join(', '), icons.join(',') === 'discord.svg:true,appstore.svg:true,googleplay.svg:true,tiktok.svg:true,instagram.svg:true');
     const bug = page.locator('section[aria-label="Nous contacter"] a').first(), bh = decodeURIComponent(await bug.getAttribute('href'));

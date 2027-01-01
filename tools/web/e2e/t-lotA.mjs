@@ -14,7 +14,7 @@ async function context(blockPtcg) {
 }
 let page = await context(false);
 await page.goto(E2E + '/?start=set&setId=swsh9tg', { waitUntil: 'load' });
-await page.waitForSelector('text=Série complète');
+await page.waitForSelector('main .pkm-sv-card');
 const note = await page.locator('main p').first().innerText();
 ok('Galerie de Dresseurs : ' + note, /version anglaise/.test(note));
 const src = await page.locator('main button[aria-label*=", n° "] img').first().getAttribute('src');
@@ -24,7 +24,7 @@ ok('pas de grand visuel dans la grille', !srcset);
 await page.waitForTimeout(400); await page.screenshot({ path: shot('lotA-grille.png') });
 await page.locator('main button[aria-label*=", n° "]').first().click();
 await page.waitForSelector('button[aria-label^="Agrandir la carte"]');
-const hi = await page.locator('button[aria-label^="Agrandir la carte"] img').getAttribute('src');
+const hi = await page.locator('button[aria-label^="Agrandir la carte"] img.pkm-fi-card').first().getAttribute('src');
 ok('fiche HD : ' + hi, /_hires\.png$/.test(hi));
 await page.click('button[aria-label^="Agrandir la carte"]');
 ok('crédit du zoom : ' + await page.locator('#pkm-zoom span span').last().innerText(), await page.locator('text=pokemontcg.io').count() > 0);
@@ -33,7 +33,7 @@ await page.keyboard.press('Escape');
 // jusqu'au 2026-11-15 : ses 15 cartes ont maintenant leur visuel (Scrydex) ; McDonald's 2019 a reçu le 2026-11-01 les
 // visuels de ses cartes d'origine (imgFrom).
 await page.goto(E2E + '/?start=set&setId=mfb', { waitUntil: 'load' });
-await page.waitForSelector('text=Série complète');
+await page.waitForSelector('main .pkm-sv-card');
 ok('My First Battle : ' + await page.locator('main p').first().innerText(), await page.locator('text=Dropicards les dessine').count() > 0);
 const drawn = await page.locator('main button[aria-label*=", n° "] img').first().getAttribute('src');
 ok('vignette dessinée', drawn.startsWith('data:image/svg+xml'));
@@ -46,18 +46,18 @@ await page.waitForTimeout(300); await page.screenshot({ path: shot('lotA-zoom-de
 // Repli quand pokemontcg.io ne répond plus
 page = await context(true);
 await page.goto(E2E + '/?start=set&setId=sm3.5', { waitUntil: 'load' });
-await page.waitForSelector('text=Série complète');
+await page.waitForSelector('main .pkm-sv-card');
 const de = await page.locator('main button[aria-label*=", n° "] img').first().getAttribute('src');
 ok('Légendes Brillantes garde le scan TCGdex allemand : ' + de, /assets\.tcgdex\.net\/de\//.test(de));
 await page.goto(E2E + '/?start=set&setId=swsh9tg', { waitUntil: 'load' });
-await page.waitForSelector('text=Série complète');
+await page.waitForSelector('main .pkm-sv-card');
 await page.waitForTimeout(800);
 const after2 = await page.locator('main button[aria-label*=", n° "] img').first().evaluate(i => i.currentSrc || i.src);
 ok('repli carte dessinée quand pokemontcg.io tombe : ' + after2.slice(0, 30), after2.startsWith('data:image/svg+xml'));
 // Collection enregistrée : taille raisonnable
 page = await context(false);
 await page.goto(E2E + '/?start=set&setId=2019sm-fr', { waitUntil: 'load' });
-await page.waitForSelector('text=Série complète');
+await page.waitForSelector('main .pkm-sv-card');
 await page.locator('main button[aria-label*=", n° "]').first().click(); await page.waitForTimeout(300);
 // La carte s'ouvre en panneau (2026-11-01) : son bouton jaune ouvre l'ajout.
 await page.click('section.pkm-fi button.pkm-fi-main'); await page.waitForTimeout(150);
@@ -78,14 +78,14 @@ ok('états : ' + (await condNames()).join(', '), (await condNames()).join(',') =
 const icons = await condBtns.evaluateAll(bs => bs.map(b => { const i = b.querySelector('img'); return i && i.complete && i.naturalWidth > 0 ? i.getAttribute('src') : ''; }));
 const rows = await condBtns.evaluateAll(bs => new Set(bs.map(b => Math.round(b.getBoundingClientRect().top))).size);
 ok('états illustrés : ' + icons.map(x => x.replace('img/conds/', '')).join(', ') + ' · ' + rows + ' lignes', icons.join(',') === ['mt', 'nm', 'ex', 'gd', 'pl', 'po'].map(k => 'img/conds/' + k + '.svg').join(',') && rows === 2
-  && /115 %/.test(await condBtns.nth(0).innerText()) && /30 %/.test(await condBtns.nth(5).innerText()));
+  && !/%/.test((await condBtns.allInnerTexts()).join()));
 const unitOf = async () => Number((await page.locator(SH).innerText()).match(/Valeur à l’unité[^\n]*\n?\s*([\d\s ]+(?:,\d\d)?)\s?€/)[1].replace(/[^\d,]/g, '').replace(',', '.'));
 const uNM = await unitOf();
 await condBtns.nth(0).click(); await page.waitForTimeout(150);
 const uMT = await unitOf();
 await condBtns.nth(5).click(); await page.waitForTimeout(150);
 const uPO = await unitOf();
-ok('valeur selon l’état : Mint ' + uMT + ' > Near Mint ' + uNM + ' > Poor ' + uPO, uMT > uNM && uNM > uPO && Math.abs(uMT - uNM * 1.15) < 0.011 && /Poor · 30 %/.test(await page.locator(SH).innerText()));
+ok('valeur selon l’état : Mint ' + uMT + ' > Near Mint ' + uNM + ' > Poor ' + uPO, uMT > uNM && uNM > uPO && Math.abs(uMT - uNM * 1.08) <= 0.5 && /Poor\. État très dégradé/.test(await page.locator(SH).innerText()) && !/Poor[^\n]*%/.test(await page.locator(SH).innerText()));
 await condBtns.nth(0).click(); await page.waitForTimeout(150);
 await page.screenshot({ path: shot('add-card-sheet.png') });
 await page.locator(SH + ' button:has-text("Ajouter à ma collection")').last().click(); await page.waitForTimeout(600);

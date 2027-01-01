@@ -436,7 +436,9 @@ button.pkm-vr:active .pkm-vr-ring { transform: scale(0.95); }
 .pkm-fi-photo { display: block; width: 240px; max-height: 210px; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55)); }
 .pkm-fi-art { display: flex; align-items: center; justify-content: center; width: 240px; aspect-ratio: 4 / 3; border-radius: 16px; }
 .pkm-fi-art img { width: 80%; height: 70%; object-fit: contain; }
-.pkm-fi-rarity { align-self: center; font-size: 12.5px; font-weight: 700; color: #FFD66B; }
+.pkm-fi-rarity { align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: #FFD66B; text-align: center; }
+.pkm-fi-rarity .pkm-rs { --k: 0.085em; }
+.pkm-sr-rarity { align-self: flex-start; }
 .pkm-fi-price { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .pkm-fi-cote { font-family: 'Sora', sans-serif; font-size: 34px; font-weight: 700; line-height: 1.15; color: #FFFFFF; font-variant-numeric: tabular-nums; padding: 0 0.1em 0.06em; }
 .pkm-fi-src { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #C9D3EA; }

@@ -414,8 +414,8 @@
   // Liens à remplir quand les comptes existeront (porteur) ; vides, la ligne affiche « Bientôt » et ne s'ouvre pas.
   // Les mêmes adresses servent aux missions de « Ma ligue › Mes missions » (pl.js, 2026-11-14) : à remplir ici,
   // une seule fois. Tests automatiques seulement : adresses d'essai (window.__pkmSocial).
-  // TikTok et Instagram : adresses données par le porteur le 2026-11-14 ; Discord en cours de création.
-  const SOCIAL_LINKS = Object.assign({ discord: '', tiktok: 'https://www.tiktok.com/@dropicards', instagram: 'https://www.instagram.com/dropicards/',
+  // TikTok et Instagram : adresses données par le porteur le 2026-11-14 ; Discord : adresse donnée le 2027-01-01.
+  const SOCIAL_LINKS = Object.assign({ discord: 'https://discord.gg/r7tc2XzX4', tiktok: 'https://www.tiktok.com/@dropicards', instagram: 'https://www.instagram.com/dropicards/',
     // Pages d'avis des stores (2027-01-01, porteur) : l'App Store ouvre directement « Rédiger un avis ».
     appstore: 'https://apps.apple.com/app/id6843051391?action=write-review', googleplay: 'https://play.google.com/store/apps/details?id=fr.dropicards.app' },
     (typeof navigator !== 'undefined' && navigator.webdriver && typeof window !== 'undefined' && window.__pkmSocial) || {});

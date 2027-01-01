@@ -29,7 +29,7 @@ ok('sans prix TCGplayer (' + nn[0] + ') : Cardmarket gardé, ' + ne + ' €', ne
 await val(A, 'EN', 'NM');
 await page.evaluate(id => window.__pkm.fiOpen(id, { from: 'binder' }), A); await page.waitForTimeout(900);
 const head = N(await page.locator('section.pkm-fi .pkm-fi-price').first().innerText()), et = N(await page.locator('section.pkm-fi .pkm-fi-etat').first().innerText());
-ok('fiche depuis le classeur : « ' + head + ' », « ' + et + ' »', num(head.split('€')[0]) === rnd(us) && /selon la langue/.test(head) && /EN · 100 % de la cote anglaise/.test(et) && et.includes(rnd(us) + ' €'));
+ok('fiche depuis le classeur : « ' + head + ' », « ' + et + ' »', num(head.split('€')[0]) === rnd(us) && /selon la langue/.test(head) && /EN · cote anglaise/.test(et) && et.includes(rnd(us) + ' €'));
 await page.screenshot({ path: shot('classeur-anglais.png') });
 ok('aucune erreur JavaScript ' + errors.join(' | '), !errors.length);
 console.log(res.join('\n')); await browser.close(); process.exit(res.some(r => r[0] === '✗') ? 1 : 0);

@@ -2561,7 +2561,7 @@ PKCOUNTER
 <sc-if value="{{ fi.hasGradeBadge }}" hint-placeholder-val="{{ false }}"><span class="{{ fi.gb.gradeCls }}" aria-label="{{ fi.gb.gradeName }}"><img src="{{ fi.gb.gradeMark }}" alt="" class="pkm-gr-badge-logo"><b class="{{ fi.gb.gradeTone }}">{{ fi.gb.grade }}</b></span></sc-if>
 </span>
 </button>
-<sc-if value="{{ fi.hasRarity }}" hint-placeholder-val="{{ true }}"><span class="pkm-fi-rarity">★ {{ fi.rarity }}</span></sc-if>
+<sc-if value="{{ fi.rar.has }}" hint-placeholder-val="{{ true }}"><span class="pkm-fi-rarity"><sc-if value="{{ fi.rar.sym }}" hint-placeholder-val="{{ true }}"><span class="{{ fi.rar.cls }}" aria-hidden="true">{{ fi.rar.glyph }}</span></sc-if>{{ fi.rar.name }}</span></sc-if>
 <div class="pkm-fi-price">
 <span class="pkm-strict-text pkm-fi-cote">{{ fi.cote }}</span>
 <span class="pkm-fi-src"><span class="pkm-fi-flag" style="background: {{ fi.topFlag }}"></span>{{ fi.coteSrc }}</span>

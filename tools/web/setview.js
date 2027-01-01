@@ -42,7 +42,12 @@
   };
   // Couleurs des parts de l'anneau détaillé, de la plus grosse part à la plus petite (gris au-delà de huit).
   const SV_COLORS = ['#FFD60A', '#5CC8FF', '#FF7AB6', '#3DDC97', '#B794FF', '#FF9F45', '#4FD1C5', '#F87171'];
-  const svRarName = n => (/^illustration spéciale rare$/i.test(n) ? 'ALT · ' + n : /^illustration rare$/i.test(n) ? 'AR · ' + n : /^collection classique$/i.test(n) ? 'Réimpressions' : n || 'Sans rareté');
+  const svRarName = n => (/^collection classique$/i.test(n) ? 'Réimpressions' : rarName(n) || 'Sans rareté');
+  // Ligne de rareté d'une carte (fiche, scan ; 2027-01-01, porteur) : symbole imprimé sur la carte, puis nom de la rareté.
+  const svRarLine = p => {
+    const on = !!p && p.type !== 'sealed' && !!p.tcg, ic = on ? svRar(p.rarity, p.set, String(p.numShort || '').split('/')[0]) : { none: true };
+    return { has: on, sym: on && !ic.none, cls: ic.cls || '', glyph: ic.none ? '' : ic.glyph, name: on ? (ic.none ? 'Sans rareté' : /^collection classique$/i.test(p.rarity) ? 'Réimpression (Collection Classique)' : rarName(p.rarity)) : '' };
+  };
   const SVP_NONE = { open: false, segs: [], rows: [], rest: [] };
   const SV_SIZES = [['s', 'Petit', 4], ['m', 'Moyen', 3], ['l', 'Grand', 2]];
   const SV_EAGER = 12;
@@ -211,7 +216,7 @@
       menuSort: SV_SORTS.map(z => ({ label: { num: 'Numéro', cote: 'Prix', name: 'Nom' }[z[0]], on: sort === z, cls: 'pkm-sv-mi' + (sort === z ? ' pkm-sv-mi-on' : ''), pick: () => this.setState({ setSort: z[0], svMenu: null }) })),
       rars: [...rarCount.entries()].map(([name, n]) => {
         const on = rarOn.indexOf(name) >= 0, ic = svRar(name, s.setId), v = rarVal(name), twin = rarTwin(name);
-        return Object.assign({ glyph: ic.glyph, cls: ic.cls, tag: twin ? ic.tag : '', hasTag: twin && ic.tag !== '', n: '×' + n, val: v, on: on, label: (name || 'Sans rareté') + ', ' + plural(n, 'carte', 'cartes') + (v === '—' ? ', sans prix' : ', valeur totale ' + v) + (on ? ', filtre actif' : ''),
+        return Object.assign({ glyph: ic.glyph, cls: ic.cls, tag: twin ? ic.tag : '', hasTag: twin && ic.tag !== '', n: '×' + n, val: v, on: on, label: (rarName(name) || 'Sans rareté') + ', ' + plural(n, 'carte', 'cartes') + (v === '—' ? ', sans prix' : ', valeur totale ' + v) + (on ? ', filtre actif' : ''),
           pick: () => setHere({ setRar: on ? rarOn.filter(x => x !== name) : rarOn.concat([name]) }) }, this.chip(on));
       }),
       hasRars: !top && rarCount.size > 0, // 2026-11-15 (porteur) : pas de pastilles de rareté dans « Les plus chères »
@@ -219,7 +224,7 @@
       hasRarClear: rarOn.length > 0 || ownOn, rarClear: () => setHere({ setRar: [], setOwn: false }),
       cols: 'repeat(' + size[2] + ', minmax(0, 1fr))', gridCls: 'pkm-sv-grid pkm-sv-' + size[0],
       // Une rareté choisie : son nom en toutes lettres, pour savoir ce que veut dire le symbole.
-      count: plural(shown.length, 'carte', 'cartes') + (ownOn ? (shown.length > 1 ? ' possédées' : ' possédée') : '') + (rarOn.length ? ' · ' + rarOn.map(r => r || 'Sans rareté').join(', ') : '') + ' · par ' + sort[1],
+      count: plural(shown.length, 'carte', 'cartes') + (ownOn ? (shown.length > 1 ? ' possédées' : ' possédée') : '') + (rarOn.length ? ' · ' + rarOn.map(r => rarName(r) || 'Sans rareté').join(', ') : '') + ' · par ' + sort[1],
       empty: tab === 'cards' && shown.length === 0,
       emptyText: ownOn && !mine.length ? 'Tu n’as pas encore de carte de cette extension.' : words.length || rarOn.length ? 'Aucune carte ne correspond.' : 'Aucune carte.',
       cards: shown.map((p, i) => {
@@ -233,7 +238,7 @@
           num: top ? '#' + (rank.get(p.id) + 1) : /^[RGB]$/.test(p.numShort) && p.set === '30th' ? p.numShort + '/RGB' : p.numShort, hasRar: !ic.none, rarCls: ic.cls, rarGlyph: ic.glyph, owned: n > 0, many: n > 1, qty: '×' + n,
           cls: 'pkm-sv-card' + (n > 0 ? '' : ' pkm-sv-miss'), flag: this.flag(p.lang === 'EN' ? 'EN' : 'FR'),
           cote: k === null ? '—' : this.coteTxt(k), sub: setName,
-          label: p.name + ', ' + (top ? setName + ' ' : '') + p.numLabel + (ic.none ? '' : ', ' + p.rarity) + (k !== null ? ', cote ' + this.eur(k) : ', sans prix') + (n ? ', ' + n + ' dans ta collection' : ', pas encore dans ta collection'),
+          label: p.name + ', ' + (top ? setName + ' ' : '') + p.numLabel + (ic.none ? '' : ', ' + rarName(p.rarity)) + (k !== null ? ', cote ' + this.eur(k) : ', sans prix') + (n ? ', ' + n + ' dans ta collection' : ', pas encore dans ta collection'),
           // Un appui ouvre la fiche en panneau, la même que dans « Mon classeur » (2026-11-01, porteur) ; le cœur (favori)
           // est retiré, seul le « + » reste pour l'ajout immédiat.
           open: () => this.fiOpen(p.id),

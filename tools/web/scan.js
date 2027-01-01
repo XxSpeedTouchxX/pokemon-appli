@@ -885,6 +885,8 @@
     const sf = s.sf || {}, raw = p ? this.rawVal(p, s.valuation) : 0, sealed = p && p.type === 'sealed', lang = sf.lang || 'FR', cond = copyCode(p, sf.cond);
     const coef = this.valOn() ? valCoef(lang, cond, raw, p && p.id) : 1, unit = raw ? cardVal(p, raw * coef) : 0, q = Math.max(1, sf.qty || 1);
     r.fallback = (p && p.fallback) || '';
+    // Rareté avec son symbole, sur sa propre ligne (2027-01-01, porteur) : retirée du sous-titre.
+    r.rar = svRarLine(p); if (r.rar.has) r.sub = String(p.sub || '').split(' · ').slice(1).join(' · ');
     // Cote écartée parce que TCGdex donne le même produit Cardmarket à plusieurs cartes (p.dup) : « à confirmer », pas
     // « pas encore de cote » (Cardmarket la cote, mais le prix lu peut être celui d'une autre carte ; 2026-11-11).
     r.big = raw ? this.eur(unit) : p && p.dup ? 'Cote à confirmer' : 'Pas encore de cote';

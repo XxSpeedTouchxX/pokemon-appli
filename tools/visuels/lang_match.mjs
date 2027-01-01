@@ -216,6 +216,8 @@ cards.forEach(c => {
 console.log('ANGLAIS ' + (cards.length - no.length) + ' cartes sur ' + cards.length + ', dont ' + Object.keys(alt).length + ' chemins particuliers ; dessin différent, écarté : ' + enBad.length, enBad.slice(0, 40).join(' '));
 if (Object.keys(ja).length < 8000 || no.length > 4000) { console.error('::error::Trop peu de visuels : rien écrit.'); process.exit(1); }
 const day = new Date().toISOString().slice(0, 10);
+// Mew RGB du 30ᵉ anniversaire : visuels japonais rangés par lettre chez Scrydex (vérifiés à l'œil le 2027-01-01), numéro imprimé « B/RGB ».
+for (const l of ['R', 'G', 'B']) if (await fetchSdx('m6a_ja-' + l)) { ja['30th-' + l] = 'm6a-' + l; num['30th-' + l] = l + '/RGB'; }
 writeFileSync(ROOT + 'web/data/img-ja.json', JSON.stringify({ made: day, p: ja, n: num }));
 writeFileSync(ROOT + 'web/data/img-en.json', JSON.stringify({ made: day, no: no, alt: alt }));
 
