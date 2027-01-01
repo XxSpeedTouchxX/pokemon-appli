@@ -12,6 +12,7 @@
   - **version 1.1.0 et après** (« GP/1 », 2026-12-31) : DropiPass et packs de PA vendus par Google Play, comme sur l'app iPhone (`docs/60-guide-paiements-google.md`) ;
   - **version 12 (1.0.0) et avant** (sans « GP/1 ») : aucune offre payante ; un compte déjà abonné garde ses avantages.
 - Autorisations demandées par le téléphone : **caméra** (scan des cartes) et **position** (Radar, boutiques autour de toi), seulement au moment où on s'en sert.
+- **Fenêtre d'avis** (2027-01-01) : module natif `Avis` (`AvisPlugin.java`, `AvisPlugin.swift`), appelé par `tools/web/review.js` ; à partir d'Android 1.2.0 et d'iPhone 1.5. Elle ne s'affiche que dans une app installée depuis le store.
 - **Caméra refusée** (2026-11-30) : dans la pré-gradation, après un « Ne pas autoriser » gardé par Android, la fenêtre « Autoriser la caméra » ouvre en un appui la page « Infos sur l'appli » de Dropicards (module natif `Reglages`, `android/app/src/main/java/fr/dropicards/app/ReglagesPlugin.java`, enregistré dans `MainActivity.java`) ; la caméra repart toute seule au retour. Il faut **publier une nouvelle version** de l'app pour en profiter ; d'ici là, la fenêtre écrit le chemin (Réglages › Applications › Dropicards › Autorisations › Appareil photo).
 - L'app reste **toujours à la verticale**, même si on tourne le téléphone (verrou `android:screenOrientation="portrait"` dans `android/app/src/main/AndroidManifest.xml`, 2026-11-16).
 - Sans internet : écran « Pas de connexion » avec « Réessayer » (`www/hors-ligne.html`).

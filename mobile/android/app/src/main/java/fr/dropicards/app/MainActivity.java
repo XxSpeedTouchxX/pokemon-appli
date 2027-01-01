@@ -9,6 +9,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         // Module « Reglages » (ReglagesPlugin) : enregistré avant le démarrage de Capacitor.
         registerPlugin(ReglagesPlugin.class);
+        // Module « Avis » (AvisPlugin) : fenêtre à étoiles de Google Play.
+        registerPlugin(AvisPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

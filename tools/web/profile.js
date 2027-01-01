@@ -415,11 +415,21 @@
   // Les mêmes adresses servent aux missions de « Ma ligue › Mes missions » (pl.js, 2026-11-14) : à remplir ici,
   // une seule fois. Tests automatiques seulement : adresses d'essai (window.__pkmSocial).
   // TikTok et Instagram : adresses données par le porteur le 2026-11-14 ; Discord en cours de création.
-  const SOCIAL_LINKS = Object.assign({ discord: '', tiktok: 'https://www.tiktok.com/@dropicards', instagram: 'https://www.instagram.com/dropicards/', appstore: '' },
+  const SOCIAL_LINKS = Object.assign({ discord: '', tiktok: 'https://www.tiktok.com/@dropicards', instagram: 'https://www.instagram.com/dropicards/',
+    // Pages d'avis des stores (2027-01-01, porteur) : l'App Store ouvre directement « Rédiger un avis ».
+    appstore: 'https://apps.apple.com/app/id6843051391?action=write-review', googleplay: 'https://play.google.com/store/apps/details?id=fr.dropicards.app' },
     (typeof navigator !== 'undefined' && navigator.webdriver && typeof window !== 'undefined' && window.__pkmSocial) || {});
+  // « Noter Dropicards » : le store du téléphone seulement (Apple et Google refusent qu'une app cite l'autre store) ; les
+  // deux sur un ordinateur.
+  const pfStores = (() => {
+    let ua = ''; try { ua = navigator.userAgent || ''; } catch (e) { /* pas de navigateur */ }
+    if (storeNative) return storeIos ? ['appstore'] : ['googleplay'];
+    return /iPhone|iPad|iPod/.test(ua) ? ['appstore'] : /Android/.test(ua) ? ['googleplay'] : ['appstore', 'googleplay'];
+  });
   const PF_LINKS = [
     ['discord', 'Rejoindre le Discord', 'Échange avec les autres collectionneurs', SOCIAL_LINKS.discord],
     ['appstore', 'Noter Dropicards sur l’App Store', 'Ton avis aide l’app à grandir', SOCIAL_LINKS.appstore],
+    ['googleplay', 'Noter Dropicards sur Google Play', 'Ton avis aide l’app à grandir', SOCIAL_LINKS.googleplay],
     ['tiktok', 'Suivre Dropicards sur TikTok', 'Nouveautés, sorties et coulisses', SOCIAL_LINKS.tiktok],
     ['instagram', 'Suivre Dropicards sur Instagram', 'Photos, nouveautés et concours', SOCIAL_LINKS.instagram]
   ];
@@ -447,9 +457,12 @@
     else if (PF_VER.state === 'ok' && num(PF_VER.latest) > num(cur)) { state = 'la ' + PF_VER.latest + ' est disponible : ferme et rouvre l’app'; cls += ' pkm-pc-st-new'; }
     else if (PF_VER.state === 'ok') { state = 'à jour'; cls += ' pkm-pc-st-ok'; }
     return {
-      links: PF_LINKS.map(([k, title, sub, href]) => ({ title: title, sub: sub, href: href, on: !!href, off: !href,
+      links: PF_LINKS.filter(([k]) => !/^(appstore|googleplay)$/.test(k) || pfStores().includes(k)).map(([k, title, sub, href]) => ({ title: title, sub: sub, href: href, on: !!href, off: !href,
         icon: 'img/social/' + k + '.svg', icoCls: 'pkm-pc-ico pkm-pc-' + k, aria: title + ', bientôt disponible' })),
       mail: PF_MAIL, mailto: 'mailto:' + PF_MAIL + '?subject=' + encodeURIComponent('Dropicards'),
+      // « Un problème ? Écris-nous » (2027-01-01, porteur) : e-mail prérempli, avec la version et le type d'appareil.
+      bugto: 'mailto:' + PF_MAIL + '?subject=' + encodeURIComponent('Un problème sur Dropicards')
+        + '&body=' + encodeURIComponent('Décris ton problème ici :\n\n\n\n(Dropicards ' + cur + ', ' + (storeNative ? (storeIos ? 'app iPhone' : 'app Android') : 'site') + ')'),
       version: cur, state: state, stateCls: cls, verAria: 'Version de l’app : ' + cur + (state ? ', ' + state : '')
     };
   };
