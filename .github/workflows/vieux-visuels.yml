@@ -1,0 +1,51 @@
+# Vieux visuels français remis en beauté (2027-01-01, porteur ; tools/visuels/restore.py) : photos de cartes trop serrées et
+# ternes, réalignées sur le scan anglais de la même carte (bord, couleurs, dessin), texte français gardé.
+# À la main : essai à blanc (planches dans le journal) ou « publier = oui » (web/img/fix, web/data/img-fix.json).
+name: Vieux visuels français
+on:
+  workflow_dispatch:
+    inputs:
+      sample: { description: "Nombre de cartes par part (0 = toutes)", default: "12" }
+      publier: { description: "oui = publier dans l'app", default: "non" }
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths: [tools/visuels/restore.py]
+permissions: { contents: write }
+concurrency: { group: vieux-visuels, cancel-in-progress: false }
+jobs:
+  part:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: claude/pokemon-app-mockup-1mxt7p }
+      - run: pip install -q opencv-python-headless==4.10.0.84 "numpy<3"
+      - run: python3 tools/visuels/restore.py --part ${{ matrix.k }}/8 --out out --sample "${{ inputs.sample || '12' }}"
+      - name: Mesures et planches (journal)
+        run: |
+          python3 - <<'P'
+          import base64,glob,json
+          for f in glob.glob('out/part-*.json'):
+              for c,m in json.load(open(f)).items(): print('M:'+c+' '+json.dumps(m))
+          for f in sorted(glob.glob('out/sheet-*.jpg')):
+              t=base64.b64encode(open(f,'rb').read()).decode(); n=f.split('/')[-1]
+              for i in range(0,len(t),3000): print('IMG:'+n+':'+t[i:i+3000])
+          P
+      - uses: actions/upload-artifact@v4
+        with: { name: part-${{ matrix.k }}, path: out }
+  publier:
+    needs: part
+    if: inputs.publier == 'oui'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: claude/pokemon-app-mockup-1mxt7p }
+      - uses: actions/download-artifact@v4
+        with: { path: parts, merge-multiple: true }
+      - run: python3 tools/visuels/restore_publish.py parts
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A web/img/fix web/data/img-fix.json
+          git commit -m "Vieux visuels français remis en beauté ($(date -u +%Y-%m-%d))" || exit 0
+          for i in 1 2 3 4; do git pull -q --rebase origin claude/pokemon-app-mockup-1mxt7p && git push origin HEAD:claude/pokemon-app-mockup-1mxt7p && exit 0; sleep 5; done; exit 1
