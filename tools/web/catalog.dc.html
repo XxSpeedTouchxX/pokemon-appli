@@ -2695,11 +2695,11 @@ PKCOUNTER
 </section>
 <sc-if value="{{ fi.graded.has }}" hint-placeholder-val="{{ true }}">
 <section aria-label="Prix gradés" class="pkm-fi-box pkm-fg">
-<h3 class="pkm-fi-h3">Prix gradés <span class="pkm-fi-chip">Estimation</span></h3>
+<h3 class="pkm-fi-h3">Prix gradés <span class="pkm-fi-chip">{{ fi.graded.chip }}</span></h3>
 <sc-for list="{{ fi.graded.companies }}" as="fgc" hint-placeholder-count="3">
 <div role="group" aria-label="{{ fgc.aria }}" class="pkm-fg-co">
 <span class="{{ fgc.nameCls }}"><img src="{{ fgc.mark }}" alt="{{ fgc.name }}" class="pkm-fg-logo"></span>
-<div class="pkm-fg-list"><sc-for list="{{ fgc.grades }}" as="fgg" hint-placeholder-count="6"><div class="pkm-fg-row" role="group" aria-label="{{ fgg.aria }}"><span class="{{ fgg.cls }}"><b>{{ fgg.g }}</b><sc-if value="{{ fgg.hasLabel }}" hint-placeholder-val="{{ false }}"><i>{{ fgg.label }}</i></sc-if></span><span class="pkm-fg-v">{{ fgg.value }}</span><span class="pkm-fg-est">estimation</span></div></sc-for></div>
+<div class="pkm-fg-list"><sc-for list="{{ fgc.grades }}" as="fgg" hint-placeholder-count="6"><div class="pkm-fg-row" role="group" aria-label="{{ fgg.aria }}"><span class="{{ fgg.cls }}"><b>{{ fgg.g }}</b><sc-if value="{{ fgg.hasLabel }}" hint-placeholder-val="{{ false }}"><i>{{ fgg.label }}</i></sc-if></span><span class="pkm-fg-v">{{ fgg.value }}</span><span class="pkm-fg-est">{{ fgg.est }}</span></div></sc-for></div>
 </div>
 </sc-for>
 <span class="pkm-fi-note">{{ fi.graded.note }}</span>

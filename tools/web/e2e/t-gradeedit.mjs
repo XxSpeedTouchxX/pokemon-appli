@@ -2,6 +2,8 @@
 // et note, un exemplaire gradé (les autres restent non gradés), logo et note sur le visuel de la fiche et sur la carte
 // du classeur ; changer la note ; « Retirer la note ».
 import { launch, BASE as E2E, shot } from './helpers.mjs';
+import { readFileSync } from 'node:fs';
+const sold = JSON.parse(readFileSync(new URL('../../../web/data/graded-sold.json', import.meta.url), 'utf8')).cards['sv08-238'] || {};
 const browser = await launch();
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const errors = [];
 const N = t => String(t).replace(/[\s  ]+/g, ' ').trim();
@@ -49,9 +51,9 @@ await gt.click(); await page.waitForTimeout(800);
 const vb = FI.locator('.pkm-fi-visual .pkm-fi-gbadge');
 ok('fiche : logo et note sur le visuel (« ' + N(await vb.locator('b').innerText().catch(() => '')) + ' »)', (await vb.count()) === 1 && N(await vb.locator('b').innerText()) === '9,5' && (await vb.locator('img').evaluate(i => i.naturalWidth > 0)));
 const big = N(await FI.locator('.pkm-fi-cote').first().innerText().catch(() => ''));
-const srcT = N(await FI.locator('.pkm-fi-src').first().innerText()), nm = (/Selon la note · ([\d ,]+) € en Near Mint/.exec(srcT) || [])[1];
+const srcT = N(await FI.locator('.pkm-fi-src').first().innerText()); // Pikachu-ex 238 en CCC 9,5 : moyenne de vraies ventes (graded-sold.json)
 const eu = t => parseFloat(String(t).replace(/[^\d,]/g, '').replace(',', '.'));
-ok('fiche ouverte depuis la carte gradée : prix de cet exemplaire (« ' + big + ' », ' + srcT + ')', !!nm && Math.abs(eu(big) - 1.65 * eu(nm)) <= 0.5);
+ok('fiche ouverte depuis la carte gradée : prix de cet exemplaire (« ' + big + ' », ' + srcT + ')', /selon la note/.test(srcT) && Math.abs(eu(big) - sold['CCC-9.5'].avg) <= 0.5);
 await FI.locator('.pkm-fi-visual').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('gradeedit-fiche.png') });
 // Changer la note : appui sur la ligne gradée → PSA 9.
 await FI.locator('.pkm-fi-etat-gr').click(); await page.waitForTimeout(300);

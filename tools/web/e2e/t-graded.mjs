@@ -38,6 +38,7 @@ const SH = 'section[aria-label="Saisie"]';
 let afterAdd = '', gain = 0, slab = null, fly = null;
 await add(null);
 let nm = 0, psa = 0, coteNM = 0;
+const psa10 = k => 75 + 2.16 * k; // estimation du 2027-01-01 (Pikachu-ex 238 : pas assez de ventes PSA 10)
 await add(async SH => {
   const yn = page.locator(SH + ' [aria-label="Carte gradée"] button');
   ok('rubrique « Carte gradée » : ' + (await yn.allInnerTexts()).join(' / ') + ', Non par défaut', (await yn.allInnerTexts()).join(',') === 'Non,Oui' && (await yn.nth(0).getAttribute('aria-pressed')) === 'true');
@@ -55,14 +56,14 @@ await add(async SH => {
   await notes.nth(0).click(); await page.waitForTimeout(200);
   const t = await page.locator(SH).innerText();
   const unit = num(t.match(/Valeur à l’unité[^\n]*\n?\s*([\d\s  ]+(?:,\d\d)?)\s?€/)[1]);
-  ok('valeur PSA 10 : ' + unit + ' € = cote ' + coteNM + ' × 2,5', Math.abs(unit - coteNM * 2.5) <= 0.5 && /PSA 10/.test(t));
+  ok('valeur PSA 10 : ' + unit + ' € = cote ' + coteNM + ' × 2,16 + 75', Math.abs(unit - psa10(coteNM)) <= 1.5 && /PSA 10/.test(t));
   ok('note d’estimation : « ' + N(await page.locator(SH + ' .pkm-gr-note').innerText()).slice(0, 70) + '… »', /PSA 10 : environ/.test(await page.locator(SH + ' .pkm-gr-note').innerText()));
   await page.screenshot({ path: shot('graded-add.png') });
 });
 ok('ajout gradé : étui de gradation « ' + (slab && slab.t) + ' » · ' + (slab && slab.v) + ', l’envol attend la fin de l’étui', !!slab && /Carte gradée · PSA 10/.test(slab.t) && /→/.test(slab.v) && !slab.afx);
 ok('puis l’étui entre dans le classeur : ' + JSON.stringify(fly), !!fly && fly.slab && fly.lab && fly.g === '10' && /Ajoutée à Mes cartes/.test(fly.what));
-ok('classeur : +' + gain.toFixed(2) + ' € pour le PSA 10 (valeur gradée, pas la cote Near Mint)', Math.abs(gain - coteNM * 2.5) <= 0.5);
-ok('fiche après l’ajout gradé : « ' + afterAdd + ' » (valeur PSA 10, plus la cote Near Mint)', /selon la note/.test(afterAdd) && Math.abs(num(afterAdd.split('Moyenne')[0]) - coteNM * 2.5) <= 0.5);
+ok('classeur : +' + gain.toFixed(2) + ' € pour le PSA 10 (valeur gradée, pas la cote Near Mint)', Math.abs(gain - psa10(coteNM)) <= 1.5);
+ok('fiche après l’ajout gradé : « ' + afterAdd + ' » (valeur PSA 10, plus la cote Near Mint)', /selon la note/.test(afterAdd) && Math.abs(num(afterAdd.split('Moyenne')[0]) - psa10(coteNM)) <= 1.5);
 const line = await page.evaluate(() => window.__pkm.st().purchases.slice(-1)[0].lines[0]);
 ok('ligne enregistrée : ' + JSON.stringify(line), line.gr === 'PSA-10' && line.pid === 'sv08-238');
 // Classeur : deux cartes, dont une avec le logo PSA et la note 10.
@@ -76,7 +77,7 @@ ok('pastille sur la carte gradée : logo PSA et « ' + N(await badge.locator('.p
 ok('pas de bulle d’état sur la carte gradée', (await badge.locator('.pkm-cond-ico').count()) === 0);
 const vs = await tiles.evaluateAll(b => b.map(x => x.getAttribute('aria-label').match(/cote ([^.]*)/)[1]));
 const vG = num(vs[labels.findIndex(l => /gradée/.test(l))]), vR = num(vs[labels.findIndex(l => !/gradée/.test(l))]);
-ok('valeurs : PSA 10 ' + vG + ' €, non gradée ' + vR + ' €', Math.abs(vG - vR * 2.5) <= 0.5);
+ok('valeurs : PSA 10 ' + vG + ' €, non gradée ' + vR + ' €', Math.abs(vG - psa10(vR)) <= 1.5);
 const head = num(await page.locator('section[aria-label="Mon classeur"]').locator('text=/€/').first().innerText().catch(() => '0'));
 await page.locator('section[aria-label="Mon classeur"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
 await page.screenshot({ path: shot('graded-binder.png') });

@@ -565,14 +565,34 @@
   // 9 vert foncé, 8 vert, 7 vert-jaune, 6 jaune-orangé) ; chez CCC, 10 Black Label (note parfaite) et 10 Gold Label
   // (« Pristine », une imperfection), en plus du 10. PSA n'a pas de 9,5. Notes 8,5 retirées. Logo PSA rouge et bleu
   // (Wikipédia, 2026-11-01).
-  // Coefficients des notes (valeur gradée = cote Cardmarket Near Mint × coefficient × langue) : tableau du porteur du
-  // 2026-11-16 (remplace celui du 2026-11-01), notes 10 revues le même soir (PCA 2,1 ; CCC 2,2 / 2 / 1,8 ; PSA 2,5).
-  // Estimations : aucune vente réelle de carte gradée en source ouverte.
+  // Valeur d'une carte gradée (2027-01-01, porteur ; remplace les coefficients seuls du 2026-11-16) :
+  // 1. au moins 3 ventes réussies eBay relevées pour cette carte et cette note : leur moyenne (web/data/graded-sold.json) ;
+  // 2. sinon, estimation = montant fixe + cote × coefficient, réglée sur les 843 ventes de cartes gradées lues dans les
+  //    pages eBay collées par le porteur (août à décembre 2026). Le montant fixe compte : une carte à 10 € en PSA 10
+  //    se vend autour de 95 €, pas 25 €. Notes presque sans vente (par prudence, sous la cote) : 8, 7 et 6 ; et CCC
+  //    Black Label, un peu au-dessus du Gold Label.
+  // Chaque note : [note, montant fixe en €, coefficient, label].
   const FI_GRADERS = [
-    ['PCA', 'img/grading/pca.png', [['10', 2.1], ['9.5', 1.9], ['9', 1.7], ['8', 1.35], ['7', 1.1], ['6', 1.05]]],
-    ['CCC', 'img/grading/ccc.svg', [['10', 2.2, 'Black Label'], ['10', 2, 'Gold Label'], ['10', 1.8], ['9.5', 1.65], ['9', 1.35], ['8', 1.2], ['7', 1.04], ['6', 1.02]]],
-    ['PSA', 'img/grading/psa-color.png', [['10', 2.5], ['9', 1.9], ['8', 1.5], ['7', 1.3], ['6', 1.1]]]
+    ['PCA', 'img/grading/pca.png', [['10', 30, 1.52], ['9.5', 12, 1.16], ['9', 6, 0.92], ['8', 0, 0.8], ['7', 0, 0.7], ['6', 0, 0.6]]],
+    ['CCC', 'img/grading/ccc.svg', [['10', 50, 2.05, 'Black Label'], ['10', 40, 1.64, 'Gold Label'], ['10', 25, 1.48], ['9.5', 15, 1.08], ['9', 2, 1.04], ['8', 0, 0.85], ['7', 0, 0.75], ['6', 0, 0.65]]],
+    ['PSA', 'img/grading/psa-color.png', [['10', 75, 2.16], ['9', 10, 1.04], ['8', 0, 0.85], ['7', 0, 0.75], ['6', 0, 0.65]]]
   ];
+  const GRADED_SOLD = __GRADED_SOLD__; // { carte: { 'PSA-10': [moyenne, nombre de ventes] } }
+  const fiGradeKey = (co, g, lab) => co + '-' + g + (lab === 'Black Label' ? 'BL' : lab === 'Gold Label' ? 'GL' : '');
+  // Valeurs (version française) de toutes les notes d'une entreprise, de la plus haute à la plus basse :
+  // [{ key, v, n }] ; n = nombre de ventes réelles, 0 pour une estimation. Une estimation voisine d'une vraie moyenne
+  // reste du bon côté (un PSA 9 estimé ne dépasse jamais un PSA 10 vendu). Sous 5 €, le montant fixe diminue avec la
+  // cote : une commune à 0,05 € ne vaut pas 75 € dans le classeur.
+  const fiGradeLadder = (co, raw, id) => {
+    const real = GRADED_SOLD[id] || {}, fix = Math.min(1, raw / 5);
+    const l = FI_GRADERS.find(c => c[0] === co)[2].map(([g, a, b, lab]) => {
+      const key = fiGradeKey(co, g, lab), r = real[key];
+      return r ? { key: key, v: r[0], n: r[1] } : { key: key, v: a * fix + b * raw, n: 0 };
+    });
+    for (let i = 1; i < l.length; i++) if (!l[i].n) l[i].v = Math.min(l[i].v, l[i - 1].v * 0.96);
+    for (let i = l.length - 2; i >= 0; i--) if (!l[i].n) l[i].v = Math.max(l[i].v, l[i + 1].v * 1.04);
+    return l;
+  };
   const FI_GRADE_CLS = { '10': 'g10', '9.5': 'g95', '9': 'g9', '8': 'g8', '7': 'g7', '6': 'g6', 'Black Label': 'black', 'Gold Label': 'gold' };
   // Pas de prix gradés pour une carte cotée moins de 5 € (2026-11-01, porteur) : la gradation coûterait plus que la carte.
   const FI_GRADED_MIN = 5;
@@ -581,14 +601,15 @@
     return {
       has: true,
       companies: FI_GRADERS.map(([name, logo, grades]) => ({
-        name: name, mark: logo, nameCls: 'pkm-fg-name pkm-fg-name-' + name.toLowerCase(), aria: 'Prix estimés ' + name,
-        grades: grades.map(([g, c, lab]) => {
-          const t = g.replace('.', ','), v = x.mask(this.eur(cardVal(p, k * c)));
-          return { g: t, label: lab || '', hasLabel: !!lab, value: '≈ ' + v, cls: 'pkm-fg-pill pkm-fg-' + FI_GRADE_CLS[lab || g],
-            aria: name + ' ' + t + (lab ? ' ' + lab : '') + ' : environ ' + v + ', estimation' };
+        name: name, mark: logo, nameCls: 'pkm-fg-name pkm-fg-name-' + name.toLowerCase(), aria: 'Prix gradés ' + name,
+        grades: fiGradeLadder(name, k, p.id).map((e, i) => {
+          const [g, , , lab] = grades[i], t = g.replace('.', ','), v = x.mask(this.eur(cardVal(p, e.v)));
+          return { g: t, label: lab || '', hasLabel: !!lab, value: (e.n ? '' : '≈ ') + v, est: e.n ? e.n + ' ventes eBay' : 'estimation', cls: 'pkm-fg-pill pkm-fg-' + FI_GRADE_CLS[lab || g],
+            aria: name + ' ' + t + (lab ? ' ' + lab : '') + ' : ' + (e.n ? v + ', moyenne de ' + e.n + ' ventes eBay' : 'environ ' + v + ', estimation') };
         })
       })),
-      note: '≈ valeur estimée (modèle Dropicards : cote Cardmarket Near Mint × coefficient de la note) — aucune vente réelle enregistrée pour ces notes. Non affichés sous 5 € : la gradation coûterait plus que la carte.'
+      chip: GRADED_SOLD[p.id] ? 'Ventes et estimations' : 'Estimation',
+      note: (GRADED_SOLD[p.id] ? 'Prix sans ≈ : moyenne des dernières ventes réussies sur eBay pour cette note (au moins 3). ' : '') + '≈ : estimation Dropicards d’après la cote de la carte et plus de 800 ventes eBay de cartes gradées. Non affichés sous 5 € : la gradation coûterait plus que la carte.'
     };
   };
 
@@ -775,9 +796,9 @@
       // Exemplaires gradés (graded.js) : logo de l'entreprise et note ; leur note ne se modifie pas ici.
       const G = gradeOf(g.gr);
       if (G) {
-        const gc = this.valOn() ? valCoefG(g.lang, g.cond, g.gr) : 1, gv = k !== null ? this.eur(cardVal(p, k * gc)) : '—';
+        const gc = this.valOn() ? valCoefG(g.lang, g.cond, g.gr, k, p.id) : 1, gv = k !== null ? this.eur(cardVal(p, k * gc)) : '—';
         return { icon: G.mark, label: gradeName(G), ab: '', value: gv, open: false,
-          sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + ' · carte gradée, estimation',
+          sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + (gradeSold(G, p.id) && g.lang !== 'JP' ? ' · carte gradée, ventes eBay' : ' · carte gradée, estimation'),
           cls: 'pkm-fi-etat pkm-fi-etat-gr pkm-fi-etat-gr-' + G.co.toLowerCase(), aria: 'Carte gradée ' + gradeName(G) + ', ' + gv, toggle: () => {} };
       }
       const coef = this.valOn() ? valCoef(g.lang, g.cond) : 1, label = copyLabel(p, g.cond), value = k !== null ? this.eur(cardVal(p, k * coef)) : '—', on = s.fiEtat === g.key;
@@ -968,7 +989,7 @@
       const sealed = p.type === 'sealed', lang = f.lang || 'FR', cond = copyCode(p, f.cond), raw = this.rawVal(p, x.s.valuation);
       // Carte gradée (graded.js) : la note remplace l'état dans la valeur.
       const G = !sealed && f.grOn ? gradeOf(f.gr) : null;
-      const coef = this.valOn() ? valCoefG(lang, cond, G ? G.key : '') : 1, unit = raw ? cardVal(p, raw * coef) : 0, add = unit * (f.qty || 1);
+      const coef = this.valOn() ? valCoefG(lang, cond, G ? G.key : '', raw, p.id) : 1, unit = raw ? cardVal(p, raw * coef) : 0, add = unit * (f.qty || 1);
       const pct = Math.round(coef * 100) + ' %', tag = G ? ' (' + gradeName(G) + (lang === 'JP' ? ', JP' : '') + ')' : coef !== 1 ? ' (' + (sealed ? lang : copyLabel(p, cond) + (lang === 'JP' ? ', JP' : '')) + ', ' + pct + ')' : '';
       if (raw) {
         sh.big = this.signed(add);

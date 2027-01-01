@@ -1,0 +1,25 @@
+# Visuels anglais et japonais des cartes (2027-01-01, porteur) : mesure de ce que les sources ouvertes proposent.
+name: Visuels par langue
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths: [tools/visuels/lang_probe.py]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lang-visuels
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - run: python3 tools/visuels/lang_probe.py
