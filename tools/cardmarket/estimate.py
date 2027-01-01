@@ -66,7 +66,7 @@ def all_estimates(doc, japan, skip=()):
     tcp = {c[0]: c[f["tcp"]] for c in doc["cards"] if c[f["tcp"]] and c[f["tcp"]] > 0}
     ed1 = {c[0] for c in doc["cards"] if "ed1" in f and c[f["ed1"]] == 1}  # premier tirage : pas le même marché
     both = [c for c in tcp if west[c]]
-    back, there = Ratio([(sets[c], tcp[c], west[c]) for c in both]), Ratio([(sets[c], west[c], tcp[c]) for c in both])
+    back = Ratio([(sets[c], tcp[c], west[c]) for c in both])
     groups = defaultdict(list)
     for c, v in west.items():
         if v:
@@ -86,7 +86,8 @@ def all_estimates(doc, japan, skip=()):
                       if len(groups.get(k, ())) >= 3), 0.1)
         fr[c] = nice(v)
     full = {**west, **fr}
-    en = {c: nice(there(sets[c], full[c])) for c in full if c not in tcp}
+    # Anglais sans vente TCGplayer : la tendance Cardmarket telle quelle (2027-01-01, porteur).
+    en = {c: nice(full[c]) for c in full if c not in tcp}
     if not japan:
         return fr, en, {}
     to_jp = Ratio([(sets[c], west[c], japan[c]) for c in japan if west.get(c) and c not in ed1])

@@ -40,7 +40,7 @@ ok('la carte fait un tour (vrai dos de carte Pokémon), la vraie carte cachée p
 const en = await read();
 const c2 = v => N(v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €');
 ok('anglais : prix TCGplayer ' + N(en.dp) + ', ligne « ' + N(en.rows[1]) + ' »', N(en.dp) === N(eur(row[F.tcp])) && N(en.vals[1]) === c2(row[F.tcp]) && /^TCGplayer Prix au \d\d\/\d\d/.test(N(en.rows[1])) && !/américain/i.test(en.rows.join()) && /Voir sur TCGplayer/.test(en.rows[1]) && !/Cardmarket/.test(en.rows.join()) && N(en.lang) === 'Anglais');
-ok('anglais : eBay et Vinted inchangés (ventes européennes)', N(en.vals[2]) === N(fr.vals[2]) && N(en.vals[3]) === N(fr.vals[3]));
+ok('anglais : eBay inchangé (ventes européennes)', N(en.vals[2]) === N(fr.vals[2]));
 ok('français : toujours Cardmarket, tendance', N(fr.dp) === N(eur(row[F.cm])) && /^Cardmarket Tendance/.test(N(fr.rows[1])) && /Voir sur Cardmarket/.test(fr.rows[1]));
 ok('anglais : « Cote de la version anglaise » sous le prix et dans le prix du marché', /Cote de la version anglaise/.test(await head()) && /Cote de la version anglaise/.test(en.rows[0]));
 ok('anglais : liens dans la langue, eBay et Vinted recalculés', en.cm === 'https://www.tcgplayer.com/search/pokemon/product?productLineName=pokemon&q=' + encodeURIComponent('Charizard ex 199/165') && en.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 199/165 English') + '&LH_Sold=1') && en.vt.endsWith('search_text=Charizard-ex-199%2F165-English'));
@@ -51,6 +51,7 @@ await pick('Japonais'); await page.waitForTimeout(600); const ja = await read(),
 ok('japonais : cote ' + N(ja.dp) + ' (attendu ' + N(eur(top)) + '), Cardmarket version japonaise', N(ja.dp) === N(eur(top)) && /Tendance · au \d\d\/\d\d/.test(N(ja.rows[1])) && ja.cm.endsWith('idProduct=' + j[0]));
 ok('japonais : fichier demandé une fois, mêmes blocs d’annonces que le français, rien ne dépasse', asked === 1 && ja.drops === fr.drops && ja.over <= 0);
 ok('japonais : recherches « ' + decodeURIComponent(ja.vt.split('=')[1]) + ' »', j[4] === '201/165' && ja.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 201/165 Japanese') + '&LH_Sold=1') && ja.vt.endsWith('search_text=Dracaufeu-ex-201%2F165'));
+ok('Vinted : aucun prix dans les 3 langues (« ' + N(en.rows[3]) + ' »)', [fr, en, ja].every(x => /Annonces en ligne/.test(x.rows[3]) && /Voir sur Vinted/.test(x.rows[3]) && !/€|Estimation|≈/.test(x.rows[3])));
 ok('confiance affichée comme en français', [fr, en, ja].every(x => /(Confiance bonne|Confiance moyenne|Cote à confirmer) · \d+/.test(N(x.rows[0]))));
 ok('Vinted : plus de menu déroulant', (await box.locator('.pkm-fm-tog-vt, .pkm-vtl').count()) === 0);
 ok('grand prix de la fiche dans la langue choisie', N(await head()).includes(N(ja.dp)) && /Cote de la version japonaise/.test(await head()));
@@ -81,6 +82,10 @@ ok('ventes eBay japonaises affichées, jamais dans la cote : ' + N(zs.dp) + ', e
 const noja = doc.cards.find(r => r[F.set] === 'svp' && !jp.prices[r[0]] && r[F.cm] > 5), nofr = doc.cards.find(r => r[F.est] && r[F.set] === 'dpp');
 const noen = doc.cards.find(r => r[F.set] === 'base1' && !r[F.tcp] && jp.est.en[r[0]]);
 await open(noen[0]); await pick('Anglais'); await page.waitForTimeout(400); const z2 = await read();
+// Anglais sans vraie vente TCGplayer (2027-01-01, porteur) : la tendance Cardmarket, marquée « Estimation », jamais un prix demandé.
+const notr = doc.cards.find(r => r[F.set] !== 'base1' && !r[F.tcp] && r[F.cm] > 20 && !r[F.q] && jp.est.en[r[0]]);
+await open(notr[0]); await pick('Anglais'); await page.waitForTimeout(400); const z4 = await read();
+ok('anglais sans vente TCGplayer (' + notr[0] + ') : « ' + N(z4.rows[1]) + ' »', N(z4.dp) === '≈ ' + N(eur(notr[F.cm])) && /^Cardmarket Tendance · Estimation/.test(N(z4.rows[1])) && /Voir sur Cardmarket/.test(z4.rows[1]) && !/TCGplayer/.test(z4.rows.join()) && /cardmarket\.com/.test(z4.cm));
 ok('anglais estimé (' + noen[0] + ') : ' + N(z2.dp), N(z2.dp) === '≈ ' + N(eur(/^base1-/.test(noen[0]) && noen[F.cmh] > 0 ? noen[F.cmh] : jp.est.en[noen[0]])) && /Estimation · version anglaise/.test(z2.rows[0]) && /Estimation/.test(z2.rows[1]));
 await open(noja[0]); await pick('Japonais'); const z1 = await read();
 ok('japonais estimé (' + noja[0] + ') : ' + N(z1.dp), N(z1.dp) === '≈ ' + N(eur(jp.est.ja[noja[0]])) && /Estimation · version japonaise/.test(z1.rows[0]) && !/Confiance/.test(z1.rows[0]) && /Estimation/.test(z1.rows[1]) && z1.vals.every(v => /\d/.test(v)));

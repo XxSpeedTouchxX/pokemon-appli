@@ -39,9 +39,9 @@ def ptcg_prices(card, rate):
     upd = str(cm.get("updatedAt") or "").replace("/", "-")[:10] or None
     tcp = None
     for row in ((card.get("tcgplayer") or {}).get("prices") or {}).values():
-        usd = pos((row or {}).get("market")) or pos((row or {}).get("mid"))
-        if usd is not None:
-            tcp = round(usd * rate, 2)
+        usd = pos((row or {}).get("market"))
+        if usd or pos((row or {}).get("mid")):  # « mid » : prix demandés, jamais pris comme prix (2027-01-01, porteur)
+            tcp = round(usd * rate, 2) if usd else None
             break
     return (pos(p.get("trendPrice")), pos(p.get("lowPrice")), pos(p.get("avg30")), tcp, upd, pos(p.get("avg7")), pos(p.get("avg1")))
 

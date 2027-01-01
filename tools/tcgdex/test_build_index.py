@@ -128,6 +128,12 @@ class Prices(unittest.TestCase):
         self.assertEqual(prices(card({}, tcp), 0.9), (None, None, None, 9.0, None, None, None, None, None, 0))
         self.assertEqual(prices(card({"trend": 0, "avg7": -1}), 0.9)[0::5], (None, None))
 
+    def test_ask_price_never_used(self):
+        # « mid » = prix demandé (Charizard Skyridge, une annonce à 10 000 $) : pas de prix TCGplayer, même si la reverse se vend
+        self.assertIsNone(prices(card({"trend": 20}, {"holofoil": {"midPrice": 10000}}), 0.9)[3])
+        self.assertIsNone(prices(card({"trend": 20}, {"holofoil": {"midPrice": 10000}, "reverse-holofoil": {"marketPrice": 50}}), 0.9)[3])
+        self.assertEqual(prices(card({"trend": 20}, {"holofoil": {"midPrice": 99, "marketPrice": 10}}), 0.9)[3], 9.0)
+
     def test_row_order(self):
         r = row("ex8-107", "Rayquaza ☆", "ex8", "107", "Rare", "fr/ex/ex8/107", prices(card(RAYQUAZA, variants=variants(holo=True)), 0.9))
         f = {k: i for i, k in enumerate(FIELDS)}

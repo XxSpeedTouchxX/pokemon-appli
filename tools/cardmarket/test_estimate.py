@@ -26,7 +26,7 @@ class Estimate(unittest.TestCase):
         japan = {f"sv1-{n}": 3.0 for n in range(1, 21)}
         fr, en, ja = E.all_estimates(self.doc, japan)
         self.assertEqual(fr, {"sv1-90": 2.0, "sv1-91": 2.0})  # d'après TCGplayer, puis d'après la même rareté
-        self.assertEqual(en, {"sv1-91": 4.0, "sv1-92": 4.0})
+        self.assertEqual(en, {"sv1-91": 2.0, "sv1-92": 2.0})
         self.assertEqual(ja, {"sv1-90": 3.0, "sv1-91": 3.0, "sv1-92": 3.0})
 
     def test_shared_price_is_not_trusted(self):

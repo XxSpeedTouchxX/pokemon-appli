@@ -175,7 +175,7 @@
   // Nouvelle cote (2026-12-02, porteur : « prends le montant le plus haut et multiplie par 1,25 pour toutes les valeurs
   // Cardmarket ») : le plus haut des 3 prix Cardmarket (tendance, moyennes 7 et 30 jours) × 1,25, pour les cartes et le
   // scellé ; une cote « à confirmer » trop haute (c30) part de la moyenne 30 jours, × 1,25 aussi. La ligne « Cardmarket »
-  // du « Prix du marché » garde le vrai prix (choix du porteur) ; eBay et Vinted partent du même prix le plus haut
+  // du « Prix du marché » garde le vrai prix (choix du porteur) ; eBay part du même prix le plus haut
   // (fiche.js, FM_EST). Remplace la médiane du 2026-10-16.
   // Cote du 2027-01-01 (porteur : « ne prends plus en compte les ajouts de pourcentage ; prends la cote Cardmarket "moyenne des
   // 30 jours" pour toutes les cartes de toutes les langues ») : moyenne des ventes Cardmarket sur 30 jours, telle quelle (sans × 1,25),

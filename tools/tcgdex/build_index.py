@@ -34,7 +34,7 @@ Contenu de cards.json :
     cards     [[id, nom, set_id, numéro, rareté, image, cm, low, avg30, tcp, maj, avg7, avg1, langue, cmh, cmv, q, cmf,
                 cmid, en], ...]
               cm    = tendance Cardmarket (€)      low = plus bas Cardmarket (€, prix demandé)
-              avg30 = moyenne Cardmarket 30 jours  tcp = TCGplayer « market », converti en €
+              avg30 = moyenne Cardmarket 30 jours  tcp = TCGplayer « market » (ventes), converti en €
               maj   = date de mise à jour des prix Cardmarket
               avg7, avg1 = moyennes Cardmarket 7 jours et 1 jour (tendance de la collection sur l'accueil)
               cm, low et les moyennes viennent d'un même groupe de prix Cardmarket (variante, voir cmv).
@@ -174,6 +174,18 @@ def doubtful(trend, low, avg1):
     return (low is not None and low < 0.05 * trend) or (avg1 is not None and (avg1 > 3 * trend or 3 * avg1 < trend))
 
 
+def sold_price(tp, rate):
+    """Prix TCGplayer affiché (en €) : « Market Price » du tirage principal, calculé sur de vraies ventes. Sans lui, None : le
+    « mid » n'est que le prix demandé par les vendeurs (2027-01-01, porteur : Charizard Skyridge ecard3-146, une seule
+    annonce à 10 000 $), et le prix d'un autre tirage (reverse…) n'est pas celui de la carte."""
+    for v in TCP_VARIANTS + [k for k in tp if k not in TCP_VARIANTS]:
+        row = tp.get(v)
+        if isinstance(row, dict) and first(row, "marketPrice", "midPrice") is not None:
+            usd = num(row.get("marketPrice"))
+            return round(usd * rate, 2) if usd else None
+    return None
+
+
 def holo_ref(tp, rate):
     """Prix TCGplayer (en €) de la holo illimitée, repère pour choisir le groupe de prix Cardmarket ; None sinon."""
     for v in TCP_HOLO_REF:
@@ -201,14 +213,7 @@ def prices(card, rate):
     pr = card.get("pricing") or {}
     cm = pr.get("cardmarket") or {}
     tp = pr.get("tcgplayer") or {}
-    tcp = None
-    for v in TCP_VARIANTS + [k for k in tp if k not in TCP_VARIANTS]:
-        row = tp.get(v)
-        if isinstance(row, dict):
-            usd = first(row, "marketPrice", "midPrice")
-            if usd is not None:
-                tcp = round(usd * rate, 2)
-                break
+    tcp = sold_price(tp, rate)
     upd = str(cm.get("updated") or "")[:10] or None
     variants = card.get("variants") or {}
     has_n, has_h = num(cm.get("trend")) is not None, num(cm.get("trend-holo")) is not None
