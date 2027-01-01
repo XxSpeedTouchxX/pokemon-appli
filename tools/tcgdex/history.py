@@ -31,6 +31,8 @@ ROOT = Path(__file__).resolve().parents[2]
 RESET = {"base1": "2026-11-20"}
 # Cartes reliées à leur vraie fiche Cardmarket le 1er janvier 2027 (cm-links.json) : avant, pas de prix ou celui d'une autre carte.
 RELINKED, RELINK_DAY = set(json.loads(Path(__file__).with_name("cm-links.json").read_text("utf-8"))), "2027-01-01"
+# Jours d'archive au prix d'un autre produit, à ne pas montrer : {carte: [jours]} (tools/history/build_before.py).
+SKIP = json.loads(Path(__file__).with_name("hist-skip.json").read_text("utf-8")) if Path(__file__).with_name("hist-skip.json").exists() else {}
 SRC = "web/data/cards.json"
 OUT = ROOT / "web" / "data" / "hist"
 
@@ -105,6 +107,10 @@ def reset(days, by_set):
     for cards in by_set.values():
         for cid in RELINKED & cards.keys():
             cards[cid][:cut] = [None] * min(cut, len(cards[cid]))
+        for cid in SKIP.keys() & cards.keys():
+            for d in SKIP[cid]:
+                if d in days and days.index(d) < len(cards[cid]):
+                    cards[cid][days.index(d)] = None
 
 
 def save(days, by_set):

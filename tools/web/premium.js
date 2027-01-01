@@ -23,7 +23,7 @@
   const premRename = t => String(t == null ? '' : t).replace(/Dropicards Premium/g, PREM_NAME).replace(/Tu es déjà Premium/g, 'Tu as déjà le ' + PREM_NAME)
     .replace(/devenir Premium/g, 'prendre le ' + PREM_NAME).replace(/\b([Ll])e Premium\b/g, '$1e ' + PREM_NAME).replace(/(^|[^-\w])Premium(?![-\w])/g, '$1' + PREM_NAME);
   const PREM_PERKS = [
-    { kind: 'scan', ico: '', title: 'Scans illimités', text: 'Scanne autant de cartes que tu veux, chaque jour.' },
+    { kind: 'scan', ico: '', title: 'Scans illimités', text: 'Scanne autant de cartes que tu veux, chaque jour. Multi-scan inclus : une page de 9 ou 12 cartes d’un coup.' },
     { kind: 'binder', ico: '', title: 'Cartes et items scellés illimités', text: 'Ton classeur sans aucune limite.' },
     { kind: 'radar', ico: '', title: 'Radar des boutiques débloqué', text: 'Toutes les boutiques et leurs chances d’arrivage.' },
     // Pré-gradation (2026-11-14, porteur : « Pré-gradation 60/mois » version proto, entre le Radar et le double XP PA).

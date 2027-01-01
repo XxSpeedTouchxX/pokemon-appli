@@ -490,7 +490,7 @@
       if ((lang === 'en' || lang === 'ja') && h0.state === 'ok') {
         const pts = fiBefore(h0.doc, lang, p.id);
         if (now > 0 && /^\d{4}-\d{2}-\d{2}$/.test(cat || '')) { while (pts.length && pts[pts.length - 1].d >= cat) pts.pop(); pts.push({ d: cat, v: now }); }
-        return pts.length > 1 ? { pts: pts, out: out, src: lang === 'en' ? 'Prix TCGplayer, version anglaise' : 'Tendance Cardmarket, version japonaise' } : { pts: [] };
+        if (pts.length > 1) return { pts: pts, out: out, src: lang === 'en' ? 'Prix TCGplayer, version anglaise' : 'Tendance Cardmarket, version japonaise' };
       }
       if (h.state === 'load') return { loading: true, pts: [] };
       const arr = h.state === 'ok' && h.doc.c[p.id];
@@ -504,9 +504,9 @@
         // Avant l'archive : jusqu'à la sortie de la carte, ou jusqu'au plus ancien relevé connu.
         const old = fiBefore(h0.doc, 'fr', p.id).filter(q => !pts.length || q.d < pts[0].d).map(q => Object.assign(q, { v: q.v * f }));
         const all = old.concat(pts);
-        // Extension sans relevés par langue : mouvement de la version française, au niveau du prix de cette langue.
-        if (lang !== 'fr' && now > 0 && k > 0) all.forEach(q => { q.v *= now / k; });
-        if (all.length > 1) return { pts: all, out: out, src: 'Tendance Cardmarket' + (eb ? ', au niveau des ventes eBay' : '') };
+        // Carte sans relevés dans cette langue : mouvement de la version française, au niveau du prix de cette langue.
+        if (lang !== 'fr' && now > 0 && k > 0) all.forEach(q => { q.v *= now / k; q.est = q.d < cat; });
+        if (all.length > 1) return { pts: all, out: out, fromFr: lang !== 'fr', src: 'Tendance Cardmarket' + (lang !== 'fr' ? ' de la version française, au niveau du prix de cette langue' : eb ? ', au niveau des ventes eBay' : '') };
       }
     }
     return { pts: [] };
@@ -594,7 +594,7 @@
       aria: 'Historique du prix, ' + P[2] + ' : de ' + x.mask(this.eur(first)) + ' (' + fiYear(since) + ') à ' + x.mask(this.eur(last)),
       // D'où viennent les prix, et jusqu'où ils remontent (2027-01-01).
       source: H.src + (H.since ? ' depuis le ' + fiYear(H.since) : '') + (f !== 1 ? ' · selon ta carte' : '') + (pts.some(q => q.est)
-        ? (lang === 'en' ? '. ≈ : moyenne mensuelle des ventes TCGplayer, avant février 2024.' : '. ≈ : estimation d’après les prix TCGplayer, calée sur les vrais prix Cardmarket de décembre 2024, de juin 2026 et de chaque jour depuis le 9 septembre 2026.') : ''),
+? (H.fromFr ? '. ≈ : estimation.' : lang === 'en' ? '. ≈ : moyenne du mois.' : '. ≈ : estimation d’après TCGplayer, calée sur les vrais prix Cardmarket.') : ''),
       since: gap ? 'Aucune source ouverte ne donne la cote de cette carte avant le ' + fiYear(since) + '.'
         : !P[1] && H.out ? (Date.parse(H.pts[0].d) - Date.parse(H.out) < 45 * 864e5 ? 'Depuis la sortie de la carte (' + fiYear(H.out) + ').' : 'Carte sortie le ' + fiYear(H.out) + ' : aucune source ouverte avant le ' + fiYear(H.pts[0].d) + '.') : '',
       hint: 'Pose le doigt sur la courbe pour voir le prix à une date.',
@@ -1159,6 +1159,8 @@
     const R = box.getBoundingClientRect(), fx = (clientX - R.left) / (R.width || 1);
     let best = pts[0];
     pts.forEach(q => { if (Math.abs(q.x - fx) < Math.abs(best.x - fx)) best = q; });
+    // Tout au bord droit, toujours le prix affiché : sur plusieurs années, un pixel vaut plusieurs jours.
+    if (fx > 0.985) best = pts[pts.length - 1];
     const el = fiScrubEls(box), cur = el.querySelector('.pkm-fh-cur'), dot = el.querySelector('.pkm-fh-cdot'), tip = el.querySelector('.pkm-fh-tip');
     const col = (box.querySelector('.pkm-fh-line') || {}).style ? box.querySelector('.pkm-fh-line').style.stroke : '';
     cur.style.left = (best.x * 100) + '%';

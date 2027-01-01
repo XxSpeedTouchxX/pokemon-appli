@@ -13,8 +13,10 @@ const LIST = JSON.parse(readFileSync(BENCH + 'cards.json', 'utf8'));
 const PICK = ['sv08-122', 'sv03-208', 'sv10.5b-021', 'swsh9-045', 'sm8-153', 'hgss2-93', 'sv08-238', 'sv03.5-205', 'dp3-111'].filter(id => LIST.some(c => c.id === id));
 const VW = 1080, VH = 1920;
 const ctxOpts = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ['camera'] };
-const open = async (browser, multi) => {
+const open = async (browser, multi, free) => {
   const ctx = await browser.newContext(ctxOpts);
+  // Multi-scan réservé au DropiPass (2027-01-01, porteur) : ces essais se font avec le DropiPass, sauf « free ».
+  if (!free) await ctx.addInitScript(() => { try { localStorage.setItem('pkm-premium-force', '1'); } catch (e) { /* rien */ } });
   // Mode gardé sur l'appareil (persist.js) : le scan s'ouvre directement en multi-scan.
   if (multi) await ctx.addInitScript(() => { try { const k = 'pkm-collection-v1', o = JSON.parse(localStorage.getItem(k) || '{}'); if (!('scanMulti' in o)) { localStorage.setItem(k, JSON.stringify(Object.assign({ v: 1, purchases: [], sales: [] }, o, { scanMulti: true }))); } } catch (e) { /* stockage indisponible */ } });
   await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|pokemontcg|tcgdex/, r => r.abort());
@@ -99,7 +101,7 @@ ok('mode gardé sur l’appareil : le scan rouvre en multi-scan', (await page.lo
 // Caméra prête (vidéo lue) avant d'appuyer.
 await page.waitForFunction(() => { const v = document.querySelector('#pkm-scan-cam video'); return v && v.readyState >= 2 && v.videoWidth > 0; }, null, { timeout: 30000 });
 await page.waitForTimeout(600);
-const leftBefore = await page.evaluate(() => { const e = document.querySelector('.pkm-scan-left-t'); return e ? parseInt(e.textContent, 10) : NaN; });
+const leftBefore = await page.evaluate(() => (JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}').scanN || 0));
 const t0 = Date.now();
 await page.locator('button.pkm-ms-shoot').click();
 await page.waitForSelector('section[aria-label="Ta page scannée"]', { timeout: 90000 }).catch(() => {});
@@ -115,10 +117,10 @@ const head = (await resSec.locator('.pkm-ms-res-head').innerText()).replace(/\s+
 ok('titre et consigne : « ' + head + ' »', /cartes? trouvées?/.test(head));
 ok('valeur de la page et « Ajouter les … cartes à ma collection »', /Valeur de la page/.test(await resSec.innerText()) && /Ajouter les \d+ cartes à ma collection/.test(await resSec.locator('.pkm-ms-add').innerText()));
 await page.screenshot({ path: shot('multiscan-page.png') });
-// Scans du jour : un par carte trouvée.
-const leftAfter = await page.evaluate(() => { const e = document.querySelector('.pkm-scan-left-t'); return e ? parseInt(e.textContent, 10) : NaN; });
+// Scans du jour : une page = un seul scan (2027-01-01, porteur).
+await page.waitForTimeout(600); const leftAfter = await page.evaluate(() => (JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}').scanN || 0));
 const found = tiles.filter(t => /pkm-ms-t-(ok|check)/.test(t.cls)).length;
-ok('scans du jour : ' + leftBefore + ' → ' + leftAfter + ' (un par carte trouvée, ' + found + ')', !isNaN(leftBefore) && leftBefore - leftAfter === found);
+ok('scans du jour : ' + leftBefore + ' → ' + leftAfter + ' (un seul pour la page, ' + found + ' cartes)', found > 1 && leftAfter - leftBefore === 1);
 // 4. Correction d'une case : propositions, recherche, langue, vider.
 await resSec.locator('.pkm-ms-tile').nth(0).click();
 await page.waitForSelector('section.pkm-ms-edit', { timeout: 5000 });
@@ -154,6 +156,19 @@ ok('retour à la grille pour la page suivante', (await page.locator('section[ari
 // 6. Le mode est gardé : retour à « 1 carte » possible.
 await page.locator('button[role="tab"]:has-text("1 carte")').click(); await page.waitForTimeout(300);
 ok('« 1 carte » : cadre d’une carte de retour, sans grille', (await page.locator('#pkm-scan-frame').count()) === 1 && (await page.locator('#pkm-ms-frame').count()) === 0);
+// 7. Sans DropiPass : cadenas, « Accès verrouillé », et le scan rouvre sur « 1 carte » même si le multi-scan était gardé.
+{
+  // Caméra sans carte : sinon une fiche s'ouvrirait par-dessus.
+  const b3 = await launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + blank] });
+  const f = await open(b3, true, true), tab = f.page.locator('button[role="tab"]:has-text("Multi-scan")');
+  await tab.waitFor({ timeout: 30000 }); await f.page.waitForTimeout(800);
+  ok('sans DropiPass : le scan rouvre sur « 1 carte », multi-scan avec un cadenas', (await f.page.locator('#pkm-ms-frame').count()) === 0 && /pkm-ms-tab-lock/.test(await tab.getAttribute('class')));
+  await tab.click(); await f.page.waitForTimeout(700);
+  const t = await f.page.evaluate(() => document.body.innerText.replace(/\s+/g, ' '));
+  ok('sans DropiPass : un appui ouvre « Accès verrouillé » et l’offre, pas la grille', /Le multi-scan est réservé au DropiPass/.test(t) && /Découvrir le DropiPass/.test(t) && (await f.page.locator('#pkm-ms-frame').count()) === 0);
+  await f.page.screenshot({ path: shot('multiscan-lock.png') });
+  await b3.close();
+}
 await browser.close();
 res.forEach(l => console.log(l));
 console.log(errors.length ? 'ERREURS : ' + errors.join(' | ') : 'aucune erreur');

@@ -858,6 +858,8 @@
     baseOpenScan.call(this);
     // Multi-scan (2026-12-03) : le mode choisi est gardé d'une ouverture à l'autre ; la page en cours repart à zéro.
     if (!was) this.setState({ scanPhase: 'idle', scanCands: [], scanPid: null, scanEv: null, scanMsg: '', scanMode: 'card', scanAdded: 0, scanCard: false, msPhase: null, msCells: [], msEdit: null });
+    // Multi-scan réservé au DropiPass : sans lui, le scan rouvre toujours sur « 1 carte ».
+    if (!was && this.st().scanMulti && !this.dpOpen()) this.setState({ scanMulti: false });
   };
   // Recherche à la main (2026-11-29, porteur : plus de page de recherche du Marché, qui montrait des articles au
   // hasard ; « Rechercher une carte à la main » de l'aide et « Rechercher une carte » quand la caméra est refusée) : la
