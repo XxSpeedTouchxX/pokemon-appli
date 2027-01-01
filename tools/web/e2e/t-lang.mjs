@@ -29,8 +29,7 @@ const id = 'sv03.5-199', row = doc.cards.find(r => r[0] === id), j = jp.prices[i
 await open(id);
 const fr = await read();
 ok('français par défaut (« ' + N(fr.lang) + ' »), fichier japonais pas encore demandé', N(fr.lang) === 'Français' && !(await box.locator('.pkm-fm-langs').count()) && asked === 0);
-const scene = async () => page.evaluate(() => [...document.querySelectorAll('section.pkm-fi img.pkm-fi-scn-on')].map(i => i.getAttribute('src') + ':' + (i.naturalWidth > 0)).join());
-ok('fond français : le drapeau seul (' + await scene() + ')', await scene() === 'img/lang/fr-4.svg:true');
+ok('pas de fond derrière la carte en français', await page.locator('section.pkm-fi .pkm-fi-scn').count() === 0);
 const fb = await box.locator('.pkm-fm-fl').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [e.getAttribute('aria-label'), r.left, r.right, r.top + r.height / 2]; })), hb = await box.locator('.pkm-fm-head h3').boundingBox();
 ok('3 drapeaux à la suite, juste à droite du titre : ' + fb.map(x => x[0]).join(', '), fb.map(x => x[0]).join() === 'Français,Anglais,Japonais' && fb[0][1] - hb.x - hb.width < 24 && fb[0][1] >= hb.x + hb.width && fb.every((x, i) => Math.abs(x[3] - hb.y - hb.height / 2) < 6 && (!i || x[1] >= fb[i - 1][2])) && fb[2][2] <= 390);
 ok('drapeau du Royaume-Uni', /flag-uk\.svg/.test(await box.locator('.pkm-fm-fl .pkm-fm-lflag').nth(1).evaluate(e => getComputedStyle(e).backgroundImage)) && await page.evaluate(() => fetch('img/brand/flag-uk.svg').then(r => r.ok)));
@@ -65,7 +64,7 @@ ok('carte anglaise agrandie : visuel haute définition', await page.evaluate(() 
 // Deux langues choisies coup sur coup : un seul tour reste, la dernière langue gagne.
 await fl('Japonais').click(); await page.waitForTimeout(250); await fl('Anglais').click(); const two = await page.evaluate(() => document.querySelectorAll('.pkm-fi-spin').length);
 await page.waitForTimeout(2500); ok('deux choix de suite : un seul tour à la fois, la dernière langue reste', two <= 1 && /\/en\//.test((await art()).src) && !(await page.locator('.pkm-fi-spin, .pkm-fi-spinning').count()));
-ok('fond anglais : le drapeau seul', await scene() === 'img/lang/en-4.svg:true');
+ok('pas de fond derrière la carte en anglais', await page.locator('section.pkm-fi .pkm-fi-scn').count() === 0);
 await pick('Français'); const back = await read();
 ok('retour au français : visuel français', !/scrydex|\/en\//.test((await art()).src));
 ok('retour au français : mêmes prix qu’au départ', back.vals.join() === fr.vals.join() && /Near Mint/.test(await head()));

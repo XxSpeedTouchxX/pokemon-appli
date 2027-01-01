@@ -361,7 +361,8 @@ if (ONLY === 'all' || ONLY === 'cote') {
 if (ONLY === 'all' || ONLY === 'fiche') {
   // Fiche du Pikachu forêt (2026-12-31, porteur) : 784 €, les 4 prix (Dropicards, Cardmarket, eBay, Vinted), arrêt, appui
   // bien visible sur « Voir les annonces eBay », puis quelques annonces qui défilent.
-  await go('home'); await page.evaluate(id => window.__pkm.fiOpen(id), 'me02.5-276'); await wait(4000);
+  // Sans les fonds par langue (?lgfond=0 ; 2027-01-01, porteur) ; la carte tourne toujours.
+  await page.goto(E2E + '/?start=home&debug&store=ios&lgfond=0' + Q, { waitUntil: 'load' }); await wait(2500); await page.evaluate(id => window.__pkm.fiOpen(id), 'me02.5-276'); await wait(4000);
   await page.evaluate(() => { const b = document.querySelector('.pkm-fm-tog-eb'); let e = b; while (e && !(e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; e.id = '__fi';
     const h = [...e.querySelectorAll('*')].find(x => x.childElementCount === 0 && /^Prix du marché$/.test(x.textContent.trim())); if (h) h.id = '__pm'; });
   await film('fiche', async () => {
