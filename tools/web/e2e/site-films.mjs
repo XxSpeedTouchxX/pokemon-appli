@@ -53,16 +53,17 @@ const browser = await launch({ args: ['--use-gl=swiftshader', '--enable-webgl', 
 // Grenoble, place Victor-Hugo : cohérent avec la capture des boutiques (Fnac Grenoble Victor Hugo).
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, locale: 'fr-FR', isMobile: true, hasTouch: true,
   permissions: ['geolocation', 'camera'], geolocation: { latitude: 45.1885, longitude: 5.7245, accuracy: 30 } });
-await ctx.route(/fonts\.(googleapis|gstatic)|pokemontcg|scrydex|ebay\.(com|fr)|ebayimg/, r => r.abort());
+await ctx.route(/fonts\.(googleapis|gstatic)|pokemontcg|scrydex|ebay\.(com|fr)|ebayimg/, r => /scrydex.*mc_ja-764/.test(r.request().url()) ? r.continue() : r.abort());
 await ctx.route(FAKE + '/**', fake);
 // Pikachu forêt (me02.5-276) à 784 € sur le site (2026-12-31, porteur) : cote et historique ramenés à ce prix dans les films
 // seulement, les données de l'app ne changent pas.
-const PIKA_EUR = 784, pikaRow = JSON.parse(readFileSync(ROOT + 'web/data/cards.json', 'utf8').match(/\["me02\.5-276",[^\]]*\]/)[0]);
+// Film « fiche » (2027-01-01, porteur) : 764 € en français, 662 € en anglais, cote de l'app en japonais.
+const PIKA_EUR = ONLY === 'fiche' ? 764 : 784, PIKA_EN = 662, pikaRow = JSON.parse(readFileSync(ROOT + 'web/data/cards.json', 'utf8').match(/\["me02\.5-276",[^\]]*\]/)[0]);
 const PIKA_K = PIKA_EUR / pikaRow[6];
 await ctx.route(/\/data\/cards-base\.json/, r => r.fulfill({ status: 404, body: '' })); // l'app lit alors cards.json
 await ctx.route(/\/data\/cards\.json/, r => {
   const t = readFileSync(ROOT + 'web' + new URL(r.request().url()).pathname, 'utf8');
-  r.fulfill({ contentType: 'application/json', body: t.replace(/\["me02\.5-276",[^\]]*\]/, m => JSON.stringify(JSON.parse(m).map((v, i) => i > 5 && typeof v === 'number' ? Math.round(v * PIKA_K * 100) / 100 : v))) });
+  r.fulfill({ contentType: 'application/json', body: t.replace(/\["me02\.5-276",[^\]]*\]/, m => JSON.stringify(JSON.parse(m).map((v, i) => i === 9 && ONLY === 'fiche' ? PIKA_EN : [18, 20, 21].includes(i) ? v : i > 5 && typeof v === 'number' ? Math.round(v * PIKA_K * 100) / 100 : v))) });
 });
 await ctx.route(/\/data\/hist\/me02\.5\.json/, r => {
   const h = JSON.parse(readFileSync(ROOT + 'web/data/hist/me02.5.json', 'utf8')), k = PIKA_EUR * 100 / h.c['me02.5-276'].at(-1);
@@ -75,7 +76,7 @@ await ctx.route(/\/app\.js(\?|$)/, r => r.fulfill({ contentType: 'text/javascrip
 const PIKA = readFileSync(ROOT + 'web/img/onb/me02.5-276.webp');
 const DEMO = { 'sv08/238': 'card-pikachu-ex', 'me02.5/272': 'card-mega-meganium-ex', 'sm9/162': 'card-pikachu-zekrom-gx', 'me02.5/288': 'card-favianos-ex', '30th/155': 'card-jirachi-ex' };
 await ctx.route(/assets\.tcgdex\.net/, r => {
-  const u = r.request().url(); if (/me02\.5\/276/.test(u)) return r.fulfill({ contentType: 'image/webp', body: PIKA });
+  const u = r.request().url(); if (/me02\.5\/276/.test(u) && !/\/en\//.test(u)) return r.fulfill({ contentType: 'image/webp', body: PIKA });
   const m = u.match(/\/(sv08\/238|me02\.5\/272|sm9\/162|me02\.5\/288|30th\/155)\//);
   return m ? r.fulfill({ contentType: 'image/webp', body: readFileSync(ROOT + 'web/img/' + DEMO[m[1]] + '.webp') }) : r.continue();
 });
@@ -364,7 +365,10 @@ if (ONLY === 'all' || ONLY === 'fiche') {
   await page.evaluate(() => { const b = document.querySelector('.pkm-fm-tog-eb'); let e = b; while (e && !(e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; e.id = '__fi';
     const h = [...e.querySelectorAll('*')].find(x => x.childElementCount === 0 && /^Prix du marché$/.test(x.textContent.trim())); if (h) h.id = '__pm'; });
   await film('fiche', async () => {
-    await frames(42);
+    // Trois langues (2027-01-01, porteur) : français, appui sur le drapeau anglais, la carte tourne, 2 s ; puis le japonais,
+    // 2 s ; retour au français, puis la fiche descend.
+    await frames(50);
+    for (const l of ['Anglais', 'Japonais', 'Français']) { await pressEl('.pkm-fm-fl[aria-label*="' + l + '"]'); await wait(1200); await frames(l === 'Français' ? 56 : 44 + 60); }
     console.log(await glide({ in: '#__fi', sel: '#__pm', top: 110, ms: 2400 })); await frames(72 + 60);
     await pressEl('.pkm-fm-tog-eb'); await frames(40);
     console.log(await glide({ in: '#__fi', sel: '.pkm-fm-tog-eb', top: 90, ms: 1500 })); await frames(45 + 30);
