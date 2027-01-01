@@ -32,9 +32,11 @@ W, H, LOW = 600, 825, 245
 SERIES = {"base", "gym", "neo", "lc", "ecard", "ex", "pop", "dp", "pl", "hgss", "col"}
 CDN = "https://assets.tcgdex.net/"
 UA = {"User-Agent": "Dropicards/1.0 (+https://dropicards.fr)"}
-# Fenêtre du dessin (parts de la carte), sans aucun texte : Pokémon, puis Dresseur des premières séries.
-ART = {"base": [(.105, .125, .895, .512)], "neo": [(.105, .125, .895, .512)], "gym": [(.105, .125, .895, .512)],
-       "ex": [(.075, .125, .925, .475)]}
+# Fenêtre du dessin (parts de la carte), sans aucun texte : (Pokémon, Dresseur). Énergie : couleurs et bord seulement.
+_B, _X, _D = (.105, .125, .895, .512), (.075, .125, .925, .475), (.075, .135, .925, .46)
+_E = (.12, .155, .93, .475)
+ART = {"base": (_B, (.115, .245, .885, .53)), "neo": (_B, (.115, .245, .885, .53)), "gym": (_B, (.115, .245, .885, .53)),
+       "ex": (_X, (.09, .18, .91, .47)), "ecard": (_E, _E), "dp": (_D, None), "pl": (_D, None), "pop": (_D, (.09, .18, .91, .46))}
 
 
 def get(url):
@@ -118,7 +120,7 @@ def same(f, e, x0, y0, x1, y1):
     return float((a * b).sum() / max(1e-6, np.sqrt((a * a).sum() * (b * b).sum())))
 
 
-def restore(fr, en, serie):
+def restore(fr, en, serie, kind="Pokemon"):
     """(image, mesures) ; image None si la carte est laissée telle quelle (mesures['why'])."""
     M, n = align(fr, en)
     q = {"n": n}
@@ -146,17 +148,31 @@ def restore(fr, en, serie):
     res = np.clip(cv2.cvtColor((out + mE).astype(np.float32), cv2.COLOR_Lab2BGR), 0, 1) * 255
     a = cv2.GaussianBlur(cv2.erode(cov, np.ones((9, 9))), (0, 0), 3).astype(np.float32)[..., None] / 255
     res = res * a + en * (1 - a)
-    for box in ART.get(serie, []):
+    box = {"Pokemon": 0, "Trainer": 1}.get(kind)
+    box = ART[serie][box] if box is not None and serie in ART else None
+    if box:
         x0, y0, x1, y1 = (int(v) for v in (box[0] * W, box[1] * H, box[2] * W, box[3] * H))
         cuts = np.linspace(y0, y1, 7).astype(int)
-        q["same"] = [round(same(f, en, x0, cuts[i], x1, cuts[i + 1]), 2) for i in range(6)]
-        if min(q["same"]) < .3:
-            continue                                                         # du texte dans la fenêtre (Dresseur, Énergie)
-        mk = np.zeros((H, W), np.float32); mk[y0:y1, x0:x1] = 1
-        mk = cv2.GaussianBlur(mk, (0, 0), 1.5)[..., None]
-        res = en * mk + res * (1 - mk)
-        q["art"] = 1
+        m = float(np.mean([same(f, en, x0, cuts[i], x1, cuts[i + 1]) for i in range(6)]))
+        q["same"] = round(m, 2)
+        if m >= .5:                                                           # sinon holo différent d'une langue à l'autre : celui du français
+            mk = np.zeros((H, W), np.float32); mk[y0:y1, x0:x1] = 1
+            mk = cv2.GaussianBlur(mk, (0, 0), 1.5)[..., None]
+            res = en * mk + res * (1 - mk)
+            q["art"] = 1
     return res.astype(np.uint8), q
+
+
+def kinds():
+    """Cartes Dresseur et Énergie (catégorie TCGdex) : leur fenêtre de dessin n'est pas celle d'un Pokémon."""
+    out = {}
+    for k in ("Trainer", "Energy"):
+        req = urllib.request.Request("https://api.tcgdex.net/v2/en/cards?category=eq:" + k, headers=UA)
+        for c in json.loads(urllib.request.urlopen(req, timeout=60).read()):
+            out[c["id"]] = k
+    if len(out) < 1500:
+        raise SystemExit(f"Catégories incomplètes : {len(out)} cartes")
+    return out
 
 
 def rounded(m, w):
@@ -192,7 +208,7 @@ def main():
     L = jobs(set(a.only.split(",")) if a.only else None)
     L = sorted(L, key=lambda j: hashlib.sha1(j[0].encode()).hexdigest())[k::n]
     L = L[:a.sample] if a.sample else L
-    done, rows = {}, []
+    done, rows, kind = {}, [], kinds()
 
     def one(j):
         cid, p, q = j; key = p.replace("/", "_")
@@ -204,12 +220,12 @@ def main():
             for (cid, p, q), key, fr, en in ex.map(one, L[i:i + 24]):
                 if fr is None or en is None:
                     done[cid] = {"why": "visuel absent"}; continue
-                fr, en = bgr(fr), bgr(en); res, m = restore(fr, en, p.split("/")[1])
-                done[cid] = dict(m, p=p)
+                fr, en = bgr(fr), bgr(en); res, m = restore(fr, en, p.split("/")[1], kind.get(cid, "Pokemon"))
+                done[cid] = dict(m, p=p, k=kind.get(cid, "Pokemon")[0])
                 if res is not None:
                     f = out / (key + ".webp")
-                    cv2.imwrite(str(f), rounded(res, W), [cv2.IMWRITE_WEBP_QUALITY, 80])
-                    cv2.imwrite(str(out / (key + "-low.webp")), rounded(res, LOW), [cv2.IMWRITE_WEBP_QUALITY, 80])
+                    cv2.imwrite(str(f), rounded(res, W), [cv2.IMWRITE_WEBP_QUALITY, 72])
+                    cv2.imwrite(str(out / (key + "-low.webp")), rounded(res, LOW), [cv2.IMWRITE_WEBP_QUALITY, 72])
                     done[cid]["h"] = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
                     s = np.hstack([fr, res, en]); s = cv2.resize(s, None, fx=.42, fy=.42, interpolation=cv2.INTER_AREA)
                     t = cid + " " + str({x: y for x, y in m.items()})
@@ -221,7 +237,8 @@ def main():
     why = {}
     for v in done.values():
         why[v.get("why", "restauré")] = why.get(v.get("why", "restauré"), 0) + 1
-    print(f"part {k}/{n} : {len(L)} cartes, {why}")
+    size = sum(f.stat().st_size for f in out.glob("*.webp"))
+    print(f"part {k}/{n} : {len(L)} cartes, {why}, {size // 1024} Ko, Dresseur {sum(v.get('k') == 'T' for v in done.values())}")
 
 
 if __name__ == "__main__":
