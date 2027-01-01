@@ -168,6 +168,13 @@ def restore(fr, en, serie, kind="Pokemon"):
     q["cut"] = round(float(max(0, c[0, 1], c[1, 1], H - c[2, 1], H - c[3, 1], c[0, 0], c[3, 0], W - c[1, 0], W - c[2, 0])), 1)
     if q["de"] < 6 and q["cut"] < 7:
         return None, dict(q, why="déjà bon")
+    # Photo française déjà plus contrastée et aussi colorée que le scan anglais : elle est gardée (sauf bord coupé).
+    G, z = lab(en), cov > 0
+    deep = lambda m: float(np.percentile(m[..., 0][z], 97) - np.percentile(m[..., 0][z], 3))
+    tint = lambda m: float(np.linalg.norm(m[..., 1:], axis=2)[z].mean())
+    q["vif"] = [round(deep(F) / max(1, deep(G)), 2), round(tint(F) / max(1, tint(G)), 2)]
+    if q["vif"][0] >= .97 and q["vif"][1] >= .92 and q["cut"] < 7:
+        return None, dict(q, why="déjà plus vif")
     out = F - mF
     dark = np.maximum(mF[..., :1] - np.percentile(F[..., 0], 1), 12)          # noir du texte de la photo → noir du scan
     out[..., :1] *= np.clip((mE[..., :1] - 6) / dark, .8, 1.5)
