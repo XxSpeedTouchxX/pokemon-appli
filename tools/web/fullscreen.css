@@ -1,0 +1,38 @@
+/* ——— Plein écran (2027-01-01, porteur : « une bande en haut et une bande en bas de l'iPhone […] j'aimerais que
+   l'application prenne le full screen de mon téléphone ») ———
+   Avant, la page entière était rétrécie entre la barre d'état et le trait du bas : deux bandes vides. Maintenant, le fond
+   de l'app, les décors, la caméra, les voiles et les fenêtres vont d'un bord à l'autre ; seuls les textes et les boutons
+   restent hors de la barre d'état (--sat) et du trait du bas (--sab). Sans encoche (ordinateur, vieux iPhone), 0 : rien
+   ne change. */
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+/* App posée sur l'écran d'accueil : toute la hauteur, barre d'état comprise. */
+@media (display-mode: standalone) { html { height: 100vh !important; } }
+@media (max-width: 520px) {
+  .pkm-root { padding-top: var(--sat); }
+  .pkm-root > main { padding-bottom: calc(118px + var(--sab)) !important; }
+  /* Barre du bas : au-dessus du trait de l'iPhone, sans laisser de vide. */
+  nav[aria-label="Navigation principale"] { bottom: max(8px, calc(var(--sab) - 10px)) !important; }
+  /* Écrans plein cadre : le fond touche les bords, le contenu reste lisible. */
+  .pkm-root > section { box-sizing: border-box; }
+  .pkm-root > section[aria-label="Scanner"] { padding-top: var(--sat); padding-bottom: var(--sab); }
+  .pkm-hf { padding-top: calc(18px + var(--sat)) !important; }
+  .pkm-tkz { padding-top: calc(64px + var(--sat)) !important; padding-bottom: calc(28px + var(--sab)) !important; }
+  #pkm-zoom { padding-bottom: calc(22px + var(--sab)) !important; }
+  .pkm-pky-veil { padding-bottom: calc(16px + var(--sab)) !important; }
+  /* Fenêtres qui montent du bas : leur fond descend jusqu'au bord, une marge de fin suit le contenu. */
+  .pkm-sheet:not(.pkm-nt-sheet):not(.pkm-scanhelp):not(.pkm-pgcam):not(.pkm-cal-sheet):not(.pkm-gw-sheet):not(.pkm-tc):not(.pkm-av-sheet):not([aria-label="Résultat du scan"])::after { content: ''; display: block; flex: none; height: var(--sab); }
+  .pkm-dexl { margin-top: calc(28px + var(--sat)) !important; }
+  /* Messages et bulles du didacticiel : remontés comme la barre du bas. */
+  .pkm-root > div[role="status"] { margin-bottom: max(0px, calc(var(--sab) - 18px)); }
+  .pkm-tuto-bubble { margin-bottom: max(0px, calc(var(--sab) - 18px)); }
+  .pkm-tuto-bubble.pkm-tt-low:not(.pkm-tt-top) { margin-bottom: var(--sab); }
+  /* Haut des fenêtres : toujours sous la barre d'état. */
+  .pkm-fi-back { flex-basis: max(52px, calc(var(--sat) + 8px)); }
+  .pkm-root button[aria-label^="Fermer"][style*="flex: 1 1 auto"] { min-height: max(36px, calc(var(--sat) + 6px)) !important; }
+  #pkm-zoom > button[aria-label^="Fermer"] { top: calc(14px + var(--sat)) !important; }
+  section[aria-label="Radar des boutiques"] > div[style*="top: 0"] { padding-top: calc(14px + var(--sat)) !important; }
+  section[aria-label="Radar des boutiques"] > div[style*="bottom: 0"] { padding-bottom: var(--sab); }
+  .pkm-root > section[aria-label^="Bienvenue"] { padding-top: var(--sat) !important; padding-bottom: var(--sab) !important; }
+}
+/* iPad : l'app reste dans son cadre, hors des marges du système. */
+@media (min-width: 521px) { :root { padding-top: var(--sat); padding-bottom: var(--sab); } }

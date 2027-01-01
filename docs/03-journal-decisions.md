@@ -6,6 +6,10 @@
 
 ---
 
+- **2027-01-01 (nuit, suite 2) — L'app prend tout l'écran du téléphone (porteur).**
+  - Demande : « une bande en haut sur l'iPhone et une bande en bas […] j'aimerais que l'application prenne le full screen de mon téléphone ».
+  - Cause : la page était rétrécie entre la barre d'état et le trait du bas (marges posées sur toute la page). Maintenant le fond, les décors, la caméra, la carte du Radar, les voiles et les fenêtres vont d'un bord à l'autre ; textes et boutons restent sous l'heure et au-dessus du trait (`tools/web/fullscreen.css`, `--sat` et `--sab`) ; barre du bas 18 px plus bas sur iPhone à encoche ; rien ne change sans encoche ni sur iPad.
+  - L'heure, la batterie et le trait du bas restent affichés par l'iPhone. Pas de nouvelle fabrication de l'app. Test `t-fullscreen.mjs` (10) ; essai sur téléphone à faire. Cache v557.
 - **2027-01-01 (nuit, suite) — Multi-scan = un seul scan et réservé au DropiPass ; historique du prix dans les 3 langues (porteur).**
   - Demande : « un multiscan est égal à un scan », « limiter l'option du multiscan pour toutes les personnes qui n'ont pas le DropiPass » ; « fais en sorte que l'historique des prix des cartes suive aussi, depuis la création et la sortie de la carte ».
   - Multi-scan : une page de 9 ou 12 cartes compte un scan (un par carte avant) ; sans DropiPass, cadenas sur « Multi-scan », fenêtre « Accès verrouillé » et offre ; mode gardé remis sur « 1 carte » ; app Android sans offre : « pas encore disponible ». Ligne « Scans illimités » de l'offre, CGV et site à jour. Scans offerts à un compte : `tools/supabase/requetes_scans.sql` (Studio, par 20).

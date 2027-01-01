@@ -640,7 +640,7 @@
       toggleList: () => this.setState({ rlist: !s.rlist, rscan: s.rscan === 'scanning' ? '' : s.rscan }),
       // Produit recherché (2026-10-24) : une bulle à la fois, un second appui la retire (toutes les boutiques).
       prods: [['BST', 'Booster'], ['ETB', 'ETB'], ['UPC', 'UPC'], ['other', 'Autres items']].map(([k, label]) => chip(s.rprod === k, label, () => this.setState({ rprod: s.rprod === k ? '' : k }))),
-      sheetMax: listMode ? 'calc(100% - 118px)' : s.rstore ? 'min(' + (RADAR.storeH || STORE_SHEET) + 'px, ' + Math.round(STORE_MAX * 100) + '%)' : Math.round(SHEET * 100) + '%', mapOn: !listMode, showLegend: !listMode && s.rscan === 'done',
+      sheetMax: listMode ? 'calc(100% - 118px - var(--sat, 0px))' : s.rstore ? 'min(' + (RADAR.storeH || STORE_SHEET) + 'px + var(--sab, 0px), ' + Math.round(STORE_MAX * 100) + '%)' : Math.round(SHEET * 100) + '%', mapOn: !listMode, showLegend: !listMode && s.rscan === 'done',
       // Aide au zoom (2026-10-25, porteur) : petite icône animée en haut à droite une fois le scan fini, jusqu'au premier zoom.
       showZoomHint: !listMode && s.rscan === 'done' && !s.rzoomed && !!RADAR.map,
       zoomIn: () => { if (RADAR.map) RADAR.map.zoomIn({ duration: reducedMotion() ? 0 : 400 }); this.setState({ rzoomed: true }); },
