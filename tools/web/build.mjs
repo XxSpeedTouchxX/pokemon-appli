@@ -1231,6 +1231,7 @@ ${readFileSync(new URL('./coin.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./rarity.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./points.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./navbar.css', import.meta.url), 'utf8')}
+${readFileSync(new URL('./fullscreen.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./pregrade.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./multiscan.css', import.meta.url), 'utf8')}
 ${readFileSync(new URL('./annonces.css', import.meta.url), 'utf8')}
@@ -1312,7 +1313,7 @@ ${NIGHT_EARLY}
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 ${localFonts}
-:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; height: 100%; }
+:root { box-sizing: border-box; height: 100%; }
 ${style}
 </style>
 </head>

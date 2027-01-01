@@ -40,7 +40,7 @@
 @font-face { font-family: 'Plus Jakarta Sans'; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/plus-jakarta-sans-latin-ext-800-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: 'Luckiest Guy'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/luckiest-guy-latin-400-normal.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Luckiest Guy'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/luckiest-guy-latin-ext-400-normal.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; height: 100%; }
+:root { box-sizing: border-box; height: 100%; }
 /* Démo Dropicards : un seul thème sombre, celui de l'app. Téléphone plein écran ; sur ordinateur, téléphone centré. */
 :root { --ground: #05080F; --app: #0B1120; --ink: #F3F6FC; --muted: #7D8BA8; --accent: #A8B6FF; --bezel: #161E2F; color-scheme: dark; }
 html, body { height: 100%; }
@@ -5193,6 +5193,45 @@ html[data-navsize="8"] nav[aria-label="Navigation principale"] > button[aria-lab
 html[data-navsize="9"] nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] > svg { width: 19px !important; height: 19px !important; }
 html:is([data-navsize="8"], [data-navsize="9"]) nav[aria-label="Navigation principale"] > button[aria-label="Scanner une carte ou un produit"] { border-width: 2px !important; animation: none !important; box-shadow: 0 0 0 0 transparent !important; }
 
+/* ——— Plein écran (2027-01-01, porteur : « une bande en haut et une bande en bas de l'iPhone […] j'aimerais que
+   l'application prenne le full screen de mon téléphone ») ———
+   Avant, la page entière était rétrécie entre la barre d'état et le trait du bas : deux bandes vides. Maintenant, le fond
+   de l'app, les décors, la caméra, les voiles et les fenêtres vont d'un bord à l'autre ; seuls les textes et les boutons
+   restent hors de la barre d'état (--sat) et du trait du bas (--sab). Sans encoche (ordinateur, vieux iPhone), 0 : rien
+   ne change. */
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
+/* App posée sur l'écran d'accueil : toute la hauteur, barre d'état comprise. */
+@media (display-mode: standalone) { html { height: 100vh !important; } }
+@media (max-width: 520px) {
+  .pkm-root { padding-top: var(--sat); }
+  .pkm-root > main { padding-bottom: calc(118px + var(--sab)) !important; }
+  /* Barre du bas : au-dessus du trait de l'iPhone, sans laisser de vide. */
+  nav[aria-label="Navigation principale"] { bottom: max(8px, calc(var(--sab) - 10px)) !important; }
+  /* Écrans plein cadre : le fond touche les bords, le contenu reste lisible. */
+  .pkm-root > section { box-sizing: border-box; }
+  .pkm-root > section[aria-label="Scanner"] { padding-top: var(--sat); padding-bottom: var(--sab); }
+  .pkm-hf { padding-top: calc(18px + var(--sat)) !important; }
+  .pkm-tkz { padding-top: calc(64px + var(--sat)) !important; padding-bottom: calc(28px + var(--sab)) !important; }
+  #pkm-zoom { padding-bottom: calc(22px + var(--sab)) !important; }
+  .pkm-pky-veil { padding-bottom: calc(16px + var(--sab)) !important; }
+  /* Fenêtres qui montent du bas : leur fond descend jusqu'au bord, une marge de fin suit le contenu. */
+  .pkm-sheet:not(.pkm-nt-sheet):not(.pkm-scanhelp):not(.pkm-pgcam):not(.pkm-cal-sheet):not(.pkm-gw-sheet):not(.pkm-tc):not(.pkm-av-sheet):not([aria-label="Résultat du scan"])::after { content: ''; display: block; flex: none; height: var(--sab); }
+  .pkm-dexl { margin-top: calc(28px + var(--sat)) !important; }
+  /* Messages et bulles du didacticiel : remontés comme la barre du bas. */
+  .pkm-root > div[role="status"] { margin-bottom: max(0px, calc(var(--sab) - 18px)); }
+  .pkm-tuto-bubble { margin-bottom: max(0px, calc(var(--sab) - 18px)); }
+  .pkm-tuto-bubble.pkm-tt-low:not(.pkm-tt-top) { margin-bottom: var(--sab); }
+  /* Haut des fenêtres : toujours sous la barre d'état. */
+  .pkm-fi-back { flex-basis: max(52px, calc(var(--sat) + 8px)); }
+  .pkm-root button[aria-label^="Fermer"][style*="flex: 1 1 auto"] { min-height: max(36px, calc(var(--sat) + 6px)) !important; }
+  #pkm-zoom > button[aria-label^="Fermer"] { top: calc(14px + var(--sat)) !important; }
+  section[aria-label="Radar des boutiques"] > div[style*="top: 0"] { padding-top: calc(14px + var(--sat)) !important; }
+  section[aria-label="Radar des boutiques"] > div[style*="bottom: 0"] { padding-bottom: var(--sab); }
+  .pkm-root > section[aria-label^="Bienvenue"] { padding-top: var(--sat) !important; padding-bottom: var(--sab) !important; }
+}
+/* iPad : l'app reste dans son cadre, hors des marges du système. */
+@media (min-width: 521px) { :root { padding-top: var(--sat); padding-bottom: var(--sab); } }
+
 /* ——— Pré-gradation (2026-11-14, docs/40) : rubrique de l'accueil (pkm-pgh-) et écran (pkm-pgd-) ——— */
 .pkm-pgh { flex: none; display: flex; flex-direction: column; gap: 10px; }
 .pkm-pgh-head { display: flex; align-items: center; gap: 10px; min-height: 30px; }
@@ -6743,6 +6782,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=15ef1d03"></script>
+<script src="app.js?v=fa7601c6"></script>
 </body>
 </html>

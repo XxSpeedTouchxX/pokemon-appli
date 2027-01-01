@@ -271,10 +271,12 @@
   // Étape en liste (« Le coin des dresseurs ») : la bulle descend juste au-dessus de l'anneau de l'onglet (style posé
   // par tutoShow), pour laisser voir les 4 rubriques en haut même sur un petit écran.
   const tutoBottom = () => { const el = TUTO.el, b = el ? parseFloat(el.box.style.bottom) : NaN; return b >= 0 ? b : el && el.box.classList.contains('pkm-tt-low') ? 10 : 92; };
+  // Marge sous la bulle sur un iPhone plein écran (fullscreen.css).
+  const tutoMb = () => (TUTO.el ? parseFloat(getComputedStyle(TUTO.el.box).marginBottom) || 0 : 0);
   // Place libre entre le haut de la zone qui défile et la bulle en bas.
   const tutoRoom = (t, bottom) => {
     const main = t.closest('main'), top = main ? main.getBoundingClientRect().top : 0, bh = TUTO.el ? TUTO.el.box.offsetHeight : 260;
-    return window.innerHeight - (bottom != null ? bottom : tutoBottom()) - bh - 14 - top - 8;
+    return window.innerHeight - (bottom != null ? bottom : tutoBottom()) - tutoMb() - bh - 14 - top - 8;
   };
   // Rectangle encadré : l'élément, ses premiers enfants seulement (« kids » : le titre et la carte du radar, sans les
   // petites lignes en dessous) ou un carré centré sur son icône (« ico » : l'onglet PK shop). « also » : le cadre monte
