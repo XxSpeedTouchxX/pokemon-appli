@@ -1,0 +1,21 @@
+name: Sonde visuels Mew japonais (temporaire)
+on:
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths: [.github/workflows/tmp-mewja.yml]
+permissions: { contents: read }
+jobs:
+  p:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - run: |
+          mkdir o; cd o; U=https://images.scrydex.com/pokemon
+          curl -s -o wait.img $U/m6a_ja-99999/small; W=$(sha1sum < wait.img)
+          for n in $(seq 120 200) R G B RGB; do (curl -s -o $n.img -w "$n %{http_code} %{size_download}\n" $U/m6a_ja-$n/small >>log; [ "$(sha1sum < $n.img)" = "$W" ] && rm $n.img) & [ $((RANDOM%8)) = 0 ] && wait; done; wait
+          ls *.img | sed 's/.img//' | sort -n | tr '\n' ' '
+          for n in 174 175 176; do curl -s -o big-$n.img -w "big $n %{http_code} %{size_download}\n" $U/m6a_ja-$n/large; done
+          for l in ja en; do curl -s "https://api.tcgdex.net/v2/$l/sets/M6a" | head -c 300; echo; for n in 174 175 176; do curl -s "https://api.tcgdex.net/v2/$l/cards/M6a-$n" | head -c 300; echo; done; done
+          mkdir k; for n in 165 168 170 172 173 174 175 176; do cp $n.img k/ 2>/dev/null || true; done; cp big-* wait.img k/
+      - uses: actions/upload-artifact@v4
+        with: { name: mewja, path: o/k }
