@@ -1103,7 +1103,7 @@ def main():
     if EX_SWITCHED:
         print(f"Cartes « ex » de l'époque EX cotées sur le groupe normal ({len(EX_SWITCHED)}) : " + ", ".join(EX_SWITCHED))
     capped = cap_doubtful(cards)
-    print(f"Cotes à confirmer plus de {C30_RATIO:g} fois au-dessus de TCGplayer, moyenne 30 jours retenue ({len(capped)}) : "
+    print(f"Cotes à confirmer plus de {C30_RATIO:g} fois au-dessus de TCGplayer, signalées (c30) ({len(capped)}) : "
           + ", ".join(capped))
     print(f"Cartes sans prix Cardmarket, prix estimé : {fill_estimates(cards, sets)}")
     audit = price_audit(cards)

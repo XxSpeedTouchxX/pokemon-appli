@@ -15,7 +15,7 @@ const val = (id, lang, cond, gr) => page.evaluate(([id, lang, cond, gr]) => {
   k.setState({ purchases: [{ id: 'A1', seq: 1, date: '2026-12-01', where: '', ship: 0, lines: [{ pid: id, qty: 1, unit: 1, lang, cond, gr: gr || '' }] }], sales: [], extra: [id] });
   return new Promise(r => setTimeout(() => r(k.fiBinderVal(k.st(), false)), 350));
 }, [id, lang, cond, gr]);
-const A = 'sv03.5-199', a = R(A), us = a[F.tcp], cm = a[F.avg30];
+const A = 'sv03.5-199', a = R(A), us = a[F.tcp], cm = a[F.cm];
 const fr = await val(A, 'FR', 'NM'), en = await val(A, 'EN', 'NM'), ex = await val(A, 'EN', 'EX');
 ok('carte française : Cardmarket ' + fr + ' €', near(fr, rnd(cm)));
 ok('carte anglaise : TCGplayer ' + en + ' € (' + us + ')', near(en, rnd(us)) && en !== fr);
@@ -23,7 +23,7 @@ ok('carte anglaise Excellent : 85 % du prix anglais, ' + ex + ' €', near(ex, r
 const B = 'me06-138', be = await val(B, 'EN', 'NM'), bf = await val(B, 'FR', 'NM');
 ok('carte relevée sur eBay : anglaise ' + be + ' €, française ' + bf + ' €', near(be, rnd(R(B)[F.tcp])) && bf > be);
 const W = 'ex12-88', w = R(W), we = await val(W, 'EN', 'NM'), wf = await val(W, 'FR', 'NM');
-ok('prix TCGplayer d’une autre version (' + w[F.tcp] + ' € contre ' + w[F.avg30] + ' €) : Cardmarket gardé, ' + we + ' €', w[F.tcp] * 5 < w[F.avg30] && near(we, wf));
+ok('prix TCGplayer d’une autre version (' + w[F.tcp] + ' € contre ' + w[F.cm] + ' €) : Cardmarket gardé, ' + we + ' €', w[F.tcp] * 5 < w[F.cm] && near(we, wf));
 const nn = doc.cards.find(r => r[F.set] === 'base1' && !r[F.tcp]), ne = await val(nn[0], 'EN', 'NM'), nf = await val(nn[0], 'FR', 'NM');
 ok('sans prix TCGplayer (' + nn[0] + ') : Cardmarket gardé, ' + ne + ' €', near(ne, nf) && ne > 0);
 await val(A, 'EN', 'NM');

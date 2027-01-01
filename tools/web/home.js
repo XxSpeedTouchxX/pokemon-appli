@@ -425,7 +425,7 @@
       });
     });
     // Relevés d'avant la cote du 2027-01-01 (× 1,25, ventes eBay) : plus comparables, ignorés.
-    const snaps = Object.fromEntries(Object.entries(s.valDays || {}).filter(e => e[0] >= '2027-01-01'));
+    const snaps = Object.fromEntries(Object.entries(s.valDays || {}).filter(e => e[0] > '2027-01-01'));
     ago.forEach((a, i) => { if (a > 30) { const v = snaps[hvDate2(TODAY, a)]; if (typeof v === 'number') V[i] = v; } });
     // Relevé du jour, gardé sur l'appareil (400 jours au plus).
     const today = Math.round(V[V.length - 1] * 100) / 100;

@@ -50,10 +50,10 @@ def nice(v):
 
 
 def western(doc):
-    """Cote Cardmarket par carte, comme dans l'app : moyenne 30 jours, sinon 7 jours, sinon tendance (porteur, 2027-01-01)."""
+    """Cote Cardmarket par carte, comme dans l'app : tendance, sinon moyenne 7 jours, sinon 30 jours (porteur, 2027-01-01)."""
     f = {k: i for i, k in enumerate(doc["fields"])}
     num = lambda x: x if isinstance(x, (int, float)) and x > 0 else 0
-    return {c[0]: next((num(c[f[k]]) for k in ("avg30", "avg7", "cm") if num(c[f[k]])), 0) for c in doc["cards"]}
+    return {c[0]: next((num(c[f[k]]) for k in ("cm", "avg7", "avg30") if num(c[f[k]])), 0) for c in doc["cards"]}
 
 
 def all_estimates(doc, japan, skip=()):
