@@ -40,6 +40,7 @@ const turn = await page.evaluate(() => new Promise(ok => { const t0 = performanc
 ok('la carte fait un tour (vrai dos de carte Pokémon), la vraie carte cachée pendant le tour, rien ne reste ensuite (' + turn.ms + ' ms)', turn.spin > 5 && turn.hidden && turn.back && !turn.left && turn.ms < 5000);
 const en = await read();
 ok('anglais : moyenne 30 jours Cardmarket ' + N(en.dp) + ' (attendu ' + N(eur(row[F.avg30])) + ')', N(en.dp) === N(eur(row[F.avg30])) && N(fr.dp) === N(en.dp) && /Moyenne 30 jours/.test(en.rows[1]) && N(en.lang) === 'Anglais');
+ok('anglais : « Cote de la version anglaise » sous le prix et dans le prix du marché', /Cote de la version anglaise/.test(await head()) && /Cote de la version anglaise/.test(en.rows[0]));
 ok('anglais : liens dans la langue, eBay et Vinted recalculés', /language=1/.test(en.cm) && en.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 199/165 English') + '&LH_Sold=1') && en.vt.endsWith('search_text=Charizard-ex-199%2F165-English'));
 await page.screenshot({ path: shot('langue-en.png') });
 await page.waitForTimeout(500); const aEn = await art();
