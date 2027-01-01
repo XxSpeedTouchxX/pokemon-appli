@@ -58,7 +58,7 @@ await ctx.route(FAKE + '/**', fake);
 // Pikachu forêt (me02.5-276) à 784 € sur le site (2026-12-31, porteur) : cote et historique ramenés à ce prix dans les films
 // seulement, les données de l'app ne changent pas.
 const PIKA_EUR = 784, pikaRow = JSON.parse(readFileSync(ROOT + 'web/data/cards.json', 'utf8').match(/\["me02\.5-276",[^\]]*\]/)[0]);
-const PIKA_K = PIKA_EUR / (Math.max(pikaRow[6], pikaRow[8], pikaRow[9]) * 1.25);
+const PIKA_K = PIKA_EUR / pikaRow[8];
 await ctx.route(/\/data\/cards-base\.json/, r => r.fulfill({ status: 404, body: '' })); // l'app lit alors cards.json
 await ctx.route(/\/data\/cards\.json/, r => {
   const t = readFileSync(ROOT + 'web' + new URL(r.request().url()).pathname, 'utf8');

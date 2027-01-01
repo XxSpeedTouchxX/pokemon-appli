@@ -2494,9 +2494,6 @@ nav[aria-label="Navigation principale"] > button[aria-current] > svg { transform
 .pkm-fm-lflag { flex: none; width: 20px; height: 14px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); }
 .pkm-fm-chev { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
 .pkm-fm-chev-up { transform: rotate(180deg); }
-.pkm-fm-langs { position: absolute; left: 0; top: calc(100% + 6px); z-index: 5; display: flex; flex-direction: column; gap: 2px; min-width: 168px; padding: 6px; border-radius: 16px; border: 1px solid #2E3F6B; background: #0B1120; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5); animation: pkm-fm-pop 0.18s ease-out both; }
-.pkm-fm-langopt { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: #F3F6FC; font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
-.pkm-fm-langopt-on { background: rgba(255, 214, 10, 0.16); color: #FFD60A; }
 @keyframes pkm-fm-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 /* Onglets « Cartes » et « Items » d'une extension (2026-11-14, porteur ; à la place de Toutes, Possédées, Manquantes,
    Doublons) : même pilule que « Par type / Par série » des produits scellés. */
@@ -2645,10 +2642,13 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-lockable, .pkm-cal-locked { position: relative; }
 .pkm-lockable > :not(.pkm-lock-veil), .pkm-cal-locked > :not(.pkm-lock-veil) { filter: blur(6px); opacity: 0.75; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .pkm-lock-veil { top: 0; border-radius: inherit; }
+/* Drapeaux des 3 langues à la suite (2027-01-01, porteur), à droite du titre ; celui choisi est encadré de jaune. */
+.pkm-fm-flags { display: flex; gap: 4px; margin-left: 4px; }
+.pkm-fm-fl { display: grid; place-items: center; width: 44px; height: 40px; padding: 0; border: 2px solid transparent; border-radius: 12px; background: transparent; opacity: 0.6; cursor: pointer; transition: opacity 0.2s, border-color 0.2s, transform 0.15s; -webkit-tap-highlight-color: transparent; }
+.pkm-fm-fl .pkm-fm-lflag { width: 28px; height: 20px; border-radius: 4px; }
+.pkm-fm-fl-on { border-color: #FFD60A; background: rgba(255, 214, 10, 0.14); opacity: 1; }
+.pkm-fm-fl:active { transform: scale(0.92); }
 .pkm-fm-lang-fixed { cursor: default; }
-/* Menu des langues (2026-12-29, porteur) : drapeau, nom de la langue et flèche, à droite du titre. */
-.pkm-fm-lang-btn { min-height: 40px; margin-left: auto; padding: 6px 12px; gap: 8px; font-size: 14px; font-weight: 700; color: #F3F6FC; }
-.pkm-fm-lang-btn ~ .pkm-fm-langs { left: auto; right: 0; }
 
 /* Étui de gradation (2026-12-04, porteur : « une petite animation, comme quoi la carte rentre dans une sorte d'étui de
    gradation ») : graded.js, gradeSlabFx. 0-0,35 s étui vide ; 0,35-1 s la carte monte dans l'étui ; 1 s clic et éclat ;
@@ -6706,6 +6706,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=d5d22c89"></script>
+<script src="app.js?v=78a3a02d"></script>
 </body>
 </html>

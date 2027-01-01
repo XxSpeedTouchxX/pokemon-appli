@@ -12,10 +12,10 @@ test('valeur inconnue : reprend la suivante vers aujourd’hui', () => {
   assert.deepEqual(H.fill([1, 2, 3, 4]), [1, 2, 3, 4]);
 });
 
-test('carte du catalogue : moyennes Cardmarket ramenées à la valeur du jour', () => {
-  const card = { tcg: true, cm: 10, avg30: 8, avg7: 9, avg1: null };
-  assert.deepEqual(H.points(card, 20, null, 10, DAYS, TODAY), [16, 18, 20, 20]); // moyenne 1 jour absente : valeur du jour
-  assert.deepEqual(H.points({ tcg: true, cm: 10 }, 20, null, 10, DAYS, TODAY), [20, 20, 20, 20]);
+test('carte du catalogue : cote archivée chaque jour, ramenée à la valeur du jour ; sans archive : courbe plate', () => {
+  const card = { tcg: true, cm: 10, avg30: 8 }, arch = { days: DAYS, c: [400, null, 450, 500, 500] };
+  assert.deepEqual(H.points(card, 20, null, 10, DAYS, TODAY, arch), [16, 18, 20, 20]);
+  assert.deepEqual(H.points(card, 20, null, 10, DAYS, TODAY), [20, 20, 20, 20]);
 });
 
 test('scellé : cote archivée ; archive trop courte : courbe plate', () => {
@@ -38,12 +38,11 @@ test('courbe : 4 points à intervalles égaux, plate au milieu quand rien ne bou
   assert.equal(H.chart([5, 5, 5, 5], 324, 64, 8, 54).line, 'M0.0 31.0 L108.0 31.0 L216.0 31.0 L324.0 31.0');
 });
 
-test('courbe filtrable : valeur unitaire à une date (droites entre les points connus, plat au-delà de 30 jours)', () => {
-  const card = { tcg: true, cm: 10, avg30: 8, avg7: 9, avg1: 10 };
-  assert.equal(H.unitAt(card, 10, null, 10, DAYS, TODAY, 0), 10);
-  assert.equal(H.unitAt(card, 10, null, 10, DAYS, TODAY, 30), 8);
-  assert.equal(H.unitAt(card, 10, null, 10, DAYS, TODAY, 90), 8);
-  assert.ok(Math.abs(H.unitAt(card, 10, null, 10, DAYS, TODAY, 18.5) - 8.5) < 1e-9);
+test('courbe filtrable : valeur unitaire à une date (archive quotidienne, premier jour connu au-delà)', () => {
+  const card = { tcg: true, cm: 10 }, arch = { days: DAYS, c: [800, 850, 900, 990, 1000] };
+  const at = ago => H.unitAt(card, 10, null, 10, DAYS, TODAY, ago, arch);
+  assert.deepEqual([0, 1, 7, 12, 30, 90].map(at), [10, 9.9, 9, 8.5, 8, 8]);
+  assert.equal(H.unitAt(card, 10, null, 10, DAYS, TODAY, 30), 10);
   const box = { real: true, cm: 100, hist: [80, 90, 95, 99, 100] };
   assert.equal(H.unitAt(box, 100, null, 100, DAYS, TODAY, 1), 99);
 });

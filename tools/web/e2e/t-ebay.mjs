@@ -146,7 +146,7 @@ S.mode = 'ok';
 await page.goto(E2E + '/?debug' + Q, { waitUntil: 'load' }); await page.waitForFunction(() => window.__pkm && window.__pkmEb, null, { timeout: 15000 }); await page.waitForTimeout(2500);
 await page.evaluate(() => window.__pkm.fiOpen('sv03.5-199')); await page.waitForTimeout(1200);
 for (const [label, num, word, no] of [['Anglais', '199/165', 'english', 'japanese'], ['Japonais', '201/165', 'japanese', 'english']]) {
-  const fm = page.locator('section.pkm-fi section.pkm-fm'); await fm.locator('button.pkm-fm-lang').click(); await fm.getByRole('menuitemradio', { name: label }).click(); await page.waitForTimeout(1500);
+  const fm = page.locator('section.pkm-fi section.pkm-fm'); await fm.getByRole('radio', { name: label }).click(); await page.waitForTimeout(1500);
   const c = S.calls[S.calls.length - 1], t = fm.locator('.pkm-fm-tog-eb'); await t.click(); await page.waitForTimeout(400);
   const n = await fm.locator('#pkm-fm-ebl a.pkm-ebl-card').count(), more = await fm.locator('#pkm-fm-ebl a.pkm-ebl-more').getAttribute('href');
   ok(label + ' : ' + n + ' annonces eBay, « ' + c.q + ' », numéro ' + c.num + ', mot de la langue exigé', n === 8 && c.q === 'Charizard ex ' + num && c.num === num && c.all.split(';').some(g => g.split('|').includes(word)) && c.none.split('|').includes(no) && !c.fr);

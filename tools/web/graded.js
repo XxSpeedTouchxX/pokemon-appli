@@ -21,7 +21,7 @@
   // raw : cote Near Mint de la carte, id : la carte (la valeur d'une note n'est plus un simple multiple de la cote).
   const gradeVal = (G, raw, id) => (raw > 0 ? fiGradeLadder(G.co, raw, id).find(e => e.key === G.key).v : 0);
   const gradeSold = (G, id) => ((GRADED_SOLD[id] || {})[G.key] || [0, 0])[1]; // nombre de ventes réelles, 0 = estimation
-  const valCoefG = (lang, cond, gr, raw, id) => { const G = gradeOf(gr); return G ? (lang in VAL_LANG ? VAL_LANG[lang] : 1) * (raw > 0 ? gradeVal(G, raw, id) / raw : 1) : valCoef(lang, cond); };
+  const valCoefG = (lang, cond, gr, raw, id) => { const G = gradeOf(gr); return G ? valLang(lang, raw, id) * (raw > 0 ? gradeVal(G, raw, id) / raw : 1) : valCoef(lang, cond, raw, id); };
   const gradeSrc = (G, id, lang) => { const n = lang === 'JP' ? 0 : gradeSold(G, id); return n ? (n > 1 ? 'Moyenne de ' + n + ' ventes réussies' : 'D’après 1 vente réussie') + ' sur eBay pour cette note.' : 'Estimation Dropicards, d’après la cote de la carte et les ventes eBay de cartes gradées.'; };
   const gradeProto = Component.prototype;
 
@@ -206,7 +206,7 @@
     const fromBinder = s.fiFrom === 'binder', sel = fromBinder && s.fiGrSel && groups.length > 1 && graded.find(g => g.gr === s.fiGrSel);
     if (sel && raw && this.valOn()) Object.assign(v, { cote: this.coteTxt(cardVal(p, raw * valCoefG(sel.lang, sel.cond, sel.gr, raw, p.id))), coteSrc: 'Moyenne sur le prix du marché · selon la note' });
     else if (fromBinder && !s.fiGrSel && plain.length && graded.length && raw && this.valOn()) {
-      const n = plain.reduce((t, g) => t + g.qty, 0), w = plain.reduce((t, g) => t + g.qty * cardVal(p, raw * valCoef(g.lang, g.cond)), 0);
+      const n = plain.reduce((t, g) => t + g.qty, 0), w = plain.reduce((t, g) => t + g.qty * cardVal(p, raw * valCoef(g.lang, g.cond, raw, p.id)), 0);
       Object.assign(v, { cote: this.coteTxt(cardVal(p, w / n)), coteSrc: 'Moyenne sur le prix du marché · selon l’état' });
     }
     // Lignes gradées de « État de ma carte » : un appui ouvre le changement de note.

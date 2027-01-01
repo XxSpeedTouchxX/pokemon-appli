@@ -29,17 +29,17 @@ const dup = new Set(), seen = {};
 doc.cards.forEach(r => { if (r[F.cm] >= 20) (seen[[r[F.set], r[F.cm], r[F.avg30], r[F.avg7]].join('|')] ||= []).push(r[F.id]); });
 Object.values(seen).forEach(l => { if (l.length > 1) l.forEach(id => dup.add(id)); });
 const prices3 = r => [r[F.cm], r[F.avg30], r[F.avg7]].filter(num);
-const refOf = r => { if (dup.has(r[F.id])) return 0; if (r[F.c30] === 1 && num(r[F.avg30])) return r[F.avg30]; const v = prices3(r); return v.length ? Math.max(...v) : 0; };
+const refOf = r => { if (dup.has(r[F.id])) return 0; return [r[F.avg30], r[F.avg7], r[F.cm]].find(num) || 0; };
 const ranked = r => {
   const v = prices3(r), k = refOf(r) * MULT, t = r[F.tcp];
   return (r[F.q] !== 1 && (v.length < 2 || Math.max(...v) / Math.min(...v) <= SPREAD)) || (k > 0 && num(t) && k <= CONFIRM * t && t <= CONFIRM * k);
 };
 
 // Cote d'après les ventes eBay relevées (même règle que coteEbay, catalog.js), sans limite de durée.
-const EBAY = JSON.parse(read(new URL('../../web/data/ebay-sold.json', import.meta.url)));
+const EBAY_ON = grab(/COTE_EBAY_ON = (\w+)/) === 'true', EBAY = JSON.parse(read(new URL('../../web/data/ebay-sold.json', import.meta.url)));
 // Arrondi de l'app (coteRound, catalog.js) : à l'euro dès 20 €, au dixième en dessous.
 const coteRound = v => { const c = Math.round(v * 100) / 100; return c >= 20 ? Math.round(c) : c < 0.05 ? c : Math.round(c * 10 + 1e-9) / 10; };
-const coteOf = c => { const v = EBAY.cards[c.id]; return v ? coteRound(v.cote || v.avg * EBAY.coef) : coteRound(c.ref * MULT); };
+const coteOf = c => { const v = EBAY_ON && EBAY.cards[c.id]; return v ? coteRound(v.cote || v.avg * EBAY.coef) : coteRound(c.ref * MULT); };
 
 // ——— Outils ———
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -135,7 +135,7 @@ const emit = (url, html, lastmod) => {
   pages.push([url, lastmod]);
 };
 const CTA = t => `<aside class="cta"><p><b>${t}</b> Avec Dropicards, tu scannes tes cartes, tu suis leur cote chaque jour et tu vois ce que vaut toute ta collection. Gratuit sur iPhone et dans le navigateur.</p><p><a class="btn" href="${STORE}">Télécharger sur l'App Store</a> <a class="btn btn--b" href="/?app=1">Ouvrir la version web</a></p></aside>`;
-const METHOD = `<section class="note"><h2>D'où viennent ces prix ?</h2><p>Prix relevés le ${DAY_FR} ; cette page est mise à jour chaque semaine, l'app chaque jour. « Cardmarket » est le plus haut de trois indicateurs publics de Cardmarket (tendance, moyennes 7 et 30 jours), toutes langues confondues. La « cote Dropicards » est ce prix × ${String(MULT).replace('.', ',')}. Ce sont des repères pour une carte en bon état, pas une offre d'achat : l'état, la langue et l'édition changent le prix réel.</p></section>`;
+const METHOD = `<section class="note"><h2>D'où viennent ces prix ?</h2><p>Prix relevés le ${DAY_FR} ; cette page est mise à jour chaque semaine, l'app chaque jour. « Cardmarket » est la moyenne des ventes sur 30 jours, toutes langues confondues. La « cote Dropicards » est ce prix, arrondi. Ce sont des repères pour une carte en bon état, pas une offre d'achat : l'état, la langue et l'édition changent le prix réel.</p></section>`;
 const thumb = c => !c.img ? '' : c.img.startsWith('ptcg:') ? 'https://images.pokemontcg.io/' + c.img.slice(5) + '.png' : c.img.startsWith('sdx:') ? 'https://images.scrydex.com/pokemon/' + c.img.slice(4) + '/small' : 'https://assets.tcgdex.net/' + c.img + '/low.webp';
 const priceTd = c => c.ref ? `<td>${eur(c.ref)}${c.rank ? '' : '<abbr title="Prix à confirmer">*</abbr>'}</td><td>${eur(coteOf(c))}</td>` : '<td>—</td><td>—</td>';
 const tag = c => (c.en ? ' <small>(anglais)</small>' : '') + (c.ed1 ? ' <small>(Édition 1)</small>' : '');

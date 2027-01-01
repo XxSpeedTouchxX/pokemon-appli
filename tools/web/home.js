@@ -356,13 +356,18 @@
   };
   // Courbe de la valeur (2026-10-25, porteur) : axe des montants et 4 périodes (Aujourd'hui, 1 semaine, 1 mois, depuis
   // le début). Chaque jour affiché reprend les articles possédés ce jour-là (ajouts et ventes datés) et leur cote à cette
-  // date (HomeCore.unitAt : moyennes Cardmarket pour les cartes, cote archivée chaque jour pour le scellé). Au-delà de
+  // date (HomeCore.unitAt : cote archivée chaque jour, cartes et scellé). Au-delà de
   // 30 jours, aucune cote plus ancienne n'existe : la valeur relevée chaque jour sur l'appareil la remplace quand elle existe.
   const HV_RANGES = [['1d', 'Aujourd’hui', 'Aujourd’hui'], ['7d', '1 semaine', 'Sur 7 jours'], ['30d', '1 mois', 'Sur 1 mois'], ['all', 'Début', 'Depuis le début']];
   const HV_W = 300, HV_H = 84;
   const hvMoney = v => (v >= 10000 ? (Math.round(v / 100) / 10).toLocaleString('fr-FR') + '\u202fk€' : Math.round(v).toLocaleString('fr-FR') + '\u00a0€');
   const hvDate = (today, ago) => { const d = new Date(Date.parse(today) - ago * 86400000); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCFullYear()).slice(2); };
   let hvSaving = '';
+  // Archive quotidienne de la cote des cartes possédées (web/data/hist, une fiche par extension, 15 au plus) ; courbe plate en attendant.
+  const hvArch = (app, x, ids) => {
+    const sets = [...new Set(ids.map(i => x.P[i]).filter(p => p && p.tcg && p.set).map(p => p.set))].slice(0, 15);
+    return p => { const h = p.tcg && sets.includes(p.set) ? app.fiHistDoc(p.set) : null; return h && h.state === 'ok' && h.doc.c[p.id] ? { days: h.doc.days, c: h.doc.c[p.id] } : null; };
+  };
   // Lecture de la courbe au doigt (2026-12-04, porteur : « toucher le graphique n'importe où et avoir une valeur sur la
   // courbe où l'utilisateur appuie ») : comme l'historique du prix d'une carte, un trait vertical, un point et une bulle
   // « valeur · date » suivent le doigt et se calent sur le jour affiché le plus proche ; le défilement vertical reste
@@ -409,17 +414,18 @@
     // Articles déjà possédés à un moment : quantité à chaque jour affiché, puis valeur unitaire ce jour-là.
     const ids = new Set();
     (s.purchases || []).forEach(a => (a.lines || []).forEach(l => ids.add(l.pid)));
-    const V = ago.map(() => 0);
+    const V = ago.map(() => 0), arch = hvArch(this, x, [...ids]);
     ids.forEach(id => {
       const p = x.P[id];
       if (!p) return;
       const u = x.val(p) || 0, k = this.cote(p), h = x.hist[p.id];
       ago.forEach((a, i) => {
         const q = a === 0 ? (x.c.stock[id] ? x.c.stock[id].qty : 0) : HomeCore.qtyAt(s.purchases, s.sales, id, hvDate2(TODAY, a));
-        if (q > 0) V[i] += q * HomeCore.unitAt(p, u, h, k, days, TODAY, a);
+        if (q > 0) V[i] += q * HomeCore.unitAt(p, u, h, k, days, TODAY, a, arch(p));
       });
     });
-    const snaps = s.valDays || {};
+    // Relevés d'avant la cote du 2027-01-01 (× 1,25, ventes eBay) : plus comparables, ignorés.
+    const snaps = Object.fromEntries(Object.entries(s.valDays || {}).filter(e => e[0] >= '2027-01-01'));
     ago.forEach((a, i) => { if (a > 30) { const v = snaps[hvDate2(TODAY, a)]; if (typeof v === 'number') V[i] = v; } });
     // Relevé du jour, gardé sur l'appareil (400 jours au plus).
     const today = Math.round(V[V.length - 1] * 100) / 100;
@@ -449,7 +455,7 @@
       yl: T.map((t, i) => ({ label: s.masked ? '•••' : hvMoney(t), top: (pl.grid[i] / HV_H * 100).toFixed(2) + '%' })),
       grid: pl.grid.map(g => ({ d: 'M0 ' + g.toFixed(1) + ' H' + HV_W })),
       xl: xl.map(([label, left], i, all) => ({ label: label, left: left + '%', tx: i === 0 ? 'none' : i === all.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)' })),
-      source: 'Source : moyennes Cardmarket (cartes), cote archivée chaque jour (scellé)',
+      source: 'Source : cote Cardmarket archivée chaque jour',
       // Police du logo : l'espace fine des milliers (U+202F) n'y a pas de largeur ; espace normale, sans retour à la ligne.
       value: String(valueBig).replace(/[\u202f\u00a0]/g, ' '),
       aria: 'Valeur de ta collection, ' + R[1] + ' : de ' + x.mask(this.eur(V[0])) + ' à ' + x.mask(this.eur(V[V.length - 1])),

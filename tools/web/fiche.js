@@ -26,7 +26,7 @@
     const nv = opts && opts.nav;
     FI_NAV = nv && Array.isArray(nv.list) && nv.list.length > 1 && nv.i >= 0 && nv.list[nv.i] && nv.list[nv.i].id === id ? { list: nv.list, i: nv.i } : null;
     const ex = this.st().extra || [], p = this.catalog().find(q => q.id === id);
-    this.setState(Object.assign({ fiId: id, fiPer: 'COMPLET', fiCond: false, fiZoom: false, fiEtat: null, fiLang: 'fr', fiLangOpen: false, fiEbOpen: false, fiFrom: opts && opts.from || '' }, p ? {} : { extra: ex.indexOf(id) >= 0 ? ex : ex.concat([id]) }));
+    this.setState(Object.assign({ fiId: id, fiPer: 'COMPLET', fiCond: false, fiZoom: false, fiEtat: null, fiLang: 'fr', fiEbOpen: false, fiFrom: opts && opts.from || '' }, p ? {} : { extra: ex.indexOf(id) >= 0 ? ex : ex.concat([id]) }));
   };
   fiProto.fiClose = function () { FI_NAV = null; this.setState({ fiId: null, fiZoom: false, fiEtat: null }); };
 
@@ -427,7 +427,7 @@
     FI_HIST[sid] = { state: 'load' };
     const done = doc => {
       FI_HIST[sid] = doc && Array.isArray(doc.days) && doc.c ? { state: 'ok', doc: doc } : { state: 'none' };
-      if (this.st().fiId) this.setState({ fiHistTick: (this.st().fiHistTick || 0) + 1 });
+      if (this.st().fiId || this.st().screen === 'home') this.setState({ fiHistTick: (this.st().fiHistTick || 0) + 1 });
     };
     try { fetch(fiFile(sid)).then(r => (r.ok ? r.json() : null)).catch(() => null).then(done); } catch (e) { done(null); }
     return FI_HIST[sid];
@@ -460,10 +460,7 @@
         if (pts.length > 1) return { pts: pts, src: 'Cote Cardmarket archivée chaque jour par Dropicards', since: h.doc.days[0] };
       }
     }
-    // Repli : les moyennes Cardmarket (30 jours, 7 jours, veille) puis la cote du jour.
-    if (!k) return { pts: [] };
-    const V = HomeCore.points(p, k, null, null, null, TODAY);
-    return { pts: [30, 7, 1, 0].map((a, i) => ({ d: fiAgo(TODAY, a), v: V[i] })), src: 'Moyennes Cardmarket : 30 jours, 7 jours, veille, puis cote du jour' };
+    return { pts: [] };
   };
   const fiDay = d => { const t = new Date(Date.parse(d)); return (t.getUTCDate() === 1 ? '1er' : t.getUTCDate()) + ' ' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][t.getUTCMonth()]; };
   const fiMoney = v => (v >= 100 ? Math.round(v).toLocaleString('fr-FR') : (Math.round(v * 100) / 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 })) + ' €';
@@ -634,7 +631,8 @@
   // eBay × 1,10 (ventes réussies en général un peu au-dessus de Cardmarket : frais des vendeurs répercutés, acheteurs
   // de plusieurs pays), Vinted × 0,90 (vendeurs particuliers sans commission, prix négociés).
   // Nouveaux coefficients (2026-12-02, porteur : « × 1,15 sur les valeurs Vinted et × 1,30 pour les valeurs eBay ») :
-  // appliqués au prix Cardmarket le plus haut (tendance, moyennes 7 et 30 jours), comme la cote (× 1,25, catalog.js).
+  // appliqués à la cote (moyenne 30 jours Cardmarket depuis le 2027-01-01).
+  const CM_AVG = 'Moyenne 30 jours';
   const FM_EST = { ebay: 1.30, vinted: 1.15 };
   // Langue de la carte (2026-11-14, porteur) : drapeau et flèche à droite de « Prix du marché », 3 choix (français par
   // défaut à chaque fiche, japonais, anglais) ; les liens « Voir sur » cherchent la carte dans cette langue
@@ -643,9 +641,10 @@
   // Prix par langue (2026-12-29, porteur : « un menu déroulant avec les 3 drapeaux, et en fonction de ce que l'utilisateur
   // choisit le prix de la carte change ») :
   //   français  la cote de l'app (Cardmarket, toutes langues d'Europe confondues), inchangée ;
-  //   anglais   prix du marché américain : moyenne des ventes TCGplayer donnée par TCGdex (tcp, convertie en euros), telle quelle ;
+  //   anglais   la même cote (2027-01-01 ; prix américain TCGplayer avant) : Cardmarket ne sépare pas l'anglais ;
   //   japonais  produit japonais de Cardmarket (data/cards-jp.json, tools/cardmarket/jp_prices.py), même règle que la cote.
   // Le choix change ce bloc et le grand prix de la fiche ; la cote du classeur reste la même. Sans prix dans une langue : estimation marquée « ≈ » et « Estimation » (2027-01-01).
+  // 3 drapeaux à la suite, sans menu (2027-01-01, porteur) : français, anglais, japonais, juste à droite de « Prix du marché ».
   const FM_LANGS = [['fr', 'Français', 'FR'], ['en', 'Anglais', 'EN'], ['ja', 'Japonais', 'JP']];
   // Numéro imprimé japonais d'après le visuel (2027-01-01, porteur : « nom du Pokémon + son numéro/numéro dans la série + Japanese », Pikachu
   // forêt : « 764/742 ») : total imprimé de chaque extension japonaise (TCGdex japonais, 2027-01-01), ou marque des promos
@@ -809,14 +808,14 @@
   // eBay montre alors le prix moyen de vraies ventes à la place de l'estimation ; × coef, il devient la cote (coteEbay). Sans
   // limite de durée ni date affichée (porteur, 2026-12-31) : retirer la carte du fichier pour revenir à l'estimation.
   // Version japonaise (2027-01-01, porteur : « fais pareil en prenant les ventes réussies d'eBay pour la version japonaise ») : rubrique
-  // « ja » du même fichier, même règle (moyenne × coef, ou « cote » fixée) ; elle ne touche ni la cote française ni le classeur.
-  let FI_SOLD = null, FI_SOLD_JA = {}, FI_SOLD_COEF = 1, fiSoldAsk = false;
-  const fiSoldJa = id => { const e = FI_SOLD_JA[id]; return e && e.avg > 0 ? { avg: e.avg, n: e.n, cote: e.cote || Math.round(e.avg * FI_SOLD_COEF * 100) / 100 } : null; };
+  // « ja » du même fichier, affichée sur la ligne eBay seulement (cote : moyenne 30 jours Cardmarket, 2027-01-01).
+  let FI_SOLD = null, FI_SOLD_JA = {}, fiSoldAsk = false;
+  const fiSoldJa = id => { const e = FI_SOLD_JA[id]; return e && e.avg > 0 ? { avg: e.avg, n: e.n } : null; };
   const fiSold = (app, id) => {
     if (!fiSoldAsk) {
       fiSoldAsk = true;
       fetch('data/ebay-sold.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(j => {
-        FI_SOLD = (j && j.cards) || {}; FI_SOLD_JA = (j && j.ja) || {}; FI_SOLD_COEF = (j && j.coef) || 1; if (app && app.setState) app.setState({ fiTick: Date.now() });
+        FI_SOLD = (j && j.cards) || {}; FI_SOLD_JA = (j && j.ja) || {}; if (app && app.setState) app.setState({ fiTick: Date.now() });
       }).catch(() => { FI_SOLD = {}; });
     }
     const v = FI_SOLD && FI_SOLD[id];
@@ -837,25 +836,22 @@
     const body = 'Bonjour,\n\nLe prix de cette ' + (sealed ? 'référence' : 'carte') + ' me semble faux :\n- ' + name + (set ? ' (' + set + ')' : '') +
       '\n- Cote affichée : ' + (k !== null ? this.eur(k) : 'aucune') + (day ? ' (' + this.d2(day) + ')' : '') + '\n- Prix qui me semble juste et où je l’ai vu : \n\nMerci !';
     // Choix de la langue (2026-12-29, porteur) : cartes seulement ; un produit scellé garde le drapeau français.
-    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' || (lang === 'en' && !num(p.tcp)) ? fiJp(this, p.id) : null, isEst = !!p.est && !(p.tcg && TCG.coteEbay(p.id)), jr = lang === 'ja' && jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || fiJpNum(((fiLangImgs(this, 'ja') || {}).p || {})[p.id])) : '', links = fmLinks(p, lang, sealed, jn);
-    // Ligne Cardmarket = le vrai prix Cardmarket de départ (le plus haut des 3, sans les 25 %, choix du porteur du
-    // 2026-12-02) ; ligne Dropicards = la cote de l'app (ce prix × 1,25).
-    const ref = k !== null ? (this.coteRef(p) || k / TCG.COTE_MULT) : null;
-    const nf = sealed ? null : fiNmfr(this, p.id), sold = sealed ? null : fiSold(this, p.id);
+    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' ? fiJp(this, p.id) : null, isEst = !!p.est && !(p.tcg && TCG.coteEbay(p.id)), jr = lang === 'ja' && jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || fiJpNum(((fiLangImgs(this, 'ja') || {}).p || {})[p.id])) : '', links = fmLinks(p, lang, sealed, jn);
+    // Lignes Cardmarket et Dropicards : la moyenne des ventes Cardmarket sur 30 jours (porteur, 2027-01-01).
+    const ref = k !== null ? ((p.tcg || p.real) && this.coteRef(p) || k) : null;
+    const nf = sealed || lang !== 'fr' ? null : fiNmfr(this, p.id), sold = sealed || lang !== 'fr' ? null : fiSold(this, p.id);
     const cmV = ref, ebV = ref !== null ? cardVal(p, ref * FM_EST.ebay) : null, vtV = ref !== null ? cardVal(p, ref * FM_EST.vinted) : null, dp = k;
     const view = {
       hasLang: !sealed && !!p.tcg, fixed: sealed || !p.tcg,
-      lang: lang, langLabel: L[1], flag: this.flag(L[2]), langOpen: !!s.fiLangOpen, langAria: 'Langue de la carte : ' + L[1].toLowerCase() + ' (changer)',
-      chevCls: 'pkm-fm-chev' + (s.fiLangOpen ? ' pkm-fm-chev-up' : ''),
-      toggleLang: () => { if (!this.st().fiLangOpen) fiPreArt(this, p); this.setState({ fiLangOpen: !this.st().fiLangOpen }); },
-      langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang, cls: 'pkm-fm-langopt' + (l[0] === lang ? ' pkm-fm-langopt-on' : ''),
-        pick: () => { if (l[0] !== 'fr') fiJp(this, p.id); fiSpin(p, lang, l[0]); this.setState({ fiLang: l[0], fiLangOpen: false, fiEbOpen: false }); fiShowArt(); } })),
+      lang: lang,
+      langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang ? 'true' : 'false', cls: 'pkm-fm-fl' + (l[0] === lang ? ' pkm-fm-fl-on' : ''),
+        pick: () => { if (l[0] === lang) return; fiPreArt(this, p); if (l[0] === 'ja') fiJp(this, p.id); fiSpin(p, lang, l[0]); this.setState({ fiLang: l[0], fiEbOpen: false }); fiShowArt(); } })),
       dpVal: dp !== null ? this.eur(dp) : '—',
       dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : isEst ? 'Estimation Dropicards' : 'Cote Dropicards' + (p.tcg && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
       // Confiance = accord des prix Cardmarket : sans objet quand la cote vient des ventes eBay.
       hasConf: !!lvl && !isEst && !(p.tcg && TCG.coteEbay(p.id)), conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
       cmVal: nf ? this.eur(nf[0]) : cmV !== null ? (isEst ? '≈ ' : '') + this.eur(cmV) : '—',
-      cmSub: isEst && !nf ? 'Estimation' : nf ? '1er prix Near Mint · français · au ' + this.d2(nf[2]) : cmV === null ? 'Pas encore de prix' : (p.ed1 ? 'Édition 1 · toutes langues' : 'Toutes langues') + (day ? ' · au ' + this.d2(day) : ''),
+      cmSub: isEst && !nf ? 'Estimation' : nf ? '1er prix Near Mint · français · au ' + this.d2(nf[2]) : cmV === null ? 'Pas encore de prix' : (p.ed1 ? 'Édition 1 · ' : '') + CM_AVG + (day ? ' · au ' + this.d2(day) : ''),
       // Set de Base (2026-11-20) : prix du tirage illimité sous la cote du premier tirage, affiché, jamais compté.
       hasCmAlt: !!p.ed1 && typeof p.cmh === 'number' && cmV !== null, cmAlt: p.ed1 && typeof p.cmh === 'number' ? 'Tirage illimité : ' + this.eur(p.cmh) : '',
       hasEst: k !== null,
@@ -867,26 +863,27 @@
       detail: detail, hasDetail: detail.length > 0, hasDate: !!day,
       report: 'mailto:' + PF_MAIL + '?subject=' + encodeURIComponent('Erreur de prix · ' + name) + '&body=' + encodeURIComponent(body)
     };
-    if (lang === 'fr') return view;
+    // Anglais (2027-01-01, porteur : moyenne 30 jours Cardmarket pour toutes les langues) : Cardmarket ne sépare pas l'anglais du français,
+    // même montant ; seuls les liens, le visuel et les annonces changent.
+    if (lang !== 'ja') return view;
     const all = jl, j = jr;
     // Sans prix dans la langue (2027-01-01, porteur : « toutes les cartes qui n'ont pas de prix dans toutes les langues ») : prix estimé
     // d'après l'écart habituel entre les deux marchés (tools/cardmarket/estimate.py), marqué « ≈ » et « Estimation ».
-    const wait = !all && (lang === 'ja' || !num(p.tcp)), jreal = j ? coteBase(j[1], j[2], j[3]) : 0;
-    const guess = ((((all || {}).est || {})[lang]) || {})[p.id] || 0, est = lang === 'en' ? !num(p.tcp) && guess > 0 : !(jreal > 0) && guess > 0, jref = jreal || (est ? guess : 0), ap = est ? '≈ ' : '';
-    // Prix de départ : anglais, ventes TCGplayer déjà conclues (pas de majoration) ; japonais, le plus haut des 3 prix Cardmarket.
-    const js = lang === 'ja' ? fiSoldJa(p.id) : null;
-    const lk = js ? cardVal(p, js.cote) : lang === 'en' ? (num(p.tcp) ? cardVal(p, p.tcp) : est ? cardVal(p, guess) : null) : jref > 0 ? cardVal(p, jref * TCG.COTE_MULT) : null, base = js && jref > 0 ? jref : lk !== null ? lk / TCG.COTE_MULT : null;
-    const none = wait ? 'Chargement…' : all && all.fail ? 'Prix indisponibles : vérifie ta connexion' : lang === 'en' ? 'Pas encore de prix américain' : 'Pas encore de prix japonais';
-    // Confiance : japonais, la même règle que la cote ; anglais, accord du prix américain avec la tendance et la moyenne 30 jours Cardmarket.
-    const ind = (lang === 'ja' ? (j ? [j[1], j[2], j[3]] : []) : [p.tcp, p.ed1 ? 0 : p.cm, p.ed1 ? 0 : p.avg30]).filter(num), sp = ind.length > 1 ? Math.max(...ind) / Math.min(...ind) : 1;
-    const lv = lk === null || est || js ? '' : fmLevel(ind.length, sp, false), pc = Math.round(fmPct(lv, ind.length, sp, false));
+    const wait = !all, jreal = j ? coteBase(j[1], j[2], j[3]) : 0;
+    const guess = (((all || {}).est || {}).ja || {})[p.id] || 0, est = !(jreal > 0) && guess > 0, jref = jreal || (est ? guess : 0), ap = est ? '≈ ' : '';
+    const js = fiSoldJa(p.id);
+    const lk = jref > 0 ? cardVal(p, jref * TCG.COTE_MULT) : null, base = lk !== null ? jref : null;
+    const none = wait ? 'Chargement…' : all && all.fail ? 'Prix indisponibles : vérifie ta connexion' : 'Pas encore de prix japonais';
+    // Confiance : la même règle que la cote.
+    const ind = (j ? [j[1], j[2], j[3]] : []).filter(num), sp = ind.length > 1 ? Math.max(...ind) / Math.min(...ind) : 1;
+    const lv = lk === null || est ? '' : fmLevel(ind.length, sp, false), pc = Math.round(fmPct(lv, ind.length, sp, false));
     return Object.assign(view, {
       jnum: jn,
-      dpVal: lk !== null ? (js ? '' : ap) + this.eur(lk) : '—',
-      dpSub: lk === null ? none : js ? 'Cote de la version japonaise · ventes eBay' : est ? (lang === 'en' ? 'Estimation · marché américain' : 'Estimation · version japonaise') : lang === 'en' ? 'Marché américain · TCGplayer' + (p.ed1 ? ' · tirage illimité' : '') : 'Cote de la version japonaise',
+      dpVal: lk !== null ? ap + this.eur(lk) : '—',
+      dpSub: lk === null ? none : est ? 'Estimation · version japonaise' : 'Cote de la version japonaise',
       hasConf: !!lv, conf: lv ? FM_CONF[lv][0] + ' · ' + pc + '\u00a0%' : '', confPct: pc, confCls: lv ? FM_CONF[lv][1] : '',
-      cmVal: lang === 'ja' ? (jref > 0 ? ap + this.eur(jref) : '—') : cmV !== null ? (isEst ? '≈ ' : '') + this.eur(cmV) : '—',
-      cmSub: lang === 'ja' ? (est ? 'Estimation' : jref > 0 ? 'Version japonaise · au ' + this.d2(all.day) : none) : isEst ? 'Estimation' : cmV === null ? 'Pas encore de prix' : 'Toutes langues' + (day ? ' · au ' + this.d2(day) : ''),
+      cmVal: jref > 0 ? ap + this.eur(jref) : '—',
+      cmSub: est ? 'Estimation' : jref > 0 ? CM_AVG + ' · au ' + this.d2(all.day) : none,
       cmUrl: j ? 'https://www.cardmarket.com/fr/Pokemon/Products?idProduct=' + j[0] : links.cm,
       hasCmAlt: false, hasEst: lk !== null, ebEst: lk !== null && !js, hasSold: !!js, ebCls: 'pkm-fm-v' + (js ? '' : ' pkm-fm-est'), ebLast: js ? 'Prix moyen' : '', ebSub: js ? js.n + ' vente' + (js.n > 1 ? 's réussies' : ' réussie') : 'Ventes réussies',
       ebVal: js ? this.eur(js.avg) : base !== null ? '≈ ' + this.eur(cardVal(p, base * FM_EST.ebay)) : '—', vtVal: base !== null ? '≈ ' + this.eur(cardVal(p, base * FM_EST.vinted)) : '—'
@@ -934,9 +931,9 @@
           sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + (gradeSold(G, p.id) && g.lang !== 'JP' ? ' · carte gradée, ventes eBay' : ' · carte gradée, estimation'),
           cls: 'pkm-fi-etat pkm-fi-etat-gr pkm-fi-etat-gr-' + G.co.toLowerCase(), aria: 'Carte gradée ' + gradeName(G) + ', ' + gv, toggle: () => {} };
       }
-      const coef = this.valOn() ? valCoef(g.lang, g.cond) : 1, label = copyLabel(p, g.cond), value = k !== null ? this.eur(cardVal(p, k * coef)) : '—', on = s.fiEtat === g.key;
+      const coef = this.valOn() ? valCoef(g.lang, g.cond, k, p.id) : 1, label = copyLabel(p, g.cond), value = k !== null ? this.eur(cardVal(p, k * coef)) : '—', on = s.fiEtat === g.key;
       return { icon: 'img/conds/' + g.cond.toLowerCase() + '.svg', label: label, ab: HOME_COND_AB[g.cond] || '', value: value, open: on,
-        sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + ' · ' + Math.round(coef * 100) + ' % de la cote',
+        sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + ' · ' + Math.round((this.valOn() ? valCoef('FR', g.cond) : 1) * 100) + ' % de la cote',
         cls: 'pkm-fi-etat' + (on ? ' pkm-fi-etat-on' : ''), aria: 'État de ta carte : ' + label + ', ' + value + '. Modifier l’état',
         toggle: () => this.setState({ fiEtat: on ? null : g.key }) };
     });
@@ -959,7 +956,7 @@
       open: true, title: 'Quel est l’état de ' + (eg.qty > 1 ? 'tes ' + eg.qty + ' exemplaires' : 'ta carte') + ' ?',
       note: 'La valeur suit l’état : cote Cardmarket (Near Mint) × pourcentage.',
       list: copyConds(p).map(c => Object.assign(copyChip(this, p, c, c[0] === eg.cond, () => this.fiSetCond(p.id, eg.lang, eg.cond, c[0])),
-        k !== null ? { pct: this.eur(cardVal(p, k * (this.valOn() ? valCoef(eg.lang, c[0]) : 1))) } : {}))
+        k !== null ? { pct: this.eur(cardVal(p, k * (this.valOn() ? valCoef(eg.lang, c[0], k, p.id) : 1))) } : {}))
     } : { open: false, list: [] };
     const mkt = fiMarket.call(this, p, k, rows, sealed, day, s);
     const art = !sealed && p.tcg && mkt.lang !== 'fr' ? fiLangArt(this, p, mkt.lang) : null, av = art && art.v;
