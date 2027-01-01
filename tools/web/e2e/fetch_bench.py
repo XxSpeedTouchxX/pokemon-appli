@@ -24,7 +24,23 @@ def fetch(url):
         return r.read()
 
 
+def langs():
+    """Mêmes cartes en anglais et en japonais (langs.json, 2027-01-01) : reconnaissance de la langue au scan."""
+    for c in json.loads((DIR / "langs.json").read_text("utf-8")):
+        out = DIR / c["lang"] / (c["id"] + ".jpg")
+        if out.exists():
+            continue
+        out.parent.mkdir(exist_ok=True)
+        try:
+            im = Image.open(io.BytesIO(fetch(c["url"]))).convert("RGB").resize((600, 838))
+            im.save(out, "JPEG", quality=84)
+        except Exception as e:  # visuel absent
+            print("absent", c["lang"], c["id"], e)
+        time.sleep(0.1)
+
+
 def main():
+    langs()
     cards = json.loads((DIR / "cards.json").read_text("utf-8"))
     bad = []
     for c in cards:
