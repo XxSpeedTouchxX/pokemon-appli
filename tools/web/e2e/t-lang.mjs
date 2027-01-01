@@ -1,5 +1,5 @@
 // Prix du marché par langue (2026-12-29, porteur) : menu de 3 drapeaux dans la fiche d'une carte ; français = cote de l'app,
-// anglais = la même cote, japonais = version japonaise de Cardmarket (data/cards-jp.json).
+// anglais = prix du marché américain (TCGplayer, tcp), japonais = version japonaise de Cardmarket (data/cards-jp.json).
 // Les prix attendus sont relus dans les fichiers de données : le test ne dépend pas des cours du jour.
 import fs from 'node:fs';
 import { launch, BASE as E2E, shot } from './helpers.mjs';
@@ -39,9 +39,12 @@ await fl('Anglais').click();
 const turn = await page.evaluate(() => new Promise(ok => { const t0 = performance.now(), seen = { spin: 0, hidden: false, back: false }; const go = () => { const o = document.querySelector('.pkm-fi-spin-in'), c = document.querySelector('.pkm-fi-cardbox'); if (o && o.getAnimations().length) { seen.spin++; seen.hidden = getComputedStyle(c.querySelector('img.pkm-fi-card')).visibility === 'hidden'; seen.back = /img\/card-back\.webp$/.test(o.querySelector('.pkm-fi-spin-b img').src) && o.querySelector('.pkm-fi-spin-b img').naturalWidth > 700; } if ((seen.spin && !o) || performance.now() - t0 > 6000) ok(Object.assign(seen, { left: document.querySelectorAll('.pkm-fi-spin, .pkm-fi-spinning').length, ms: Math.round(performance.now() - t0) })); else requestAnimationFrame(go); }; go(); }));
 ok('la carte fait un tour (vrai dos de carte Pokémon), la vraie carte cachée pendant le tour, rien ne reste ensuite (' + turn.ms + ' ms)', turn.spin > 5 && turn.hidden && turn.back && !turn.left && turn.ms < 5000);
 const en = await read();
-ok('anglais : moyenne 30 jours Cardmarket ' + N(en.dp) + ' (attendu ' + N(eur(row[F.avg30])) + ')', N(en.dp) === N(eur(row[F.avg30])) && N(fr.dp) === N(en.dp) && /Moyenne 30 jours/.test(en.rows[1]) && N(en.lang) === 'Anglais');
+const c2 = v => N(v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €');
+ok('anglais : prix TCGplayer ' + N(en.dp) + ', ligne « ' + N(en.rows[1]) + ' »', N(en.dp) === N(eur(row[F.tcp])) && N(en.vals[1]) === c2(row[F.tcp]) && /^TCGplayer Marché américain · au \d\d\/\d\d/.test(N(en.rows[1])) && /Voir sur TCGplayer/.test(en.rows[1]) && !/Cardmarket/.test(en.rows.join()) && N(en.lang) === 'Anglais');
+ok('anglais : eBay et Vinted inchangés (ventes européennes)', N(en.vals[2]) === N(fr.vals[2]) && N(en.vals[3]) === N(fr.vals[3]));
+ok('français : toujours Cardmarket, moyenne 30 jours', N(fr.dp) === N(eur(row[F.avg30])) && /^Cardmarket Moyenne 30 jours/.test(N(fr.rows[1])) && /Voir sur Cardmarket/.test(fr.rows[1]));
 ok('anglais : « Cote de la version anglaise » sous le prix et dans le prix du marché', /Cote de la version anglaise/.test(await head()) && /Cote de la version anglaise/.test(en.rows[0]));
-ok('anglais : liens dans la langue, eBay et Vinted recalculés', /language=1/.test(en.cm) && en.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 199/165 English') + '&LH_Sold=1') && en.vt.endsWith('search_text=Charizard-ex-199%2F165-English'));
+ok('anglais : liens dans la langue, eBay et Vinted recalculés', en.cm === 'https://www.tcgplayer.com/search/pokemon/product?productLineName=pokemon&q=' + encodeURIComponent('Charizard ex 199/165') && en.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 199/165 English') + '&LH_Sold=1') && en.vt.endsWith('search_text=Charizard-ex-199%2F165-English'));
 await page.screenshot({ path: shot('langue-en.png') });
 await page.waitForTimeout(500); const aEn = await art();
 ok('anglais : visuel anglais, la fiche remonte jusqu’à la carte (' + aEn.src + ', ' + aEn.top + ')', /tcgdex\.net\/en\/sv\/sv03\.5\/199\//.test(aEn.src) && /pkm-fi-lg-en/.test(aEn.cls) && aEn.top < 5 && !aEn.note);
@@ -77,6 +80,9 @@ ok('Pikachu forêt : recherche eBay « ' + new globalThis.URL(zp.eb).searchParam
 await open('sv08.5-161'); await pick('Japonais'); const zs = await read();
 ok('ventes eBay japonaises affichées, jamais dans la cote : ' + N(zs.dp) + ', eBay ' + N(zs.vals[2]), N(zs.dp) === N(eur(jp.prices['sv08.5-161'][2])) && N(zs.vals[2]) === '1 000,50 €' && /6 ventes réussies/.test(zs.rows[2])); 
 const noja = doc.cards.find(r => r[F.set] === 'svp' && !jp.prices[r[0]] && r[F.cm] > 5), nofr = doc.cards.find(r => r[F.est] && r[F.set] === 'dpp');
+const noen = doc.cards.find(r => r[F.set] === 'base1' && !r[F.tcp] && jp.est.en[r[0]]);
+await open(noen[0]); await pick('Anglais'); await page.waitForTimeout(400); const z2 = await read();
+ok('anglais estimé (' + noen[0] + ') : ' + N(z2.dp), N(z2.dp) === '≈ ' + N(eur(jp.est.en[noen[0]])) && /Estimation · version anglaise/.test(z2.rows[0]) && /Estimation/.test(z2.rows[1]));
 await open(noja[0]); await pick('Japonais'); const z1 = await read();
 ok('japonais estimé (' + noja[0] + ') : ' + N(z1.dp), N(z1.dp) === '≈ ' + N(eur(jp.est.ja[noja[0]])) && /Estimation · version japonaise/.test(z1.rows[0]) && !/Confiance/.test(z1.rows[0]) && /Estimation/.test(z1.rows[1]) && z1.vals.every(v => /\d/.test(v)));
 await open(nofr[0]); const z3 = await read(), h3 = await head();

@@ -641,7 +641,8 @@
   // Prix par langue (2026-12-29, porteur : « un menu déroulant avec les 3 drapeaux, et en fonction de ce que l'utilisateur
   // choisit le prix de la carte change ») :
   //   français  la cote de l'app (Cardmarket, toutes langues d'Europe confondues), inchangée ;
-  //   anglais   la même cote (2027-01-01 ; prix américain TCGplayer avant) : Cardmarket ne sépare pas l'anglais ;
+  //   anglais   prix du marché américain TCGplayer (tcp, donné chaque jour par TCGdex, converti en euros), à la place de la ligne
+  //             Cardmarket (2027-01-01, porteur) ; eBay et Vinted restent estimés d'après les ventes européennes ;
   //   japonais  produit japonais de Cardmarket (data/cards-jp.json, tools/cardmarket/jp_prices.py), même règle que la cote.
   // Le choix change ce bloc et le grand prix de la fiche ; la cote du classeur reste la même. Sans prix dans une langue : estimation marquée « ≈ » et « Estimation » (2027-01-01).
   // 3 drapeaux à la suite, sans menu (2027-01-01, porteur) : français, anglais, japonais, juste à droite de « Prix du marché ».
@@ -836,8 +837,8 @@
     const body = 'Bonjour,\n\nLe prix de cette ' + (sealed ? 'référence' : 'carte') + ' me semble faux :\n- ' + name + (set ? ' (' + set + ')' : '') +
       '\n- Cote affichée : ' + (k !== null ? this.eur(k) : 'aucune') + (day ? ' (' + this.d2(day) + ')' : '') + '\n- Prix qui me semble juste et où je l’ai vu : \n\nMerci !';
     // Choix de la langue (2026-12-29, porteur) : cartes seulement ; un produit scellé garde le drapeau français.
-    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' ? fiJp(this, p.id) : null, enEb = lang === 'en' && !!TCG.coteEbay(p.id), isEst = !!p.est && !(p.tcg && TCG.coteEbay(p.id)), jr = lang === 'ja' && jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || fiJpNum(((fiLangImgs(this, 'ja') || {}).p || {})[p.id])) : '', links = fmLinks(p, lang, sealed, jn);
-    // Version anglaise d'une carte relevée sur eBay : ventes françaises, donc moyenne 30 jours Cardmarket.
+    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' || (lang === 'en' && !num(p.tcp)) ? fiJp(this, p.id) : null, enEb = lang === 'en' && !!TCG.coteEbay(p.id), isEst = !!p.est && !(p.tcg && TCG.coteEbay(p.id)), jr = lang === 'ja' && jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || fiJpNum(((fiLangImgs(this, 'ja') || {}).p || {})[p.id])) : '', links = fmLinks(p, lang, sealed, jn);
+    // Version anglaise d'une carte relevée sur eBay : ventes françaises, donc jamais leur cote.
     if (enEb && this.coteRef(p)) k = cardVal(p, this.coteRef(p));
     // Lignes Cardmarket et Dropicards : la moyenne des ventes Cardmarket sur 30 jours (porteur, 2027-01-01).
     const ref = k !== null ? ((p.tcg || p.real) && this.coteRef(p) || k) : null;
@@ -846,7 +847,7 @@
     const cmV = ref, ebV = ref !== null ? cardVal(p, ref * FM_EST.ebay) : null, vtV = ref !== null ? cardVal(p, sold ? sold.avg * FM_EST.vinted / FM_EST.ebay : ref * FM_EST.vinted) : null, dp = k;
     const view = {
       hasLang: !sealed && !!p.tcg, fixed: sealed || !p.tcg,
-      lang: lang,
+      lang: lang, srcCm: true, srcUs: false, srcName: 'Cardmarket',
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang ? 'true' : 'false', cls: 'pkm-fm-fl' + (l[0] === lang ? ' pkm-fm-fl-on' : ''),
         pick: () => { if (l[0] === lang) return; fiPreArt(this, p); if (l[0] === 'ja') fiJp(this, p.id); fiSpin(p, lang, l[0]); this.setState({ fiLang: l[0], fiEbOpen: false }); fiShowArt(); } })),
       dpVal: dp !== null ? this.eur(dp) : '—',
@@ -866,9 +867,23 @@
       detail: detail, hasDetail: detail.length > 0, hasDate: !!day,
       report: 'mailto:' + PF_MAIL + '?subject=' + encodeURIComponent('Erreur de prix · ' + name) + '&body=' + encodeURIComponent(body)
     };
-    // Anglais (2027-01-01, porteur : moyenne 30 jours Cardmarket pour toutes les langues) : Cardmarket ne sépare pas l'anglais du français,
-    // même montant ; seuls les liens, le visuel et les annonces changent.
-    if (lang !== 'ja') return view;
+    if (lang === 'fr') return view;
+    // Anglais (2027-01-01, porteur : « pour le prix du Cardmarket en langue anglaise uniquement, tu mets le prix référencé sur TCGplayer ») :
+    // la ligne Cardmarket devient la ligne TCGplayer (nom, logo et lien suivent la source) ; la cote anglaise est ce prix, arrondi.
+    if (lang === 'en') {
+      const g = num(p.tcp) ? 0 : (((jl || {}).est || {}).en || {})[p.id] || 0, us = num(p.tcp) ? p.tcp : g, a = g ? '≈ ' : '';
+      const no = !num(p.tcp) && !jl ? 'Chargement…' : jl && jl.fail ? 'Prix indisponibles : vérifie ta connexion' : 'Pas encore de prix anglais';
+      // Confiance : accord du prix américain avec la tendance et la moyenne 30 jours Cardmarket.
+      const iv = [p.tcp, p.ed1 ? 0 : p.cm, p.ed1 ? 0 : p.avg30].filter(num), w = iv.length > 1 ? Math.max(...iv) / Math.min(...iv) : 1;
+      const lc = us > 0 && !g ? fmLevel(iv.length, w, false) : '', cp = Math.round(fmPct(lc, iv.length, w, false)), read = TCG.doc && /^\d{4}-\d{2}-\d{2}/.test(TCG.doc.generated || '') ? ' · au ' + this.d2(TCG.doc.generated.slice(0, 10)) : '';
+      return Object.assign(view, {
+        srcCm: false, srcUs: true, srcName: 'TCGplayer',
+        dpVal: us > 0 ? a + this.eur(cardVal(p, us)) : '—', dpSub: us > 0 ? (g ? 'Estimation · version anglaise' : 'Cote de la version anglaise') : no,
+        hasConf: !!lc, conf: lc ? FM_CONF[lc][0] + ' · ' + cp + '\u00a0%' : '', confPct: cp, confCls: lc ? FM_CONF[lc][1] : '',
+        cmVal: us > 0 ? a + this.eur(us) : '—', cmSub: us > 0 ? (g ? 'Estimation' : 'Marché américain' + (p.ed1 ? ' · tirage illimité' : '') + read) : no, hasCmAlt: false,
+        cmUrl: 'https://www.tcgplayer.com/search/pokemon/product?productLineName=pokemon&q=' + encodeURIComponent(langSearch(p, 'en').replace(/ English$/, ''))
+      });
+    }
     const all = jl, j = jr;
     // Sans prix dans la langue (2027-01-01, porteur : « toutes les cartes qui n'ont pas de prix dans toutes les langues ») : prix estimé
     // d'après l'écart habituel entre les deux marchés (tools/cardmarket/estimate.py), marqué « ≈ » et « Estimation ».
