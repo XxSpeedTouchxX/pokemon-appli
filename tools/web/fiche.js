@@ -566,18 +566,20 @@
   // (« Pristine », une imperfection), en plus du 10. PSA n'a pas de 9,5. Notes 8,5 retirées. Logo PSA rouge et bleu
   // (Wikipédia, 2026-11-01).
   // Valeur d'une carte gradée (2027-01-01, porteur ; remplace les coefficients seuls du 2026-11-16) :
-  // 1. au moins 3 ventes réussies eBay relevées pour cette carte et cette note : leur moyenne (web/data/graded-sold.json) ;
-  // 2. sinon, estimation = montant fixe + cote × coefficient, réglée sur les 843 ventes de cartes gradées lues dans les
+  // 1. des ventes réussies eBay relevées pour cette carte et cette note, même une seule (porteur, 2027-01-01) : leur moyenne,
+  //    avec leur nombre à côté (web/data/graded-sold.json) ;
+  // 2. sinon, estimation = montant fixe + cote × coefficient, réglée sur les 876 ventes de cartes gradées lues dans les
   //    pages eBay collées par le porteur (août à décembre 2026). Le montant fixe compte : une carte à 10 € en PSA 10
-  //    se vend autour de 95 €, pas 25 €. Notes presque sans vente (par prudence, sous la cote) : 8, 7 et 6 ; et CCC
+  //    se vend autour de 75 €, pas 25 €. Notes presque sans vente (par prudence, sous la cote) : 8, 7 et 6 ; et CCC
   //    Black Label, un peu au-dessus du Gold Label.
   // Chaque note : [note, montant fixe en €, coefficient, label].
   const FI_GRADERS = [
     ['PCA', 'img/grading/pca.png', [['10', 30, 1.52], ['9.5', 12, 1.16], ['9', 6, 0.92], ['8', 0, 0.8], ['7', 0, 0.7], ['6', 0, 0.6]]],
     ['CCC', 'img/grading/ccc.svg', [['10', 50, 2.05, 'Black Label'], ['10', 40, 1.64, 'Gold Label'], ['10', 25, 1.48], ['9.5', 15, 1.08], ['9', 2, 1.04], ['8', 0, 0.85], ['7', 0, 0.75], ['6', 0, 0.65]]],
-    ['PSA', 'img/grading/psa-color.png', [['10', 75, 2.16], ['9', 10, 1.04], ['8', 0, 0.85], ['7', 0, 0.75], ['6', 0, 0.65]]]
+    ['PSA', 'img/grading/psa-color.png', [['10', 55, 2.16], ['9', 10, 1.04], ['8', 0, 0.85], ['7', 0, 0.75], ['6', 0, 0.65]]]
   ];
   const GRADED_SOLD = __GRADED_SOLD__; // { carte: { 'PSA-10': [moyenne, nombre de ventes] } }
+  const fiSoldN = n => n + (n > 1 ? ' ventes eBay réussies' : ' vente eBay réussie');
   const fiGradeKey = (co, g, lab) => co + '-' + g + (lab === 'Black Label' ? 'BL' : lab === 'Gold Label' ? 'GL' : '');
   // Valeurs (version française) de toutes les notes d'une entreprise, de la plus haute à la plus basse :
   // [{ key, v, n }] ; n = nombre de ventes réelles, 0 pour une estimation. Une estimation voisine d'une vraie moyenne
@@ -597,19 +599,19 @@
   // Pas de prix gradés pour une carte cotée moins de 5 € (2026-11-01, porteur) : la gradation coûterait plus que la carte.
   const FI_GRADED_MIN = 5;
   fiProto.fiGraded = function (p, x, k) {
-    if (p.type === 'sealed' || !(k >= FI_GRADED_MIN)) return { has: false, companies: [] };
+    if (p.type === 'sealed' || !(k >= FI_GRADED_MIN || (k > 0 && GRADED_SOLD[p.id]))) return { has: false, companies: [] };
     return {
       has: true,
       companies: FI_GRADERS.map(([name, logo, grades]) => ({
         name: name, mark: logo, nameCls: 'pkm-fg-name pkm-fg-name-' + name.toLowerCase(), aria: 'Prix gradés ' + name,
         grades: fiGradeLadder(name, k, p.id).map((e, i) => {
           const [g, , , lab] = grades[i], t = g.replace('.', ','), v = x.mask(this.eur(cardVal(p, e.v)));
-          return { g: t, label: lab || '', hasLabel: !!lab, value: (e.n ? '' : '≈ ') + v, est: e.n ? e.n + ' ventes eBay' : 'estimation', cls: 'pkm-fg-pill pkm-fg-' + FI_GRADE_CLS[lab || g],
-            aria: name + ' ' + t + (lab ? ' ' + lab : '') + ' : ' + (e.n ? v + ', moyenne de ' + e.n + ' ventes eBay' : 'environ ' + v + ', estimation') };
+          return { g: t, label: lab || '', hasLabel: !!lab, value: (e.n ? '' : '≈ ') + v, est: e.n ? fiSoldN(e.n) : 'estimation', cls: 'pkm-fg-pill pkm-fg-' + FI_GRADE_CLS[lab || g],
+            aria: name + ' ' + t + (lab ? ' ' + lab : '') + ' : ' + (e.n ? v + ', ' + (e.n > 1 ? 'moyenne de ' : '') + fiSoldN(e.n) : 'environ ' + v + ', estimation') };
         })
       })),
       chip: GRADED_SOLD[p.id] ? 'Ventes et estimations' : 'Estimation',
-      note: (GRADED_SOLD[p.id] ? 'Prix sans ≈ : moyenne des dernières ventes réussies sur eBay pour cette note (au moins 3). ' : '') + '≈ : estimation Dropicards d’après la cote de la carte et plus de 800 ventes eBay de cartes gradées. Non affichés sous 5 € : la gradation coûterait plus que la carte.'
+      note: (GRADED_SOLD[p.id] ? 'Prix sans ≈ : vente réussie sur eBay pour cette note, ou leur moyenne s’il y en a plusieurs. ' : '') + '≈ : estimation Dropicards d’après la cote de la carte et plus de 800 ventes eBay de cartes gradées. Sous 5 €, affichés seulement s’il existe une vente : la gradation coûterait plus que la carte.'
     };
   };
 

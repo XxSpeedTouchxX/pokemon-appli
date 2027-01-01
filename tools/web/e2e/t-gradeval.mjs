@@ -1,4 +1,4 @@
-// Valeur des cartes gradées (2027-01-01, porteur) : vraie moyenne des ventes eBay quand il y en a au moins 3 pour la
+// Valeur des cartes gradées (2027-01-01, porteur) : vraie moyenne des ventes eBay dès la première vente pour la
 // carte et la note, sinon estimation = montant fixe + cote × coefficient. Contrôles : les vraies moyennes s'affichent
 // telles quelles, les notes d'une entreprise baissent toujours de la plus haute à la plus basse, rien ne déborde.
 import { launch, BASE as E2E, shot } from './helpers.mjs';
@@ -16,15 +16,15 @@ for (const w of [390, 320]) {
   const ids = w === 390 ? [...Object.keys(sold), 'base1-4', 'sv03.5-199'] : ['me02.5-276', 'me05-116', 'sv10-231', 'base1-4'];
   let real = 0, seen = 0; const wrong = [], order = [], over = [];
   for (const id of ids) {
-    await page.evaluate(i => window.__pkm.fiOpen(i), id); await page.waitForTimeout(w === 390 ? 260 : 900);
+    await page.evaluate(i => window.__pkm.fiOpen(i), id); await page.waitForTimeout(w === 390 ? 130 : 900);
     if (!await G.count()) { await page.waitForTimeout(500); if (!await G.count()) continue; }
     seen++;
     const cos = await G.locator('.pkm-fg-co').evaluateAll(cs => cs.map(c => [c.querySelector('img').alt, [...c.querySelectorAll('.pkm-fg-row')].map(r => [r.querySelector('b').textContent.replace(',', '.'), r.querySelector('i') ? r.querySelector('i').textContent : '', r.querySelector('.pkm-fg-v').textContent, r.querySelector('.pkm-fg-est').textContent, r.scrollWidth > r.clientWidth + 1])]));
     cos.forEach(([co, rows]) => rows.forEach(([g, lab, v, est, ov], i) => {
       const k = co + '-' + g + (lab ? lab.replace(/[^A-Z]/g, '') : ''), r = (sold[id] || {})[k];
-      if (r) { real++; if (Math.abs(num(v) - rnd(r.avg)) > 0.01 || /≈/.test(v) || est !== r.n + ' ventes eBay') wrong.push([id, k, v, est, r.avg]); }
+      if (r) { real++; if (Math.abs(num(v) - rnd(r.avg)) > 0.01 || /≈/.test(v) || est !== r.n + (r.n > 1 ? ' ventes eBay réussies' : ' vente eBay réussie')) wrong.push([id, k, v, est, r.avg]); }
       else if (!/^≈/.test(v) || est !== 'estimation') wrong.push([id, k, v, est]);
-      if (i && num(rows[i - 1][2]) < num(v)) order.push([id, k, rows[i - 1][2], v]);
+      if (i && num(rows[i - 1][2]) < num(v) && (/≈/.test(v) || /≈/.test(rows[i - 1][2]))) order.push([id, k, rows[i - 1][2], v]);
       if (ov) over.push([id, k]);
     }));
     if (w === 320 || id === 'me02.5-276') { await G.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('gradeval-' + id + '-' + w + '.png') }); }

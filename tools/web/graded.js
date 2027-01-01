@@ -5,8 +5,7 @@
   //   (10 à 6 ; CCC : 10 Black Label et 10 Gold Label en plus ; PSA sans 9,5), comme « Prix gradés » de la fiche.
   //   L'état (Mint à Poor) ne se choisit plus : la note le remplace.
   // - La ligne d'achat garde la note (champ gr : « PSA-10 », « CCC-10BL »…), enregistrée sur l'appareil avec le reste.
-  // - Valeur d'un exemplaire gradé (2027-01-01) : moyenne des ventes réussies eBay de cette note quand il y en a au moins
-  //   3, sinon estimation = montant fixe + cote × coefficient (fiGradeLadder, fiche.js) ; puis coefficient de la langue.
+  // - Valeur d'un exemplaire gradé (2027-01-01) : moyenne des ventes réussies eBay de cette note dès la première, sinon estimation = montant fixe + cote × coefficient (fiGradeLadder, fiche.js) ; puis coefficient de la langue.
   // - Classeur : chaque note a sa propre carte, avec le logo de l'entreprise et la note, à côté des exemplaires non
   //   gradés de la même carte ; « Tout afficher › Gradées » les retrouve.
   // Ce module partage la portée des autres : ses noms commencent par GRADE_ ou grade.
@@ -23,7 +22,7 @@
   const gradeVal = (G, raw, id) => (raw > 0 ? fiGradeLadder(G.co, raw, id).find(e => e.key === G.key).v : 0);
   const gradeSold = (G, id) => ((GRADED_SOLD[id] || {})[G.key] || [0, 0])[1]; // nombre de ventes réelles, 0 = estimation
   const valCoefG = (lang, cond, gr, raw, id) => { const G = gradeOf(gr); return G ? (lang in VAL_LANG ? VAL_LANG[lang] : 1) * (raw > 0 ? gradeVal(G, raw, id) / raw : 1) : valCoef(lang, cond); };
-  const gradeSrc = (G, id, lang) => { const n = lang === 'JP' ? 0 : gradeSold(G, id); return n ? 'Moyenne de ' + n + ' ventes réussies sur eBay pour cette note.' : 'Estimation Dropicards, d’après la cote de la carte et les ventes eBay de cartes gradées.'; };
+  const gradeSrc = (G, id, lang) => { const n = lang === 'JP' ? 0 : gradeSold(G, id); return n ? (n > 1 ? 'Moyenne de ' + n + ' ventes réussies' : 'D’après 1 vente réussie') + ' sur eBay pour cette note.' : 'Estimation Dropicards, d’après la cote de la carte et les ventes eBay de cartes gradées.'; };
   const gradeProto = Component.prototype;
 
   // Exemplaires restants d'une carte pour le classeur : une entrée pour les non gradés, une par note.
