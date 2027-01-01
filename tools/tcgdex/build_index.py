@@ -94,7 +94,7 @@ ECB = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
 FALLBACK_USD_EUR = 0.86  # taux de secours si la BCE ne répond pas
 SKIP_SERIES = {"tcgp"}  # Pokémon TCG Pocket : cartes numériques, hors collection physique
 FIELDS = ["id", "name", "set", "num", "rarity", "img", "cm", "low", "avg30", "tcp", "upd", "avg7", "avg1", "lang", "cmh", "cmv", "q", "cmf",
-          "cmid", "en", "c30", "ed1"]
+          "cmid", "en", "c30", "ed1", "est"]  # est : 2027-01-01, prix estimé d'une carte sans prix Cardmarket (tools/cardmarket/estimate.py)
 # Premier tirage (2026-11-20, porteur : « refais une passe sur tous les prix de la première édition… Dracaufeu première
 # édition est beaucoup plus haut en prix ») : les visuels du Set de Base portent tous le tampon « Édition 1 » depuis le
 # 2026-11-20 ; la cote suit. Cardmarket a ajouté le 24 mai 2022 une fiche « V2 » par carte (tirage sans ombre et
@@ -118,6 +118,7 @@ GROUP_GAP = 2.0  # deux groupes de prix Cardmarket à plus de 2 fois d'écart : 
 EX_ERA_SET = re.compile(r"^(ex\d+|exu|pop\d+|np|tk-ex-)")
 EX_CARD = re.compile(r"(?<![\w-])ex(?![\w-])")  # « Dracolosse ex δ », pas « Dracaufeu-ex » (Écarlate et Violet)
 EX_MIN_NORMAL = 1.0
+CM_LINKS = json.loads(Path(__file__).with_name("cm-links.json").read_text("utf-8"))  # {carte: produit Cardmarket}
 EX_SWITCHED = []  # cartes « ex » de l'époque EX passées au groupe normal, pour le relevé du jour
 
 
@@ -241,7 +242,7 @@ def prices(card, rate):
 def row(cid, name, sid, local, rarity, img, p, lang="", cmid=None, en=None):
     """Ligne du catalogue dans l'ordre de FIELDS ; p : prix au format de prices() ; cmid : produit Cardmarket ;
     en : nom anglais (gardé seulement s'il diffère du nom affiché)."""
-    return [cid, name, sid, local, rarity, img, *p[:7], lang, *p[7:], 0, cmid, en if en and en != name else "", 0, 0]
+    return [cid, name, sid, local, rarity, img, *p[:7], lang, *p[7:], 0, cmid, en if en and en != name else "", 0, 0, None]
 
 
 def ptcg_row_prices(card, rate):
@@ -517,7 +518,7 @@ VERIFY_RATIO = 3
 PREV_DAYS = 7  # prix des fichiers Cardmarket de la veille gardés au plus 7 jours (fill_cardmarket)
 
 
-def fill_cardmarket(cards, sets, en_names, cm_ids, files, prev=None, en_fetch=cmfiles.en_names):
+def fill_cardmarket(cards, sets, en_names, cm_ids, files, prev=None, en_fetch=cmfiles.en_names, links_table=None):
     """Cartes sans aucun prix Cardmarket dans TCGdex : prix des fichiers publics de Cardmarket (cmfiles.py), cmf = 1.
     Le rapprochement porte sur toutes les cartes de l'extension (noms anglais, ordre TCGdex) ; seules les cartes sans
     prix reçoivent celui du produit trouvé. Sans fichiers Cardmarket ce jour-là, les prix de la veille sont repris.
@@ -594,6 +595,24 @@ def fill_cardmarket(cards, sets, en_names, cm_ids, files, prev=None, en_fetch=cm
     if shared_fixed:
         report.append(f"liens TCGdex partagés corrigés {len(shared_fixed)} : " + ", ".join(shared_fixed[:30])
                       + (" …" if len(shared_fixed) > 30 else ""))
+    # Cartes reliées à la main (2027-01-01, porteur : « corrige-moi toutes les cartes qui n'ont pas de prix ») : promos DP et
+    # NB, Zarbi, M-Pokémon-EX, kits XY, versions « a »… relevé vérifié par les attaques (cm-links.json) ; prend la place d'un
+    # lien TCGdex partagé entre plusieurs cartes.
+    if files:
+        got = 0
+        for c in cards:
+            idp = (CM_LINKS if links_table is None else links_table).get(c[f["id"]])
+            if idp not in files.prod or (c[f["cmid"]] == idp and not no_cm(c)):
+                continue
+            c[f["cmid"]] = idp
+            p = files.prices(idp)
+            if p:
+                c[f["cm"]], c[f["low"]], c[f["avg30"]], c[f["avg7"]], c[f["avg1"]], c[f["cmh"]], c[f["cmv"]] = p
+                c[f["upd"]], c[f["cmf"]], c[f["q"]] = files.created, 1, 1 if doubtful(p[0], p[1], p[4]) else 0
+                got += 1
+        n += got
+        if got:
+            report.append(f"reliées à la main {got}")
     # Vérification des cotes TCGdex (2026-11-01, porteur : « Rayquaza ☆ coûte très cher et n'est qu'à 500 € ») :
     # Cardmarket affichait 6 985 € de tendance, TCGdex 505 €. Chaque carte reliée par TCGdex est comparée aux fichiers
     # publics de Cardmarket : produit au nom d'une autre carte (relink) ou cote du même groupe écartée de plus de
@@ -712,6 +731,25 @@ def cap_doubtful(cards):
             c[f["c30"]] = 1
             out.append(f"{c[f['id']]} {round(cote, 2)}→{a30}")
     return out
+
+
+def fill_estimates(cards, sets):
+    """Carte sans prix Cardmarket (ou au prix partagé avec d'autres, que l'app ne compte pas) : prix estimé (est), d'après
+    TCGplayer ou les cartes de la même extension et de la même rareté (tools/cardmarket/estimate.py). Affiché
+    « Estimation » dans l'app. Renvoie le nombre de cartes estimées."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cardmarket"))
+    import estimate
+    f = {k: i for i, k in enumerate(FIELDS)}
+    same = {}
+    for c in cards:
+        c[f["est"]] = None
+        if c[f["cm"]] and c[f["cm"]] >= 20:  # même règle que l'app (TCG.dup, catalog.js)
+            same.setdefault((c[f["set"]], c[f["cm"]], c[f["avg30"]], c[f["avg7"]]), []).append(c[f["id"]])
+    shared = {i for ids in same.values() if len(ids) > 1 for i in ids}
+    fr, _, _ = estimate.all_estimates({"fields": FIELDS, "sets": sets, "cards": cards}, {}, skip=shared)
+    for c in cards:
+        c[f["est"]] = fr.get(c[f["id"]])
+    return len(fr)
 
 
 def price_audit(cards):
@@ -1067,6 +1105,7 @@ def main():
     capped = cap_doubtful(cards)
     print(f"Cotes à confirmer plus de {C30_RATIO:g} fois au-dessus de TCGplayer, moyenne 30 jours retenue ({len(capped)}) : "
           + ", ".join(capped))
+    print(f"Cartes sans prix Cardmarket, prix estimé : {fill_estimates(cards, sets)}")
     audit = price_audit(cards)
     print(f"Cotes à vérifier ({len(audit)}, 20 € et plus : groupes Cardmarket à 3 fois d'écart ou plus, ou TCGplayer à 4 fois) :")
     for line in audit[:150]:

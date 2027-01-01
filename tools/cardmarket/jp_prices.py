@@ -13,9 +13,12 @@ Rapprochement (dans le doute, aucun prix) :
   3. même idMetacard : versions ordinaires entre elles, versions spéciales (Art Rare, Ultra Rare, illustration spéciale, or)
      entre elles, dans l'ordre et seulement si leur nombre est égal ;
   4. écart de prix invraisemblable (suspect) : prix écarté.
-Cartes promo : pas de prix (dessins différents d'un pays à l'autre).
+Cartes promo : jamais par les attaques (dessins différents d'un pays à l'autre), seulement par le visuel.
+2027-01-01 (porteur, « Pikachu forêt en japonais n'a pas de prix ») : second rapprochement par le visuel japonais de la carte
+(jp_image.py), puis estimation de tout ce qui reste (estimate.py), affichée « Estimation » dans l'app.
 
-Sortie : web/data/cards-jp.json {"day", "prices": {id carte: [idProduct, tendance, moyenne 30 j, moyenne 7 j, numéro imprimé japonais s'il est connu]}}.
+Sortie : web/data/cards-jp.json {"day", "prices": {id carte: [idProduct, tendance, moyenne 30 j, moyenne 7 j, numéro imprimé japonais s'il est connu]},
+"est": {"en": {id: prix TCGplayer estimé}, "ja": {id: prix japonais estimé, avant les 25 % de la cote}}}.
 Usage : python3 tools/cardmarket/jp_prices.py [--report]. Tests : test_jp_prices.py.
 """
 import json
@@ -26,10 +29,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "tcgdex"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import estimate  # noqa: E402
+import jp_image  # noqa: E402
 from cmfiles import CmFiles  # noqa: E402
 
 NUM = Path(__file__).with_name("jp-numbers.json")
 OUT = ROOT / "web" / "data" / "cards-jp.json"
+IMG = ROOT / "web" / "data" / "img-ja.json"  # visuels japonais des cartes (tools/visuels/lang_match.mjs)
 # Total imprimé des extensions japonaises que TCGdex ne détaille pas (sa liste d'extensions, 2026-12-29 ; 6932 : Aura Seeker).
 TOTAL = {
     3289: 60, 3294: 60, 3284: 70, 3279: 96, 3219: 70, 3274: 100, 3384: 76, 3479: 100, 3580: 190, 3751: 70, 4239: 69, 4330: 67,
@@ -213,19 +220,32 @@ def main():
     doc = json.loads((ROOT / "web" / "data" / "cards.json").read_text("utf-8"))
     pairs, links = build(files, doc)
     F = {k: i for i, k in enumerate(doc["fields"])}
-    west = {r[0]: max([x for x in (r[F["cm"]], r[F["avg30"]], r[F["avg7"]]) if isinstance(x, (int, float))] or [0]) for r in doc["cards"]}
+    west = estimate.western(doc)
     rare = {r[0]: r[F["rarity"]] for r in doc["cards"]}
+    tcp = {r[0]: r[F["tcp"]] or 0 for r in doc["cards"]}
     nums = json.loads(NUM.read_text("utf-8"))["num"] if NUM.exists() else {}
     nums = numbers(files, nums)
+    img = json.loads(IMG.read_text("utf-8"))["p"] if IMG.exists() else {}
+    # Réimpressions des 30 ans et de Célébrations : leur visuel n'est pas celui de la carte d'origine.
+    img = {c: v for c, v in img.items() if c.startswith(("30th", "cel25")) or not v.startswith(("m6a-", "s8a-"))}
+    seen = jp_image.match(files, doc, img, nums, JP)
+    value = lambda pid: max((row(files, pid) or [0, 0])[1:4])
     prices, dropped = {}, []
-    for c, pid in sorted(pairs.items()):
+    for c, pid in sorted(jp_image.merge(pairs, seen, value, west).items()):
         v = row(files, pid, nums.get(pid, ""))
-        if v and not c.startswith("base1-") and suspect(west[c], max(v[1:4]), rare[c] in ("Commune", "Peu Commune", "Rare")):
+        if not v:
+            continue
+        top, ref = max(v[1:4]), max(west[c], tcp[c])
+        guess = seen.get(c, (0, True))[0] == pid and not seen[c][1]  # rang dans l'extension, sans numéro imprimé connu
+        if not c.startswith("base1-") and (suspect(west[c], top, rare[c] in ("Commune", "Peu Commune", "Rare"))
+                                           or (guess and top >= 10 and top > 30 * max(ref, 0.05))):
             dropped.append((c, west[c], v))
-        elif v:
+        else:
             prices[c] = v
+    _, est_en, est_ja = estimate.all_estimates(doc, {c: max(v[1:4]) for c, v in prices.items()})
     old = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {"prices": {}}
-    print(f"{len(pairs)} cartes reliées à leur version japonaise, {len(prices)} avec un prix (avant : {len(old['prices'])}), {sum(len(r) > 4 for r in prices.values())} avec leur numéro japonais")
+    print(f"{len(pairs)} cartes reliées à leur version japonaise, {len(prices)} avec un prix (avant : {len(old['prices'])}), {sum(len(r) > 4 for r in prices.values())} avec leur numéro japonais ; "
+          f"par le visuel {sum(c not in pairs for c in prices)} de plus ; estimées : {len(est_ja)} japonaises, {len(est_en)} anglaises")
     if "--report" in sys.argv:
         print("ECARTES", len(dropped), dropped)
         n = defaultdict(lambda: [0, 0])
@@ -248,7 +268,8 @@ def main():
     if len(prices) < 0.8 * len(old["prices"]):
         print("::error::beaucoup moins de prix que la veille : fichier gardé.")
         return 1
-    OUT.write_text(json.dumps({"day": files.created, "source": "Cardmarket, versions japonaises", "prices": prices}, separators=(",", ":")), "utf-8")
+    OUT.write_text(json.dumps({"day": files.created, "source": "Cardmarket, versions japonaises", "prices": prices,
+                               "est": {"en": est_en, "ja": est_ja}}, separators=(",", ":")), "utf-8")
     return 0
 
 
