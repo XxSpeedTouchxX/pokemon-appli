@@ -25,7 +25,7 @@
     });
     const simd = () => { try { return typeof WebAssembly === 'object' && WebAssembly.validate(SIMD); } catch (e) { return false; } };
     // Worker prêt (une seule fois ; nouvel essai possible après un échec). progress(étape, 0 à 1).
-    const make = logger => window.Tesseract.createWorker('fra', 1, {
+    const make = (logger, lg) => window.Tesseract.createWorker(lg || 'fra', 1, {
       workerPath: url('worker.min.js'),
       corePath: url(st.simd ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'),
       langPath: url('lang'), gzip: true, cachePath: 'dropicards-ocr-fra-7', logger: logger
@@ -48,7 +48,7 @@
     // Second worker (le nom), démarré une fois le premier prêt ; s'il échoue (mémoire), tout passe par le premier.
     function second() {
       if (st.ready2) return st.ready2;
-      st.ready2 = make(() => {}).then(warm).then(w => { st.worker2 = w; st.mode2 = null; return w; }).catch(() => { st.ready2 = null; st.worker2 = null; return null; });
+      st.ready2 = make(() => {}).then(warm).then(w => { st.worker2 = w; st.mode2 = null; setTimeout(() => { if (st.worker2) japan(); }, 1500); return w; }).catch(() => { st.ready2 = null; st.worker2 = null; return null; });
       return st.ready2;
     }
     // Bande d'une carte découpée dans src (vidéo, image, canevas) ; rect : la carte en pixels de src.
@@ -76,6 +76,34 @@
       if (st[key] !== mode) { await w.setParameters(Object.assign({}, PARAMS[kind], psm ? { tessedit_pageseg_mode: psm } : {})); st[key] = mode; }
       const r = await w.recognize(canvas);
       return { text: (r.data && r.data.text) || '', conf: (r.data && r.data.confidence) || 0 };
+    }
+    // Lecteur japonais (2027-01-01) : chargé après les deux autres (2 Mo), lancé seulement si rien de français ni d'anglais n'a été lu.
+    function japan() {
+      if (st.readyJ) return st.readyJ;
+      st.readyJ = make(() => {}, 'jpn').then(w => w.setParameters(PARAMS.name).then(() => warm(w))).then(w => { st.workerJ = w; return w; }).catch(() => { st.readyJ = null; return null; });
+      return st.readyJ;
+    }
+    // Langue d'une carte reconnue (ScanLang.decide). info : { fr, en, num, nFr, nJa }. Les bandes sont copiées tout de suite
+    // (l'image de la caméra peut changer ensuite). Du plus rapide au plus lent, arrêt dès que la langue est claire : nom et attaques
+    // en français, attaques en japonais, bas de la carte, puis les attaques en couleurs inversées.
+    function lang(src, rect, info, stage) {
+      const cut = (k, inv) => band(src, rect, k, { invert: inv }), top = cut('name'), body = cut('body'), foot = cut('foot'), neg = cut('body', !body.inverted);
+      const t0 = performance.now(), job = queue.then(async () => {
+        await start();
+        const o = Object.assign({ la: '', top: '', ja: '', topJa: '' }, info), dec = () => Object.assign(ScanLang.decide(o), { text: o, ms: Math.round(performance.now() - t0) });
+        const fra = async (c, two) => (await recognize('name', c.canvas, '', two)).text, jap = async c => { const w = await japan(); return w ? ((await w.recognize(c.canvas)).data || {}).text || '' : ''; };
+        const r = st.worker2 ? await Promise.all([fra(body), fra(top, true)]) : [await fra(body), await fra(top)];
+        o.top = r[1]; o.la = r.join('\n');
+        let d = dec(); if (d.sure) return d;
+        if (stage) stage(d);
+        o.ja = await jap(body); d = dec(); if (d.sure) return d;
+        const f = await Promise.all([fra(foot), jap(foot)]); o.la += '\n' + f[0]; o.ja += '\n' + f[1]; d = dec(); if (d.sure) return d;
+        o.topJa = await jap(top); o.ja += '\n' + o.topJa; d = dec(); if (d.sure) return d;
+        const g = await Promise.all([fra(neg), jap(neg)]); o.la += '\n' + g[0]; o.ja += '\n' + g[1]; o.end = true;
+        return dec();
+      });
+      queue = job.catch(() => {});
+      return job;
     }
     // Lecture d'une carte : le numéro, puis le nom. opts.invert : polarité forcée pour le numéro ;
     // opts.fine : seconde lecture du numéro dans l'autre polarité s'il manque ; opts.debug : bandes rendues.
@@ -109,7 +137,8 @@
     }
     // Arrêt du worker (mémoire rendue) ; le prochain scan le relance.
     function stop() {
-      const w = st.worker, w2 = st.worker2;
+      const w = st.worker, w2 = st.worker2, wj = st.workerJ;
+      st.workerJ = null; st.readyJ = null; if (wj) wj.terminate().catch(() => {});
       st.worker = null; st.ready = null; st.mode = null; st.worker2 = null; st.ready2 = null; st.mode2 = null;
       if (w) w.terminate().catch(() => {});
       if (w2) w2.terminate().catch(() => {});
@@ -124,9 +153,9 @@
         if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
         st.prefetched = true;
         if (st.simd === null) st.simd = simd();
-        const files = ['tesseract.min.js', 'worker.min.js', st.simd ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js', 'lang/fra.traineddata.gz'];
+        const files = ['tesseract.min.js', 'worker.min.js', st.simd ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js', 'lang/fra.traineddata.gz', 'lang/jpn.traineddata.gz'];
         caches.open('pkm-scan-tesseract-7.0.0').then(cache => files.reduce((p, f) => p.then(() => cache.match(url(f)).then(hit => hit || fetch(url(f)).catch(() => null))), Promise.resolve())).catch(() => {});
       } catch (e) { /* préchargement facultatif */ }
     }
-    return { start: start, read: read, band: band, stop: stop, prefetch: prefetch, simd: () => (st.simd === null ? (st.simd = simd()) : st.simd) };
+    return { start: start, lang: lang, on: () => !!st.worker, read: read, band: band, stop: stop, prefetch: prefetch, simd: () => (st.simd === null ? (st.simd = simd()) : st.simd) };
   })();

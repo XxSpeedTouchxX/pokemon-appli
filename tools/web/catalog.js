@@ -70,7 +70,8 @@
     // redressé : une copie locale d'une carte redressée n'existe que pour lui poser le tampon « Édition 1 » (2026-11-20,
     // porteur, tools/visuels/stamp_ed1.py).
     const lc = TCG.local && TCG.local[path];
-    if (lc && !(plain && TCG.ed1 && TCG.ed1[path])) {
+    const rs = TCG.fixR && TCG.fixR.has(path); // restauré d'après le scan anglais (tools/visuels/restore.py) : passe avant la copie locale
+    if (lc && !rs && !(plain && TCG.ed1 && TCG.ed1[path])) {
       const k = 'img/local/' + path.replace(/\//g, '_'), lo = k + '-low.webp?v=' + lc, hi = k + '.webp?v=' + lc;
       return { img: lo, hi: hi, srcset: lo + ' 245w, ' + hi + ' 600w',
         lang: (/^([a-z]{2}(?:-[a-z]{2})?)\//.exec(path) || [0, 'fr'])[1].toUpperCase(),
@@ -79,10 +80,10 @@
     // Photo de travers redressée et recadrée (2026-11-13, porteur : « certaines cartes sont tordues, arrange cela dans
     // le cadrage » ; tools/cadrage/redresse.py, web/img/fix/) : même format que les visuels TCGdex.
     const fx = TCG.fix && TCG.fix[path];
-    if (fx) {
+    if (fx && !(rs && plain && TCG.ed1 && TCG.ed1[path])) {
       const k = 'img/fix/' + path.replace(/\//g, '_'), lo = k + '-low.webp?v=' + fx, hi = k + '.webp?v=' + fx;
       return { img: lo, hi: hi, srcset: lo + ' 245w, ' + hi + ' 600w', fixed: true,
-        lang: (/^([a-z]{2}(?:-[a-z]{2})?)\//.exec(path) || [0, 'fr'])[1].toUpperCase(), credit: 'TCGdex · photo de la carte redressée et recadrée par Dropicards' };
+        lang: (/^([a-z]{2}(?:-[a-z]{2})?)\//.exec(path) || [0, 'fr'])[1].toUpperCase(), credit: rs ? 'TCGdex · photo française restaurée par Dropicards d’après le scan anglais' : 'TCGdex · photo de la carte redressée et recadrée par Dropicards' };
     }
     const b = /^https?:/.test(path) ? path : ((TCG.doc && TCG.doc.img) || ASSETS) + path;
     return { img: b + '/low.webp', hi: b + '/high.png', srcset: b + '/low.webp 245w, ' + b + '/high.webp 600w',
@@ -358,11 +359,14 @@
   // « δ » « delta ». Identifiants seulement (le serveur dit ensuite qui les propose), nom exact d'abord, puis cote.
   const foldCard = t => fold(String(t || '').replace(/[☆★]/g, ' star ').replace(/δ/g, ' delta '));
   TCG.findIds = function (q, limit) {
-    const F = TCG.F, fq = foldCard(q).replace(/\s+/g, ' ').trim(), words = fq.split(' ').filter(Boolean);
-    if (!words.length || !F) return [];
+    const F = TCG.F, fq = foldCard(q).replace(/\s+/g, ' ').trim(), all = fq.split(' ').filter(Boolean);
+    if (!all.length || !F) return [];
+    // « 4/102 » (2027-01-01) : numéro imprimé exact, zéros de tête ignorés.
+    const bare = t => String(t).replace(/(^|[^0-9a-z])([a-z]*)0+(?=\d)/g, '$1$2'), nb = all.filter(w => /^[a-z]*\d+\/[a-z]*\d+$/.test(w)).map(bare), words = all.filter(w => !/^[a-z]*\d+\/[a-z]*\d+$/.test(w));
     const hits = [];
     for (const x of TCG.rows) {
       const r = x.r;
+      if (nb.length && (bare(fold(r[F.num])) !== nb[0].split('/')[0] || bare(fold((TCG.item(r[F.id]) || {}).numShort || '')) !== nb[0])) continue;
       if (!x.nm) { x.fn = foldCard(r[F.name]).replace(/\s+/g, ' ').trim(); x.nm = x.fn + ' | ' + foldCard(F.en != null ? r[F.en] : '') + ' | ' + x.hay; }
       if (words.every(w => x.nm.indexOf(w) >= 0)) hits.push({ id: r[F.id], rank: x.fn === fq ? 0 : x.fn.indexOf(fq) === 0 ? 1 : 2, v: coteOf(r, F) });
     }

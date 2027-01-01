@@ -128,7 +128,7 @@
       price: b.total, onPrice: e => this.setBed({ total: e.target.value }),
       isLot: lot, lotNote: lot ? 'Ce prix est réparti entre les ' + nArt + ' articles du lot. Supprimer cet article retire sa part du prix.' : '',
       date: b.date, maxDate: realToday(), onDate: e => this.setBed({ date: e.target.value }),
-      langs: COPY.langs.map(g => Object.assign({ label: g, on: b.lang === g, pick: () => this.setBed({ lang: g }) }, this.chip(b.lang === g))),
+      langs: COPY.langs.map(g => Object.assign({ label: g, flag: this.flag(g), on: b.lang === g, pick: () => this.setBed({ lang: g }) }, this.chip(b.lang === g))),
       conds: conds.map((c, i) => copyChip(this, p, c, b.cond === i, () => this.setBed({ cond: i }))),
       hasErr: !!b.err, err: b.err || '',
       save: () => this.edSave(),
