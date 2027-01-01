@@ -763,9 +763,9 @@
       A.finished.then(() => (cur.decode ? cur.decode().catch(() => 0) : 0)).then(off, off);
     })();
   };
-  // Fond de la carte selon la langue : 3 styles proposés le 2027-01-01 (tools/brand/langues/make.mjs, img/lang/), pour essai
-  // seulement (?lgfond=1 Drapeau, 2 Nuit, 3 Estampe) tant que le porteur n'a pas choisi. 0 = pas de fond.
-  const FI_SCENE = (() => { try { const v = Number(new URLSearchParams(location.search).get('lgfond')); return v >= 1 && v <= 3 ? v : 0; } catch (e) { return 0; } })();
+  // Fond de la carte selon la langue : 3 styles proposés le 2027-01-01 (tools/brand/langues/make.mjs, img/lang/) ; choix du
+  // porteur : 2 « Nuit ». Les autres pour essai (?lgfond=1 Drapeau, 3 Estampe, 0 sans fond).
+  const FI_SCENE = (() => { try { const v = new URLSearchParams(location.search).get('lgfond'); return /^[0-3]$/.test(v || '') ? Number(v) : 2; } catch (e) { return 2; } })();
   const FM_CM_LANG = { fr: 2, en: 1 };
   const fmLinks = (p, lang, sealed, jnum) => {
     const frName = p.name || '';

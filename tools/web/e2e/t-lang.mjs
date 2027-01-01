@@ -28,6 +28,8 @@ const id = 'sv03.5-199', row = doc.cards.find(r => r[0] === id), j = jp.prices[i
 await open(id);
 const fr = await read();
 ok('menu fermé, français par défaut (« ' + N(fr.lang) + ' »), fichier japonais pas encore demandé', N(fr.lang) === 'Français' && !(await box.locator('.pkm-fm-langs').count()) && asked === 0);
+const scene = async () => page.evaluate(() => [...document.querySelectorAll('section.pkm-fi img.pkm-fi-scn-on')].map(i => i.getAttribute('src') + ':' + (i.naturalWidth > 0)).join());
+ok('fond « Nuit » de la langue : Paris (' + await scene() + ')', await scene() === 'img/lang/fr-2.svg:true');
 await btn.click();
 const opts = await box.locator('.pkm-fm-langopt').allInnerTexts();
 ok('3 choix avec drapeau : ' + opts.map(N).join(', '), opts.map(N).join() === 'Français,Anglais,Japonais' && await box.locator('.pkm-fm-langopt .pkm-fm-lflag').count() === 3);
@@ -60,6 +62,7 @@ ok('carte anglaise agrandie : visuel haute définition', await page.evaluate(() 
 // Deux langues choisies coup sur coup : un seul tour reste, la dernière langue gagne.
 await btn.click(); await box.getByRole('menuitemradio', { name: 'Japonais' }).click(); await page.waitForTimeout(250); await btn.click(); await box.getByRole('menuitemradio', { name: 'Anglais' }).click(); const two = await page.evaluate(() => document.querySelectorAll('.pkm-fi-spin').length);
 await page.waitForTimeout(2500); ok('deux choix de suite : un seul tour à la fois, la dernière langue reste', two <= 1 && /\/en\//.test((await art()).src) && !(await page.locator('.pkm-fi-spin, .pkm-fi-spinning').count()));
+ok('fond anglais : Londres', await scene() === 'img/lang/en-2.svg:true');
 await pick('Français'); const back = await read();
 ok('retour au français : visuel français', !/scrydex|\/en\//.test((await art()).src));
 ok('retour au français : mêmes prix qu’au départ', back.vals.join() === fr.vals.join() && /Near Mint/.test(await head()));
