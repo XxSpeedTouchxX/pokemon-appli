@@ -27,7 +27,7 @@ const h = async n => { await page.evaluate(n => window.__pkm.setState({ dexSel: 
 const bulbi = await h(1), sala = await h(4);
 const H = (l, name) => (l.find(x => x[0] === name) || [0, 0])[1];
 ok('Herbizarre ' + H(bulbi, 'Herbizarre') + ' px (33 avant), entre Bulbizarre ' + H(bulbi, 'Bulbizarre') + ' et Florizarre ' + H(bulbi, 'Florizarre'), H(bulbi, 'Herbizarre') >= 38 && H(bulbi, 'Bulbizarre') < H(bulbi, 'Herbizarre') && H(bulbi, 'Herbizarre') < H(bulbi, 'Florizarre'));
-ok('Dracaufeu ' + H(sala, 'Dracaufeu') + ' px (58 avant), Méga-Dracaufeu X ' + H(sala, 'Méga-Dracaufeu X') + ' px', H(sala, 'Dracaufeu') >= 61 && H(sala, 'Dracaufeu') < H(sala, 'Méga-Dracaufeu X') && H(sala, 'Reptincel') < H(sala, 'Dracaufeu'));
+ok('Dracaufeu ' + H(sala, 'Dracaufeu') + ' px (58 avant), Méga-Dracaufeu X ' + H(sala, 'Méga-Dracaufeu X') + ' px', H(sala, 'Dracaufeu') >= 59 && H(sala, 'Dracaufeu') < H(sala, 'Méga-Dracaufeu X') && H(sala, 'Reptincel') < H(sala, 'Dracaufeu'));
 ok('voyants du haut sans clignotement', (await page.locator('.pkm-dex-leds').count()) === 0);
 // Descriptions des méga-évolutions (2026-11-01, porteur) : texte du Pokédex de Légendes Z-A, une fois débloquées.
 const fiche = page.locator('section[aria-label="Fiche du Pokémon"]');

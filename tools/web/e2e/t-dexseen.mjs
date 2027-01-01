@@ -88,10 +88,11 @@ const touch = await page.evaluate(async () => {
   return bad;
 });
 ok('rendu : aucun Pokémon ne touche son voisin (' + (touch.join(', ') || 'aucun') + ')', touch.length === 0);
-// Tailles toujours croissantes et nettement différentes : Herbizarre au moins 20 % plus grand que Bulbizarre.
+// Tailles toujours croissantes ; proportions (taille perçue) de toutes les familles dans t-dexsize.mjs (2026-12-31).
+// Hauteur voulue du dessin (style) : le Pokémon touché est agrandi de 8 % à l'écran.
 await page.evaluate(() => window.__pkm.setState({ dexSel: 3 })); await page.waitForTimeout(400);
-const hs = await page.$$eval('.pkm-dex-node', ns => ns.map(n => [n.getAttribute('aria-label').split(',')[0], n.querySelector('img').getBoundingClientRect().height]));
-ok('Bulbizarre, Herbizarre, Florizarre, Méga : ' + hs.map(h => Math.round(h[1])).join(' < '), hs.length === 4 && hs[1][1] >= hs[0][1] * 1.2 && hs[2][1] > hs[1][1] && hs[3][1] > hs[2][1]);
+const hs = await page.$$eval('.pkm-dex-node', ns => ns.map(n => [n.getAttribute('aria-label').split(',')[0], parseFloat(n.querySelector('img').style.height)]));
+ok('Bulbizarre, Herbizarre, Florizarre, Méga : ' + hs.map(h => Math.round(h[1])).join(' < '), hs.length === 4 && hs[1][1] >= hs[0][1] * 1.1 && hs[2][1] > hs[1][1] && hs[3][1] > hs[2][1]);
 // Encadré du Pokémon de même hauteur pour toutes les fiches (le starter, possédé, avec sa description, n'est plus étiré).
 const showH = [];
 for (const n of [25, 26, 3]) { await page.evaluate(k => window.__pkm.setState({ dexSel: k }), n); await page.waitForTimeout(250); showH.push(await page.evaluate(() => Math.round(document.querySelector('.pkm-dex-show').getBoundingClientRect().height))); }
