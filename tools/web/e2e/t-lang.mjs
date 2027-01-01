@@ -40,7 +40,7 @@ const turn = await page.evaluate(() => new Promise(ok => { const t0 = performanc
 ok('la carte fait un tour (vrai dos de carte Pokémon), la vraie carte cachée pendant le tour, rien ne reste ensuite (' + turn.ms + ' ms)', turn.spin > 5 && turn.hidden && turn.back && !turn.left && turn.ms < 5000);
 const en = await read();
 const c2 = v => N(v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €');
-ok('anglais : prix TCGplayer ' + N(en.dp) + ', ligne « ' + N(en.rows[1]) + ' »', N(en.dp) === N(eur(row[F.tcp])) && N(en.vals[1]) === c2(row[F.tcp]) && /^TCGplayer Marché américain · au \d\d\/\d\d/.test(N(en.rows[1])) && /Voir sur TCGplayer/.test(en.rows[1]) && !/Cardmarket/.test(en.rows.join()) && N(en.lang) === 'Anglais');
+ok('anglais : prix TCGplayer ' + N(en.dp) + ', ligne « ' + N(en.rows[1]) + ' »', N(en.dp) === N(eur(row[F.tcp])) && N(en.vals[1]) === c2(row[F.tcp]) && /^TCGplayer Prix au \d\d\/\d\d/.test(N(en.rows[1])) && !/américain/i.test(en.rows.join()) && /Voir sur TCGplayer/.test(en.rows[1]) && !/Cardmarket/.test(en.rows.join()) && N(en.lang) === 'Anglais');
 ok('anglais : eBay et Vinted inchangés (ventes européennes)', N(en.vals[2]) === N(fr.vals[2]) && N(en.vals[3]) === N(fr.vals[3]));
 ok('français : toujours Cardmarket, moyenne 30 jours', N(fr.dp) === N(eur(row[F.avg30])) && /^Cardmarket Moyenne 30 jours/.test(N(fr.rows[1])) && /Voir sur Cardmarket/.test(fr.rows[1]));
 ok('anglais : « Cote de la version anglaise » sous le prix et dans le prix du marché', /Cote de la version anglaise/.test(await head()) && /Cote de la version anglaise/.test(en.rows[0]));
