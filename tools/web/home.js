@@ -173,11 +173,12 @@
       const gb = G || demoG ? this.gradeBadge(G || demoG) : { graded: !!p.grade, grade: p.grade || '', gradeMark: '', gradeHasMark: false, gradeCls: 'pkm-gr-badge', gradeTone: 'pkm-gr-badge-g', gradeName: p.grade || '' };
       const cond = !G && homeCondIcon(k.cond);
       // Visuel de la langue de l'exemplaire (carte anglaise ou japonaise), dès que sa liste est chargée.
-      const la = p.tcg && p.type !== 'sealed' ? { EN: 'en', JP: 'ja' }[k.lang] : '', av = la ? (fiLangArt(this, p, la) || {}).v : null;
+      const la = p.tcg && p.type !== 'sealed' ? { EN: 'en', JP: 'ja' }[edL(k.lang)] : '', av = la ? (fiLangArt(this, p, la) || {}).v : null;
+      const edV = edView(this, p, k.lang, edOfKey(k.lang));
       if (av) { l.photo = av.img; l.srcset = av.srcset || ''; l.fallback = av.fallback || p.img || ''; l.hasPhoto = true; }
       return Object.assign(l, gb, {
-        name: p.name, sub: copyBase(p.sub), flag: this.flag(k.lang), cote: cote(e), condColor: HOME_COND[k.cond] || HOME_COND.NM, condIcon: cond || '', hasCond: !!cond, noCond: !cond && !G, condAb: G ? '' : HOME_COND_AB[k.cond] || '',
-        many: q > 1, qty: '×' + q, bg: l.hasPhoto ? 'var(--pkm-photo-mat)' : l.bg, inVit: inVit,
+        name: p.name, sub: copyBase(p.sub), flag: this.flag(edL(k.lang)), cote: cote(e), condColor: HOME_COND[k.cond] || HOME_COND.NM, condIcon: cond || '', hasCond: !!cond, noCond: !cond && !G, condAb: G ? '' : HOME_COND_AB[k.cond] || '',
+        edOver: edV.over, edSt: edV.st, many: q > 1, qty: '×' + q, bg: l.hasPhoto ? 'var(--pkm-photo-mat)' : l.bg, inVit: inVit,
         label: p.name + (gb.graded ? ', gradée ' + gb.gradeName : '') + ', ' + plural(q, 'exemplaire', 'exemplaires') + ', ' + k.lang + ', '
           + (G ? '' : copyLabel(p, k.cond) + ', ') + 'cote ' + (e.v ? x.mask(this.eur(cardVal(e.p, e.v))) : 'inconnue') + (inVit ? ', dans ta vitrine' : '') + '. Ouvrir la fiche',
         // Liste du classeur dans son ordre (onglet de l'article) : flèches de la carte agrandie (fiche.js, fiNavView).

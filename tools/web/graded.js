@@ -88,7 +88,7 @@
   const gradeBaseOpen = gradeProto.fiOpen;
   gradeProto.fiOpen = function (id, opts) {
     gradeBaseOpen.call(this, id, opts);
-    this.setState({ fiMy: (opts && opts.from === 'binder' && opts.lang) || '', fiGr: null, fiGrSel: opts && gradeOf(opts.gr) ? opts.gr : '' });
+    this.setState({ fiEd: opts && opts.lang ? edOfKey(opts.lang) : null, fiMy: (opts && opts.from === 'binder' && opts.lang) || '', fiGr: null, fiGrSel: opts && gradeOf(opts.gr) ? opts.gr : '' });
   };
   const gradeBaseClose = gradeProto.fiClose;
   gradeProto.fiClose = function () { gradeBaseClose.call(this); this.setState({ fiGr: null, fiGrSel: '' }); };

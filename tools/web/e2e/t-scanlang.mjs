@@ -62,6 +62,11 @@ await first.click(); await P.waitForTimeout(3200);
 const g = await see(P);
 ok('carte touchée : sa fiche et sa cote (' + ft.replace(/\s+/g, ' ') + ' → ' + g.val + ')', /Dracaufeu/.test(g.txt) && /4\/102/.test(g.txt) && ft.replace(/\s/g, '').includes(g.val.replace(/\s/g, '')) && !(await P.locator('section[aria-label="Trouver ma carte"]').count()));
 await P.screenshot({ path: shot('scanlang-found.png') });
+// Tampon « Édition 1 » au scan (edition.js) : Set de Base français coché d'office ; décoché, le tampon s'efface et la cote baisse.
+const edb = P.locator(SHEET + ' .pkm-edb'), on0 = await edb.getAttribute('aria-checked'); await edb.click(); await P.waitForTimeout(900);
+const g2 = await see(P), nb = t => parseFloat(String(t).replace(/[^\d,]/g, '').replace(',', '.'));
+await P.screenshot({ path: shot('scanlang-ed1.png') });
+ok('case « Édition 1 » au scan : ' + g.val + ' avec, ' + g2.val + ' sans', on0 === 'true' && (await edb.getAttribute('aria-checked')) === 'false' && (await P.locator(SHEET + ' .pkm-ed').count()) === 1 && nb(g2.val) < nb(g.val) / 2);
 await E.b.close(); await F.b.close();
 // Classeur : 1 FR, 2 EN, 1 JP de la même carte.
 await J.p.evaluate(id => { const I = window.__pkm, a = (l, q, n) => ({ id: 'tl' + n, date: '2026-10-04', total: null, where: '', lines: [{ pid: id, qty: q, lang: l, cond: 'NM' }] }); I.setState({ purchases: [a('FR', 1, 1), a('EN', 2, 2), a('JP', 1, 3)], sales: [], extra: [id] }); }, ID);

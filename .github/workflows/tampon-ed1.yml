@@ -4,12 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       sample: { description: "Cartes par extension (0 = toutes)", default: "4" }
-  push:
-    branches: [claude/pokemon-app-mockup-1mxt7p]
-    paths: [tools/visuels/ed1_scan.py]
-permissions: { contents: write }
+      publier: { description: "Numéro d'un passage complet déjà vérifié à publier", default: "" }
+permissions: { contents: write, actions: read }
 jobs:
   scan:
+    if: ${{ inputs.publier == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy: { fail-fast: false, matrix: { l: [fr, en, ja] } }
@@ -26,3 +25,28 @@ jobs:
               t=base64.b64encode(open(f,'rb').read()).decode(); n=f.split('/')[-1]
               for i in range(0,len(t),3000): print('IMG:'+n+':'+t[i:i+3000])
           P
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ed1-${{ matrix.l }}
+          path: |
+            out/*.json
+            out/*.webp
+            out/*.png
+  publier:
+    if: ${{ inputs.publier != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: claude/pokemon-app-mockup-1mxt7p }
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          run-id: ${{ inputs.publier }}
+          github-token: ${{ github.token }}
+      - run: pip install -q opencv-python-headless==4.10.0.84 "numpy<3"
+      - run: python3 tools/visuels/ed1_publish.py parts
+      - run: |
+          git config user.name github-actions && git config user.email github-actions@github.com
+          git add web/data/ed1.json web/img/ed1 && git commit -m "Tampon Édition 1 : places, coins sans tampon et prix"
+          for i in 1 2 3 4; do git pull --rebase origin claude/pokemon-app-mockup-1mxt7p && git push origin HEAD:claude/pokemon-app-mockup-1mxt7p && exit 0; sleep 10; done; exit 1

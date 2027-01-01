@@ -832,7 +832,7 @@
       fiSpin(p, SC_ART[cur], SC_ART[l], { box: '.pkm-scan-card', img: 'img.pkm-scan-img' });
     }
     if (!auto) this.setState({ scanLgSet: true });
-    this.setSF({ lang: l });
+    this.setSF({ lang: l, ed: null });
     const box = document.querySelector('section[aria-label="Résultat du scan"]');
     if (box && box.scrollTop > 2) box.scrollTo({ top: 0, behavior: cashStill() ? 'auto' : 'smooth' });
   };
@@ -959,7 +959,7 @@
   const baseScanSheet = scanProto.vScanResult;
   scanProto.vScanResult = function (x) {
     const r = baseScanSheet.call(this, x), s = x.s;
-    r.find = this.vScanFind(s); r.srcset = r.srcset || ''; r.artKey = ''; r.artNote = '';
+    r.find = this.vScanFind(s); r.srcset = r.srcset || ''; r.artKey = ''; r.artNote = ''; r.edOver = false; r.edSt = ''; r.ed = { show: false };
     if (!s.scanPid || this.scanTarget(s) !== s.scanPid) return r;
     const p = TCG.item(s.scanPid), ev = s.scanEv || {}, parts = [ev.num ? 'n° ' + ev.num : '', ev.name ? '« ' + ev.name + ' »' : ''].filter(Boolean);
     r.conf = p && p.type === 'sealed' ? 'Choisi dans la liste des produits scellés' : parts.length ? 'Lu sur la carte : ' + parts.join(' · ') + ' · vérifie le nom et le numéro' : s.scanEv ? 'Reconnue à son dessin · vérifie le nom et le numéro' : 'Choisie à la main';
@@ -968,7 +968,7 @@
     r.wrong = () => { this.setState({ scanFind: true, scanFq: '' }); setTimeout(() => { const i = document.getElementById('pkm-sfind-q'); if (i) i.focus(); }, 80); };
     // Valeur selon l'état et la langue choisis (2026-10-25) : cote Cardmarket × coefficient, comme dans la collection.
     const sf = s.sf || {}, raw = p ? this.rawVal(p, s.valuation) : 0, sealed = p && p.type === 'sealed', lang = sf.lang || 'FR', cond = copyCode(p, sf.cond);
-    const coef = this.valOn() ? valCoef(lang, cond, raw, p && p.id) : 1, unit = raw ? cardVal(p, raw * coef) : 0, q = Math.max(1, sf.qty || 1);
+    const coef = this.valOn() ? valCoef(edKey(p, lang, sf.ed), cond, raw, p && p.id) : 1, unit = raw ? cardVal(p, raw * coef) : 0, q = Math.max(1, sf.qty || 1);
     r.fallback = (p && p.fallback) || '';
     // Rareté avec son symbole, sur sa propre ligne (2027-01-01, porteur) : retirée du sous-titre.
     r.rar = svRarLine(p); if (r.rar.has) r.sub = String(p.sub || '').split(' · ').slice(1).join(' · ');
@@ -976,6 +976,9 @@
     const la = SC_ART[lang] || 'fr', art = p && p.tcg && la !== 'fr' ? fiLangArt(this, p, la) : null, av = art && art.v, jl = lang === 'JP' && p && p.tcg ? fiJp(this, p.id) : null, jn = lang === 'JP' && p && p.tcg ? fiJnum(this, p) : '';
     r.srcset = (av ? av.srcset : p && p.srcset) || ''; if (av) { r.img = av.hi || av.img; r.fallback = av.back || av.fallback || r.fallback; }
     r.artKey = p ? p.id + ':' + (art || la === 'fr' ? la : '…') : ''; r.artNote = (art && art.note) || '';
+    // Tampon « Édition 1 » (edition.js).
+    const edV = p && p.tcg ? edView(this, p, lang, sf.ed, 63 / 88) : { over: false, st: '' };
+    r.edOver = edV.over; r.edSt = edV.st; r.ed = p && p.tcg ? edBox(this, p, lang, sf.ed, n => this.setSF({ ed: n })) : { show: false };
     if (jn && p.numShort) r.sub = r.sub.replace(p.numShort, jn);
     if (r.langs) r.langs = COPY.langs.map(l => Object.assign({ label: l, flag: this.flag(l), on: lang === l, pick: () => this.scanLang(l) }, this.chip(lang === l)));
     if (s.scanLg && s.scanLg === lang && parts.length + 1 && p && p.tcg && s.scanEv) r.conf = 'Carte ' + { FR: 'française', EN: 'anglaise', JP: 'japonaise' }[lang] + ' reconnue · vérifie le nom et le numéro';
@@ -990,6 +993,7 @@
       if (lang === 'JP' && !jl) r.big = 'Chargement…';
       r.bigSub = (est ? 'Estimation' : 'Cote') + ' de la version ' + (lang === 'JP' ? 'japonaise' : 'anglaise') + (cond !== 'NM' ? ' · ' + copyLabel(p, cond) : ' en Near Mint') + (q > 1 ? ' · ×' + q + ' = ' + this.eur(unit * q) : '');
     }
+    if (raw && p.tcg && (sf.ed === 0 || sf.ed === 1)) r.bigSub = edNote(p, lang, sf.ed) + (cond !== 'NM' ? ' · ' + copyLabel(p, cond) : '') + (q > 1 ? ' · ×' + q + ' = ' + this.eur(unit * q) : '');
     r.bigNum = raw && !(lang === 'JP' && p.tcg && !jl) ? Math.round(unit * 100) / 100 : 0;
     r.bigKey = s.scanPid || '';
     // Première image de la fiche : 0 € (SCAN.cash fait monter le prix juste après, sans éclair de la valeur finale).

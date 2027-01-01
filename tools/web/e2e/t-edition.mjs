@@ -1,0 +1,65 @@
+// Tampon « Édition 1 » (2027-01-01, porteur) : il apparaît sur le visuel, se coche et se décoche sur chaque carte selon la langue,
+// et change la cote ; fiche, carte agrandie, ajout, classeur (une case avec, une case sans), modification.
+import { launch, BASE, shot } from './helpers.mjs';
+const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l); const errors = [];
+const FIX = { v: 1, rows: { 'en-neo1': 2, 'fr-base1': 2, 'ja-ecard1': 2 }, med: { neo1: 2, base1: 1, ecard1: 1 }, price: { 'neo1-9': [1300, 760], 'base1-4': [0, 500] },
+  fr: { 'neo1-9': [0, 30, 425, 1], 'base1-4': [1, 30, 425, 1, 3, 24, 420] }, en: { 'neo1-9': [1, 30, 425, 1, 12, 24, 420], 'base1-4': [1, 30, 425, 1, 3, 24, 420] }, ja: { 'ex2-1': [0, 33, 777, 1], 'ecard1-4': [1, 30, 760, 1, 2, 20, 750] }, tj: [28, 25] };
+const b = await launch(), ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap/, r => r.abort());
+await ctx.route(/data\/ed1\.json/, r => r.fulfill({ json: FIX }));
+const svg = c => '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="825"><rect width="600" height="825" fill="' + c + '"/><rect x="60" y="90" width="480" height="320" fill="#58a"/></svg>';
+await ctx.route(/img\/ed1\/(fr|en|ja)-.*webp/, r => r.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="96"><rect width="640" height="96" fill="#d33"/></svg>' }));
+await ctx.route(/scrydex\.com|tcgdex\.net|pokemontcg|img\/(fix|local)\//, r => r.fulfill({ contentType: 'image/svg+xml', body: svg(/\/en\//.test(r.request().url()) ? '#eda' : '#fd6') }));
+const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message + ' ' + String(e.stack).slice(0, 400)));
+const go = async (lines, q) => {
+  await p.goto(BASE + '/?start=home&today=2026-10-04&debug', { waitUntil: 'load' }); await p.waitForFunction(() => window.__pkm && window.__pkmScan.TCG.byId && window.__pkmScan.TCG.byId.size > 1000, null, { timeout: 30000 }).catch(() => {});
+  await p.evaluate(l => window.__pkm.setState({ sales: [], extra: l.map(x => x.pid), purchases: l.map((x, i) => ({ id: 'e' + i, seq: i + 1, ship: 0, date: '2026-10-04', total: null, where: '', lines: [Object.assign({ qty: 1, unit: 1, cond: 'NM' }, x)] })) }), lines); await p.waitForTimeout(900);
+};
+const fi = () => p.evaluate(() => { const e = document.querySelector('section.pkm-fi'); if (!e) return null; const o = e.querySelector('.pkm-fi-cardbox > .pkm-ed'), s = e.querySelector('.pkm-edb'), c = e.querySelector('.pkm-fi-cardbox').getBoundingClientRect(), r = o && o.getBoundingClientRect();
+  return { cote: e.querySelector('.pkm-fi-cote').innerText, txt: e.innerText.replace(/\s+/g, ' '), src: e.querySelector('.pkm-fi-src').innerText, box: !!s, on: s && s.getAttribute('aria-checked') === 'true', over: !!o, bg: o ? getComputedStyle(o).backgroundImage : '', pos: r && [Math.round((r.left - c.left) / c.width * 600), Math.round((r.top - c.top) / c.height * 825)] }; });
+const num = t => parseFloat(String(t).replace(/[^\d,]/g, '').replace(',', '.')), open = async (id, o) => { await p.evaluate(([i, q]) => window.__pkm.fiOpen(i, q), [id, o]); await p.waitForTimeout(900); return fi(); };
+const tap = async () => { await p.locator('section.pkm-fi .pkm-edb').click(); await p.waitForTimeout(700); return fi(); };
+const lang = async l => { await p.evaluate(x => window.__pkm.setState({ fiLang: x, fiEd: null }), l); await p.waitForTimeout(1600); return fi(); };
+await go([]);
+let a = await open('neo1-9', {});
+ok('Lugia (Neo Genesis) français : case « Édition 1 » décochée, pas de tampon, ' + a.cote, a.box && !a.on && !a.over);
+let c = await tap(); await p.screenshot({ path: shot('edition-fiche.png') });
+ok('cochée : le tampon apparaît à sa place (' + c.pos + ') et la cote monte : ' + a.cote + ' → ' + c.cote + ' (' + c.src + ')', c.on && c.over && /tampon\.png/.test(c.bg) && Math.abs(c.pos[0] - 30) < 3 && Math.abs(c.pos[1] - 425) < 3 && num(c.cote) > num(a.cote) * 1.2 && /Estimation/.test(c.src) && new RegExp('Dropicards Estimation · Édition 1 ' + c.cote.replace(/\s/g, '.')).test(c.txt));
+await p.locator('section.pkm-fi button[aria-label*="grand"], section.pkm-fi .pkm-fi-vis').first().click(); await p.waitForTimeout(900);
+const z = await p.evaluate(() => { const o = document.querySelector('#pkm-zoom .pkm-ed-z').getBoundingClientRect(), i = document.querySelector('#pkm-zoom img').getBoundingClientRect(); return [Math.round((o.left - i.left) / i.width * 600), Math.round((o.top - i.top) / i.height * 825)]; });
+await p.screenshot({ path: shot('edition-zoom.png') });
+ok('carte agrandie : tampon au même endroit (' + z + ')', Math.abs(z[0] - 30) < 3 && Math.abs(z[1] - 425) < 3);
+await p.locator('#pkm-zoom button[aria-label="Fermer"]').click(); await p.waitForTimeout(300);
+a = await lang('en');
+ok('anglais : visuel qui a le tampon → effacé tant que la case est décochée (' + a.cote + ')', a.box && !a.on && a.over && /en-neo1/.test(a.bg));
+c = await tap();
+ok('anglais cochée : visuel tel quel, prix TCGplayer avec tampon (' + c.cote + ', ' + c.src + ')', c.on && !c.over && num(c.cote) > num(a.cote) * 1.5 && /TCGplayer/.test(c.src));
+a = await lang('ja');
+ok('japonais : pas de case pour Neo (pas d’Édition 1 au Japon)', !a.box && !a.over);
+a = await open('ecard1-4', {}); const e1 = a.box; a = await lang('ja');
+ok('e-Card : case en japonais seulement', !e1 && a.box && a.over);
+a = await open('ex2-1', {}); await lang('ja'); a = await tap();
+ok('japonais sans tampon sur le visuel : petit « 1 » posé en bas à gauche (' + a.pos + '), prix inchangé et dit', a.on && a.over && /tampon-ja/.test(a.bg) && Math.abs(a.pos[1] - 777) < 4 && /pas de prix à part/.test(a.src));
+a = await open('base1-4', {}); c = await tap();
+ok('Dracaufeu Set de Base : cochée d’office ; décochée, prix du tirage illimité (' + num(a.cote) + ' → ' + num(c.cote) + ' €)', a.on && !a.over && !c.on && c.over && num(c.cote) < num(a.cote) * .5);
+await open('base1-4', {}); a = await lang('en'); c = await tap();
+ok('Dracaufeu anglais : décochée d’office (tirage illimité), cochée = premier tirage (' + num(a.cote) + ' → ' + num(c.cote) + ' €)', !a.on && c.on && num(c.cote) > num(a.cote) * 2);
+a = await open('sv08-122', {}); ok('carte récente : pas de case', !a.box);
+// Ajout depuis la fiche.
+await go([{ pid: 'neo1-9', lang: 'FR' }]);
+await open('neo1-9', {}); await tap();
+await p.locator('section.pkm-fi button:has-text("Ajouter")').first().click(); await p.waitForTimeout(900);
+const sh = p.locator('.pkm-edb').last(); ok('formulaire d’ajout : case reprise cochée', (await sh.getAttribute('aria-checked')) === 'true'); await p.screenshot({ path: shot('edition-ajout.png') });
+await p.locator('button:has-text("Enregistrer l"), button:has-text("Ajouter à ma collection")').last().click(); await p.waitForTimeout(4200);
+const L = () => p.evaluate(() => window.__pkm.st().purchases.flatMap(x => x.lines).filter(l => l.pid === 'neo1-9').map(l => l.lang + ':' + (l.ed === undefined ? '-' : l.ed)).sort().join(' '));
+ok('ajout enregistré avec le tampon : ' + await L(), (await L()) === 'FR:- FR:1');
+await p.goto(BASE + '/?start=home&today=2026-10-04&debug', { waitUntil: 'load' }); await p.waitForTimeout(3000);
+const T = p.locator('section[aria-label="Mon classeur"] button[aria-label*="Ouvrir la fiche"]');
+const tiles = await T.evaluateAll(l => l.map(x => ({ t: x.getAttribute('aria-label'), o: !!x.querySelector('.pkm-ed') })));
+await T.first().scrollIntoViewIfNeeded(); await p.waitForTimeout(400); await p.screenshot({ path: shot('edition-classeur.png') });
+ok('classeur : 2 cases, une avec le tampon et la plus chère, une sans : ' + tiles.map(t => t.t.slice(0, 70) + (t.o ? ' [tampon]' : '')).join(' | '), tiles.length === 2 && tiles[0].o && !tiles[1].o);
+await T.nth(0).click(); await p.waitForTimeout(1200); a = await fi();
+ok('fiche ouverte depuis la case avec tampon : cochée, même prix (' + a.cote + ')', a.on && a.over && tiles[0].t.replace(/\s/g, '').includes(a.cote.replace(/\s/g, '')));
+c = await tap(); ok('décochée depuis le classeur : l’exemplaire change (' + await L() + '), ' + c.cote, !c.on && !c.over && (await L()) === 'FR:- FR:-' && num(c.cote) < num(a.cote));
+ok('aucune erreur JavaScript', !errors.length);
+console.log(res.join('\n')); if (errors.length) console.log(errors.slice(0, 4)); await b.close(); process.exit(res.some(r => r[0] === '✗') ? 1 : 0);

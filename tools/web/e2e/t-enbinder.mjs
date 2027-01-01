@@ -25,7 +25,7 @@ ok('carte relevée sur eBay : anglaise ' + be + ' €, française ' + bf + ' €
 const W = 'ex12-88', w = R(W), we = await val(W, 'EN', 'NM'), wf = await val(W, 'FR', 'NM');
 ok('prix TCGplayer d’une autre version (' + w[F.tcp] + ' € contre ' + w[F.cm] + ' €) : Cardmarket gardé, ' + we + ' €', w[F.tcp] * 5 < w[F.cm] && near(we, wf));
 const nn = doc.cards.find(r => r[F.set] === 'base1' && !r[F.tcp]), ne = await val(nn[0], 'EN', 'NM'), nf = await val(nn[0], 'FR', 'NM');
-ok('sans prix TCGplayer (' + nn[0] + ') : Cardmarket gardé, ' + ne + ' €', near(ne, nf) && ne > 0);
+ok('Set de Base sans prix TCGplayer (' + nn[0] + ') : tirage illimité de Cardmarket, ' + ne + ' € (premier tirage ' + nf + ' €)', near(ne, rnd(nn[F.cmh])) && ne < nf);
 await val(A, 'EN', 'NM');
 await page.evaluate(id => window.__pkm.fiOpen(id, { from: 'binder' }), A); await page.waitForTimeout(900);
 const head = N(await page.locator('section.pkm-fi .pkm-fi-price').first().innerText()), et = N(await page.locator('section.pkm-fi .pkm-fi-etat').first().innerText());

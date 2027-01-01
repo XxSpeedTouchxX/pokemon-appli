@@ -344,6 +344,7 @@
 <button type="button" onClick="{{ zoom.prev }}" aria-label="{{ zoom.prevLabel }}" aria-disabled="{{ zoom.prevOff }}" class="pkm-zoom-nav" style="flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid #2A3A5C; border-radius: 20px; background: #111A2C; color: #F3F6FC; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: {{ zoom.prevDim }}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M15 6l-6 6 6 6"></path></svg></button>
 </sc-if>
 <img src="{{ zoom.img }}" alt="{{ zoom.name }}" onClick="{{ zoom.imgTap }}" draggable="false" style="position: relative; z-index: 1; -webkit-user-select: none; user-select: none; display: block; min-width: 0; max-width: {{ zoom.imgMax }}; max-height: 100%; width: auto; height: auto; border-radius: 4.8% / 3.4%; background: #16213A; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); cursor: zoom-out">
+<sc-if value="{{ zoom.edOver }}" hint-placeholder-val="{{ false }}"><span class="pkm-ed pkm-ed-z" aria-hidden="true"></span></sc-if>
 <sc-if value="{{ zoom.hasNav }}" hint-placeholder-val="{{ false }}">
 <button type="button" onClick="{{ zoom.next }}" aria-label="{{ zoom.nextLabel }}" aria-disabled="{{ zoom.nextOff }}" class="pkm-zoom-nav" style="flex: none; width: 40px; height: 40px; padding: 0; border: 1px solid #2A3A5C; border-radius: 20px; background: #111A2C; color: #F3F6FC; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: {{ zoom.nextDim }}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round"><path d="M9 6l6 6-6 6"></path></svg></button>
 </sc-if>
@@ -471,6 +472,7 @@
 <sc-if value="{{ hkc.real }}" hint-placeholder-val="{{ true }}">
 <button type="button" onClick="{{ hkc.open }}" aria-label="{{ hkc.label }}" style="position: relative; container-type: inline-size; display: block; width: 100%; aspect-ratio: 600 / 825; padding: 0; border: 0; border-radius: 5% / 3.6%; overflow: hidden; background: #16213A; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.08); cursor: pointer">
 <img src="{{ hkc.img }}" srcset="{{ hkc.srcset }}" sizes="(max-width: 520px) 30vw, 118px" alt="" loading="lazy" decoding="async" style="display: block; width: 100%; height: 100%; object-fit: cover">
+<sc-if value="{{ hkc.edOver }}" hint-placeholder-val="{{ false }}"><span class="pkm-ed" aria-hidden="true" style="{{ hkc.edSt }}"></span></sc-if>
 <sc-if value="{{ hkc.graded }}" hint-placeholder-val="{{ false }}"><span class="{{ hkc.gradeCls }}" aria-hidden="true"><sc-if value="{{ hkc.gradeHasMark }}" hint-placeholder-val="{{ true }}"><img src="{{ hkc.gradeMark }}" alt="" class="pkm-gr-badge-logo"></sc-if><b class="{{ hkc.gradeTone }}">{{ hkc.grade }}</b></span></sc-if>
 <sc-if value="{{ hkc.many }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 5px; left: 5px; padding: 1px 7px; border-radius: 999px; background: rgba(8, 13, 26, 0.82); border: 1px solid rgba(168, 182, 255, 0.5); color: var(--pkm-white); font-size: 11px; font-weight: 700">{{ hkc.qty }}</span></sc-if>
 <span class="pkm-pill2" style="bottom: 1.8%">
@@ -1557,6 +1559,7 @@
 <div role="group" aria-label="Langue de l’exemplaire" style="flex: none; display: flex; gap: 8px">
 <sc-for list="{{ bed.langs }}" as="el" hint-placeholder-count="3"><button type="button" onClick="{{ el.pick }}" aria-pressed="{{ el.on }}" style="flex: 1; height: 44px; border-radius: 999px; border: 1px solid {{ el.bc }}; background: {{ el.bg }}; color: {{ el.fg }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ el.label }}</button></sc-for>
 </div>
+<sc-if value="{{ bed.ed.show }}" hint-placeholder-val="{{ false }}"><button type="button" role="switch" aria-checked="{{ bed.ed.on }}" aria-label="Tampon Édition 1" onClick="{{ bed.ed.toggle }}" class="{{ bed.ed.cls }}"><span class="pkm-edb-ico" aria-hidden="true"></span><span class="pkm-edb-t"><b>Édition 1</b><i>{{ bed.ed.sub }}</i></span><span class="pkm-edb-c" aria-hidden="true"></span></button></sc-if>
 <span style="flex: none; font-size: 13px; font-weight: 600; color: #9AA8C3">État</span>
 <div role="group" aria-label="État de l’exemplaire" style="flex: none; display: flex; gap: 8px">
 <sc-for list="{{ bed.conds }}" as="ec" hint-placeholder-count="3"><button type="button" onClick="{{ ec.pick }}" aria-pressed="{{ ec.on }}" style="flex: 1; height: 44px; padding: 0 6px; border-radius: 999px; border: 1px solid {{ ec.bc }}; background: {{ ec.bg }}; color: {{ ec.fg }}; font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer">{{ ec.label }}</button></sc-for>
@@ -1985,6 +1988,7 @@
 <button type="button" onClick="{{ cl.pick }}" aria-pressed="{{ cl.on }}" style="flex: 1; height: 44px; border-radius: 999px; border: 1px solid {{ cl.bc }}; background: {{ cl.bg }}; color: {{ cl.fg }}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{ cl.label }}</button>
 </sc-for>
 </div>
+<sc-if value="{{ sh.ed.show }}" hint-placeholder-val="{{ false }}"><button type="button" role="switch" aria-checked="{{ sh.ed.on }}" aria-label="Tampon Édition 1" onClick="{{ sh.ed.toggle }}" class="{{ sh.ed.cls }}"><span class="pkm-edb-ico" aria-hidden="true"></span><span class="pkm-edb-t"><b>Édition 1</b><i>{{ sh.ed.sub }}</i></span><span class="pkm-edb-c" aria-hidden="true"></span></button></sc-if>
 <sc-if value="{{ sh.showGrade }}" hint-placeholder-val="{{ true }}">
 <span class="pkm-gr-h">Carte gradée</span>
 <div role="group" aria-label="Carte gradée" class="pkm-gr-yn">
@@ -2556,6 +2560,7 @@ PKCOUNTER
 <sc-if value="{{ fi.hasScene }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ fi.scenes }}" as="sn" hint-placeholder-count="0"><img src="{{ sn.src }}" alt="" class="{{ sn.cls }}"></sc-for></sc-if>
 <span class="pkm-fi-cardbox" data-art="{{ fi.artKey }}">
 <sc-if value="{{ fi.artFr }}" hint-placeholder-val="{{ true }}"><img src="{{ fi.img }}" srcset="{{ fi.srcset }}" alt="" class="{{ fi.cardCls }}"></sc-if><sc-if value="{{ fi.artEn }}" hint-placeholder-val="{{ false }}"><img src="{{ fi.img }}" srcset="{{ fi.srcset }}" alt="" class="{{ fi.cardCls }}"></sc-if><sc-if value="{{ fi.artJa }}" hint-placeholder-val="{{ false }}"><img src="{{ fi.img }}" srcset="{{ fi.srcset }}" alt="" class="{{ fi.cardCls }}"></sc-if>
+<sc-if value="{{ fi.edOver }}" hint-placeholder-val="{{ false }}"><span class="pkm-ed" aria-hidden="true" style="{{ fi.edSt }}"></span></sc-if>
 <sc-if value="{{ fi.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ fi.photo }}" alt="" class="pkm-fi-photo"></sc-if>
 <sc-if value="{{ fi.sealedArt }}" hint-placeholder-val="{{ false }}"><span class="pkm-fi-art" style="background: {{ fi.bg }}"><img src="{{ fi.logo }}" alt=""></span></sc-if>
 <sc-if value="{{ fi.hasGradeBadge }}" hint-placeholder-val="{{ false }}"><span class="{{ fi.gb.gradeCls }}" aria-label="{{ fi.gb.gradeName }}"><img src="{{ fi.gb.gradeMark }}" alt="" class="pkm-gr-badge-logo"><b class="{{ fi.gb.gradeTone }}">{{ fi.gb.grade }}</b></span></sc-if>
@@ -2567,6 +2572,7 @@ PKCOUNTER
 <span class="pkm-fi-src"><span class="pkm-fi-flag" style="background: {{ fi.topFlag }}"></span>{{ fi.coteSrc }}</span>
 <sc-if value="{{ fi.owned }}" hint-placeholder-val="{{ true }}"><span class="pkm-fi-owned">{{ fi.ownedText }}</span></sc-if>
 </div>
+<sc-if value="{{ fi.ed.show }}" hint-placeholder-val="{{ false }}"><button type="button" role="switch" aria-checked="{{ fi.ed.on }}" aria-label="Tampon Édition 1" onClick="{{ fi.ed.toggle }}" class="{{ fi.ed.cls }}"><span class="pkm-edb-ico" aria-hidden="true"></span><span class="pkm-edb-t"><b>Édition 1</b><i>{{ fi.ed.sub }}</i></span><span class="pkm-edb-c" aria-hidden="true"></span></button></sc-if>
 <sc-if value="{{ fi.hasImgNote }}" hint-placeholder-val="{{ false }}"><p class="pkm-fi-note pkm-fi-imgnote">{{ fi.imgNote }}</p></sc-if>
 <sc-if value="{{ fi.hasEtats }}" hint-placeholder-val="{{ true }}">
 <div role="group" aria-label="État de ma carte" class="pkm-fi-etats">
