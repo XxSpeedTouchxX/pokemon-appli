@@ -21,7 +21,9 @@
   // raw : cote Near Mint de la carte, id : la carte (la valeur d'une note n'est plus un simple multiple de la cote).
   const gradeVal = (G, raw, id) => (raw > 0 ? fiGradeLadder(G.co, raw, id).find(e => e.key === G.key).v : 0);
   const gradeSold = (G, id) => ((GRADED_SOLD[id] || {})[G.key] || [0, 0])[1]; // nombre de ventes réelles, 0 = estimation
-  const valCoefG = (lang, cond, gr, raw, id) => { const G = gradeOf(gr); return G ? valLang(lang, raw, id) * (raw > 0 ? gradeVal(G, raw, id) / raw : 1) : valCoef(lang, cond, raw, id); };
+  const valCoefG = (lang, cond, gr, raw, id) => { const G = gradeOf(gr); if (!G) return valCoef(lang, cond, raw, id); if (!(raw > 0)) return 1;
+    // Carte anglaise (2027-01-01) : vraies ventes eBay de la note telles quelles ; l'estimation part du prix anglais.
+    return lang === 'EN' ? gradeVal(G, raw * valLang(lang, raw, id), id) / raw : valLang(lang, raw, id) * gradeVal(G, raw, id) / raw; };
   const gradeSrc = (G, id, lang) => { const n = lang === 'JP' ? 0 : gradeSold(G, id); return n ? (n > 1 ? 'Moyenne de ' + n + ' ventes réussies' : 'D’après 1 vente réussie') + ' sur eBay pour cette note.' : 'Estimation Dropicards, d’après la cote de la carte et les ventes eBay de cartes gradées.'; };
   const gradeProto = Component.prototype;
 

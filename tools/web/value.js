@@ -7,11 +7,22 @@
   // Exemplaires restants : une vente désignée retire de son ajout ; les autres retirent les plus anciens d'abord.
   // Ce module partage la portée des autres : ses noms commencent par VAL_ ou val.
   const VAL_COND = { MT: 1.15, NM: 1, EX: 0.85, GD: 0.7, PL: 0.55, PO: 0.3, SO: 1, AB: 0.85 };
-  // Langue (2027-01-01, porteur : plus de pourcentage selon la langue) : FR et EN à la cote Cardmarket (toutes langues d'Europe) ; une
-  // carte japonaise à la moyenne 30 jours de sa version japonaise (data/cards-jp.json), sinon à la cote.
+  // Langue (2027-01-01, porteur : plus de pourcentage selon la langue) : FR à la cote Cardmarket ; une carte
+  // japonaise à la moyenne 30 jours de sa version japonaise (data/cards-jp.json), sinon à la cote ; une carte anglaise au prix TCGplayer
+  // (porteur, même jour : « mets aussi le prix TCGplayer dans le classeur »), sinon à la cote.
+  // Garde-fou : TCGplayer et Cardmarket à plus de 5 fois l'un de l'autre, pour une carte d'au moins 5 €, c'est presque toujours le prix
+  // d'une autre version (Mew ex ex12-88 : 1,37 € contre 226 €) ; la cote Cardmarket reste alors comptée.
+  const VAL_US_GAP = 5, VAL_US_MIN = 5;
+  const valUs = id => {
+    const p = TCG.item(id), t = p && p.tcp, b = p ? coteBase(p.cm, p.avg30, p.avg7) : 0;
+    if (!(t > 0)) return 0;
+    return b > 0 && Math.max(t, b) >= VAL_US_MIN && Math.max(t, b) > VAL_US_GAP * Math.min(t, b) ? 0 : t;
+  };
   let valApp = null;
   const valLang = (lang, raw, id) => {
-    if (lang !== 'JP' || !(raw > 0) || !id) return 1;
+    if (!(raw > 0) || !id) return 1;
+    if (lang === 'EN') return (valUs(id) || raw) / raw;
+    if (lang !== 'JP') return 1;
     const d = fiJp(valApp, id), j = d && d.prices && d.prices[id], e = d && d.est && d.est.ja && d.est.ja[id];
     return ((j && coteBase(j[1], j[2], j[3])) || e || raw) / raw;
   };
@@ -93,7 +104,7 @@
     r.valAdj = {
       on: on, label: 'Selon l’état et la langue', state: on ? 'Activé' : 'Désactivé',
       toggle: () => this.setState({ valAdj: !on }),
-      rule: 'Estimation : Mint 115 %, Near Mint 100 %, Excellent 85 %, Good 70 %, Played 55 %, Poor 30 %, Boîte abîmée 85 % ; carte japonaise au prix de sa version japonaise. La fiche de chaque carte garde la cote Near Mint.',
+      rule: 'Estimation : Mint 115 %, Near Mint 100 %, Excellent 85 %, Good 70 %, Played 55 %, Poor 30 %, Boîte abîmée 85 % ; carte japonaise au prix de sa version japonaise, carte anglaise au prix TCGplayer. La fiche de chaque carte garde la cote Near Mint.',
       bg: on ? 'var(--pkm-accent)' : 'transparent', fg: on ? 'var(--pkm-on-accent)' : 'var(--pkm-t2)'
     };
     return r;

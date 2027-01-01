@@ -875,12 +875,12 @@
       const no = !num(p.tcp) && !jl ? 'Chargement…' : jl && jl.fail ? 'Prix indisponibles : vérifie ta connexion' : 'Pas encore de prix anglais';
       // Confiance : accord du prix américain avec la tendance et la moyenne 30 jours Cardmarket.
       const iv = [p.tcp, p.ed1 ? 0 : p.cm, p.ed1 ? 0 : p.avg30].filter(num), w = iv.length > 1 ? Math.max(...iv) / Math.min(...iv) : 1;
-      const lc = us > 0 && !g ? fmLevel(iv.length, w, false) : '', cp = Math.round(fmPct(lc, iv.length, w, false)), read = TCG.doc && /^\d{4}-\d{2}-\d{2}/.test(TCG.doc.generated || '') ? ' · au ' + this.d2(TCG.doc.generated.slice(0, 10)) : '';
+      const lc = us > 0 && !g ? fmLevel(iv.length, w, false) : '', cp = Math.round(fmPct(lc, iv.length, w, false)), read = TCG.doc && /^\d{4}-\d{2}-\d{2}/.test(TCG.doc.generated || '') ? 'Prix au ' + this.d2(TCG.doc.generated.slice(0, 10)) : '';
       return Object.assign(view, {
         srcCm: false, srcUs: true, srcName: 'TCGplayer',
         dpVal: us > 0 ? a + this.eur(cardVal(p, us)) : '—', dpSub: us > 0 ? (g ? 'Estimation · version anglaise' : 'Cote de la version anglaise') : no,
         hasConf: !!lc, conf: lc ? FM_CONF[lc][0] + ' · ' + cp + '\u00a0%' : '', confPct: cp, confCls: lc ? FM_CONF[lc][1] : '',
-        cmVal: us > 0 ? a + this.eur(us) : '—', cmSub: us > 0 ? (g ? 'Estimation' : 'Marché américain' + (p.ed1 ? ' · tirage illimité' : '') + read) : no, hasCmAlt: false,
+        cmVal: us > 0 ? a + this.eur(us) : '—', cmSub: us > 0 ? (g ? 'Estimation' : [p.ed1 ? 'Tirage illimité' : '', read].filter(Boolean).join(' · ')) : no, hasCmAlt: false,
         cmUrl: 'https://www.tcgplayer.com/search/pokemon/product?productLineName=pokemon&q=' + encodeURIComponent(langSearch(p, 'en').replace(/ English$/, ''))
       });
     }
@@ -951,7 +951,7 @@
       }
       const coef = this.valOn() ? valCoef(g.lang, g.cond, k, p.id) : 1, label = copyLabel(p, g.cond), value = k !== null ? this.eur(cardVal(p, k * coef)) : '—', on = s.fiEtat === g.key;
       return { icon: 'img/conds/' + g.cond.toLowerCase() + '.svg', label: label, ab: HOME_COND_AB[g.cond] || '', value: value, open: on,
-        sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + ' · ' + Math.round((this.valOn() ? valCoef('FR', g.cond) : 1) * 100) + ' % de la cote',
+        sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + ' · ' + Math.round((this.valOn() ? valCoef('FR', g.cond) : 1) * 100) + ' % de la cote' + (g.lang === 'EN' && valUs(p.id) ? ' anglaise' : ''),
         cls: 'pkm-fi-etat' + (on ? ' pkm-fi-etat-on' : ''), aria: 'État de ta carte : ' + label + ', ' + value + '. Modifier l’état',
         toggle: () => this.setState({ fiEtat: on ? null : g.key }) };
     });
@@ -998,7 +998,7 @@
       // Grand prix : suit la langue choisie dans « Prix du marché » (2026-12-29) ; l'exemplaire et le classeur ne changent pas.
       cote: mkt.lang !== 'fr' ? (mkt.dpVal === '—' ? 'Pas encore de cote' : mkt.dpVal) : mine !== null ? this.coteTxt(cardVal(p, mine)) : k !== null ? this.coteTxt(k) : p.dup ? 'Cote à confirmer' : (typeof p.low === 'number' ? '~' + this.eur(p.low) : 'Pas encore de cote'),
       topFlag: mkt.lang !== 'fr' ? mkt.flag : this.flag(p.lang || 'FR'),
-      coteSrc: mkt.lang !== 'fr' ? mkt.dpSub : p.est && mkt.dpSub === 'Estimation Dropicards' ? 'Estimation · pas encore de prix du marché' : adj ? 'Moyenne sur le prix du marché · ' + (groups.some(g => gradeOf(g.gr)) ? (groups.every(g => gradeOf(g.gr)) ? 'selon la note' : 'selon l’état et la note') : 'selon l’état') : k !== null ? (sealed ? 'Moyenne sur le prix du marché' : 'Moyenne sur le prix du marché en Near Mint') : p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : non compté' : (typeof p.low === 'number' ? 'Prix demandé' : ''), flag: this.flag(p.lang || 'FR'),
+      coteSrc: mkt.lang !== 'fr' ? mkt.dpSub : p.est && mkt.dpSub === 'Estimation Dropicards' ? 'Estimation · pas encore de prix du marché' : adj ? 'Moyenne sur le prix du marché · ' + (groups.some(g => !gradeOf(g.gr) && Math.abs(valLang(g.lang, k, p.id) - 1) > 1e-9) ? (groups.every(g => !gradeOf(g.gr) && VAL_COND[g.cond] === 1) ? 'selon la langue' : groups.some(g => gradeOf(g.gr)) ? 'selon la langue et la note' : 'selon la langue et l’état') : groups.some(g => gradeOf(g.gr)) ? (groups.every(g => gradeOf(g.gr)) ? 'selon la note' : 'selon l’état et la note') : 'selon l’état') : k !== null ? (sealed ? 'Moyenne sur le prix du marché' : 'Moyenne sur le prix du marché en Near Mint') : p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : non compté' : (typeof p.low === 'number' ? 'Prix demandé' : ''), flag: this.flag(p.lang || 'FR'),
       // « Déjà possédée ×2 » (2026-10-31, porteur) à la place de « ×2 dans ta collection ».
       owned: owned, ownedText: owned ? (sealed ? 'Déjà possédé ×' : 'Déjà possédée ×') + st.qty : '',
       etats: etats, hasEtats: etats.length > 0, etatPick: etatPick,
@@ -1144,7 +1144,7 @@
       // Carte gradée (graded.js) : la note remplace l'état dans la valeur.
       const G = !sealed && f.grOn ? gradeOf(f.gr) : null;
       const coef = this.valOn() ? valCoefG(lang, cond, G ? G.key : '', raw, p.id) : 1, unit = raw ? cardVal(p, raw * coef) : 0, add = unit * (f.qty || 1);
-      const pct = Math.round(coef * 100) + ' %', tag = G ? ' (' + gradeName(G) + (lang === 'JP' ? ', JP' : '') + ')' : coef !== 1 ? ' (' + (sealed ? lang : copyLabel(p, cond) + (lang === 'JP' ? ', JP' : '')) + ', ' + pct + ')' : '';
+      const pct = Math.round(coef * 100) + ' %', tag = G ? ' (' + gradeName(G) + (lang === 'JP' || lang === 'EN' ? ', ' + lang : '') + ')' : coef !== 1 ? ' (' + (sealed ? lang : copyLabel(p, cond) + (lang === 'JP' || lang === 'EN' ? ', ' + lang : '')) + ', ' + pct + ')' : '';
       if (raw) {
         sh.big = this.signed(add);
         sh.products.forEach(po => { po.right = (String(po.right).match(/^×\d+ · /) || [''])[0] + this.eur(unit); });

@@ -1,0 +1,35 @@
+// Exemplaires anglais du classeur au prix TCGplayer (2027-01-01, porteur : « mets aussi le prix TCGplayer dans le classeur »).
+import fs from 'node:fs';
+import { launch, BASE as E2E, shot } from './helpers.mjs';
+const J = n => JSON.parse(fs.readFileSync(new globalThis.URL('../../../web/data/' + n, import.meta.url), 'utf8'));
+const doc = J('cards.json'), F = Object.fromEntries(doc.fields.map((k, i) => [k, i])), R = id => doc.cards.find(r => r[0] === id);
+const rnd = v => (v >= 20 ? Math.round(v) : Math.round(v * 10) / 10), near = (a, b) => Math.abs(a - b) < 0.011;
+const browser = await launch(); const res = [], errors = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l);
+const N = t => String(t).replace(/\s+/g, ' ').trim(), num = t => Number(N(t).replace(/[^\d,]/g, '').replace(',', '.'));
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg|scrydex/, r => r.abort());
+const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
+await page.goto(E2E + '/?debug', { waitUntil: 'load' }); await page.waitForTimeout(3500);
+const val = (id, lang, cond, gr) => page.evaluate(([id, lang, cond, gr]) => {
+  const k = window.__pkm, s = k.st();
+  k.setState({ purchases: [{ id: 'A1', seq: 1, date: '2026-12-01', where: '', ship: 0, lines: [{ pid: id, qty: 1, unit: 1, lang, cond, gr: gr || '' }] }], sales: [], extra: [id] });
+  return new Promise(r => setTimeout(() => r(k.fiBinderVal(k.st(), false)), 350));
+}, [id, lang, cond, gr]);
+const A = 'sv03.5-199', a = R(A), us = a[F.tcp], cm = a[F.avg30];
+const fr = await val(A, 'FR', 'NM'), en = await val(A, 'EN', 'NM'), ex = await val(A, 'EN', 'EX');
+ok('carte française : Cardmarket ' + fr + ' €', near(fr, rnd(cm)));
+ok('carte anglaise : TCGplayer ' + en + ' € (' + us + ')', near(en, rnd(us)) && en !== fr);
+ok('carte anglaise Excellent : 85 % du prix anglais, ' + ex + ' €', near(ex, rnd(us * 0.85)));
+const B = 'me06-138', be = await val(B, 'EN', 'NM'), bf = await val(B, 'FR', 'NM');
+ok('carte relevée sur eBay : anglaise ' + be + ' €, française ' + bf + ' €', near(be, rnd(R(B)[F.tcp])) && bf > be);
+const W = 'ex12-88', w = R(W), we = await val(W, 'EN', 'NM'), wf = await val(W, 'FR', 'NM');
+ok('prix TCGplayer d’une autre version (' + w[F.tcp] + ' € contre ' + w[F.avg30] + ' €) : Cardmarket gardé, ' + we + ' €', w[F.tcp] * 5 < w[F.avg30] && near(we, wf));
+const nn = doc.cards.find(r => r[F.set] === 'base1' && !r[F.tcp]), ne = await val(nn[0], 'EN', 'NM'), nf = await val(nn[0], 'FR', 'NM');
+ok('sans prix TCGplayer (' + nn[0] + ') : Cardmarket gardé, ' + ne + ' €', near(ne, nf) && ne > 0);
+await val(A, 'EN', 'NM');
+await page.evaluate(id => window.__pkm.fiOpen(id, { from: 'binder' }), A); await page.waitForTimeout(900);
+const head = N(await page.locator('section.pkm-fi .pkm-fi-price').first().innerText()), et = N(await page.locator('section.pkm-fi .pkm-fi-etat').first().innerText());
+ok('fiche depuis le classeur : « ' + head + ' », « ' + et + ' »', num(head.split('€')[0]) === rnd(us) && /selon la langue/.test(head) && /EN · 100 % de la cote anglaise/.test(et) && et.includes(rnd(us) + ' €'));
+await page.screenshot({ path: shot('classeur-anglais.png') });
+ok('aucune erreur JavaScript ' + errors.join(' | '), !errors.length);
+console.log(res.join('\n')); await browser.close(); process.exit(res.some(r => r[0] === '✗') ? 1 : 0);
