@@ -114,4 +114,32 @@ fr.i = () => night(['#090E28', '#141C4A', '#2C2360'], '#5D7FE8', [[0, '#3453B8']
 en.i = () => night(['#090E28', '#1E1A4A', '#3A1F56'], '#8C6BE8', [[0, '#5A48B0'], [1, '#2E2470']], DISC + boom(330, 50, 40, '#FF6B7C', 20) + boom(104, 24, 24, '#7FA0FF', 14) + boom(372, 112, 20, '#F4F6FF', 12) + eye(338, 214, 46, '#C9D3FF', '#FF8FA6') + ben(52, 296, 0.96, BEN) + ground('#0E0C26') + [[120, 302, 26], [20, 308, 36], [250, 306, 30], [324, 304, 40]].map(a => rect(a[0], a[1], a[2], 2.200, '#C9D3FF', 'rx="1" opacity="0.45"')).join(''));
 fr.j = () => night(['#0B1230', '#1A2358', '#2E3A86'], '#5D8BFF', [[0, '#7FA8FF'], [1, '#2340B8']], DISC + cloud(-30, 72, 1, '#C9D8FF', 0.36) + cloud(290, 190, 1, '#C9D8FF', 0.4) + eiffel(56, 296, 1.08, { a: '#1B2759', b: '#E9EEFF', h: '#0D1434' }, '#FFE9A8') + ground('#0E0F2C') + cafe(346, 290) + corner(meadow()) + fall('#FF8B98', FALL));
 en.j = () => night(['#0E1030', '#2B1D52', '#4B2A72'], '#A07BFF', [[0, '#C0A2FF'], [1, '#5A35B8']], DISC + cloud(-30, 72, 1, '#E0D2FF', 0.34) + cloud(290, 180, 1, '#E0D2FF', 0.4) + ben(52, 296, 0.96, BEN) + ground('#120F2C') + phone(347, 290, 0.92) + corner(roses('#FF8FB0', '#FFC2D4', '#C23A63', '#E8455A', '#FF7C88')) + fall('#FFA9C0', FALL));
-for (const [k, set] of Object.entries({ ja, en, fr })) for (const n of [1, 2, 3, 4, 'g', 'h', 'i', 'j'].filter(n => set[n])) { seed = 7 + (Number(n) || n.charCodeAt(0)); const s = set[n](); writeFileSync(new URL(`${k}-${n}.svg`, OUT), s); console.log(k + '-' + n, Math.round(s.length / 1024) + ' Ko'); }
+// k à n (2027-01-01, porteur : « mets plus en valeur la carte et mets moins d'infos, visuellement moins chargé ») : deux éléments au plus,
+// une couleur par pays (bleu, violet, rouge), carte agrandie (78 à 312 sur 390, 28 à 349 sur 382) ; les trois langues ; ?lgfond=k … n.
+const H2 = 382, CY = 188;
+const CO = { fr: { bg: ['#10183A', '#0A0F26'], d: ['#6E9BFF', '#2B49BE'], h: '#4F7BFF' }, en: { bg: ['#1B1338', '#100B24'], d: ['#B193FF', '#5B38B4'], h: '#8F66FF' }, ja: { bg: ['#26122C', '#150A1E'], d: ['#FF7058', '#C41C3C'], h: '#FF4A55' } };
+const bare = (c, body, defs = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H2}" preserveAspectRatio="xMidYMid slice"><defs>${lin('s', [[0, c.bg[0]], [1, c.bg[1]]])}${lin('d', [[0, c.d[0]], [1, c.d[1]]])}${rad('g', [[0, c.h, 0.5], [0.7, c.h, 0.2], [1, c.h, 0]])}${defs}</defs><rect width="${W}" height="${H2}" fill="url(#s)"/>${body}</svg>`;
+const disc2 = (r, op) => `<circle cx="195" cy="${CY}" r="${r + 44}" fill="url(#g)"/><circle cx="195" cy="${CY}" r="${r}" fill="url(#d)" opacity="${op}"/>`;
+const floor = c => P(`M0 354 Q195 344 390 354 V${H2} H0Z`, c);
+const DIM = { a: '#1B2759', b: '#DCE5FF', h: '#0D1434' }, BEN2 = { stone: '#2A2460', dark: '#15103A', trim: '#E2D6FF', face: '#FFF4CF', hand: '#15103A', roof: '#1C1746' };
+const mark = { fr: () => eiffel(38, 354, 0.78, DIM), en: () => ben(38, 354, 0.74, BEN2), ja: () => `<g transform="translate(-4 146) scale(0.66)">${fuji({ mount: '#1F2654', shade: '#131838', snow: '#F2F4FF', snowShade: '#A9B6E6' })}</g>` };
+const sprig = {
+  fr: () => leaf(340, 50, 0.7, 215, '#2F7A62') + leaf(377, 92, 0.75, 170, '#2F7A62') + poppy(366, 32, 1.15, 10) + daisy(338, 24, 0.82, 0) + corn(372, 68, 0.88, 20),
+  en: () => leaf(338, 50, 0.7, 215, '#2C6A5C') + leaf(377, 94, 0.75, 170, '#2C6A5C') + roseF(366, 32, 1.25, 10, '#FF8FB0', '#FFC2D4', '#C23A63') + roseF(337, 22, 0.82, 40, '#E8455A', '#FF7C88', '#C23A63') + roseF(374, 70, 0.9, 70, '#E8455A', '#FF7C88', '#C23A63'),
+  ja: () => flower(362, 30, 1.5, '#FF9CC0', '#FFE08A', 10) + flower(334, 20, 1.05, '#FFC6DA', '#FFE08A', 40) + flower(374, 66, 1.15, '#FFC6DA', '#FFE08A', 70) + flower(346, 54, 0.8, '#FF9CC0', '#FFE08A', 0),
+};
+const PET = { fr: '#FF8B98', en: '#FFA9C0', ja: '#FF9CC0' }, drift = k => petal(44, 286, 0.95, 40, PET[k], 0.9) + petal(26, 330, 0.75, 110, PET[k], 0.7);
+const outline = {
+  fr: 'M-26 0 C-17 -17 -10 -40 -7 -71 L-2 -130 L0 -152 L2 -130 L7 -71 C10 -40 17 -17 26 0 H16 C13 -11 7 -17 0 -17 C-7 -17 -13 -11 -16 0Z M-19 -20 H19 M-11 -50 H11',
+  en: 'M-11 0 V-106 H11 V0 M-13 -106 H13 V-136 H-13Z M-13 -136 L-6 -151 V-157 L0 -176 L6 -157 V-151 L13 -136 M0 -121 V-127 M0 -121 L4 -119 M-9 -121 A9 9 0 1 0 9 -121 A9 9 0 1 0 -9 -121',
+  ja: 'M-40 0 C-24 -18 -15 -38 -9 -56 Q-6 -60 -3 -58 Q0 -61 3 -58 Q6 -60 9 -56 C15 -38 24 -18 40 0 M-16 -38 L-11 -42 L-7 -34 L-2 -43 L4 -33 L8 -41 L16 -38',
+};
+const SETS = { fr, en, ja };
+for (const k of ['fr', 'en', 'ja']) {
+  const c = CO[k];
+  SETS[k].k = () => bare(c, disc2(168, 0.92) + mark[k]() + floor(c.bg[1]));
+  SETS[k].l = () => bare(c, disc2(168, 0.92) + sprig[k]() + drift(k));
+  SETS[k].m = () => bare(c, `<ellipse cx="195" cy="${CY}" rx="215" ry="235" fill="url(#h)"/>` + `<g opacity="0.55">${mark[k]()}</g>` + floor(c.bg[1]), rad('h', [[0, c.h, 0.95], [0.55, c.h, 0.5], [1, c.h, 0]]));
+  SETS[k].n = () => bare(c, `<circle cx="195" cy="${CY}" r="214" fill="url(#g)"/><circle cx="195" cy="${CY}" r="168" fill="none" stroke="${c.d[0]}" stroke-width="2.400"/><circle cx="195" cy="${CY}" r="168" fill="none" stroke="${c.d[0]}" stroke-width="9" opacity="0.16"/>` + `<g transform="translate(${k === 'ja' ? 42 : 36} 360)">${rect(-60, -200, 120, 204, 'none')}${L(outline[k], '#E6EAF8', 1.500, 'opacity="0.75"')}</g>`);
+}
+for (const [k, set] of Object.entries({ ja, en, fr })) for (const n of [1, 2, 3, 4, 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n'].filter(n => set[n])) { seed = 7 + (Number(n) || n.charCodeAt(0)); const s = set[n](); writeFileSync(new URL(`${k}-${n}.svg`, OUT), s); console.log(k + '-' + n, Math.round(s.length / 1024) + ' Ko'); }

@@ -833,8 +833,8 @@
   const fiJnum = (app, p) => { const d = fiLangImgs(app, 'ja') || {}, j = (fiJp(app, p.id) || {}).prices; return (d.n || {})[p.id] || (j && j[p.id] && j[p.id][4]) || fiJpNum((d.p || {})[p.id]) || ''; };
   // Fond de la carte selon la langue : 3 styles proposés le 2027-01-01 (tools/brand/langues/make.mjs, img/lang/) ; choix du
   // porteur : 2 « Nuit » pour le japonais ; français et anglais : 4, le drapeau seul et sobre, sans monument (même jour).
-  // Les autres pour essai (?lgfond=1 Drapeau, 2 Nuit, 3 Estampe, 0 sans fond ; a à f : fonds sobres proposés, make_sobre.mjs ; g à j : au niveau du japonais, qui reste « Nuit »).
-  const FI_SCENE = (() => { try { const v = new URLSearchParams(location.search).get('lgfond'); return /^[a-j]$/.test(v || '') ? v : /^[0-3]$/.test(v || '') ? Number(v) : 4; } catch (e) { return 4; } })();
+  // Les autres pour essai (?lgfond=1 Drapeau, 2 Nuit, 3 Estampe, 0 sans fond ; a à f : fonds sobres proposés, make_sobre.mjs ; g à j : au niveau du japonais, qui reste « Nuit » ; k à n : moins chargés, carte agrandie).
+  const FI_SCENE = (() => { try { const v = new URLSearchParams(location.search).get('lgfond'); return /^[a-n]$/.test(v || '') ? v : /^[0-3]$/.test(v || '') ? Number(v) : 4; } catch (e) { return 4; } })();
   const FM_CM_LANG = { fr: 2, en: 1 };
   const fmLinks = (p, lang, sealed, jnum) => {
     const frName = p.name || '';
@@ -1056,7 +1056,7 @@
       // Une image par langue : une image neuve à chaque changement (les nouveaux essais de l'ancienne adresse ne la remplacent pas).
       artFr: !sealed && !av, artEn: !!av && mkt.lang === 'en', artJa: !!av && mkt.lang === 'ja',
       cardCls: 'pkm-fi-card' + (av ? ' pkm-fi-lg-' + mkt.lang : ''), artKey: p.id + ':' + (mkt.lang === 'fr' || art ? mkt.lang : ''),
-      visCls: 'pkm-fi-visual' + (FI_SCENE && !sealed ? ' pkm-fi-sced' : ''), hasScene: !!FI_SCENE && !sealed,
+      visCls: 'pkm-fi-visual' + (FI_SCENE && !sealed ? ' pkm-fi-sced' + (/^[k-n]$/.test(FI_SCENE) ? ' pkm-fi-sceb' : '') : ''), hasScene: !!FI_SCENE && !sealed,
       scenes: FI_SCENE && !sealed ? ['fr', 'en', 'ja'].map(l => ({ cls: 'pkm-fi-scn' + (l === mkt.lang ? ' pkm-fi-scn-on' : ''), src: 'img/lang/' + l + '-' + (l === 'ja' && (FI_SCENE === 4 || /^[g-j]$/.test(FI_SCENE)) ? 2 : FI_SCENE) + '.svg' })) : [],
       open: true, close: () => this.fiClose(), isCard: !sealed, isSealed: sealed,
       title: p.name, num: sealed ? (it.sub || '').split(' · ')[0] : (mkt.jnum || p.numShort || ''),
