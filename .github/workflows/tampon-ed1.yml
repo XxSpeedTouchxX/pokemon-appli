@@ -1,0 +1,28 @@
+# Tampon « Édition 1 » (2027-01-01, porteur ; tools/visuels/ed1_scan.py) : où il est sur chaque visuel, et le coin de carte sans tampon.
+name: Tampon Édition 1
+on:
+  workflow_dispatch:
+    inputs:
+      sample: { description: "Cartes par extension (0 = toutes)", default: "4" }
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths: [tools/visuels/ed1_scan.py]
+permissions: { contents: write }
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { l: [fr, en, ja] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: claude/pokemon-app-mockup-1mxt7p }
+      - run: pip install -q opencv-python-headless==4.10.0.84 "numpy<3"
+      - run: python3 tools/visuels/ed1_scan.py --lang ${{ matrix.l }} --out out --sample "${{ inputs.sample || '4' }}"
+      - name: Planches (journal)
+        run: |
+          python3 - <<'P'
+          import base64,glob
+          for f in sorted(glob.glob('out/sheet-*.jpg'))[:6]:
+              t=base64.b64encode(open(f,'rb').read()).decode(); n=f.split('/')[-1]
+              for i in range(0,len(t),3000): print('IMG:'+n+':'+t[i:i+3000])
+          P
