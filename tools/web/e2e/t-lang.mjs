@@ -19,6 +19,7 @@ const open = async id => { await page.evaluate(i => window.__pkm.fiOpen(i), id);
 const pick = async label => { await btn.click(); await box.getByRole('menuitemradio', { name: label }).click(); await page.waitForTimeout(700); };
 const head = async () => page.evaluate(() => { const b = document.querySelector('section.pkm-fi .pkm-fi-src'); return b.parentElement.innerText; });
 const read = async () => box.evaluate(b => { const v = c => (b.querySelector(c) || {}).textContent || ''; return { rows: [...b.querySelectorAll('.pkm-fm-row')].map(r => r.innerText), dp: b.querySelector('.pkm-fm-row .pkm-fm-v').textContent, vals: [...b.querySelectorAll('.pkm-fm-row .pkm-fm-v')].map(e => e.textContent), cm: b.querySelector('a.pkm-fm-cm').href, eb: b.querySelector('a.pkm-fm-eb').href, vt: b.querySelector('a.pkm-fm-vt').href, drops: b.querySelectorAll('.pkm-fm-drop').length, over: b.scrollWidth - b.clientWidth, lang: v('.pkm-fm-lang') }; });
+const SOLD = J('ebay-sold.json'); await ctx.route(/data\/ebay-sold\.json/, r => r.fulfill({ json: Object.assign({}, SOLD, { ja: { 'sv08.5-161': { avg: 1000.5, n: 6 } } }) }));
 // Visuels par langue (2027-01-01) : petites listes d'essai à la place des fichiers, images jamais demandées.
 await ctx.route(/data\/img-(ja|en)\.json/, r => r.fulfill({ json: /ja/.test(r.request().url().split('/').pop()) ? { p: { 'sv03.5-199': 'sv2a-201', 'me02.5-276': 'mc-764' } } : { no: ['sv03.5-006'], alt: {} } }));
 const PX = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -48,7 +49,7 @@ ok('anglais : visuel anglais, la fiche remonte jusqu’à la carte (' + aEn.src 
 await pick('Japonais'); await page.waitForTimeout(600); const ja = await read(), top = Math.max(j[1], j[2], j[3]);
 ok('japonais : cote ' + N(ja.dp) + ' (attendu ' + N(eur(top * 1.25)) + '), Cardmarket version japonaise', N(ja.dp) === N(eur(top * 1.25)) && /Version japonaise · au \d\d\/\d\d/.test(N(ja.rows[1])) && ja.cm.endsWith('idProduct=' + j[0]));
 ok('japonais : fichier demandé une fois, mêmes blocs d’annonces que le français, rien ne dépasse', asked === 1 && ja.drops === fr.drops && ja.over <= 0);
-ok('japonais : recherches « ' + decodeURIComponent(ja.vt.split('=')[1]) + ' »', j[4] === '201/165' && ja.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 201/165 Japanese') + '&LH_Sold=1') && ja.vt.endsWith('search_text=Charizard-ex-201%2F165-Japanese'));
+ok('japonais : recherches « ' + decodeURIComponent(ja.vt.split('=')[1]) + ' »', j[4] === '201/165' && ja.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 201/165 Japanese') + '&LH_Sold=1') && ja.vt.endsWith('search_text=Dracaufeu-ex-201%2F165'));
 ok('confiance affichée comme en français', [fr, en, ja].every(x => /(Confiance bonne|Confiance moyenne|Cote à confirmer) · \d+/.test(N(x.rows[0]))));
 ok('Vinted : plus de menu déroulant', (await box.locator('.pkm-fm-tog-vt, .pkm-vtl').count()) === 0);
 ok('grand prix de la fiche dans la langue choisie', N(await head()).includes(N(ja.dp)) && /Cote de la version japonaise/.test(await head()));
@@ -73,7 +74,9 @@ ok('carte sans visuel dans la langue : visuel français et message (« ' + a6.no
 // Plus aucune carte sans prix (2027-01-01, porteur) : Pikachu forêt en japonais, puis les estimations, marquées « ≈ » et « Estimation ».
 const PK = 'me02.5-276', pj = jp.prices[PK]; await open(PK); await pick('Japonais'); const zp = await read();
 ok('Pikachu forêt en japonais : ' + N(zp.dp), N(zp.dp) === N(eur(Math.max(...pj.slice(1, 4)) * 1.25)) && /Version japonaise/.test(zp.rows[1]));
-ok('Pikachu forêt : recherche eBay « ' + new globalThis.URL(zp.eb).searchParams.get('_nkw') + ' »', new globalThis.URL(zp.eb).searchParams.get('_nkw') === 'Pikachu ex 764/742 Japanese' && /LH_Sold=1/.test(zp.eb) && zp.vt.endsWith('Pikachu-ex-764%2F742-Japanese'));
+ok('Pikachu forêt : recherche eBay « ' + new globalThis.URL(zp.eb).searchParams.get('_nkw') + ' »', new globalThis.URL(zp.eb).searchParams.get('_nkw') === 'Pikachu ex 764/742 Japanese' && /LH_Sold=1/.test(zp.eb) && zp.vt.endsWith('search_text=Pikachu-ex-764%2F742'));
+await open('sv08.5-161'); await pick('Japonais'); const zs = await read();
+ok('japonais d’après les ventes eBay : ' + N(zs.dp) + ', eBay ' + N(zs.vals[2]), N(zs.dp) === N(eur(1000.5 * SOLD.coef)) && /ventes eBay/.test(zs.rows[0]) && N(zs.vals[2]) === '1 000,50 €' && /6 ventes réussies/.test(zs.rows[2]) && !/Confiance/.test(zs.rows[0]));
 const noja = doc.cards.find(r => r[F.set] === 'svp' && !jp.prices[r[0]] && r[F.cm] > 5), noen = doc.cards.find(r => r[F.set] === 'base1' && !r[F.tcp]), nofr = doc.cards.find(r => r[F.est] && r[F.set] === 'dpp');
 await open(noja[0]); await pick('Japonais'); const z1 = await read();
 ok('japonais estimé (' + noja[0] + ') : ' + N(z1.dp), N(z1.dp) === '≈ ' + N(eur(jp.est.ja[noja[0]] * 1.25)) && /Estimation · version japonaise/.test(z1.rows[0]) && !/Confiance/.test(z1.rows[0]) && /Estimation/.test(z1.rows[1]) && z1.vals.every(v => /\d/.test(v)));
