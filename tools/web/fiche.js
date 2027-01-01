@@ -744,7 +744,7 @@
     const body = 'Bonjour,\n\nLe prix de cette ' + (sealed ? 'référence' : 'carte') + ' me semble faux :\n- ' + name + (set ? ' (' + set + ')' : '') +
       '\n- Cote affichée : ' + (k !== null ? this.eur(k) : 'aucune') + (day ? ' (' + this.d2(day) + ')' : '') + '\n- Prix qui me semble juste et où je l’ai vu : \n\nMerci !';
     // Choix de la langue (2026-12-29, porteur) : cartes seulement ; un produit scellé garde le drapeau français.
-    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' ? fiJp(this, p.id) : null, jr = jl && jl.prices && jl.prices[p.id], links = fmLinks(p, lang, sealed, jr && jr[4]);
+    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' ? fiJp(this, p.id) : null, jr = jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || '') : '', links = fmLinks(p, lang, sealed, jn);
     // Ligne Cardmarket = le vrai prix Cardmarket de départ (le plus haut des 3, sans les 25 %, choix du porteur du
     // 2026-12-02) ; ligne Dropicards = la cote de l'app (ce prix × 1,25).
     const ref = k !== null ? (this.coteRef(p) || k / TCG.COTE_MULT) : null;
@@ -784,7 +784,7 @@
     const ind = (lang === 'ja' ? (j ? [j[1], j[2], j[3]] : []) : [p.tcp, p.ed1 ? 0 : p.cm, p.ed1 ? 0 : p.avg30]).filter(num), sp = ind.length > 1 ? Math.max(...ind) / Math.min(...ind) : 1;
     const lv = lk === null ? '' : fmLevel(ind.length, sp, false), pc = Math.round(fmPct(lv, ind.length, sp, false));
     return Object.assign(view, {
-      jnum: j && j[4] || '',
+      jnum: jn,
       dpVal: lk !== null ? this.eur(lk) : '—',
       dpSub: lk === null ? none : lang === 'en' ? 'Marché américain · TCGplayer' + (p.ed1 ? ' · tirage illimité' : '') : 'Cote de la version japonaise',
       hasConf: !!lv, conf: lv ? FM_CONF[lv][0] + ' · ' + pc + '\u00a0%' : '', confPct: pc, confCls: lv ? FM_CONF[lv][1] : '',
