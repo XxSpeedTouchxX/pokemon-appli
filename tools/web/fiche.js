@@ -453,9 +453,26 @@
     try { fetch(fiFile(sid)).then(r => (r.ok ? r.json() : null)).catch(() => null).then(done); } catch (e) { done(null); }
     return FI_HIST[sid];
   };
+  // Prix d'avant l'archive et versions anglaise et japonaise (2027-01-01, porteur : « que l'historique suive aussi, depuis la
+  // sortie de la carte ») : web/data/hist0 (tools/history/build_before.py), une fiche par extension.
+  const FI_HIST0 = {};
+  fiProto.fiHist0Doc = function (sid) {
+    if (FI_HIST0[sid]) return FI_HIST0[sid];
+    FI_HIST0[sid] = { state: 'load' };
+    const done = doc => { FI_HIST0[sid] = doc && Array.isArray(doc.d) ? { state: 'ok', doc: doc } : { state: 'none' }; if (this.st().fiId) this.setState({ fiHistTick: (this.st().fiHistTick || 0) + 1 }); };
+    try { fetch(fiFile(sid).replace('data/hist/', 'data/hist0/')).then(r => (r.ok ? r.json() : null)).catch(() => null).then(done); } catch (e) { done(null); }
+    return FI_HIST0[sid];
+  };
+  // Vrais relevés ou estimation (« ≈ ») : Cardmarket connu ces jours-là, TCGplayer depuis le 8 février 2024.
+  const FI_REAL = ['2024-12-30', '2026-06-17'];
+  const fiEst = (lang, d) => (lang === 'en' ? d < '2024-02-08' : d < '2026-09-09' && FI_REAL.indexOf(d) < 0);
+  const fiBefore = (doc, lang, id) => {
+    const a = doc && (doc[{ fr: 'f', en: 'e', ja: 'j' }[lang]] || {})[id];
+    return Array.isArray(a) ? a.slice(1).map((v, i) => ({ d: doc.d[a[0] + i], v: v / 100, est: fiEst(lang, doc.d[a[0] + i]) })).filter(q => q.v > 0) : [];
+  };
   const fiAgo = (d, n) => new Date(Date.parse(d) - n * 86400000).toISOString().slice(0, 10);
   // Points quotidiens { d, v } de la cote (Near Mint), du plus ancien au plus récent, et leur source.
-  fiProto.fiPoints = function (p, x, k) {
+  fiProto.fiPoints = function (p, x, k, lang, now) {
     const demo = x.hist[p.id], days = SEALED.doc && SEALED.doc.days;
     if (Array.isArray(demo) && demo.length > 1 && k) {
       const n = demo.length;
@@ -467,7 +484,14 @@
     }
     if (!p.tcg) return { pts: [] };
     if (p.set) {
-      const h = this.fiHistDoc(p.set);
+      const h = this.fiHistDoc(p.set), h0 = this.fiHist0Doc(p.set), cat = TCG.doc && String(TCG.doc.generated || '').slice(0, 10);
+      if (h0.state === 'load') return { loading: true, pts: [] };
+      const sets = TCG.doc && TCG.doc.sets[p.set], out = (sets && sets[2]) || '';
+      if ((lang === 'en' || lang === 'ja') && h0.state === 'ok') {
+        const pts = fiBefore(h0.doc, lang, p.id);
+        if (now > 0 && /^\d{4}-\d{2}-\d{2}$/.test(cat || '')) { while (pts.length && pts[pts.length - 1].d >= cat) pts.pop(); pts.push({ d: cat, v: now }); }
+        return pts.length > 1 ? { pts: pts, out: out, src: lang === 'en' ? 'Prix TCGplayer, version anglaise' : 'Tendance Cardmarket, version japonaise' } : { pts: [] };
+      }
       if (h.state === 'load') return { loading: true, pts: [] };
       const arr = h.state === 'ok' && h.doc.c[p.id];
       if (Array.isArray(arr)) {
@@ -476,9 +500,13 @@
         const eb = TCG.coteEbay(p.id), base = eb ? this.coteRef(p) * TCG.COTE_MULT : 0, f = base > 0 ? eb / base : 1;
         const pts = h.doc.days.map((d, i) => ({ d: d, v: typeof arr[i] === 'number' ? arr[i] / 100 * f : null })).filter(q => q.v > 0);
         // Cote du jour, si l'archive n'a pas encore le jour du catalogue chargé.
-        const cat = TCG.doc && String(TCG.doc.generated || '').slice(0, 10);
         if (k && /^\d{4}-\d{2}-\d{2}$/.test(cat || '') && (!pts.length || pts[pts.length - 1].d < cat)) pts.push({ d: cat, v: k });
-        if (pts.length > 1) return { pts: pts, src: 'Cote Cardmarket archivée chaque jour par Dropicards', since: h.doc.days[0] };
+        // Avant l'archive : jusqu'à la sortie de la carte, ou jusqu'au plus ancien relevé connu.
+        const old = fiBefore(h0.doc, 'fr', p.id).filter(q => !pts.length || q.d < pts[0].d).map(q => Object.assign(q, { v: q.v * f }));
+        const all = old.concat(pts);
+        // Extension sans relevés par langue : mouvement de la version française, au niveau du prix de cette langue.
+        if (lang !== 'fr' && now > 0 && k > 0) all.forEach(q => { q.v *= now / k; });
+        if (all.length > 1) return { pts: all, out: out, src: 'Tendance Cardmarket' + (eb ? ', au niveau des ventes eBay' : '') };
       }
     }
     return { pts: [] };
@@ -527,8 +555,8 @@
   // fonctionnelles ») : une période plus longue que l'archive (commencée le 3 octobre 2026, aucune source ouverte avant)
   // garde sa vraie longueur sur l'axe des dates ; la partie sans cote est hachurée et dit depuis quand la cote est
   // archivée, et la variation est calculée depuis la première cote connue.
-  fiProto.fiHistory = function (p, x, k, per, f, buy) {
-    const H = this.fiPoints(p, x, k);
+  fiProto.fiHistory = function (p, x, k, per, f, buy, lang, now) {
+    const H = this.fiPoints(p, x, k, lang || 'fr', now);
     if (H.loading) return { has: true, loading: true, periods: [] };
     if (H.pts.length < 2) return { has: false, periods: [] };
     const P = FI_PER.find(q => q[0] === per) || FI_PER[FI_PER.length - 1];
@@ -554,18 +582,21 @@
       has: true, loading: false, ready: true, line: line, area: line + close, color: col,
       fx: { id: p.id, key: key, line: line, close: close, samp: fiSample(XY), buyY: showBuy ? y(buy) : null,
         // Lecture au doigt : position et valeur de chaque cote (2026-11-13, porteur).
-        pts: pts.map((q, i) => ({ x: XY[i][0] / FI_W, y: XY[i][1] / FI_H, d: fiYear(q.d), v: x.mask(this.eur(V[i])) })) },
+        pts: pts.map((q, i) => ({ x: XY[i][0] / FI_W, y: XY[i][1] / FI_H, d: fiYear(q.d), v: (q.est ? '≈ ' : '') + x.mask(this.eur(V[i])) })) },
       value: x.mask(this.eur(last)), change: label, w: FI_W, h: FI_H,
       dotX: (XY[XY.length - 1][0] / FI_W * 100).toFixed(2) + '%', dotY: (XY[XY.length - 1][1] / FI_H * 100).toFixed(2) + '%',
       hasGap: gap, gapW: (x0 / FI_W * 100).toFixed(2) + '%', gapLabel: x0 / FI_W > 0.34 ? 'Cote archivée depuis le ' + fiDay(since) : '',
       yl: T.map(t => ({ label: masked ? '•••' : fiMoney(t), top: (y(t) / FI_H * 100).toFixed(2) + '%' })),
       grid: T.map(t => ({ d: 'M0 ' + y(t).toFixed(1) + ' H' + FI_W })),
-      xl: xl.map(([dd, left], i, all) => ({ label: i === 0 && dd.slice(0, 4) !== end.slice(0, 4) ? fiYear(dd) : fiDay(dd), left: left.toFixed(1) + '%', tx: i === 0 ? 'none' : i === all.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)' })),
+      xl: xl.map(([dd, left], i, all) => ({ label: t1 - t0 > 300 * 864e5 ? fiDay(dd).replace(/^\S+ /, '') + ' ' + dd.slice(0, 4) : i === 0 && dd.slice(0, 4) !== end.slice(0, 4) ? fiYear(dd) : fiDay(dd), left: left.toFixed(1) + '%', tx: i === 0 ? 'none' : i === all.length - 1 ? 'translateX(-100%)' : 'translateX(-50%)' })),
       hasBuy: showBuy, buyD: showBuy ? 'M0 ' + y(buy).toFixed(1) + ' H' + FI_W : '', buyTop: showBuy ? (y(buy) / FI_H * 100).toFixed(2) + '%' : '0%',
       buyLabel: showBuy ? '🛒 ' + x.mask(this.eur(buy)) : '',
       aria: 'Historique du prix, ' + P[2] + ' : de ' + x.mask(this.eur(first)) + ' (' + fiYear(since) + ') à ' + x.mask(this.eur(last)),
-      source: H.src + (H.since ? ' depuis le ' + fiYear(H.since) : '') + (f !== 1 ? ' · selon l’état de ta carte' : ''),
-      since: gap ? 'Aucune source ouverte ne donne la cote de cette carte avant le ' + fiYear(since) + ' : la partie hachurée se remplit jour après jour.' : '',
+      // D'où viennent les prix, et jusqu'où ils remontent (2027-01-01).
+      source: H.src + (H.since ? ' depuis le ' + fiYear(H.since) : '') + (f !== 1 ? ' · selon ta carte' : '') + (pts.some(q => q.est)
+        ? (lang === 'en' ? '. ≈ : moyenne mensuelle des ventes TCGplayer, avant février 2024.' : '. ≈ : estimation d’après les prix TCGplayer, calée sur les vrais prix Cardmarket de décembre 2024, de juin 2026 et de chaque jour depuis le 9 septembre 2026.') : ''),
+      since: gap ? 'Aucune source ouverte ne donne la cote de cette carte avant le ' + fiYear(since) + '.'
+        : !P[1] && H.out ? (Date.parse(H.pts[0].d) - Date.parse(H.out) < 45 * 864e5 ? 'Depuis la sortie de la carte (' + fiYear(H.out) + ').' : 'Carte sortie le ' + fiYear(H.out) + ' : aucune source ouverte avant le ' + fiYear(H.pts[0].d) + '.') : '',
       hint: 'Pose le doigt sur la courbe pour voir le prix à une date.',
       periods: FI_PER.map(q => {
         const [v, , lab] = q, on = per === v, lock = v === 'COMPLET' && !this.fiHistFull(this.st());
@@ -905,6 +936,7 @@
       const iv = [p.tcp, p.ed1 ? 0 : p.cm, p.ed1 ? 0 : p.avg30].filter(num), w = iv.length > 1 ? Math.max(...iv) / Math.min(...iv) : 1;
       const lc = us > 0 && !g ? fmLevel(iv.length, w, false) : '', cp = Math.round(fmPct(lc, iv.length, w, false)), read = TCG.doc && /^\d{4}-\d{2}-\d{2}/.test(TCG.doc.generated || '') ? 'Prix au ' + this.d2(TCG.doc.generated.slice(0, 10)) : '';
       return Object.assign(view, {
+        num: us > 0 ? cardVal(p, us) : 0,
         srcCm: false, srcUs: true, srcName: 'TCGplayer',
         dpVal: us > 0 ? a + this.eur(cardVal(p, us)) : '—', dpSub: us > 0 ? (g ? 'Estimation · version anglaise' : 'Cote de la version anglaise') : no,
         hasConf: !!lc, conf: lc ? FM_CONF[lc][0] + ' · ' + cp + '\u00a0%' : '', confPct: cp, confCls: lc ? FM_CONF[lc][1] : '',
@@ -924,7 +956,7 @@
     const ind = (j ? [j[1], j[2], j[3]] : []).filter(num), sp = ind.length > 1 ? Math.max(...ind) / Math.min(...ind) : 1;
     const lv = lk === null || est ? '' : fmLevel(ind.length, sp, false), pc = Math.round(fmPct(lv, ind.length, sp, false));
     return Object.assign(view, {
-      jnum: jn,
+      jnum: jn, num: lk || 0,
       dpVal: lk !== null ? ap + this.eur(lk) : '—',
       dpSub: lk === null ? none : est ? 'Estimation · version japonaise' : 'Cote de la version japonaise',
       hasConf: !!lv, conf: lv ? FM_CONF[lv][0] + ' · ' + pc + '\u00a0%' : '', confPct: pc, confCls: lv ? FM_CONF[lv][1] : '',
@@ -989,16 +1021,6 @@
     // Historique complet réservé au DropiPass (2026-11-15, porteur) : sans abonnement, la fiche s'ouvre sur 1M.
     const full = this.fiHistFull(s), want = FI_PER.some(q => q[0] === s.fiPer) ? s.fiPer : 'COMPLET';
     const per = want === 'COMPLET' && !full ? '1M' : want, known = st.qty - st.unk;
-    const hist = this.fiHistory(p, x, k, per, adj ? mine / k : 1, owned && known > 0 && st.cost > 0 ? st.cost / known : 0);
-    // Tout l'historique flouté sans DropiPass (2026-11-16, porteur : « que tout l'historique du prix soit flouté, et pas
-    // que le complet ») : courbe, montants, dates et bulles sous un voile ; un appui ouvre « Accès verrouillé ».
-    const histLock = !full && !!(hist && hist.ready), store = typeof storeApp !== 'undefined' && storeApp;
-    if (hist && hist.ready) Object.assign(hist, histLock ? {
-      locked: true, wrapCls: 'pkm-fh-body pkm-fh-blur', hide: 'true', unlock: () => this.dpLock('hist'),
-      lockTitle: 'Historique du prix', lockSub: store ? 'Bientôt disponible dans cette version' : 'Réservé au DropiPass', lockDp: !store, lockGrade: false, lockBtn: store ? 'En savoir plus' : 'Débloquer',
-      lockAria: store ? 'Historique du prix : bientôt disponible' : 'Historique du prix réservé au DropiPass : en savoir plus',
-      periods: (hist.periods || []).map(q => Object.assign({}, q, { lock: true, pick: () => this.dpLock('hist') }))
-    } : { locked: false, wrapCls: 'pkm-fh-body', hide: 'false' });
     const eg = groups.find(g => g.key === s.fiEtat);
     const etatPick = eg ? {
       open: true, title: 'Quel est l’état de ' + (eg.qty > 1 ? 'tes ' + eg.qty + ' exemplaires' : 'ta carte') + ' ?',
@@ -1015,6 +1037,19 @@
     const edVal = edC && k !== null && !edIn ? cardVal(p, k * valLang(edKey(p, lg, edN), k, p.id)) : null;
     // Même montant dans « Prix du marché » (les lignes des sites gardent leur prix, sans tampon).
     if (edC && k !== null) Object.assign(mkt, { dpVal: this.eur(cardVal(p, k * valLang(edKey(p, lg, edN), k, p.id))), dpSub: edNote(p, lg, edN), hasConf: false });
+    // La courbe suit la langue choisie dans « Prix du marché » et finit sur le prix affiché en haut de la fiche (2027-01-01, porteur).
+    const hl = mkt.lang && mkt.lang !== 'fr' && !sealed && p.tcg ? mkt.lang : 'fr', hb = hl === 'fr' ? k : mkt.num || 0;
+    const hv = edVal !== null ? edVal : hl !== 'fr' ? (myLg && mine !== null ? cardVal(p, mine) : hb) : adj ? mine : k, hf = hb > 0 && hv > 0 ? hv / hb : 1;
+    const hist = this.fiHistory(p, x, k, per, Math.abs(hf - 1) < 0.002 ? 1 : hf, owned && known > 0 && st.cost > 0 ? st.cost / known : 0, hl, hb);
+    // Tout l'historique flouté sans DropiPass (2026-11-16, porteur : « que tout l'historique du prix soit flouté, et pas
+    // que le complet ») : courbe, montants, dates et bulles sous un voile ; un appui ouvre « Accès verrouillé ».
+    const histLock = !full && !!(hist && hist.ready), store = typeof storeApp !== 'undefined' && storeApp;
+    if (hist && hist.ready) Object.assign(hist, histLock ? {
+      locked: true, wrapCls: 'pkm-fh-body pkm-fh-blur', hide: 'true', unlock: () => this.dpLock('hist'),
+      lockTitle: 'Historique du prix', lockSub: store ? 'Bientôt disponible dans cette version' : 'Réservé au DropiPass', lockDp: !store, lockGrade: false, lockBtn: store ? 'En savoir plus' : 'Débloquer',
+      lockAria: store ? 'Historique du prix : bientôt disponible' : 'Historique du prix réservé au DropiPass : en savoir plus',
+      periods: (hist.periods || []).map(q => Object.assign({}, q, { lock: true, pick: () => this.dpLock('hist') }))
+    } : { locked: false, wrapCls: 'pkm-fh-body', hide: 'false' });
     if (s.fiZoom) edZoom(edV);
     return {
       ed: edBx, edOver: edV.over, edSt: edV.st,

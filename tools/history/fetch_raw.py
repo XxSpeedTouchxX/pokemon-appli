@@ -10,7 +10,7 @@ Sources, chacune lue UNE SEULE FOIS (règles de TCGCSV : ne jamais retélécharg
   - Banque centrale européenne : cours du dollar de chaque jour.
 Sortie : tools/history/raw/*.json.xz, gardés dans le dépôt ; build_before.py n'a plus besoin du réseau.
 
-    python3 tools/history/fetch_raw.py tcg | products | cardmarket | fx
+    python3 tools/history/fetch_raw.py tcg | products | cardmarket | cardmarket2 | fx
 """
 import csv
 import datetime as dt
@@ -101,14 +101,18 @@ def products():
         write(f"products-{c}", out)
 
 
-def cardmarket():
+def cardmarket(since="0", until="20261004", step=0, name="cardmarket"):
     q = "https://web.archive.org/cdx/search/cdx?url=" + CM.split("//")[1] + "&output=txt&fl=timestamp,statuscode,digest&limit=1000"
-    seen, out = set(), {}
+    seen, out, prev = set(), {}, None
     for line in get(q).decode().split("\n"):
         f = line.split()
-        if len(f) < 3 or f[1] != "200" or f[2] in seen or not f[0] < "20261004":
+        if len(f) < 3 or f[1] != "200" or f[2] in seen or not since <= f[0] < until:
             continue
         seen.add(f[2])
+        when = dt.date(int(f[0][:4]), int(f[0][4:6]), int(f[0][6:8]))
+        if prev and (when - prev).days < step:
+            continue
+        prev = when
         data = get(f"https://web.archive.org/web/{f[0]}id_/{CM}", pause=4)
         try:
             doc = json.loads(data)
@@ -123,7 +127,12 @@ def cardmarket():
                 rows[r["idProduct"]] = [round(x * 100) if x else 0 for x in v]
         out[day] = rows
         print(f"{day} : {len(rows)} produits", flush=True)
-    write("cardmarket", out)
+    write(name, out)
+
+
+def cardmarket2():
+    """Un jour par semaine du 4 octobre au 28 décembre 2026 : produits japonais (la cote française est déjà archivée)."""
+    cardmarket("20261004", "20261229", 6, "cardmarket-2")
 
 
 def fx():
@@ -135,4 +144,4 @@ def fx():
 
 if __name__ == "__main__":
     for a in sys.argv[1:]:
-        {"tcg": tcg, "products": products, "cardmarket": cardmarket, "fx": fx}[a]()
+        {"tcg": tcg, "products": products, "cardmarket": cardmarket, "cardmarket2": cardmarket2, "fx": fx}[a]()
