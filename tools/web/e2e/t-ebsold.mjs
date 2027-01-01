@@ -1,6 +1,6 @@
 // Ventes réussies eBay relevées à la main (2026-12-27, data/ebay-sold.json) : affichées sur la ligne eBay de la fiche, à la
 // place de l'estimation, sans date ni limite de durée (porteur, 2026-12-31) ; les autres cartes gardent l'estimation.
-// Depuis le 2027-01-01 (porteur), la cote est la moyenne 30 jours Cardmarket : les ventes eBay restent affichées, hors de la cote.
+// Cartes relevées : cote = ventes eBay ; ligne Cardmarket et version anglaise = moyenne 30 jours (porteur, 2027-01-01).
 import fs from 'node:fs';
 import { launch, BASE as E2E, shot } from './helpers.mjs';
 const DOC = JSON.parse(fs.readFileSync(new globalThis.URL('../../../web/data/cards.json', import.meta.url), 'utf8')), FX = Object.fromEntries(DOC.fields.map((f, i) => [f, i]));
@@ -20,6 +20,7 @@ const run = async (today, id, w) => {
   const rows = page.locator('section.pkm-fi .pkm-fm-row');
   const out = { pts: hp, jump: Math.max(...hp.slice(-3).map((v, i, l) => i ? v / l[i - 1] : 1)), dp: N(await rows.nth(0).innerText()), cm: N(await rows.nth(1).innerText()), t: N(await row.innerText()), head: N(await page.locator('section.pkm-fi .pkm-fi-price').innerText()), h: await page.locator('section.pkm-fi .pkm-fm-row').evaluateAll(l => l.map(e => e.offsetHeight)), over: await row.evaluate(e => e.scrollWidth > e.clientWidth) };
   if (w || today === '2026-12-27') await page.screenshot({ path: shot('ebay-ventes-' + id + '-' + (w || 390) + '.png') });
+  if (id === 'me06-138') { await page.getByRole('radio', { name: 'Anglais' }).click(); await page.waitForTimeout(600); out.en = N(await rows.nth(0).innerText()); }
   await ctx.close(); return out;
 };
 // Cartes relevées : id, nom, cote attendue, nombre de ventes, prix moyen (une ligne par nouvelle carte)
@@ -274,11 +275,11 @@ const jobs = [['2026-12-27', 'me06-138'], ['2027-02-10', 'me06-138'], ['2026-12-
 let nx = 0; await Promise.all([1, 2, 3].map(async () => { while (nx < jobs.length) { const k = nx++; outs[k] = await run(...jobs[k]); } }));
 const [a, b, c, d, ...cards] = outs;
 ok('eBay : « ' + a.t + ' »', /9 ventes réussies Prix moyen 472,68 €/.test(a.t) && !/Estimation|≈|Relevé/.test(a.t));
-const W0 = want('me06-138');
-ok('cote = moyenne 30 jours Cardmarket, ' + W0 + ' € (« ' + a.head + ' »)', a.head.startsWith(W0 + ' €') && b.head.startsWith(W0 + ' €'));
-ok('Dropicards : « ' + a.dp + ' », Cardmarket : « ' + a.cm + ' »', a.dp.includes(W0 + ' €') && !/ventes eBay/.test(a.dp) && /Moyenne 30 jours/.test(a.cm));
-CARDS.forEach(([id, nm, cote, n, avg, set], k) => { const o = cards[k]; ok(id.slice(5) + ' ' + nm + ' relevée : « ' + o.dp + ' · ' + o.t + ' »', o.dp.includes(want(id) + ' €') && o.t.includes(' ' + n + (n > 1 ? ' ventes réussies' : ' vente réussie') + ' Prix moyen ' + avg + ' €')); });
-ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', a.pts.length > 5 && a.jump < 1.25);
+ok('cote = 472,68 × 0,95 = 449 € (« ' + a.head + ' »), toujours la même 45 jours après (« ' + b.head + ' »)', /^449 €/.test(a.head) && /^449 €/.test(b.head));
+ok('Dropicards : « ' + a.dp + ' », Cardmarket : « ' + a.cm + ' »', /Cote Dropicards · ventes eBay 449 €/.test(a.dp) && !/Confiance/.test(a.dp) && /Moyenne 30 jours/.test(a.cm) && !/449|472/.test(a.cm));
+ok('anglais : moyenne 30 jours Cardmarket, « ' + a.en + ' »', a.en.includes(want('me06-138') + ' €') && !/ventes eBay/.test(a.en));
+CARDS.forEach(([id, nm, cote, n, avg, set], k) => { const o = cards[k]; ok(id.slice(5) + ' ' + nm + ' relevée : « ' + o.dp + ' · ' + o.t + ' »', o.dp.includes((set ? 'Cote Dropicards ' : 'ventes eBay ') + cote + ' €') && o.t.includes(' ' + n + (n > 1 ? ' ventes réussies' : ' vente réussie') + ' Prix moyen ' + avg + ' €')); });
+ok('courbe : dernier point ' + a.pts.slice(-1) + ' €, sans faux bond (' + a.jump + ')', Math.abs(a.pts.slice(-1)[0] - 449) < 0.06 && a.jump < 1.25);
 ok('45 jours après : ventes eBay toujours affichées (« ' + b.t + ' »)', /9 ventes réussies Prix moyen 472,68 €/.test(b.t) && !/Estimation|Relevé/.test(b.t));
 ok('autre carte : estimation (« ' + c.t + ' »)', /≈.*Estimation/.test(c.t));
 ok('bulles à la même hauteur, rien ne déborde (390 et 320 px) ' + a.h + ' / ' + d.h, new Set(a.h).size === 1 && new Set(d.h).size === 1 && !a.over && !d.over);
