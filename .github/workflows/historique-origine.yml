@@ -1,0 +1,33 @@
+# Relevé unique des archives publiques de prix (tools/history/fetch_raw.py) : à lancer à la main, UNE SEULE FOIS
+# (TCGCSV demande de ne jamais retélécharger ses archives). Ce qui est déjà dans tools/history/raw n'est pas relu.
+name: Historique d'origine
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - name: Relevés
+        run: |
+          which 7z || sudo apt-get install -y p7zip-full
+          [ -f tools/history/raw/fx.json.xz ] || python3 tools/history/fetch_raw.py fx || true
+          [ -f tools/history/raw/products-85.json.xz ] || python3 tools/history/fetch_raw.py products || true
+          [ -f tools/history/raw/cardmarket.json.xz ] || python3 tools/history/fetch_raw.py cardmarket || true
+          [ -f tools/history/raw/tcg-85.json.xz ] || python3 tools/history/fetch_raw.py tcg || true
+          ls -la tools/history/raw
+      - name: Garder les relevés dans le dépôt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/history/raw
+          git commit -m "Relevé unique des archives publiques de prix" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin claude/pokemon-app-mockup-1mxt7p && git push origin HEAD:claude/pokemon-app-mockup-1mxt7p && exit 0; sleep 5; done; exit 1
