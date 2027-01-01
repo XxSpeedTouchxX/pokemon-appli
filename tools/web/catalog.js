@@ -175,7 +175,7 @@
   // (fiche.js, FM_EST). Remplace la médiane du 2026-10-16.
   // Cote du 2027-01-01 (porteur : « ne prends plus en compte les ajouts de pourcentage ; prends la cote Cardmarket "moyenne des
   // 30 jours" pour toutes les cartes de toutes les langues ») : moyenne des ventes Cardmarket sur 30 jours, telle quelle (sans × 1,25),
-  // sinon moyenne 7 jours, sinon tendance. Remplace les règles ci-dessus, ventes eBay relevées comprises (COTE_EBAY_ON).
+  // sinon moyenne 7 jours, sinon tendance. Remplace les règles ci-dessus, sauf pour les cartes relevées sur eBay (COTE_EBAY_ON).
   const COTE_SPREAD = 2.5, COTE_MULT = 1;
   const coteNum = v => typeof v === 'number' && v > 0;
   function coteBase(cm, a30, a7) {
@@ -195,9 +195,9 @@
   // toutes les cartes de web/data/ebay-sold.json, × son « coef », mises par le build, sans limite de durée (porteur, 2026-12-31) : retirer la carte du fichier pour revenir à
   // celle de Cardmarket. La ligne Cardmarket du « Prix du marché » garde son vrai prix (coteRef).
   const COTE_EBAY = __COTE_EBAY__;
-  // Arrêtées le 2027-01-01 (porteur : moyenne 30 jours Cardmarket pour toutes les cartes) : ventes toujours affichées sur la ligne eBay
-  // de la fiche, plus dans la cote. true : la cote des cartes relevées redevient celle des ventes eBay.
-  const COTE_EBAY_ON = false;
+  // Gardées le 2027-01-01 (porteur : « sur les 248 cartes, tu gardes les cotes eBay ») ; toutes les autres cartes : moyenne 30 jours
+  // Cardmarket. false : ces cartes passent aussi à Cardmarket.
+  const COTE_EBAY_ON = true;
   const coteEbay = id => { const v = COTE_EBAY_ON && COTE_EBAY[id]; return v ? v[0] : 0; };
   // Carte sans prix Cardmarket (2027-01-01, porteur : « corrige-moi toutes les cartes qui n'ont pas de prix ») : prix estimé (est,
   // tools/cardmarket/estimate.py), toujours affiché « Estimation » dans la fiche, jamais dans « Les plus chères ».

@@ -836,7 +836,9 @@
     const body = 'Bonjour,\n\nLe prix de cette ' + (sealed ? 'référence' : 'carte') + ' me semble faux :\n- ' + name + (set ? ' (' + set + ')' : '') +
       '\n- Cote affichée : ' + (k !== null ? this.eur(k) : 'aucune') + (day ? ' (' + this.d2(day) + ')' : '') + '\n- Prix qui me semble juste et où je l’ai vu : \n\nMerci !';
     // Choix de la langue (2026-12-29, porteur) : cartes seulement ; un produit scellé garde le drapeau français.
-    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' ? fiJp(this, p.id) : null, isEst = !!p.est && !(p.tcg && TCG.coteEbay(p.id)), jr = lang === 'ja' && jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || fiJpNum(((fiLangImgs(this, 'ja') || {}).p || {})[p.id])) : '', links = fmLinks(p, lang, sealed, jn);
+    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' ? fiJp(this, p.id) : null, enEb = lang === 'en' && !!TCG.coteEbay(p.id), isEst = !!p.est && !(p.tcg && TCG.coteEbay(p.id)), jr = lang === 'ja' && jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || fiJpNum(((fiLangImgs(this, 'ja') || {}).p || {})[p.id])) : '', links = fmLinks(p, lang, sealed, jn);
+    // Version anglaise d'une carte relevée sur eBay : ventes françaises, donc moyenne 30 jours Cardmarket.
+    if (enEb && this.coteRef(p)) k = cardVal(p, this.coteRef(p));
     // Lignes Cardmarket et Dropicards : la moyenne des ventes Cardmarket sur 30 jours (porteur, 2027-01-01).
     const ref = k !== null ? ((p.tcg || p.real) && this.coteRef(p) || k) : null;
     const nf = sealed || lang !== 'fr' ? null : fiNmfr(this, p.id), sold = sealed || lang !== 'fr' ? null : fiSold(this, p.id);
@@ -847,9 +849,9 @@
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang ? 'true' : 'false', cls: 'pkm-fm-fl' + (l[0] === lang ? ' pkm-fm-fl-on' : ''),
         pick: () => { if (l[0] === lang) return; fiPreArt(this, p); if (l[0] === 'ja') fiJp(this, p.id); fiSpin(p, lang, l[0]); this.setState({ fiLang: l[0], fiEbOpen: false }); fiShowArt(); } })),
       dpVal: dp !== null ? this.eur(dp) : '—',
-      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : isEst ? 'Estimation Dropicards' : 'Cote Dropicards' + (p.tcg && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
+      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : isEst ? 'Estimation Dropicards' : 'Cote Dropicards' + (p.tcg && !enEb && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
       // Confiance = accord des prix Cardmarket : sans objet quand la cote vient des ventes eBay.
-      hasConf: !!lvl && !isEst && !(p.tcg && TCG.coteEbay(p.id)), conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
+      hasConf: !!lvl && !isEst && !(p.tcg && !enEb && TCG.coteEbay(p.id)), conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
       cmVal: nf ? this.eur(nf[0]) : cmV !== null ? (isEst ? '≈ ' : '') + this.eur(cmV) : '—',
       cmSub: isEst && !nf ? 'Estimation' : nf ? '1er prix Near Mint · français · au ' + this.d2(nf[2]) : cmV === null ? 'Pas encore de prix' : (p.ed1 ? 'Édition 1 · ' : '') + CM_AVG + (day ? ' · au ' + this.d2(day) : ''),
       // Set de Base (2026-11-20) : prix du tirage illimité sous la cote du premier tirage, affiché, jamais compté.
