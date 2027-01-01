@@ -92,7 +92,7 @@ def find(d, lang, t0, at=None, r=10):
     if at:
         zones = [(max(0, at[0] - r), max(0, at[1] - r), at[0] + 60 + r, min(H, at[1] + 48 + r))]
     for x0, y0, x1, y1 in zones:
-        for k in ((.9, 1, 1.1) if lang == "ja" else (.8, .86, .93, 1, 1.07)):
+        for k in ((.76, .88, 1, 1.13, 1.27, 1.42) if lang == "ja" else (.8, .86, .93, 1, 1.07)):
             t = cv2.resize(t0, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
             z = d[y0:y1, x0:x1]
             if z.shape[0] < t.shape[0] or z.shape[1] < t.shape[1]:
@@ -103,12 +103,14 @@ def find(d, lang, t0, at=None, r=10):
     return best
 
 
-def patch(img, x, y, k, t0):
+def patch(img, x, y, k, t0, ja=False):
     """Case de 64 × 48 points sans le tampon : texture voisine, avec le grain du papier."""
     px, py = int(np.clip(x - 6, 0, W - CELL[0])), int(np.clip(y - 3, 0, H - CELL[1]))
     t = cv2.resize(t0, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
     m = np.zeros((H, W), np.uint8); hh, ww = min(t.shape[0], H - y), min(t.shape[1], W - x); m[y:y + hh, x:x + ww] = t[:hh, :ww]
     mask = cv2.dilate((m > 40).astype(np.uint8), np.ones((5, 5), np.uint8))
+    if ja:   # petit tampon pâle et lettres fines : toute sa zone est refaite
+        b = m * 0; b[y:y + hh, x:x + ww] = (cv2.dilate((t[:hh, :ww] > 60).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0); ys, xs = np.where(b > 0); b[ys.min():ys.max() + 1, xs.min():xs.max() + 1] = 1; mask = b
     X0, Y0, X1, Y1 = max(0, px - 24), max(0, py - 24), min(W, px + CELL[0] + 24), min(H, py + CELL[1] + 24)
     a, mk = img[Y0:Y1, X0:X1].copy(), mask[Y0:Y1, X0:X1]
     f = cv2.inpaint(cv2.GaussianBlur(a, (0, 0), 1.2), mk, 5, cv2.INPAINT_TELEA).astype(np.float32)
@@ -189,7 +191,7 @@ def main():
             u = use.get(sid, [])
             if a.lang == "ja" and len(u) >= 3:
                 mx, my = (int(np.median([q[i] for q in u])) for i in (0, 1)); g = find(dark(im), "ja", t0, (mx, my), 5)
-                if g[0] >= .38:
+                if g[0] >= .5:
                     on, (v, x, y, k) = True, g   # tampon pâle sur fond sombre
                 else:
                     v, x, y, k = 0, mx, my, 1
@@ -197,7 +199,7 @@ def main():
                 n["inconnu"] += 1; continue
         n["avec" if on else "sans"] += 1
         if on:
-            p, px, py = patch(im, x, y, k, t0); c = cells.setdefault(sid, []); rows[cid] = [1, x, y, k, len(c), px, py]; c.append(p)
+            p, px, py = patch(im, x, y, k, t0, a.lang == "ja"); c = cells.setdefault(sid, []); rows[cid] = [1, x, y, k, len(c), px, py]; c.append(p)
             show = im.copy(); show[py:py + CELL[1], px:px + CELL[0]] = p
         else:
             rows[cid] = [0, x, y, k]; show = im.copy()
