@@ -51,12 +51,14 @@
   // sur la route (Salamèche y reste petit à côté de Dracaufeu) ; jamais plus large que 136 px.
   const DEX_PX_FOCUS = 120, DEX_CAPW_FOCUS = 136;
   const DEX_STEP = [1.32, 1.45], DEX_STEP_MEGA = [1.15, 1.28];
+  // Dracaufeu presque aussi grand que Méga-Dracaufeu X et Y (2026-12-31, porteur).
+  const DEX_STEP_FIX = { 6: 1.5, 10034: 1.04, 10035: 1.04 };
   // Taille perçue, la forme de base de la famille valant 1.
   const DEX_LOOK = {};
   const dexLook = e => {
     if (DEX_LOOK[e.n]) return DEX_LOOK[e.n];
     const prev = e.from && DEX[e.from] && DEX[e.from].fam === e.fam ? DEX[e.from] : null, lim = e.mega ? DEX_STEP_MEGA : DEX_STEP;
-    return (DEX_LOOK[e.n] = prev ? dexLook(prev) * Math.max(lim[0], Math.min(lim[1], Math.sqrt(e.h / Math.max(1, prev.h)))) : 1);
+    return (DEX_LOOK[e.n] = prev ? dexLook(prev) * (DEX_STEP_FIX[e.n] || Math.max(lim[0], Math.min(lim[1], Math.sqrt(e.h / Math.max(1, prev.h))))) : 1);
   };
   // Hauteur relative du dessin (GIF animé ou image fixe) qui donne cette taille perçue.
   const dexH = (e, still) => dexLook(e) / ((still ? e.vp : e.vg) || 0.8);
@@ -369,19 +371,27 @@
     return 88 + Math.round((96 - y1) * H / 96) - H - (DEX_ON - 1) / 2 * H + y0 * H / 96 * DEX_ON;
   };
   // Mise en page de la route (2026-10-31, porteur : « Méga-Tortank touche Tortank », puis « Dracaufeu est trop petit ») :
-  // chaque colonne prend la largeur de ses Pokémon (au moins DEX_NAME_W pour le nom et le prix), les petites formes
-  // laissent la place aux grandes, sur toute la largeur de l'écran ; la famille ne rapetisse que si la somme dépasse
-  // l'écran. Deux Pokémon voisins restent à 6 px au moins l'un de l'autre, même agrandis quand ils sont touchés.
+  // les Pokémon occupent toute la largeur de l'écran (au moins DEX_NAME_W chacun pour le nom et le prix) ; la famille ne
+  // rapetisse que si elle dépasse l'écran. Deux voisins restent à 6 px au moins l'un de l'autre, même agrandis au toucher.
   const DEX_NAME_W = 60;
   const dexGeom = (route, max, fit0, still) => {
     const W = Math.min(dexRouteW(), route.cols * 100);
-    const halves = f => Array.from({ length: route.cols }, (_, c) => Math.max(DEX_NAME_W / 2, ...route.nodes.filter(x => x.col === c)
-      .map(x => { const e = dexExt(x.e, max, f, still); return Math.max(-e[0], e[1]) * DEX_ON + DEX_GAP / 2; })));
-    let f = fit0, h = halves(f);
-    for (let k = 0; k < 80 && h.reduce((t, v) => t + 2 * v, 0) > W; k++) { f *= 0.97; h = halves(f); }
-    const extra = Math.max(0, (W - h.reduce((t, v) => t + 2 * v, 0)) / route.cols), ws = h.map(v => 2 * v + extra), xs = [];
-    let acc = 0;
-    ws.forEach(w => { xs.push(acc + w / 2); acc += w; });
+    // Équidistance (2026-12-31, porteur : « les évolutions à équidistance les unes des autres ») : les socles sont
+    // tous séparés du même pas, au moins celui qu'il faut à la paire de voisins la plus large ; ce qui reste de l'écran
+    // se partage entre les pas et les deux bords.
+    const ext = (x, f) => { const e = dexExt(x.e, max, f, still); return [Math.max(DEX_NAME_W / 2, -e[0] * DEX_ON + DEX_GAP / 2), Math.max(DEX_NAME_W / 2, e[1] * DEX_ON + DEX_GAP / 2)]; };
+    const last = route.cols - 1, plan = f => {
+      const nb = route.nodes.map(x => ({ x: x, e: ext(x, f) }));
+      const l = Math.max(...nb.filter(o => o.x.col === 0).map(o => o.e[0])), r = Math.max(...nb.filter(o => o.x.col === last).map(o => o.e[1]));
+      let d = last ? DEX_NAME_W : 0;
+      nb.forEach(a => nb.forEach(b => { if (b.x.row === a.x.row && b.x.col === a.x.col + 1) d = Math.max(d, a.e[1] + b.e[0]); }));
+      return { l: l, r: r, d: d, w: l + r + last * d };
+    };
+    let f = fit0, g = plan(f);
+    for (let k = 0; k < 80 && g.w > W; k++) { f *= 0.98; g = plan(f); }
+    const step = last ? Math.min((W - g.l - g.r) / last, Math.max(g.d, W / route.cols)) : 0, x0 = g.l + (W - g.l - g.r - last * step) / 2;
+    const xs = Array.from({ length: route.cols }, (_, c) => x0 + c * step), acc = W;
+    const ws = xs.map(x => Math.min(last ? step : W, 2 * x, 2 * (W - x)));
     // Étiquette verte au-dessus de la tête (2026-11-01, soir, porteur : « l'encadré avec son nom cache le visage de
     // Nidoqueen », puis Nidoking, Mélodelfe, Feunard…) : l'étiquette du Pokémon touché monte au-dessus de sa tête, à
     // DEX_TAG_GAP px au moins ; la route se donne la place nécessaire (en haut sous les étapes, et entre deux lignes),
