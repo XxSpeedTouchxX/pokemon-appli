@@ -1,4 +1,4 @@
-# Essai à la main : les serveurs d'images autorisent-ils la lecture par l'app (traitement de netteté au zoom) ?
+# Essai à la main : quel fichier de TCGdex est le meilleur point de départ pour la carte en grand (PNG 256 couleurs ou WebP) ?
 name: Essai lecture des visuels
 on:
   workflow_dispatch:
@@ -7,6 +7,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - run: |
-          for u in https://assets.tcgdex.net/fr/sv/sv08/238/high.png https://assets.tcgdex.net/fr/sv/sv08/238/high.webp https://assets.tcgdex.net/ja/SV/SV8/132/high.png https://images.scrydex.com/pokemon/me55c-4/large https://images.pokemontcg.io/base1/4_hires.png; do
-            echo "== $u"; curl -s -o /tmp/f -D - -H 'Origin: https://dropicards.fr' "$u" | tr -d '\r' | grep -i -E '^HTTP|access-control|content-type|content-length|cache-control|^vary|^server'; file /tmp/f
-          done
+          for c in fr/sv/sv08/238 fr/neo/neo1/9 fr/swsh/swsh7/215; do for e in png webp; do
+            f=$(echo $c | tr / _).$e; curl -s -o $f https://assets.tcgdex.net/$c/high.$e; echo "##IMG $f"; base64 -w 3000 $f; echo "##END"; sleep 1
+          done; done
