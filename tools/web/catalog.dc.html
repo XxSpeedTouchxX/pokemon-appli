@@ -2552,7 +2552,7 @@ PKCOUNTER
 <button type="button" onClick="{{ fi.close }}" aria-label="Fermer" class="pkm-fi-x"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button>
 </div>
 <button type="button" onClick="{{ fi.zoom }}" aria-label="{{ fi.zoomLabel }}" class="pkm-fi-visual">
-<sc-if value="{{ fi.isCard }}" hint-placeholder-val="{{ true }}"><img src="{{ fi.img }}" srcset="{{ fi.srcset }}" alt="" class="pkm-fi-card"></sc-if>
+<sc-if value="{{ fi.artFr }}" hint-placeholder-val="{{ true }}"><img src="{{ fi.img }}" srcset="{{ fi.srcset }}" alt="" class="{{ fi.cardCls }}"></sc-if><sc-if value="{{ fi.artEn }}" hint-placeholder-val="{{ false }}"><img src="{{ fi.img }}" srcset="{{ fi.srcset }}" alt="" class="{{ fi.cardCls }}"></sc-if><sc-if value="{{ fi.artJa }}" hint-placeholder-val="{{ false }}"><img src="{{ fi.img }}" srcset="{{ fi.srcset }}" alt="" class="{{ fi.cardCls }}"></sc-if>
 <sc-if value="{{ fi.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ fi.photo }}" alt="" class="pkm-fi-photo"></sc-if>
 <sc-if value="{{ fi.sealedArt }}" hint-placeholder-val="{{ false }}"><span class="pkm-fi-art" style="background: {{ fi.bg }}"><img src="{{ fi.logo }}" alt=""></span></sc-if>
 <sc-if value="{{ fi.hasGradeBadge }}" hint-placeholder-val="{{ false }}"><span class="{{ fi.gb.gradeCls }}" aria-label="{{ fi.gb.gradeName }}"><img src="{{ fi.gb.gradeMark }}" alt="" class="pkm-gr-badge-logo"><b class="{{ fi.gb.gradeTone }}">{{ fi.gb.grade }}</b></span></sc-if>

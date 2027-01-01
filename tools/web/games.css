@@ -416,6 +416,12 @@ button.pkm-vr:active .pkm-vr-ring { transform: scale(0.95); }
 .pkm-fi-x svg, .pkm-fi-main svg, .pkm-fi-fold svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .pkm-fi-visual { flex: none; align-self: center; position: relative; padding: 0; border: 0; background: transparent; cursor: zoom-in; display: flex; justify-content: center; }
 .pkm-fi-card { display: block; width: 190px; aspect-ratio: 600 / 825; border-radius: 4.8% / 3.4%; background: #16213A; object-fit: cover; box-shadow: 0 0 40px rgba(255, 214, 10, 0.25), 0 18px 40px rgba(0, 0, 0, 0.55); }
+/* Carte qui se retourne sur sa version anglaise ou japonaise (2027-01-01, porteur). */
+.pkm-fi-lg-ja { animation: pkmFiLgJa 0.55s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.pkm-fi-lg-en { animation: pkmFiLgEn 0.55s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes pkmFiLgJa { from { transform: perspective(900px) rotateY(88deg); } to { transform: none; } }
+@keyframes pkmFiLgEn { from { transform: perspective(900px) rotateY(-88deg); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pkm-fi-lg-ja, .pkm-fi-lg-en { animation: none; } }
 .pkm-fi-photo { display: block; width: 240px; max-height: 210px; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.55)); }
 .pkm-fi-art { display: flex; align-items: center; justify-content: center; width: 240px; aspect-ratio: 4 / 3; border-radius: 16px; }
 .pkm-fi-art img { width: 80%; height: 70%; object-fit: contain; }
