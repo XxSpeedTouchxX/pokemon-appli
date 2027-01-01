@@ -655,6 +655,40 @@
     }
     return FI_JP;
   };
+  // Visuel de la carte dans la langue choisie (2027-01-01, porteur : « lorsque je choisis le drapeau japonais, la carte change de
+  // visuel, que l'on ait vraiment la carte japonaise ; pareil pour les anglaises »). Listes data/img-ja.json et data/img-en.json
+  // (tools/visuels/lang_match.mjs, chaque lundi, dessins comparés), demandées au premier choix de la langue. Sans visuel
+  // dans la langue, la fiche garde le visuel français et le dit.
+  // La carte est plus haut que le menu des langues : la fiche remonte jusqu'à elle pour qu'on la voie changer.
+  const fiShowArt = () => setTimeout(() => {
+    const box = document.querySelector('section.pkm-fi'), card = box && box.querySelector('.pkm-fi-visual');
+    if (!card) return;
+    const a = card.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (a.top < b.top + 40) box.scrollTo({ top: 0, behavior: fiStill() ? 'auto' : 'smooth' });
+  }, 60);
+  const FI_LGI = {};
+  const fiLangImgs = (app, lang) => {
+    if (FI_LGI[lang] === undefined) {
+      FI_LGI[lang] = null;
+      fetch('data/img-' + lang + '.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : r.status === 404 ? { none: true } : Promise.reject(r.status))).then(j => { FI_LGI[lang] = j; })
+        .catch(() => { FI_LGI[lang] = { fail: true }; setTimeout(() => { delete FI_LGI[lang]; }, 4000); })
+        .then(() => { if (app && app.setState) app.setState({ fiTick: Date.now() }); });
+    }
+    return FI_LGI[lang];
+  };
+  // { v: adresses du visuel, note: message sans visuel } ; null tant que la liste n'est pas lue (le visuel français reste).
+  const fiLangArt = (app, p, lang) => {
+    const d = fiLangImgs(app, lang), r = TCG.byId && TCG.byId[p.id] && TCG.byId[p.id].r, own = String(r && r[TCG.F.img] || '');
+    if (!d) return null;
+    let path = '';
+    if (lang === 'ja') { const j = d.p && d.p[p.id]; path = j ? 'sdx:' + j.replace(/-([^-]+)$/, '_ja-$1') : ''; }
+    else if (d.alt && d.alt[p.id]) path = d.alt[p.id];
+    else if (/^(en\/|ptcg:|sdx:)/.test(own)) path = own;
+    else if (d.no && own && d.no.indexOf(p.id) < 0) path = own.replace(/^[a-z-]+\//, 'en/');
+    const v = path ? TCG.visual(path) : null;
+    return { v: v, note: v || d.none ? '' : d.fail ? 'Visuel ' + (lang === 'ja' ? 'japonais' : 'anglais') + ' indisponible : vérifie ta connexion.'
+      : 'Visuel ' + (lang === 'ja' ? 'japonais' : 'anglais') + ' pas encore disponible pour cette carte : version française affichée.' };
+  };
   const FM_CM_LANG = { fr: 2, en: 1 };
   const fmLinks = (p, lang, sealed, jnum) => {
     const frName = p.name || '';
@@ -720,7 +754,7 @@
       chevCls: 'pkm-fm-chev' + (s.fiLangOpen ? ' pkm-fm-chev-up' : ''),
       toggleLang: () => this.setState({ fiLangOpen: !this.st().fiLangOpen }),
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang, cls: 'pkm-fm-langopt' + (l[0] === lang ? ' pkm-fm-langopt-on' : ''),
-        pick: () => { if (l[0] === 'ja') fiJp(this, p.id); this.setState({ fiLang: l[0], fiLangOpen: false, fiEbOpen: false }); } })),
+        pick: () => { if (l[0] === 'ja') fiJp(this, p.id); this.setState({ fiLang: l[0], fiLangOpen: false, fiEbOpen: false }); fiShowArt(); } })),
       dpVal: dp !== null ? this.eur(dp) : '—',
       dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards' + (p.tcg && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
       // Confiance = accord des prix Cardmarket : sans objet quand la cote vient des ventes eBay.
@@ -829,18 +863,22 @@
         k !== null ? { pct: this.eur(cardVal(p, k * (this.valOn() ? valCoef(eg.lang, c[0]) : 1))) } : {}))
     } : { open: false, list: [] };
     const mkt = fiMarket.call(this, p, k, rows, sealed, day, s);
+    const art = !sealed && p.tcg && mkt.lang !== 'fr' ? fiLangArt(this, p, mkt.lang) : null, av = art && art.v;
     return {
+      // Une image par langue : une image neuve à chaque changement (les nouveaux essais de l'ancienne adresse ne la remplacent pas).
+      artFr: !sealed && !av, artEn: !!av && mkt.lang === 'en', artJa: !!av && mkt.lang === 'ja',
+      cardCls: 'pkm-fi-card' + (av ? ' pkm-fi-lg-' + mkt.lang : ''),
       open: true, close: () => this.fiClose(), isCard: !sealed, isSealed: sealed,
-      title: p.name, num: sealed ? (it.sub || '').split(' · ')[0] : (p.numShort ? p.numShort : ''),
+      title: p.name, num: sealed ? (it.sub || '').split(' · ')[0] : (mkt.jnum || p.numShort || ''),
       setLogo: setL, hasSetLogo: !!setL, setName: p.setName || '',
-      img: it.img, srcset: it.srcset || '', fallback: it.fallback || '', photo: it.photo, hasPhoto: !!it.hasPhoto, sealedArt: !!it.sealedArt,
+      img: av ? av.img : it.img, srcset: av ? av.srcset : it.srcset || '', fallback: av ? it.img : it.fallback || '', photo: it.photo, hasPhoto: !!it.hasPhoto, sealedArt: !!it.sealedArt,
       logo: it.logo, bg: it.bg, zoom: () => this.setState({ fiZoom: true }), zoomLabel: it.zoomLabel,
       // Agrandissement du visuel (même écran que la fiche complète).
-      big: { img: it.zoomImg || it.img || it.photo || '', name: p.name, sub: it.sub, label: (sealed ? 'Photo de ' : 'Carte ') + p.name + ' en grand',
-        credit: (it.zoomCredit || '') + (it.zoomVersion ? ' · version ' + it.zoomVersion : ''), fallback: it.fallbackHi || '', close: () => this.setState({ fiZoom: false }) },
+      big: { img: av ? av.hi : it.zoomImg || it.img || it.photo || '', name: p.name, sub: it.sub, label: (sealed ? 'Photo de ' : 'Carte ') + p.name + ' en grand',
+        credit: av ? 'Version ' + (mkt.lang === 'ja' ? 'japonaise' : 'anglaise') + ' · ' + av.credit : (it.zoomCredit || '') + (it.zoomVersion ? ' · version ' + it.zoomVersion : ''), fallback: av ? av.img : it.fallbackHi || '', close: () => this.setState({ fiZoom: false }) },
       rarity: sealed ? '' : (p.rarity || ''), hasRarity: !sealed && !!p.rarity,
       // Langue et origine du visuel (carte en anglais, scan d'une autre version, réimpression) : comme la fiche complète.
-      imgNote: it.imgNote || '', hasImgNote: !sealed && !!it.hasImgNote,
+      imgNote: art ? art.note : it.imgNote || '', hasImgNote: !sealed && (art ? !!art.note : !!it.hasImgNote),
       // Grand prix : suit la langue choisie dans « Prix du marché » (2026-12-29) ; l'exemplaire et le classeur ne changent pas.
       cote: mkt.lang !== 'fr' ? (mkt.dpVal === '—' ? 'Pas encore de cote' : mkt.dpVal) : mine !== null ? this.coteTxt(cardVal(p, mine)) : k !== null ? this.coteTxt(k) : p.dup ? 'Cote à confirmer' : (typeof p.low === 'number' ? '~' + this.eur(p.low) : 'Pas encore de cote'),
       topFlag: mkt.lang !== 'fr' ? mkt.flag : this.flag(p.lang || 'FR'),

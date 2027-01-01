@@ -88,6 +88,7 @@
     return { img: b + '/low.webp', hi: b + '/high.png', srcset: b + '/low.webp 245w, ' + b + '/high.webp 600w',
       lang: (/^([a-z]{2}(?:-[a-z]{2})?)\//.exec(path) || [0, 'fr'])[1].toUpperCase(), credit: 'TCGdex · qualité maximale (PNG 600 × 825)' };
   }
+  TCG.visual = visual; // visuel de la carte dans une autre langue (fiche.js, fiLangArt)
   // Carte dessinée en attendant un scan officiel : nom, extension, numéro et rareté, aux couleurs PKM.
   const esc = t => String(t || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
   const wrap = (t, n) => {
