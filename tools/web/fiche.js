@@ -833,8 +833,10 @@
   const fiJnum = (app, p) => { const d = fiLangImgs(app, 'ja') || {}, j = (fiJp(app, p.id) || {}).prices; return (d.n || {})[p.id] || (j && j[p.id] && j[p.id][4]) || fiJpNum((d.p || {})[p.id]) || ''; };
   // Fond de la carte selon la langue : 3 styles proposés le 2027-01-01 (tools/brand/langues/make.mjs, img/lang/) ; choix du
   // porteur : 2 « Nuit » pour le japonais ; français et anglais : 4, le drapeau seul et sobre, sans monument (même jour).
-  // Les autres pour essai (?lgfond=1 Drapeau, 2 Nuit, 3 Estampe, 0 sans fond ; a à f : fonds sobres proposés, make_sobre.mjs ; g à j : au niveau du japonais, qui reste « Nuit » ; k à n : moins chargés, carte agrandie).
-  const FI_SCENE = (() => { try { const v = new URLSearchParams(location.search).get('lgfond'); return /^[a-n]$/.test(v || '') ? v : /^[0-3]$/.test(v || '') ? Number(v) : 4; } catch (e) { return 4; } })();
+  // 1er janvier 2027, 23 h 35 : fonds retirés pour l'instant à la demande du porteur (0 par défaut) ; pour les remettre : 4 à la
+  // place des deux 0 ci-dessous. La carte tourne toujours.
+  // Les fonds pour essai (?lgfond=4 dernier choix, 1 Drapeau, 2 Nuit, 3 Estampe ; a à f : fonds sobres proposés, make_sobre.mjs ; g à j : au niveau du japonais, qui reste « Nuit » ; k à n : moins chargés, carte agrandie).
+  const FI_SCENE = (() => { try { const v = new URLSearchParams(location.search).get('lgfond'); return /^[a-n]$/.test(v || '') ? v : /^[0-4]$/.test(v || '') ? Number(v) : 0; } catch (e) { return 0; } })();
   const FM_CM_LANG = { fr: 2, en: 1 };
   const fmLinks = (p, lang, sealed, jnum) => {
     const frName = p.name || '';
