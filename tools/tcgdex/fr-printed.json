@@ -1,0 +1,166 @@
+{
+ "about": "Cartes imprimées en français que TCGdex ne donne qu'en anglais (2027-01-02, porteur). Chaque groupe a sa source ; ne jamais y mettre une carte sans preuve. Jamais imprimées en français (Poképédia) : base4, gym1, gym2, lc, ecard3 (Skyridge), ex7, pop5, pop6, pop8, ru1, si1, bog, fut2020, pl4 (sauf AR1 à AR9, rangées dans pl3) ; bw11 n'existe en français que dans le jeu en ligne.",
+ "groups": [
+  {
+   "why": "Extension sortie en France le 29 septembre 2023",
+   "source": "https://www.pokepedia.fr/Mon_premier_combat",
+   "sets": {
+    "mfb": "Mon premier combat"
+   },
+   "cards": {
+    "mfb-1": "Bulbizarre",
+    "mfb-2": "Herbizarre",
+    "mfb-3": "Mystherbe",
+    "mfb-4": "Ortide",
+    "mfb-5": "Noeunoeuf",
+    "mfb-6": "Noadkoko",
+    "mfb-7": "Insécateur",
+    "mfb-8": "Énergie Plante",
+    "mfb-9": "Salamèche",
+    "mfb-10": "Reptincel",
+    "mfb-11": "Goupix",
+    "mfb-12": "Feunard",
+    "mfb-13": "Caninos",
+    "mfb-14": "Arcanin",
+    "mfb-15": "Magmar",
+    "mfb-16": "Énergie Feu",
+    "mfb-17": "Pikachu",
+    "mfb-18": "Raichu",
+    "mfb-19": "Magnéti",
+    "mfb-20": "Magnéton",
+    "mfb-21": "Voltorbe",
+    "mfb-22": "Électrode",
+    "mfb-23": "Élektek",
+    "mfb-24": "Énergie Électrique",
+    "mfb-25": "Carapuce",
+    "mfb-26": "Carabaffe",
+    "mfb-27": "Ptitard",
+    "mfb-28": "Têtarte",
+    "mfb-29": "Magicarpe",
+    "mfb-30": "Léviator",
+    "mfb-31": "Lokhlass",
+    "mfb-32": "Énergie Eau",
+    "mfb-33": "Potion",
+    "mfb-34": "Échange"
+   }
+  },
+  {
+   "why": "Sortie en français au Québec",
+   "source": "https://www.pokepedia.fr/Collection_McDonald%27s_2018_(International)",
+   "sets": {
+    "2018sm": "Collection McDonald's 2018 (Québec)"
+   },
+   "cards": {
+    "2018sm-1": "Caninos",
+    "2018sm-2": "Psykokwak",
+    "2018sm-3": "Hypotrempe",
+    "2018sm-4": "Pikachu",
+    "2018sm-5": "Ramoloss",
+    "2018sm-6": "Machoc",
+    "2018sm-7": "Osselait",
+    "2018sm-8": "Magnéti",
+    "2018sm-9": "Minidraco",
+    "2018sm-10": "Leveinard",
+    "2018sm-11": "Évoli",
+    "2018sm-12": "Porygon"
+   }
+  },
+  {
+   "why": "Sortie en français au Québec",
+   "source": "https://www.pokepedia.fr/Collection_McDonald%27s_2019_(International)",
+   "sets": {
+    "2019sm": "Collection McDonald's 2019 (Québec)"
+   },
+   "cards": {
+    "2019sm-1": "Chenipan",
+    "2019sm-2": "Noadkoko d'Alola",
+    "2019sm-3": "Magmar",
+    "2019sm-4": "Sabelette d'Alola",
+    "2019sm-5": "Lokhlass",
+    "2019sm-6": "Pikachu",
+    "2019sm-7": "Fantominus",
+    "2019sm-8": "Férosinge",
+    "2019sm-9": "Onix",
+    "2019sm-10": "Miaouss d'Alola",
+    "2019sm-11": "Triopikeur d'Alola",
+    "2019sm-12": "Évoli"
+   }
+  },
+  {
+   "why": "Promo marquée « disponible en français »",
+   "source": "https://www.pokepedia.fr/Promo_ME",
+   "cards": {
+    "mep-093": "Pikachu"
+   }
+  },
+  {
+   "why": "Aquapolis est sortie en France ; TCGdex donne aussi le numéro sans lettre (même carte que la version « a »)",
+   "source": "https://www.pokepedia.fr/Aquapolis",
+   "cards": {
+    "ecard2-50": "Akwakwak",
+    "ecard2-74": "Soporifik",
+    "ecard2-95": "M.Mime",
+    "ecard2-103": "Porygon"
+   },
+   "img": {
+    "ecard2-50": "fr/ecard/ecard2/50a",
+    "ecard2-74": "fr/ecard/ecard2/74a",
+    "ecard2-95": "fr/ecard/ecard2/95a",
+    "ecard2-103": "fr/ecard/ecard2/103a"
+   }
+  },
+  {
+   "why": "Énergies de base des boosters français Soleil et Lune",
+   "source": "https://www.pokepedia.fr/Soleil_et_Lune_(JCC)",
+   "cards": {
+    "sm1-164": "Énergie Plante",
+    "sm1-165": "Énergie Feu",
+    "sm1-166": "Énergie Eau",
+    "sm1-167": "Énergie Électrique",
+    "sm1-168": "Énergie Psy",
+    "sm1-169": "Énergie Combat",
+    "sm1-170": "Énergie Obscurité",
+    "sm1-171": "Énergie Métal",
+    "sm1-172": "Énergie Fée"
+   }
+  },
+  {
+   "why": "Scan français de la carte chez TCGdex",
+   "source": "https://assets.tcgdex.net/fr/sm/sm10/195a/high.webp",
+   "cards": {
+    "sm10-195a": "Dedenne GX"
+   },
+   "img": {
+    "sm10-195a": "fr/sm/sm10/195a"
+   }
+  },
+  {
+   "why": "Énergies du kit français Raichu d'Alola (les autres Énergies du même kit sont déjà en français)",
+   "source": "https://github.com/tcgdex/cards-database",
+   "cards": {
+    "tk-sm-r-1": "Énergie Électrique",
+    "tk-sm-r-3": "Énergie Électrique",
+    "tk-sm-r-5": "Énergie Électrique",
+    "tk-sm-r-7": "Énergie Électrique",
+    "tk-sm-r-8": "Énergie Électrique",
+    "tk-sm-r-9": "Énergie Électrique",
+    "tk-sm-r-10": "Énergie Électrique",
+    "tk-sm-r-12": "Énergie Électrique",
+    "tk-sm-r-24": "Énergie Psy",
+    "tk-sm-r-27": "Énergie Psy",
+    "tk-sm-r-28": "Énergie Psy"
+   }
+  },
+  {
+   "why": "Scans français déjà en ligne chez TCGdex, pas encore annoncés dans son catalogue (vérifiés à l'œil)",
+   "source": "https://assets.tcgdex.net/fr/sv/svp/179/high.webp",
+   "cards": {},
+   "img": {
+    "svp-179": "fr/sv/svp/179",
+    "svp-183": "fr/sv/svp/183",
+    "svp-184": "fr/sv/svp/184",
+    "svp-193": "fr/sv/svp/193"
+   }
+  }
+ ]
+}

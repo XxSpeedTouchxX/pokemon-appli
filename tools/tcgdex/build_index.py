@@ -838,6 +838,37 @@ def natural(n):
     return tuple((0, int(t)) if t.isdigit() else (1, t) for t in re.findall(r"\d+|\D+", str(n)))
 
 
+FR_PRINTED = Path(__file__).with_name("fr-printed.json")
+
+
+def apply_fr_printed(cards, sets, table=None):
+    """Cartes vraiment imprimées en français que TCGdex ne donne qu'en anglais (2027-01-02, porteur) : nom français, langue
+    de la carte et de l'extension, scan français s'il existe. Table sourcée à la main (fr-printed.json) ; le prix ne change pas.
+    À appeler après les prix, rapprochés par les noms anglais. Renvoie le nombre de cartes passées en français."""
+    F = {k: i for i, k in enumerate(FIELDS)}
+    groups = (table if table is not None else load(FR_PRINTED) or {}).get("groups") or []
+    names, imgs, done = {}, {}, 0
+    for g in groups:
+        names.update(g.get("cards") or {})
+        imgs.update(g.get("img") or {})
+        for sid, name in (g.get("sets") or {}).items():
+            if sid in sets and sets[sid][5] == "en":
+                sets[sid][0], sets[sid][5] = name, "fr"
+    for c in cards:
+        cid = c[F["id"]]
+        if cid in names:
+            old, new = c[F["name"]], names[cid]
+            # Le jour où TCGdex donne la carte en français, son nom est gardé.
+            if c[F["lang"]] == "en" or not c[F["en"]] and old != new:
+                if old != new:
+                    c[F["en"]] = c[F["en"]] or old
+                c[F["name"]], c[F["lang"]] = new, ""
+                done += 1
+        if cid in imgs and not str(c[F["img"]]).startswith("fr/"):
+            c[F["img"]] = imgs[cid]
+    return done
+
+
 def main():
     p = argparse.ArgumentParser(description="Construit web/data/cards.json à partir de la copie TCGdex.")
     p.add_argument("--src", default="data/tcgdex", help="copie française")
@@ -1106,6 +1137,7 @@ def main():
     print(f"Cotes à confirmer plus de {C30_RATIO:g} fois au-dessus de TCGplayer, signalées (c30) ({len(capped)}) : "
           + ", ".join(capped))
     print(f"Cartes sans prix Cardmarket, prix estimé : {fill_estimates(cards, sets)}")
+    print(f"Cartes imprimées en français, données en anglais par TCGdex : {apply_fr_printed(cards, sets)}")
     audit = price_audit(cards)
     print(f"Cotes à vérifier ({len(audit)}, 20 € et plus : groupes Cardmarket à 3 fois d'écart ou plus, ou TCGplayer à 4 fois) :")
     for line in audit[:150]:

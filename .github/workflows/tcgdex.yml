@@ -24,6 +24,7 @@ on:
       - .github/workflows/tcgdex.yml
       - tools/tcgdex/sync_tcgdex.py
       - tools/tcgdex/build_index.py
+      - tools/tcgdex/fr-printed.json
       - tools/tcgdex/ptcg.py
       - tools/tcgdex/complete.py
       - tools/tcgdex/test_complete.py

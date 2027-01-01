@@ -548,7 +548,7 @@
     });
     groups.sort((a, b) => a.en - b.en);
     res.groups = groups.map(g => ({
-      name: g.name, hasNote: g.en, note: g.en ? 'Cartes en anglais : ces extensions n’ont pas de version française dans le catalogue TCGdex.' : '',
+      name: g.name, hasNote: g.en, note: g.en ? 'Cartes en anglais : pas de version française connue de ces extensions.' : '',
       sets: g.sets.map((e, i) => {
         const k = own[e.id] || 0, cards = e.n + (e.n > 1 ? ' cartes' : ' carte'), logo = setLogo(e.id, e.logo), hasLogo = !!logo;
         return {
@@ -582,7 +582,7 @@
     const foreign = all.filter(p => p.imgLang && p.imgLang !== p.lang && !p.reprintOf), noImgs = all.filter(p => !p.imgLang).length;
     const versions = foreign.map(p => VERSION[p.imgLang] || p.imgLang).filter((v, i, a) => a.indexOf(v) === i);
     const notes = [], enCards = e.lang === 'EN' ? [] : all.filter(p => p.lang === 'EN');
-    if (e.lang === 'EN') notes.push('Cartes en anglais : cette extension n’a pas de version française dans le catalogue TCGdex.');
+    if (e.lang === 'EN') notes.push('Cartes en anglais : pas de version française connue de cette extension.');
     // 30ᵉ Anniversaire (extension avec une collection rattachée) : plus de description sous l'en-tête (2026-11-15, porteur :
     // « Dont 30 cartes de la Collection Classique… ça ne sert à rien »).
     const attached = all.some(p => p.set !== e.id);
@@ -656,8 +656,8 @@
       const soon = (((TCG.doc || {}).stats || {}).setsPriceSoon || []);
       if (it.noCote && soon.some(z => (z.id || z) === p.set)) it.release = 'Cote à venir : extension sortie récemment, pas encore de prix Cardmarket pour cette carte. Tu peux déjà l’ajouter à ta collection.';
       const notes = [];
-      if (p.lang === 'EN') notes.push(String(setOf(p.set)[5] || 'fr') === 'en' ? 'Carte en anglais : cette extension n’a pas de version française dans le catalogue TCGdex.'
-        : 'Carte en anglais : absente de la version française du catalogue TCGdex, elle vient de la version anglaise.');
+      if (p.lang === 'EN') notes.push(String(setOf(p.set)[5] || 'fr') === 'en' ? 'Carte en anglais : pas de version française connue de cette extension.'
+        : 'Carte en anglais : pas de version française connue de cette carte.');
       const fromRow = p.imgFrom && TCG.byId ? TCG.byId[p.imgFrom] : null;
       if (fromRow) { const fs = setOf(fromRow.r[TCG.F.set]) || []; notes.push('Visuel de la carte d’origine (' + (fs[0] || 'autre extension') + ', n° ' + fromRow.r[TCG.F.num] + '), même dessin : le scan de cette réimpression n’est pas encore disponible.'); }
       else if (p.reprintOf) notes.push('Réimpression de la carte ' + p.reprintSet + ' n° ' + p.numShort + ' : visuel de la carte d’origine, même dessin. La réimpression porte en plus le logo des 30 ans.');
