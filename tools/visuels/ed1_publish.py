@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[2]
 src, dst = Path(sys.argv[1]), ROOT / "web/img/ed1"
 dst.mkdir(parents=True, exist_ok=True)
 doc = {"v": int(time.time()) // 60, "rows": {}, "med": {}, "price": {}, "fr": {}, "en": {}, "ja": {}}
+if len(sys.argv) > 2 and sys.argv[2]:   # passage limité à quelques extensions : le reste est gardé
+    doc = {**json.loads((ROOT / "web/data/ed1.json").read_text("utf-8")), "v": doc["v"]}
 for f in src.glob("**/*.json"):
     if f.stem in ("fr", "en", "ja"):
         for k, v in json.loads(f.read_text("utf-8")).items():

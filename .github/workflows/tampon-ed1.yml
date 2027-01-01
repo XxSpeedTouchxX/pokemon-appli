@@ -48,7 +48,7 @@ jobs:
           run-id: ${{ inputs.publier }}
           github-token: ${{ github.token }}
       - run: pip install -q opencv-python-headless==4.10.0.84 "numpy<3"
-      - run: python3 tools/visuels/ed1_publish.py parts
+      - run: python3 tools/visuels/ed1_publish.py parts "${{ inputs.series }}"
       - run: |
           git config user.name github-actions && git config user.email github-actions@github.com
           git add web/data/ed1.json web/img/ed1 && git commit -m "Tampon Édition 1 : places, coins sans tampon et prix"
