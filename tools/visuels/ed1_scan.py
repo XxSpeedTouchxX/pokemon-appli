@@ -147,6 +147,7 @@ def prices(ids):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--lang", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--sets", default=""); ap.add_argument("--sample", type=int, default=0)
+    ap.add_argument("--voir", action="store_true")   # planches de cartes entières, pour repérer un tampon à l'œil
     a = ap.parse_args(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     L = [j for j in jobs(a.lang) if not a.sets or j[1] in a.sets.split(",")]
     en = dict((j[0], j[2]) for j in jobs("en")) if a.lang == "fr" else {}
@@ -155,6 +156,12 @@ def main():
         for j in sorted(L, key=lambda j: hashlib.sha1(j[0].encode()).hexdigest()):
             by.setdefault(j[1], []).append(j)
         L = [j for v in by.values() for j in v[:a.sample]]
+    if a.voir:
+        L = L[::max(1, len(L) // 18)][:18]; ims = [(j, get(j[2])) for j in L]; ims = [(j, cv2.resize(bgr(i), (W, H))) for j, i in ims if i is not None]
+        for z in range(0, len(ims), 6):
+            g = [cv2.putText(i.copy(), j[0], (200, 40), 0, 1, (0, 0, 255), 2) for j, i in ims[z:z + 6]]; g += [np.zeros_like(g[0])] * (6 - len(g))
+            cv2.imwrite(str(out / f"sheet-voir-{z // 6}.jpg"), np.vstack([np.hstack(g[:3]), np.hstack(g[3:])]), [cv2.IMWRITE_JPEG_QUALITY, 78])
+        return
     t0 = T
     if a.lang == "ja":
         t0 = jref(); cv2.imwrite(str(out / "ed1-tampon-ja.png"), t0)
