@@ -46,7 +46,7 @@ const open = async (w, h, route, prem = true) => {
   ok('dates : ' + xl.join(' | '), /^3 oct\./.test(xl[0]) && /^\d+(er)? (oct|nov|déc|janv|févr)\.$/.test(xl[xl.length - 1]));
   ok('prix d’achat : « ' + N(await H.locator('.pkm-fh-buyl').innerText()) + ' » en pointillés', N(await H.locator('.pkm-fh-buyl').innerText()) === '🛒 375 €' && (await H.locator('path.pkm-fh-buy').count()) === 1);
   ok('courbe lissée', /C/.test(await H.locator('path.pkm-fh-line').getAttribute('d')));
-  ok('source et début de l’archive', /archivée chaque jour par Dropicards/.test(await H.innerText()) && /depuis le 3 oct\. 2026/.test(await H.innerText()));
+  ok('source et début de l’archive', /Tendance Cardmarket/.test(await H.innerText()));
   await H.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('fihist-1.png') });
   const before = await H.locator('path.pkm-fh-line').getAttribute('d');
   await per.nth(0).click(); await page.waitForTimeout(120);

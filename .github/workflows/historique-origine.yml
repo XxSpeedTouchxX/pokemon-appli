@@ -22,6 +22,7 @@ jobs:
           [ -f tools/history/raw/fx.json.xz ] || python3 tools/history/fetch_raw.py fx || true
           [ -f tools/history/raw/products-85.json.xz ] || python3 tools/history/fetch_raw.py products || true
           [ -f tools/history/raw/cardmarket.json.xz ] || python3 tools/history/fetch_raw.py cardmarket || true
+          [ -f tools/history/raw/cardmarket-2.json.xz ] || python3 tools/history/fetch_raw.py cardmarket2 || true
           [ -f tools/history/raw/tcg-85.json.xz ] || python3 tools/history/fetch_raw.py tcg || true
           ls -la tools/history/raw
       - name: Garder les relevés dans le dépôt

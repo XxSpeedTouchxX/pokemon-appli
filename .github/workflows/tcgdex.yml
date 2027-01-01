@@ -143,12 +143,12 @@ jobs:
       - name: Archiver la cote du jour
         if: ${{ !cancelled() }}
         continue-on-error: true
-        run: python3 tools/tcgdex/history.py
+        run: python3 tools/tcgdex/history.py && python3 tools/history/append_lang.py
 
       - name: Publier sur la branche
         if: ${{ !cancelled() }}
         run: |
-          tools/publish_data.sh cards "Met à jour le catalogue TCGdex ($(date -u +%Y-%m-%d))" web/data/cards.json web/data/cards-base.json web/data/cards-prices.json web/data/cards-jp.json web/data/status.json web/data/hist tools/tcgdex/ptcg_images.json
+          tools/publish_data.sh cards "Met à jour le catalogue TCGdex ($(date -u +%Y-%m-%d))" web/data/cards.json web/data/cards-base.json web/data/cards-prices.json web/data/cards-jp.json web/data/status.json web/data/hist web/data/hist0 tools/tcgdex/ptcg_images.json
 
       - name: Échec signalé (échecs restants, catalogue refusé ou anomalie)
         if: ${{ !cancelled() && (steps.failures.outcome == 'failure' || steps.build.outcome == 'failure' || steps.check.outcome == 'failure') }}
