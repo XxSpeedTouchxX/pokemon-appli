@@ -6,7 +6,7 @@ l'app et note : le tampon y est-il, et où. S'il y est, le coin de carte sans ta
 dans une planche par extension ; l'app le pose par-dessus quand « Édition 1 » est décoché. S'il n'y est pas, l'app pose le tampon.
 
   français et anglais : Set de Base, Jungle, Fossile, Team Rocket, Gym (anglais seulement), Neo 1 à 4 ;
-  japonais : d'e-Card à XY (petit « 1 » en bas à gauche) ; les séries d'avant n'ont pas eu d'Édition 1 au Japon.
+  japonais : d'e-Card à XY (petit « 1 » en bas à gauche ; e-Card : en bas à droite, juste avant le logo de l'extension) ; les séries d'avant n'ont pas eu d'Édition 1 au Japon.
 
 Usage (GitHub Actions, « Tampon Édition 1 ») : python3 tools/visuels/ed1_scan.py --lang fr|en|ja --out dossier [--sets neo1,base1] [--sample 8]
 Écrit <lang>.json ({id: [tampon 0/1, x, y, case]}) , <lang>-<extension>.webp et des planches de contrôle sheet-*.jpg.
@@ -30,6 +30,9 @@ CELL = (64, 48)          # case d'une planche (points, pour une carte de 600 × 
 T = cv2.imread(str(Path(__file__).with_name("ed1-tampon.png")), cv2.IMREAD_GRAYSCALE)
 
 
+NO_ED = {f"ecard1-{n}" for n in range(158, 166)} | {f"ecard2-{n}" for n in range(142, 148)} | {"ecard3-142", "ecard3-143", "ecard3-144"}   # Énergies : jamais d'Édition 1 au Japon
+
+
 def jobs(lang):
     d = json.loads((ROOT / "web/data/cards.json").read_text("utf-8")); F = {f: i for i, f in enumerate(d["fields"])}
     e = json.loads((ROOT / "web/data/img-en.json").read_text("utf-8")); j = json.loads((ROOT / "web/data/img-ja.json").read_text("utf-8"))["p"]
@@ -39,7 +42,7 @@ def jobs(lang):
         cid, sid, p = r[F["id"]], r[F["set"]], str(r[F["img"]])
         if lang == "ja":
             s = sid.rstrip("0123456789.")
-            if cid in j and s in ("ecard", "ex", "dp", "pl", "hgss", "col", "bw", "xy", "dv", "g", "dc") and j[cid].split("-")[0].rstrip("0123456789abcdefghijklmnopqrstuvwxyz") == "":
+            if cid in j and cid not in NO_ED and s in ("ecard", "ex", "dp", "pl", "hgss", "col", "bw", "xy", "dv", "g", "dc") and j[cid].split("-")[0].rstrip("0123456789abcdefghijklmnopqrstuvwxyz") == "":
                 a, b = j[cid].rsplit("-", 1)
                 if a.startswith(("ecard", "adv", "pcg", "dp", "pt", "l", "bw", "xy", "cp")) and not a.endswith("p"):
                     out.append((cid, sid, f"https://images.scrydex.com/pokemon/{a}_ja-{b}/large"))
@@ -85,14 +88,43 @@ def jref():
     return np.clip((t - 22) * 255 / max(1, np.percentile(t, 98) - 22), 0, 255).astype(np.uint8)
 
 
+def bright(img):
+    """L'inverse : tampon gris sur les cartes Obscurité, presque noires."""
+    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    return cv2.subtract(g, cv2.morphologyEx(g, cv2.MORPH_OPEN, np.ones((15, 15), np.uint8)))
+
+
+def eref(t0):
+    """Modèle des séries e-Card, plus grand et au mot « EDITION » plus net : médiane de cartes trouvées avec le modèle japonais."""
+    c = [j for j in jobs("ja") if j[1].startswith("ecard")][::4]
+    with ThreadPoolExecutor(8) as ex:
+        L = [dark(bgr(i)) for i in ex.map(lambda j: get(j[2]), c) if i is not None]
+    F = [(d, find(d, "jae0", t0)) for d in L]; F = [(d, f) for d, f in F if f[0] > .64]
+    cut = lambda d, x, y: d[y - 6:y + 40, x - 8:x + 44]
+    base = np.median([cut(d, f[1], f[2]) for d, f in F], axis=0).astype(np.uint8)
+    for _ in range(4):
+        t, al = base[4:-4, 4:-4], []
+        for d, f in F:
+            x0, y0 = f[1] - 8 - 5, f[2] - 6 - 5; z = d[y0:y0 + 56, x0:x0 + 62]
+            _, v, _, (a, b) = cv2.minMaxLoc(cv2.matchTemplate(z, t, cv2.TM_CCOEFF_NORMED)); q = d[y0 + b - 4:y0 + b + 42, x0 + a - 4:x0 + a + 48]
+            if v > .6 and q.shape == base.shape:
+                al.append(q)
+        base = np.median(al, axis=0).astype(np.uint8)
+    t = base.astype(np.float32); t = np.clip((t - 16) * 255 / max(1, np.percentile(t, 97) - 16), 0, 255).astype(np.uint8)
+    _, lb, st, _ = cv2.connectedComponentsWithStats((t > 70).astype(np.uint8)); mid = {int(v) for v in np.unique(lb[8:38, 12:36])} - {0}   # sans le logo voisin ni le numéro
+    m = np.isin(lb, [v for v in mid if st[v][4] >= 3]); ys, xs = np.where(m); t = t[ys.min() - 1:ys.max() + 2, xs.min() - 1:xs.max() + 2]
+    print("modèle e-Card :", len(al), "cartes", t.shape)
+    return t
+
+
 def find(d, lang, t0, at=None, r=10):
     """(score, x, y, échelle) du tampon ; x, y : coin haut gauche du modèle (points, carte de 600 × 825). at : près d'un point."""
     best = (-1, 0, 0, 1)
-    zones = [(22, 744, 92, H)] if lang == "ja" else [(0, 380, 190, 800), (440, 0, W, 90)]
+    zones = [(22, 744, 92, H)] if lang == "ja" else [(455, 680, 548, 765)] if lang[:3] == "jae" else [(0, 380, 190, 800), (440, 0, W, 90)]
     if at:
         zones = [(max(0, at[0] - r), max(0, at[1] - r), at[0] + 60 + r, min(H, at[1] + 48 + r))]
     for x0, y0, x1, y1 in zones:
-        for k in ((.76, .88, 1, 1.13, 1.27, 1.42) if lang == "ja" else (.8, .86, .93, 1, 1.07)):
+        for k in ((.76, .88, 1, 1.13, 1.27, 1.42) if lang == "ja" else (1, 1.07, 1.14, 1.21, 1.28, 1.36) if lang == "jae0" else (.92, .96, 1, 1.04, 1.08) if lang == "jae" else (.8, .86, .93, 1, 1.07)):
             t = cv2.resize(t0, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
             z = d[y0:y1, x0:x1]
             if z.shape[0] < t.shape[0] or z.shape[1] < t.shape[1]:
@@ -103,13 +135,15 @@ def find(d, lang, t0, at=None, r=10):
     return best
 
 
-def patch(img, x, y, k, t0, ja=False):
+def patch(img, x, y, k, t0, ja=False, ec=False):
     """Case de 64 × 48 points sans le tampon : texture voisine, avec le grain du papier."""
     px, py = int(np.clip(x - 6, 0, W - CELL[0])), int(np.clip(y - 3, 0, H - CELL[1]))
     t = cv2.resize(t0, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
     m = np.zeros((H, W), np.uint8); hh, ww = min(t.shape[0], H - y), min(t.shape[1], W - x); m[y:y + hh, x:x + ww] = t[:hh, :ww]
     mask = cv2.dilate((m > 40).astype(np.uint8), np.ones((5, 5), np.uint8))
     if ja:   # petit tampon pâle et lettres fines : toute sa zone est refaite
+        if ec:
+            mask = cv2.dilate((m > 40).astype(np.uint8), np.ones((3, 3), np.uint8))
         b = m * 0; b[y:y + hh, x:x + ww] = (cv2.dilate((t[:hh, :ww] > 60).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0); ys, xs = np.where(b > 0); b[ys.min():ys.max() + 1, xs.min():xs.max() + 1] = 1; mask = b
     X0, Y0, X1, Y1 = max(0, px - 24), max(0, py - 24), min(W, px + CELL[0] + 24), min(H, py + CELL[1] + 24)
     a, mk = img[Y0:Y1, X0:X1].copy(), mask[Y0:Y1, X0:X1]
@@ -117,6 +151,8 @@ def patch(img, x, y, k, t0, ja=False):
     if ja:   # ligne par ligne, de la couleur de gauche à celle de droite : le bord de la carte reste droit
         ys, xs = np.where(mk > 0); l, q = xs.min(), xs.max() + 1; b = cv2.GaussianBlur(a, (0, 0), .9).astype(np.float32)
         A, B = np.median(b[:, max(0, l - 5):l], axis=1), np.median(b[:, q:q + 5], axis=1); u = np.linspace(0, 1, q - l)[None, :, None]
+        if ec:   # e-Card : le logo de l'extension touche presque le tampon, seule la gauche est du fond
+            B = A
         f = b; f[ys.min():ys.max() + 1, l:q] = (A[:, None] * (1 - u) + B[:, None] * u)[ys.min():ys.max() + 1]
     f = np.where(mk[..., None] > 0, cv2.GaussianBlur(f, (0, 0), .8 if ja else 1.6), f)
     ring = (cv2.dilate(mk, np.ones((11, 11), np.uint8)) > 0) & (mk == 0)
@@ -147,6 +183,7 @@ def prices(ids):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--lang", required=True); ap.add_argument("--out", required=True)
     ap.add_argument("--sets", default=""); ap.add_argument("--sample", type=int, default=0)
+    ap.add_argument("--voir", action="store_true")   # planches de cartes entières, pour repérer un tampon à l'œil
     a = ap.parse_args(); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     L = [j for j in jobs(a.lang) if not a.sets or j[1] in a.sets.split(",")]
     en = dict((j[0], j[2]) for j in jobs("en")) if a.lang == "fr" else {}
@@ -155,9 +192,15 @@ def main():
         for j in sorted(L, key=lambda j: hashlib.sha1(j[0].encode()).hexdigest()):
             by.setdefault(j[1], []).append(j)
         L = [j for v in by.values() for j in v[:a.sample]]
+    if a.voir:
+        L = L[::max(1, len(L) // 18)][:18]; ims = [(j, get(j[2])) for j in L]; ims = [(j, cv2.resize(bgr(i), (W, H))) for j, i in ims if i is not None]
+        for z in range(0, len(ims), 6):
+            g = [cv2.putText(i.copy(), j[0], (200, 40), 0, 1, (0, 0, 255), 2) for j, i in ims[z:z + 6]]; g += [np.zeros_like(g[0])] * (6 - len(g))
+            cv2.imwrite(str(out / f"sheet-voir-{z // 6}.jpg"), np.vstack([np.hstack(g[:3]), np.hstack(g[3:])]), [cv2.IMWRITE_JPEG_QUALITY, 78])
+        return
     t0 = T
     if a.lang == "ja":
-        t0 = jref(); cv2.imwrite(str(out / "ed1-tampon-ja.png"), t0)
+        t0 = jref(); cv2.imwrite(str(out / "ed1-tampon-ja.png"), t0); te = eref(t0); cv2.imwrite(str(out / "ed1-tampon-jae.png"), te)
 
     def load(u):
         im = cv2.imread(u, cv2.IMREAD_UNCHANGED) if u.startswith("/") else get(u)
@@ -167,7 +210,10 @@ def main():
         im = load(j[2])
         if im is None:
             return j, None, (0, 0, 0, 1), None
-        d = dark(im); f = find(d, a.lang, t0); e = None
+        d = dark(im); e = None
+        if j[1].startswith("ecard"):
+            return j, im, max(find(d, "jae", te), find(bright(im), "jae", te)), e
+        f = find(d, a.lang, t0)
         # Français sans tampon : même place que sur la carte anglaise (les visuels restaurés sont calés dessus).
         if a.lang == "fr" and f[0] < SEEN and j[0] in en:
             ei = load(en[j[0]])
@@ -186,28 +232,41 @@ def main():
     lim = .6 if a.lang == "ja" else SEEN
     use = {}
     for j, im, f, e in got:
-        if f[0] >= lim:
+        if f[0] >= (.75 if j[1].startswith("ecard") else lim):
             use.setdefault(j[1], []).append(f[1:])
+    # e-Card sans tampon : sa place se lit sur le logo de l'extension (les cartes Dresseur l'ont plus haut et plus à gauche).
+    logo, LX = {}, te.shape[1] + 2 if a.lang == "ja" else 0
+    for s in use:
+        if s.startswith("ecard"):
+            c = [dark(im)[f[2] + 2:f[2] + 32, f[1] + LX:f[1] + LX + 30] for j, im, f, e in got if j[1] == s and f[0] >= .75]
+            logo[s] = np.median([x for x in c if x.shape == (30, 30)], axis=0).astype(np.uint8)
     rows, cells, crops, n = {}, {}, [], dict(avec=0, sans=0, inconnu=0)
     for j, im, f, e in got:
-        cid, sid = j[0], j[1]; on = f[0] >= (FAINT if e and e[0] >= SEEN else lim); v, x, y, k = f
+        cid, sid = j[0], j[1]; on = f[0] >= (FAINT if e and e[0] >= SEEN else .75 if sid.startswith("ecard") else lim); v, x, y, k = f
         if not on and not (e and e[0] >= SEEN):
             u = use.get(sid, [])
             if a.lang == "ja" and len(u) >= 3:
                 mx, my = (int(np.median([q[i] for q in u])) for i in (0, 1)); g = find(dark(im), "ja", t0, (mx, my), 5)
-                if g[0] >= .5:
+                if sid in logo:
+                    _, q, _, (lx, ly) = cv2.minMaxLoc(cv2.matchTemplate(dark(im)[680:770, 490:580], logo[sid], cv2.TM_CCOEFF_NORMED))
+                    if q < .5:
+                        n["inconnu"] += 1; print("LOGO " + cid, round(q, 2)); continue
+                    mx, my = lx + 490 - LX, ly + 680 - 2; g = max(find(dark(im), "jae", te, (mx, my), 5), find(bright(im), "jae", te, (mx, my), 5))
+                    if g[0] < .6 and im[my:my + 30, mx - 30:mx].mean() < 75:   # carte noire illisible : pas de case
+                        n["inconnu"] += 1; print("NOIR " + cid, round(g[0], 2)); continue
+                if g[0] >= (.6 if sid in logo else .5):
                     on, (v, x, y, k) = True, g   # tampon pâle sur fond sombre
                 else:
                     v, x, y, k = 0, mx, my, round(float(np.median([q[2] for q in u])), 2)
             else:
                 n["inconnu"] += 1; continue
-        n["avec" if on else "sans"] += 1
+        n["avec" if on else "sans"] += 1; tt = te if sid.startswith("ecard") else t0
         if on:
-            p, px, py = patch(im, x, y, k, t0, a.lang == "ja"); c = cells.setdefault(sid, []); rows[cid] = [1, x, y, k, len(c), px, py]; c.append(p)
+            p, px, py = patch(im, x, y, k, tt, a.lang == "ja", sid.startswith("ecard")); c = cells.setdefault(sid, []); rows[cid] = [1, x, y, k, len(c), px, py]; c.append(p)
             show = im.copy(); show[py:py + CELL[1], px:px + CELL[0]] = p
         else:
             rows[cid] = [0, x, y, k]; show = im.copy()
-            t = cv2.resize(t0, None, fx=k, fy=k, interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
+            t = cv2.resize(tt, None, fx=k, fy=k, interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
             hh, ww = min(t.shape[0], H - y), min(t.shape[1], W - x); t = t[:hh, :ww]
             show[y:y + hh, x:x + ww] = (show[y:y + hh, x:x + ww] * (1 - t) + np.array([26, 26, 28]) * t).astype(np.uint8)
         X, Y = int(np.clip(x - 30, 0, W - 120)), int(np.clip(y - 20, 0, H - 84))

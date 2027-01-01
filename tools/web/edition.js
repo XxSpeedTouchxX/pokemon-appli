@@ -33,7 +33,7 @@
     const f = ar ? Math.min(1, ar / (600 / 825)) : 1, pc = n => (n * 100).toFixed(3) + '%', k = r[3] || 1;
     const box = (x, y, w, h) => 'left: ' + pc((x / 600 - (1 - f) / 2) / f) + '; top: ' + pc(y / 825) + '; width: ' + pc(w / 600 / f) + '; height: ' + pc(h / 825) + '; ';
     v.over = true; v.x = r[1]; v.y = r[2];
-    if (on) { const ja = edK(lang) === 'ja', z = ja ? ED.d.tj || [28, 25] : [ED.TW, ED.TH]; v.w = z[0] * k; v.h = z[1] * k; v.bg = 'background: url(img/ed1/tampon' + (ja ? '-ja' : '') + '.png) center / 100% 100% no-repeat'; }
+    if (on) { const ja = edK(lang) === 'ja', ec = ja && /^ecard/.test(p.set), z = ec ? ED.d.te || [34, 30] : ja ? ED.d.tj || [28, 25] : [ED.TW, ED.TH]; v.w = z[0] * k; v.h = z[1] * k; v.bg = 'background: url(img/ed1/tampon' + (ec ? '-jae' : ja ? '-ja' : '') + '.png) center / 100% 100% no-repeat'; }
     else {
       const c = r[4], rows = (ED.d.rows || {})[edK(lang) + '-' + p.set] || 1, px = ED.COLS > 1 ? (c % ED.COLS) / (ED.COLS - 1) : 0, py = rows > 1 ? Math.floor(c / ED.COLS) / (rows - 1) : 0;
       v.x = r[5]; v.y = r[6]; v.w = ED.CW; v.h = ED.CH;
@@ -46,9 +46,13 @@
   //   anglais : vrais prix TCGplayer avec et sans tampon ; français : la moitié de l'écart américain (les Éditions 1 françaises sont
   //   plus courantes), toujours annoncée comme une estimation ; japonais : aucun prix séparé. Set de Base : premier tirage ou illimité.
   const edRatio = p => { const d = ED.d || {}, q = (d.price || {})[p.id]; return Math.max(1, q && q[0] > 0 && q[1] > 0 ? q[0] / q[1] : (d.med || {})[p.set] || 1); };
+  // Cotes « Édition 1 » fixées par le porteur, en euros, état Near Mint : elles remplacent l'estimation (Lugia, 2027-01-01).
+  const ED_FIX = { FR: { 'neo1-9': 1546 } };
+  const edFix = (p, lang) => (ED_FIX[edL(lang)] || {})[p && p.id] || 0;
   const edFactor = (p, lang, ed, raw) => {
     if (!p || ed === null || ed === edDef(p, lang) || !(raw > 0) || !edRow(valApp, p, lang)) return 1;
     const l = edL(lang);
+    if (ed && edFix(p, l)) return edFix(p, l) / raw;
     // Set de Base : Cardmarket sépare le premier tirage (cm) du tirage illimité (cmh) ; en anglais, TCGplayer ne donne que l'illimité.
     if (p.set === 'base1') { const t = ed ? coteBase(p.cm, p.avg30, p.avg7) : typeof p.cmh === 'number' ? p.cmh : 0; return t > 0 ? t / raw : 1; }
     if (!ed || l === 'JP') return 1;
@@ -56,6 +60,7 @@
   };
   const edNote = (p, lang, ed) => {
     const l = edL(lang), b = p.set === 'base1';
+    if (ed && edFix(p, l)) return 'Édition 1 · cote Dropicards';
     if (ed) return b ? 'Cote du premier tirage' : l === 'EN' ? (((ED.d || {}).price || {})[p.id] || [])[0] > 0 ? 'Édition 1 · TCGplayer' : 'Estimation · Édition 1' : l === 'JP' ? 'Édition 1 · pas de prix à part au Japon' : 'Estimation · Édition 1';
     return b ? 'Tirage illimité, sans tampon' : '';
   };

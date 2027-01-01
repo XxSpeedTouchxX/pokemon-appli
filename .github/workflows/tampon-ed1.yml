@@ -4,6 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       sample: { description: "Cartes par extension (0 = toutes)", default: "4" }
+      series: { description: "Extensions, séparées par des virgules (vide = toutes)", default: "" }
+      langues: { description: "Langues", default: '["fr","en","ja"]' }
+      voir: { description: "oui = planches de cartes entières seulement", default: "" }
       publier: { description: "Numéro d'un passage complet déjà vérifié à publier", default: "" }
 permissions: { contents: write, actions: read }
 jobs:
@@ -11,12 +14,12 @@ jobs:
     if: ${{ inputs.publier == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { l: [fr, en, ja] } }
+    strategy: { fail-fast: false, matrix: { l: "${{ fromJSON(inputs.langues) }}" } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: claude/pokemon-app-mockup-1mxt7p }
       - run: pip install -q opencv-python-headless==4.10.0.84 "numpy<3"
-      - run: python3 tools/visuels/ed1_scan.py --lang ${{ matrix.l }} --out out --sample "${{ inputs.sample || '4' }}"
+      - run: python3 tools/visuels/ed1_scan.py --lang ${{ matrix.l }} --out out --sample "${{ inputs.sample || '4' }}" --sets "${{ inputs.series }}" ${{ inputs.voir == 'oui' && '--voir' || '' }}
       - name: Planches (journal)
         run: |
           python3 - <<'P'
@@ -45,7 +48,7 @@ jobs:
           run-id: ${{ inputs.publier }}
           github-token: ${{ github.token }}
       - run: pip install -q opencv-python-headless==4.10.0.84 "numpy<3"
-      - run: python3 tools/visuels/ed1_publish.py parts
+      - run: python3 tools/visuels/ed1_publish.py parts "${{ inputs.series }}"
       - run: |
           git config user.name github-actions && git config user.email github-actions@github.com
           git add web/data/ed1.json web/img/ed1 && git commit -m "Tampon Édition 1 : places, coins sans tampon et prix"
