@@ -1,60 +1,31 @@
 #!/usr/bin/env python3
 """
-lang_probe.py : mesure, sans rien publier, des visuels anglais et japonais disponibles pour les cartes de l'app
-(2027-01-01, porteur : « lorsque je choisis le drapeau japonais, la carte change de visuel »).
-Écrit un résumé dans le journal du job. Usage : python3 tools/visuels/lang_probe.py
+lang_probe.py : cherche, sans rien publier, les identifiants Scrydex des extensions japonaises (2027-01-01, porteur : visuel
+de la carte japonaise quand on choisit le drapeau japonais). Une seule question par identifiant (carte n° 1).
 """
-import json
-import re
+import itertools
 import sys
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "tcgdex"))
-from cmfiles import get_json  # noqa: E402
 from build_index import image_sig  # noqa: E402
 
-
-def fetch(path):
-    for _ in range(3):
-        try:
-            return get_json("https://api.tcgdex.net/v2/" + path)
-        except Exception:  # noqa: BLE001
-            pass
-    return None
+L = ["", "a", "b", "c", "d", "h", "i", "k", "l", "m", "n", "p", "r", "s", "t", "u", "v", "w", "x", "y", "pt5", "hg", "ss"]
+ids = set()
+for pre, n in [("s", 12), ("swsh", 12), ("xy", 11), ("bw", 9), ("sm", 12), ("cp", 6), ("l", 3), ("hgss", 4), ("dp", 7), ("pt", 4), ("pl", 4), ("pcg", 10), ("adv", 5), ("ex", 16),
+               ("e", 5), ("ecard", 5), ("web", 1), ("vs", 1), ("neo", 4), ("gym", 2), ("base", 6), ("sv", 11), ("m", 6), ("dps", 2)]:
+    ids |= {f"{pre}{i}{x}" for i, x in itertools.product(range(0 if pre in ("s", "sm") else 1, n + 1), L)}
+ids |= set("sc ds ebb ll lp dpt smp2 smp smp1 sp5 sp6 s-p sm-p xy-p bw-p sv-p m-p dp-p l-p sp swshp mc mbg mf 30th m6a cll clf classic bwsc xya xyb bwa bwb hsc ssc l1 dragon shiny sv11w sv11b sv11pt5w".split())
 
 
-def sets_of(lang):
-    lst = fetch(lang + "/sets") or []
-    with ThreadPoolExecutor(8) as pool:
-        return [s for s in pool.map(lambda s: fetch(f"{lang}/sets/{s['id']}"), lst) if s]
+def one(i):
+    return i, image_sig(f"sdx:{i}_ja-1"), image_sig(f"sdx:{i}_ja-60")
 
 
-def main():
-    cards = json.loads((ROOT / "web/data/cards.json").read_text("utf-8"))["cards"]
-    en = {c["id"]: c.get("image") for s in sets_of("en") for c in s.get("cards") or []}
-    got = Counter()
-    miss = Counter()
-    for c in cards:
-        k = "ok" if en.get(c[0]) else "sans image" if c[0] in en else "carte absente"
-        got[k] += 1
-        if k != "ok":
-            miss[c[2]] += 1
-    print("ANGLAIS", len(cards), dict(got))
-    print("  manquent par extension", miss.most_common(40))
-    ja = sets_of("ja")
-    num = json.loads((ROOT / "tools/cardmarket/jp-numbers.json").read_text("utf-8"))
-    print("JAPONAIS extensions", len(ja))
-    for s in ja:
-        cs = s.get("cards") or []
-        print("  ", s["id"], s.get("name"), (s.get("cardCount") or {}).get("official"), "cartes", len(cs), "images", sum(1 for c in cs if c.get("image")), "numéros", s["id"] in num["sets"])
-    one = next((c for s in ja for c in s.get("cards") or [] if c.get("image")), None)
-    print("exemple", one)
-    for p in ["sv2a_ja-201", "sv2a_ja-1", "sv2a_ja-99999", "sv8_ja-132", "s12a_ja-205", "s8b_ja-1", "sm12a_ja-1", "sm8b_ja-1", "xy1a_ja-1", "cp6_ja-1", "bw1a_ja-1", "m1L_ja-1", "m1l_ja-1", "m2_ja-1", "m2a_ja-1", "m5_ja-1", "base1_ja-1", "pmcg1_ja-1", "neo1_ja-1"]:
-        print("  scrydex", p, image_sig("sdx:" + p))
-
-
-if __name__ == "__main__":
-    main()
+wait = image_sig("sdx:sv2a_ja-99999")
+with ThreadPoolExecutor(8) as pool:
+    ok = [(i, a != wait and a is not None, b != wait and b is not None) for i, a, b in pool.map(one, sorted(ids)) if (a and a != wait) or (b and b != wait)]
+print("ATTENTE", wait, "essais", len(ids))
+print("TROUVES", len(ok), " ".join(f"{i}{'' if a else '(pas 1)'}{'+' if b else ''}" for i, a, b in ok))
