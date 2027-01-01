@@ -662,11 +662,17 @@
   // (tools/visuels/lang_match.mjs, chaque lundi, dessins comparés), demandées au premier choix de la langue. Sans visuel
   // dans la langue, la fiche garde le visuel français et le dit.
   // La carte est plus haut que le menu des langues : la fiche remonte jusqu'à elle pour qu'on la voie changer.
+  // Visuels les plus nets (2027-01-01, porteur : « la qualité la plus optimale, la japonaise est floue ») : la fiche chargeait le
+  // petit visuel japonais (245 points de large) ; elle prend le grand (731 × 1024). Anglais : TCGdex (600 × 825) dans la
+  // fiche, et le scan de Scrydex (734 × 1024) pour la carte agrandie, dans les 68 extensions où il est vraiment plus fin
+  // (noms et numéros vérifiés carte par carte ; tailles et finesse : workflow « Taille des visuels »).
+  const FI_HD = {};
+  'me06:me6 me05:me5 me02.5:me2pt5 sv10.5w:rsv10pt5 sv10 sv09:sv9 sv08.5:sv8pt5 sv08:sv8 sv06:sv6 sv05:sv5 sv04.5:sv4pt5 sv04:sv4 sv03.5:sv3pt5 sv03:sv3 sv02:sv2 sv01:sv1 swsh12.5:swsh12pt5 swsh12 swsh11 swsh10 swsh9 swsh8 cel25 swsh7 swsh6 swsh5 swsh4.5:swsh45 swsh4 swsh3.5:swsh35 swsh3 swsh2 swsh1 sm10 sm8 sm5 sm4 sm2 sm1 xy12 xy11 xy10 g1 xy9 xy8 xy7 xy6 dc1 xy5 xy4 xy3 xy2 xy1 xy0 bw10 bw9 bw8 bw7 dv1 bw6 bw4 bw3 bw2 bw1 hgss4 hgss2 hgss1 ex6 ex3'.split(' ').forEach(t => { const q = t.split(':'); FI_HD[q[0]] = q[1] || q[0]; });
+  const fiBigSet = v => (/(scrydex\.com|pokemontcg\.io)\//.test(v.img || '') && v.hi && v.hi !== v.img ? v.img + ' 245w, ' + v.hi + ' 731w' : v.srcset || '');
   const fiShowArt = () => setTimeout(() => {
     const box = document.querySelector('section.pkm-fi'), card = box && box.querySelector('.pkm-fi-visual');
     if (!card) return;
-    const a = card.getBoundingClientRect(), b = box.getBoundingClientRect();
-    if (a.top < b.top + 40) box.scrollTo({ top: 0, behavior: fiStill() ? 'auto' : 'smooth' });
+    if (box.scrollTop > 2) box.scrollTo({ top: 0, behavior: fiStill() ? 'auto' : 'smooth' });
   }, 60);
   const FI_LGI = {};
   const fiLangImgs = (app, lang) => {
@@ -687,10 +693,79 @@
     else if (d.alt && d.alt[p.id]) path = d.alt[p.id];
     else if (/^(en\/|ptcg:|sdx:)/.test(own)) path = own;
     else if (d.no && own && d.no.indexOf(p.id) < 0) path = own.replace(/^[a-z-]+\//, 'en/');
-    const v = path ? TCG.visual(path) : null;
+    const v = path ? Object.assign({}, TCG.visual(path)) : null;
+    if (v) {
+      v.srcset = fiBigSet(v); v.big = v.hi;
+      const m = lang === 'en' && /^en\/[^/]+\/([^/]+)\/([^/]+)$/.exec(path);
+      if (m && FI_HD[m[1]]) { v.big = 'https://images.scrydex.com/pokemon/' + FI_HD[m[1]] + '-' + m[2].replace(/(^|\D)0+(?=\d)/g, '$1').toUpperCase() + '/large'; v.back = v.hi; v.credit = 'Scrydex · haute définition (734 × 1024)'; }
+    }
     return { v: v, note: v || d.none ? '' : d.fail ? 'Visuel ' + (lang === 'ja' ? 'japonais' : 'anglais') + ' indisponible : vérifie ta connexion.'
       : 'Visuel ' + (lang === 'ja' ? 'japonais' : 'anglais') + ' pas encore disponible pour cette carte : version française affichée.' };
   };
+  // Visuels anglais et japonais demandés dès l'ouverture du menu des langues : la carte peut tourner sans attendre.
+  const fiPreArt = (app, p, n) => {
+    if (!p.tcg) return;
+    ['fr', 'ja'].forEach(l => { new Image().src = fiBack(l); });
+    ['en', 'ja'].forEach(l => {
+      const a = fiLangArt(app, p, l);
+      if (!a) { if (!n) { let k = 0; const t = setInterval(() => { const b = fiLangArt(app, p, l); if (b || ++k > 30) { clearInterval(t); if (b && b.v) { const im = new Image(); im.srcset = b.v.srcset; im.src = b.v.img; } } }, 100); } return; }
+      if (a.v) { const im = new Image(); im.srcset = a.v.srcset; im.src = a.v.img; }
+    });
+  };
+  // Changement de langue (2027-01-01, porteur : « en tournant sur elle-même et en changeant juste après de langue, une
+  // transition fluide ») : la carte se soulève, fait un tour complet et revient dans sa nouvelle langue ; le visuel change
+  // quand on voit le dos : le vrai dos des cartes Pokémon (porteur, même jour), celui des cartes japonaises pour le japonais. Visuel pas encore arrivé : elle attend de dos. Une carte posée par-dessus la vraie
+  // tourne (fiSpin) ; la vraie, dessous, a déjà le bon visuel à la fin. Sens du tour : celui du menu (Français → Anglais → Japonais).
+  const FI_SPIN_MS = 1200, fiBack = l => 'img/card-back' + (l === 'ja' ? '-ja' : '') + '.webp';
+  let fiSpinOff = null;
+  const fiSpin = (p, from, to) => {
+    if (fiSpinOff) fiSpinOff();
+    const box = document.querySelector('section.pkm-fi .pkm-fi-cardbox'), old = box && box.querySelector('img.pkm-fi-card');
+    if (from === to || !old || !old.animate || fiStill()) return;
+    const el = (c, up) => { const e = document.createElement('span'); e.className = c; if (up) up.appendChild(e); return e; };
+    const pic = (src, up) => { const i = new Image(); i.alt = ''; i.src = src; if (up) up.appendChild(i); return i; };
+    const ov = el('pkm-fi-spin'), turn = el('pkm-fi-spin-in', ov), front = el('pkm-fi-spin-f', turn), back = el('pkm-fi-spin-f pkm-fi-spin-b', turn);
+    ov.setAttribute('aria-hidden', 'true');
+    pic(old.currentSrc || old.src, front); pic(fiBack(to), back);
+    box.appendChild(ov); box.classList.add('pkm-fi-spinning');
+    let on = true;
+    const off = () => { if (!on) return; on = false; fiSpinOff = null; ov.remove(); box.classList.remove('pkm-fi-spinning'); };
+    fiSpinOff = off;
+    const wait = (test, ms) => new Promise(ok => { const t0 = Date.now(), go = () => (!on || test() || Date.now() - t0 > ms ? ok() : setTimeout(go, 30)); go(); });
+    const sec = box.closest('section.pkm-fi'), key = () => box.getAttribute('data-art') || '', seen = () => !sec || sec.scrollTop < 4;
+    (async () => {
+      await new Promise(ok => setTimeout(ok, 60));
+      await wait(() => key() === p.id + ':' + to, 3000);
+      if (!on) return;
+      const cur = box.querySelector('img.pkm-fi-card');
+      if (!box.isConnected || !cur || key().indexOf(p.id + ':') !== 0) return off();
+      if (cur.getAttribute('src') === old.getAttribute('src') && cur === old) return off(); // pas de visuel dans cette langue : rien ne tourne
+      const nu = new Image(); nu.alt = ''; if (cur.getAttribute('srcset')) nu.srcset = cur.getAttribute('srcset'); nu.src = cur.getAttribute('src');
+      let ready = false; const set = () => { ready = true; }; nu.decode().then(set, set);
+      await wait(seen, 900); await wait(() => ready, 450);
+      if (!on) return;
+      const way = ['fr', 'en', 'ja'].indexOf(to) > ['fr', 'en', 'ja'].indexOf(from) ? 1 : -1;
+      const A = turn.animate([{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(' + way * 360 + 'deg)' }], { duration: FI_SPIN_MS, easing: 'cubic-bezier(.42,.02,.16,1)', fill: 'both' });
+      ov.animate([{ transform: 'none' }, { transform: 'translateY(-9px) scale(1.07)', offset: 0.34 }, { transform: 'none' }], { duration: FI_SPIN_MS, easing: 'ease-in-out' });
+      box.classList.add('pkm-fi-spun');
+      let half = false;
+      const step = () => {
+        if (!on) return;
+        if (!box.isConnected || key().indexOf(p.id + ':') !== 0) return off();
+        const q = A.effect.getComputedTiming().progress;
+        if (!half && q >= 0.42) {
+          if (!ready) { A.pause(); wait(() => ready, 4000).then(() => { ready = true; if (on) A.play(); }); }
+          else { half = true; front.textContent = ''; front.appendChild(nu); el('pkm-fi-spin-sh', front).style.setProperty('--way', String(way)); try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) { /* pas de vibreur */ } }
+        }
+        requestAnimationFrame(step);
+      };
+      step();
+      A.finished.then(() => (cur.decode ? cur.decode().catch(() => 0) : 0)).then(off, off);
+    })();
+  };
+  // Fond de la carte selon la langue : 3 styles proposés le 2027-01-01 (tools/brand/langues/make.mjs, img/lang/), pour essai
+  // seulement (?lgfond=1 Drapeau, 2 Nuit, 3 Estampe) tant que le porteur n'a pas choisi. 0 = pas de fond.
+  const FI_SCENE = (() => { try { const v = Number(new URLSearchParams(location.search).get('lgfond')); return v >= 1 && v <= 3 ? v : 0; } catch (e) { return 0; } })();
   const FM_CM_LANG = { fr: 2, en: 1 };
   const fmLinks = (p, lang, sealed, jnum) => {
     const frName = p.name || '';
@@ -754,9 +829,9 @@
       hasLang: !sealed && !!p.tcg, fixed: sealed || !p.tcg,
       lang: lang, langLabel: L[1], flag: this.flag(L[2]), langOpen: !!s.fiLangOpen, langAria: 'Langue de la carte : ' + L[1].toLowerCase() + ' (changer)',
       chevCls: 'pkm-fm-chev' + (s.fiLangOpen ? ' pkm-fm-chev-up' : ''),
-      toggleLang: () => this.setState({ fiLangOpen: !this.st().fiLangOpen }),
+      toggleLang: () => { if (!this.st().fiLangOpen) fiPreArt(this, p); this.setState({ fiLangOpen: !this.st().fiLangOpen }); },
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang, cls: 'pkm-fm-langopt' + (l[0] === lang ? ' pkm-fm-langopt-on' : ''),
-        pick: () => { if (l[0] === 'ja') fiJp(this, p.id); this.setState({ fiLang: l[0], fiLangOpen: false, fiEbOpen: false }); fiShowArt(); } })),
+        pick: () => { if (l[0] === 'ja') fiJp(this, p.id); fiSpin(p, lang, l[0]); this.setState({ fiLang: l[0], fiLangOpen: false, fiEbOpen: false }); fiShowArt(); } })),
       dpVal: dp !== null ? this.eur(dp) : '—',
       dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards' + (p.tcg && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
       // Confiance = accord des prix Cardmarket : sans objet quand la cote vient des ventes eBay.
@@ -869,15 +944,17 @@
     return {
       // Une image par langue : une image neuve à chaque changement (les nouveaux essais de l'ancienne adresse ne la remplacent pas).
       artFr: !sealed && !av, artEn: !!av && mkt.lang === 'en', artJa: !!av && mkt.lang === 'ja',
-      cardCls: 'pkm-fi-card' + (av ? ' pkm-fi-lg-' + mkt.lang : ''),
+      cardCls: 'pkm-fi-card' + (av ? ' pkm-fi-lg-' + mkt.lang : ''), artKey: p.id + ':' + (mkt.lang === 'fr' || art ? mkt.lang : ''),
+      visCls: 'pkm-fi-visual' + (FI_SCENE && !sealed ? ' pkm-fi-sced' : ''), hasScene: !!FI_SCENE && !sealed,
+      scenes: FI_SCENE && !sealed ? ['fr', 'en', 'ja'].map(l => ({ cls: 'pkm-fi-scn' + (l === mkt.lang ? ' pkm-fi-scn-on' : ''), src: 'img/lang/' + l + '-' + FI_SCENE + '.svg' })) : [],
       open: true, close: () => this.fiClose(), isCard: !sealed, isSealed: sealed,
       title: p.name, num: sealed ? (it.sub || '').split(' · ')[0] : (mkt.jnum || p.numShort || ''),
       setLogo: setL, hasSetLogo: !!setL, setName: p.setName || '',
-      img: av ? av.img : it.img, srcset: av ? av.srcset : it.srcset || '', fallback: av ? it.img : it.fallback || '', photo: it.photo, hasPhoto: !!it.hasPhoto, sealedArt: !!it.sealedArt,
+      img: av ? av.img : it.img, srcset: av ? av.srcset : fiBigSet({ img: it.img, hi: it.zoomImg, srcset: it.srcset }), fallback: av ? it.img : it.fallback || '', photo: it.photo, hasPhoto: !!it.hasPhoto, sealedArt: !!it.sealedArt,
       logo: it.logo, bg: it.bg, zoom: () => this.setState({ fiZoom: true }), zoomLabel: it.zoomLabel,
       // Agrandissement du visuel (même écran que la fiche complète).
-      big: { img: av ? av.hi : it.zoomImg || it.img || it.photo || '', name: p.name, sub: it.sub, label: (sealed ? 'Photo de ' : 'Carte ') + p.name + ' en grand',
-        credit: av ? 'Version ' + (mkt.lang === 'ja' ? 'japonaise' : 'anglaise') + ' · ' + av.credit : (it.zoomCredit || '') + (it.zoomVersion ? ' · version ' + it.zoomVersion : ''), fallback: av ? av.img : it.fallbackHi || '', close: () => this.setState({ fiZoom: false }) },
+      big: { img: av ? av.big : it.zoomImg || it.img || it.photo || '', name: p.name, sub: it.sub, label: (sealed ? 'Photo de ' : 'Carte ') + p.name + ' en grand',
+        credit: av ? 'Version ' + (mkt.lang === 'ja' ? 'japonaise' : 'anglaise') + ' · ' + av.credit : (it.zoomCredit || '') + (it.zoomVersion ? ' · version ' + it.zoomVersion : ''), fallback: av ? av.back || av.img : it.fallbackHi || '', close: () => this.setState({ fiZoom: false }) },
       rarity: sealed ? '' : (p.rarity || ''), hasRarity: !sealed && !!p.rarity,
       // Langue et origine du visuel (carte en anglais, scan d'une autre version, réimpression) : comme la fiche complète.
       imgNote: art ? art.note : it.imgNote || '', hasImgNote: !sealed && (art ? !!art.note : !!it.hasImgNote),

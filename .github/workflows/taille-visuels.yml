@@ -1,0 +1,24 @@
+# Taille et finesse des visuels anglais par source (2027-01-01, diagnostic manuel, rien d'écrit dans l'app).
+name: Taille des visuels
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths: [tools/visuels/taille_visuels.py]
+
+permissions:
+  contents: read
+
+jobs:
+  size:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pillow && python tools/visuels/taille_visuels.py

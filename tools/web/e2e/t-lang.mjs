@@ -23,7 +23,7 @@ const read = async () => box.evaluate(b => { const v = c => (b.querySelector(c) 
 await ctx.route(/data\/img-(ja|en)\.json/, r => r.fulfill({ json: /ja/.test(r.request().url().split('/').pop()) ? { p: { 'sv03.5-199': 'sv2a-201' } } : { no: ['sv03.5-006'], alt: {} } }));
 const PX = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 await ctx.route(/images\.scrydex\.com|assets\.tcgdex\.net\/en\//, r => r.fulfill({ body: PX, contentType: 'image/png' }));
-const art = async () => page.evaluate(() => { const i = document.querySelector('section.pkm-fi .pkm-fi-card'), n = document.querySelector('section.pkm-fi .pkm-fi-imgnote'), b = document.querySelector('section.pkm-fi'); return { src: i.getAttribute('src'), cls: i.className, note: n ? n.textContent : '', top: b.scrollTop, num: document.querySelector('.pkm-fi-num').textContent }; });
+const art = async () => page.evaluate(() => { const i = document.querySelector('section.pkm-fi .pkm-fi-card'), n = document.querySelector('section.pkm-fi .pkm-fi-imgnote'), b = document.querySelector('section.pkm-fi'); return { src: i.getAttribute('src'), cur: i.currentSrc, cls: i.className, note: n ? n.textContent : '', top: b.scrollTop, num: document.querySelector('.pkm-fi-num').textContent }; });
 const id = 'sv03.5-199', row = doc.cards.find(r => r[0] === id), j = jp.prices[id];
 await open(id);
 const fr = await read();
@@ -34,7 +34,10 @@ ok('3 choix avec drapeau : ' + opts.map(N).join(', '), opts.map(N).join() === 'F
 ok('drapeau du Royaume-Uni', /flag-uk\.svg/.test(await box.locator('.pkm-fm-langopt .pkm-fm-lflag').nth(1).evaluate(e => getComputedStyle(e).backgroundImage)) && await page.evaluate(() => fetch('img/brand/flag-uk.svg').then(r => r.ok)));
 const g = await box.locator('.pkm-fm-langs').boundingBox(); ok('menu entier à l’écran', g.x >= 0 && g.x + g.width <= 390);
 await page.screenshot({ path: shot('langue-menu.png') }); await btn.click();
-await pick('Anglais'); const en = await read();
+await btn.click(); await box.getByRole('menuitemradio', { name: 'Anglais' }).click();
+const turn = await page.evaluate(() => new Promise(ok => { const t0 = performance.now(), seen = { spin: 0, hidden: false, back: false }; const go = () => { const o = document.querySelector('.pkm-fi-spin-in'), c = document.querySelector('.pkm-fi-cardbox'); if (o && o.getAnimations().length) { seen.spin++; seen.hidden = getComputedStyle(c.querySelector('img.pkm-fi-card')).visibility === 'hidden'; seen.back = /img\/card-back\.webp$/.test(o.querySelector('.pkm-fi-spin-b img').src) && o.querySelector('.pkm-fi-spin-b img').naturalWidth > 700; } if ((seen.spin && !o) || performance.now() - t0 > 6000) ok(Object.assign(seen, { left: document.querySelectorAll('.pkm-fi-spin, .pkm-fi-spinning').length, ms: Math.round(performance.now() - t0) })); else requestAnimationFrame(go); }; go(); }));
+ok('la carte fait un tour (vrai dos de carte Pokémon), la vraie carte cachée pendant le tour, rien ne reste ensuite (' + turn.ms + ' ms)', turn.spin > 5 && turn.hidden && turn.back && !turn.left && turn.ms < 5000);
+const en = await read();
 ok('anglais : prix américain ' + N(en.dp) + ' (attendu ' + N(eur(row[F.tcp])) + ')', N(en.dp) === N(eur(row[F.tcp])) && /Marché américain · TCGplayer/.test(en.rows[0]) && N(en.lang) === 'Anglais');
 ok('anglais : liens dans la langue, eBay et Vinted recalculés', /language=1/.test(en.cm) && en.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 199/165 English') + '&LH_Sold=1') && en.vt.endsWith('search_text=Charizard-ex-199%2F165-English') && en.vals[2] !== fr.vals[2]);
 await page.screenshot({ path: shot('langue-en.png') });
@@ -49,7 +52,14 @@ ok('Vinted : plus de menu déroulant', (await box.locator('.pkm-fm-tog-vt, .pkm-
 ok('grand prix de la fiche dans la langue choisie', N(await head()).includes(N(ja.dp)) && /Cote de la version japonaise/.test(await head()));
 await page.locator('section.pkm-fi .pkm-fi-src').scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('langue-ja.png') });
 const aJa = await art();
-ok('japonais : visuel de la carte japonaise et son numéro (' + aJa.src + ', ' + aJa.num + ')', /scrydex\.com\/pokemon\/sv2a_ja-201\/small$/.test(aJa.src) && /pkm-fi-lg-ja/.test(aJa.cls) && N(aJa.num) === '201/165' && !aJa.note);
+ok('japonais : visuel de la carte japonaise et son numéro (' + aJa.src + ', ' + aJa.num + ')', /scrydex\.com\/pokemon\/sv2a_ja-201\/small$/.test(aJa.src) && /sv2a_ja-201\/large$/.test(aJa.cur) && /pkm-fi-lg-ja/.test(aJa.cls) && N(aJa.num) === '201/165' && !aJa.note);
+await page.waitForTimeout(1500); await page.locator('section.pkm-fi button.pkm-fi-visual').click(); await page.waitForTimeout(400);
+ok('carte japonaise agrandie : grand visuel', await page.evaluate(() => [...document.querySelectorAll('img')].filter(i => /sv2a_ja-201\/large$/.test(i.getAttribute('src') || '')).length > 0)); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+await pick('Anglais'); await page.waitForTimeout(1500); await page.locator('section.pkm-fi button.pkm-fi-visual').click(); await page.waitForTimeout(400);
+ok('carte anglaise agrandie : visuel haute définition', await page.evaluate(() => [...document.querySelectorAll('img')].some(i => /pokemon\/sv3pt5-199\/large$/.test(i.getAttribute('src') || '')))); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+// Deux langues choisies coup sur coup : un seul tour reste, la dernière langue gagne.
+await btn.click(); await box.getByRole('menuitemradio', { name: 'Japonais' }).click(); await page.waitForTimeout(250); await btn.click(); await box.getByRole('menuitemradio', { name: 'Anglais' }).click(); const two = await page.evaluate(() => document.querySelectorAll('.pkm-fi-spin').length);
+await page.waitForTimeout(2500); ok('deux choix de suite : un seul tour à la fois, la dernière langue reste', two <= 1 && /\/en\//.test((await art()).src) && !(await page.locator('.pkm-fi-spin, .pkm-fi-spinning').count()));
 await pick('Français'); const back = await read();
 ok('retour au français : visuel français', !/scrydex|\/en\//.test((await art()).src));
 ok('retour au français : mêmes prix qu’au départ', back.vals.join() === fr.vals.join() && /Near Mint/.test(await head()));
