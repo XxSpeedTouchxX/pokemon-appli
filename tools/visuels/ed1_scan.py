@@ -252,9 +252,9 @@ def main():
                     if q < .5:
                         n["inconnu"] += 1; print("LOGO " + cid, round(q, 2)); continue
                     mx, my = lx + 490 - LX, ly + 680 - 2; g = max(find(dark(im), "jae", te, (mx, my), 5), find(bright(im), "jae", te, (mx, my), 5))
-                    if g[0] < .42 and im[my:my + 30, mx - 30:mx].mean() < 75:   # carte noire illisible : pas de case
+                    if g[0] < .6 and im[my:my + 30, mx - 30:mx].mean() < 75:   # carte noire illisible : pas de case
                         n["inconnu"] += 1; print("NOIR " + cid, round(g[0], 2)); continue
-                if g[0] >= (.42 if sid in logo else .5):
+                if g[0] >= (.6 if sid in logo else .5):
                     on, (v, x, y, k) = True, g   # tampon pâle sur fond sombre
                 else:
                     v, x, y, k = 0, mx, my, round(float(np.median([q[2] for q in u])), 2)
