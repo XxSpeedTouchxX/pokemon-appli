@@ -1,11 +1,14 @@
-# Visuels anglais et japonais des cartes (2027-01-01, porteur) : mesure de ce que les sources ouvertes proposent.
+# Visuels anglais et japonais des cartes (2027-01-01, porteur) : tools/visuels/lang_match.mjs relie chaque carte à ses versions
+# en comparant les dessins, et publie web/data/img-ja.json et img-en.json. Chaque lundi pour les nouvelles extensions.
 name: Visuels par langue
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "41 11 * * 1"
   push:
     branches: [claude/pokemon-app-mockup-1mxt7p]
-    paths: [tools/visuels/lang_probe.py]
+    paths: [tools/visuels/lang_match.mjs]
 
 permissions:
   contents: write
@@ -15,11 +18,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  probe:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
+  match:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
           ref: claude/pokemon-app-mockup-1mxt7p
-      - run: python3 tools/visuels/lang_probe.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/web/package-lock.json
+      - working-directory: tools/web
+        run: npm ci && npx playwright-core install --with-deps chromium
+      - uses: actions/cache@v4
+        with:
+          path: .cache/lang
+          key: lang-${{ github.run_id }}
+          restore-keys: lang-
+      - run: node tools/visuels/lang_match.mjs
+      - name: Publier
+        run: |
+          git add web/data/img-ja.json web/data/img-en.json tools/visuels/apercu
+          if git diff --cached --quiet; then echo "Aucun changement"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Visuels anglais et japonais des cartes ($(date -u +%Y-%m-%d))"
+          git pull --rebase origin claude/pokemon-app-mockup-1mxt7p
+          git push origin HEAD:claude/pokemon-app-mockup-1mxt7p
