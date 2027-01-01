@@ -1,4 +1,4 @@
-{"generated":"2027-01-01T19:48:03Z","usdEur":0.94473,"usdEurDate":"2026-12-31","usdEurSource":"BCE","stats":{"cards":21545,"cardsEn":1211,"cardsEnExtra":97,"cardsPtcg":4,"imgOwn":18455,"imgAlt":{"pokemontcg.io":1000,"en":1402,"de":78,"es":60,"it":277,"reprint":214},"imgNone":55,"noDetail":1,"cardsCmFiles":1883,"cardsCm":21505,"cardsPriced":21533,"cardsHolo":874,"cardsDoubt":1823,"setsNoCm":{},"setsPriceSoon":[]},"base":"448abc2d5f5cf887","order":["id","name","set","num","rarity","img","cm","low","avg30","tcp","upd","avg7","avg1","lang","cmh","cmv","q","cmf","cmid","en","c30","ed1","est"],"fields":["cm","low","avg30","tcp","upd","avg7","avg1","cmh","cmv","q","cmf","c30","ed1","est"],"n":21545,
+{"generated":"2027-01-01T20:35:49Z","usdEur":0.94473,"usdEurDate":"2026-12-31","usdEurSource":"BCE","stats":{"cards":21545,"cardsEn":1211,"cardsEnExtra":97,"cardsPtcg":4,"imgOwn":18455,"imgAlt":{"pokemontcg.io":1000,"en":1402,"de":78,"es":60,"it":277,"reprint":214},"imgNone":55,"noDetail":1,"cardsCmFiles":1883,"cardsCm":21505,"cardsPriced":21533,"cardsHolo":873,"cardsDoubt":1823,"setsNoCm":{},"setsPriceSoon":[]},"base":"448abc2d5f5cf887","order":["id","name","set","num","rarity","img","cm","low","avg30","tcp","upd","avg7","avg1","lang","cmh","cmv","q","cmf","cmid","en","c30","ed1","est"],"fields":["cm","low","avg30","tcp","upd","avg7","avg1","cmh","cmv","q","cmf","c30","ed1","est"],"n":21545,
 "prices":[
 [0.03,0.02,0.03,0.16,"2027-01-01",0.03,0.03,0.09,"n",0,0,0,0,null],
 [0.03,0.02,0.02,0.13,"2027-01-01",0.02,0.02,0.07,"n",0,0,0,0,null],
@@ -17242,7 +17242,7 @@
 [0.11,0.02,0.23,0.73,"2027-01-01",0.14,0.08,1.93,"n",0,0,0,0,null],
 [0.26,0.02,0.27,0.44,"2027-01-01",0.22,0.19,2.77,"n",0,0,0,0,null],
 [0.39,0.03,0.3,0.48,"2027-01-01",0.33,0.15,1.06,"n",0,0,0,0,null],
-[56.01,35.0,21.2,null,"2027-01-01",37.93,100.0,225.6,"h",0,0,0,0,null],
+[225.6,20.0,137.15,372.46,"2027-01-01",160.44,359.99,56.01,"n",0,0,0,0,null],
 [91.45,150.0,32.3,507.79,"2027-01-01",58.28,74.99,142.93,"h",0,0,0,0,null],
 [120.26,35.0,259.03,283.42,"2027-01-01",210.23,179.9,50.51,"n",0,0,0,0,null],
 [34.73,70.0,14.35,163.76,"2027-01-01",21.43,44.98,62.67,"h",0,0,0,0,null],
