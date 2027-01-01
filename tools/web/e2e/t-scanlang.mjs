@@ -33,7 +33,8 @@ const see = p => p.evaluate(sel => { const e = document.querySelector(sel); retu
   on: [...e.querySelectorAll('.pkm-lgb')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.innerText.trim()).join(), langs: [...e.querySelectorAll('.pkm-lgb')].map(b => b.innerText.trim()).join(),
   flags: [...e.querySelectorAll('.pkm-lgb-f')].filter(f => getComputedStyle(f).backgroundImage !== 'none').length, val: (e.querySelector('.pkm-scan-val') || {}).textContent, lg: window.__pkmScan.SCAN.lg && window.__pkmScan.SCAN.lg.read }; }, SHEET);
 
-const runs = await Promise.all([scan('ja/' + ID + '.jpg', 'ja'), scan('en/' + ID + '.jpg', 'en'), scan(ID + '.jpg', 'fr')]);
+// L'une après l'autre, comme sur un téléphone : trois lectures en même temps dépassaient le délai sur une machine lente.
+const runs = []; for (const [f, k] of [['ja/' + ID + '.jpg', 'ja'], ['en/' + ID + '.jpg', 'en'], [ID + '.jpg', 'fr']]) runs.push(await scan(f, k));
 const [J, E, F] = runs, j = await see(J.p), e = await see(E.p), f = await see(F.p);
 await J.p.screenshot({ path: shot('scanlang-ja.png') });
 ok('carte japonaise filmée → sortie en japonais (« ' + j.on + ' », ' + (j.lg && j.lg.ms) + ' ms) : ' + j.txt.slice(0, 80), j.on === 'JP' && /sv8_ja-76/.test(j.img) && j.art === ID + ':ja');

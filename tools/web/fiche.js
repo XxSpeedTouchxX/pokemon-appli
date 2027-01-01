@@ -792,8 +792,9 @@
   // Numéro imprimé japonais d'une carte ('' s'il est inconnu).
   const fiJnum = (app, p) => { const d = fiLangImgs(app, 'ja') || {}, j = (fiJp(app, p.id) || {}).prices; return (d.n || {})[p.id] || (j && j[p.id] && j[p.id][4]) || fiJpNum((d.p || {})[p.id]) || ''; };
   // Fond de la carte selon la langue : 3 styles proposés le 2027-01-01 (tools/brand/langues/make.mjs, img/lang/) ; choix du
-  // porteur : 2 « Nuit ». Les autres pour essai (?lgfond=1 Drapeau, 3 Estampe, 0 sans fond).
-  const FI_SCENE = (() => { try { const v = new URLSearchParams(location.search).get('lgfond'); return /^[0-3]$/.test(v || '') ? Number(v) : 2; } catch (e) { return 2; } })();
+  // porteur : 2 « Nuit » pour le japonais ; français et anglais : 4, le drapeau seul et sobre, sans monument (même jour).
+  // Les autres pour essai (?lgfond=1 Drapeau, 2 Nuit, 3 Estampe, 0 sans fond).
+  const FI_SCENE = (() => { try { const v = new URLSearchParams(location.search).get('lgfond'); return /^[0-3]$/.test(v || '') ? Number(v) : 4; } catch (e) { return 4; } })();
   const FM_CM_LANG = { fr: 2, en: 1 };
   const fmLinks = (p, lang, sealed, jnum) => {
     const frName = p.name || '';
@@ -1012,7 +1013,7 @@
       artFr: !sealed && !av, artEn: !!av && mkt.lang === 'en', artJa: !!av && mkt.lang === 'ja',
       cardCls: 'pkm-fi-card' + (av ? ' pkm-fi-lg-' + mkt.lang : ''), artKey: p.id + ':' + (mkt.lang === 'fr' || art ? mkt.lang : ''),
       visCls: 'pkm-fi-visual' + (FI_SCENE && !sealed ? ' pkm-fi-sced' : ''), hasScene: !!FI_SCENE && !sealed,
-      scenes: FI_SCENE && !sealed ? ['fr', 'en', 'ja'].map(l => ({ cls: 'pkm-fi-scn' + (l === mkt.lang ? ' pkm-fi-scn-on' : ''), src: 'img/lang/' + l + '-' + FI_SCENE + '.svg' })) : [],
+      scenes: FI_SCENE && !sealed ? ['fr', 'en', 'ja'].map(l => ({ cls: 'pkm-fi-scn' + (l === mkt.lang ? ' pkm-fi-scn-on' : ''), src: 'img/lang/' + l + '-' + (l === 'ja' && FI_SCENE === 4 ? 2 : FI_SCENE) + '.svg' })) : [],
       open: true, close: () => this.fiClose(), isCard: !sealed, isSealed: sealed,
       title: p.name, num: sealed ? (it.sub || '').split(' · ')[0] : (mkt.jnum || p.numShort || ''),
       setLogo: setL, hasSetLogo: !!setL, setName: p.setName || '',
