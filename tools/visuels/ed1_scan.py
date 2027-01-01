@@ -30,6 +30,9 @@ CELL = (64, 48)          # case d'une planche (points, pour une carte de 600 × 
 T = cv2.imread(str(Path(__file__).with_name("ed1-tampon.png")), cv2.IMREAD_GRAYSCALE)
 
 
+NO_ED = {f"ecard1-{n}" for n in range(158, 166)} | {f"ecard2-{n}" for n in range(142, 148)} | {"ecard3-142", "ecard3-143", "ecard3-144"}   # Énergies : jamais d'Édition 1 au Japon
+
+
 def jobs(lang):
     d = json.loads((ROOT / "web/data/cards.json").read_text("utf-8")); F = {f: i for i, f in enumerate(d["fields"])}
     e = json.loads((ROOT / "web/data/img-en.json").read_text("utf-8")); j = json.loads((ROOT / "web/data/img-ja.json").read_text("utf-8"))["p"]
@@ -39,7 +42,7 @@ def jobs(lang):
         cid, sid, p = r[F["id"]], r[F["set"]], str(r[F["img"]])
         if lang == "ja":
             s = sid.rstrip("0123456789.")
-            if cid in j and s in ("ecard", "ex", "dp", "pl", "hgss", "col", "bw", "xy", "dv", "g", "dc") and j[cid].split("-")[0].rstrip("0123456789abcdefghijklmnopqrstuvwxyz") == "":
+            if cid in j and cid not in NO_ED and s in ("ecard", "ex", "dp", "pl", "hgss", "col", "bw", "xy", "dv", "g", "dc") and j[cid].split("-")[0].rstrip("0123456789abcdefghijklmnopqrstuvwxyz") == "":
                 a, b = j[cid].rsplit("-", 1)
                 if a.startswith(("ecard", "adv", "pcg", "dp", "pt", "l", "bw", "xy", "cp")) and not a.endswith("p"):
                     out.append((cid, sid, f"https://images.scrydex.com/pokemon/{a}_ja-{b}/large"))
@@ -229,17 +232,17 @@ def main():
     lim = .6 if a.lang == "ja" else SEEN
     use = {}
     for j, im, f, e in got:
-        if f[0] >= lim:
+        if f[0] >= (.75 if j[1].startswith("ecard") else lim):
             use.setdefault(j[1], []).append(f[1:])
     # e-Card sans tampon : sa place se lit sur le logo de l'extension (les cartes Dresseur l'ont plus haut et plus à gauche).
     logo, LX = {}, te.shape[1] + 2 if a.lang == "ja" else 0
     for s in use:
         if s.startswith("ecard"):
-            c = [dark(im)[f[2] + 2:f[2] + 32, f[1] + LX:f[1] + LX + 30] for j, im, f, e in got if j[1] == s and f[0] >= lim]
+            c = [dark(im)[f[2] + 2:f[2] + 32, f[1] + LX:f[1] + LX + 30] for j, im, f, e in got if j[1] == s and f[0] >= .75]
             logo[s] = np.median([x for x in c if x.shape == (30, 30)], axis=0).astype(np.uint8)
     rows, cells, crops, n = {}, {}, [], dict(avec=0, sans=0, inconnu=0)
     for j, im, f, e in got:
-        cid, sid = j[0], j[1]; on = f[0] >= (FAINT if e and e[0] >= SEEN else lim); v, x, y, k = f
+        cid, sid = j[0], j[1]; on = f[0] >= (FAINT if e and e[0] >= SEEN else .75 if sid.startswith("ecard") else lim); v, x, y, k = f
         if not on and not (e and e[0] >= SEEN):
             u = use.get(sid, [])
             if a.lang == "ja" and len(u) >= 3:
