@@ -47,7 +47,7 @@
     const first = n.i === 0, last = n.i === n.list.length - 1, sealed = !!cur.sealed;
     const what = sealed ? 'produit' : 'carte';
     return {
-      hasNav: true, imgMax: 'calc(100% - 96px)', pos: (n.i + 1) + ' / ' + n.list.length,
+      hasNav: true, imgMax: '100%', pos: (n.i + 1) + ' / ' + n.list.length,
       prevOff: first, nextOff: last, prevDim: first ? 0.3 : 1, nextDim: last ? 0.3 : 1,
       prevLabel: first ? 'Première ' + what + ' du classeur' : (sealed ? 'Produit précédent' : 'Carte précédente') + ' du classeur',
       nextLabel: last ? 'Dernière ' + what + ' du classeur' : (sealed ? 'Produit suivant' : 'Carte suivante') + ' du classeur',
@@ -65,7 +65,7 @@
   // seule la transformation de l'image bouge (fluide sur téléphone).
   const FI_PZ = { s: 1, tx: 0, ty: 0, mode: '', src: '', d0: 1, s0: 1, qx: 0, qy: 0, cx: 0, cy: 0, sx: 0, sy: 0, t0x: 0, t0y: 0, until: 0, lastTap: 0, lx: 0, ly: 0, moved: false };
   const FI_PZ_MAX = 6;
-  const fiPzImg = () => { const im = fiSwImg(); if (im && im.currentSrc !== FI_PZ.src) { FI_PZ.src = im.currentSrc; Object.assign(FI_PZ, { s: 1, tx: 0, ty: 0, mode: '' }); } return im; };
+  const fiPzImg = () => { const im = fiSwImg(); if (im && hdKey(im.currentSrc) !== FI_PZ.src) { FI_PZ.src = hdKey(im.currentSrc); Object.assign(FI_PZ, { s: 1, tx: 0, ty: 0, mode: '' }); } return im; };
   const fiPzSet = (im, anim) => {
     if (!im) return;
     im.style.transition = anim ? 'transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1)' : 'none';
@@ -182,6 +182,15 @@
     }
     im.style.transform = '';
     if (im.animate) im.animate([{ transform: from }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+  };
+  // Cartes voisines du classeur préparées à l'avance, pour qu'un glissement montre tout de suite la carte nette.
+  fiProto.fiHdNext = function () {
+    const n = FI_NAV;
+    if (!n) return;
+    [n.i + 1, n.i - 1].forEach(j => {
+      const t = n.list[j], p = t && !t.sealed && this.catalog().find(q => q.id === t.id);
+      if (p && edL(t.lang) === 'FR') hdAsk(this, hdClean(p.imgHi || p.img || ''), false);
+    });
   };
   fiProto.fiStep = function (d) {
     const n = FI_NAV, j = n ? n.i + d : -1;
@@ -1150,7 +1159,9 @@
     const fx = r.fi.open && r.fi.hist && r.fi.hist.fx;
     if (fx && fx.key !== fiAnim.key) queueMicrotask(() => fiMorph(fx));
     else if (!r.fi.open) { fiAnim.id = ''; fiAnim.key = ''; }
-    if (r.fi.open && s.fiZoom && r.fi.big.img) { r.ui.zoomOpen = true; r.zoom = Object.assign({}, r.fi.big, this.fiNavView(s)); }
+    if (r.fi.open && s.fiZoom && r.fi.big.img) { r.ui.zoomOpen = true; r.zoom = Object.assign({ full: '' }, r.fi.big, this.fiNavView(s)); }
+    // Carte en grand : visuel net (hd.js) ; un produit scellé garde sa photo.
+    if (r.ui.zoomOpen && r.zoom && !(r.fi.open && r.fi.isSealed)) { r.zoom = Object.assign({}, r.zoom, { img: hdView(this, r.zoom.img), full: '1' }); if (r.zoom.hasNav) this.fiHdNext(); }
     return r;
   };
 

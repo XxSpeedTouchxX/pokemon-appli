@@ -5,7 +5,7 @@
 // Glisser au doigt (2026-11-28, porteur : « la possibilité de slider en plus des flèches ») : gauche = suivante, droite =
 // précédente, petit geste ou geste vertical sans effet, résistance à la première carte.
 import { withFonts, withDemoCards, launch, BASE as E2E, shot } from './helpers.mjs';
-const BASE = E2E + '/?today=2026-10-04&debug';
+const BASE = E2E + '/?today=2026-10-04&debug&hd=0';
 const SEC = 'section[aria-label="Mon classeur"]', PANEL = SEC + ' [role="tabpanel"]', TILE = PANEL + ' button[aria-label$="Ouvrir la fiche"]';
 const FI = 'section.pkm-fi[role="dialog"]', Z = '#pkm-zoom';
 const browser = await launch();
@@ -30,10 +30,9 @@ ok('carte agrandie : flèches à gauche et à droite', (await page.locator(Z + '
 const n0 = await pos();
 ok('position « 2 / N » (' + n0 + ')', /^2 \/ \d+$/.test(n0));
 const N = Number(n0.split('/')[1]);
-// Flèches à gauche et à droite de la carte, sans la recouvrir.
+// Flèches sous la carte, qui prend toute la largeur (2027-01-01, porteur : « carte très grande »).
 const [bp, bi, bn] = [await prev.boundingBox(), await page.locator(Z + ' img').boundingBox(), await next.boundingBox()];
-ok('flèche gauche à gauche de la carte, flèche droite à droite (sans recouvrement)', bp.x + bp.width <= bi.x + 1 && bn.x >= bi.x + bi.width - 1
-  && Math.abs((bp.y + bp.height / 2) - (bi.y + bi.height / 2)) < 4 && bn.x + bn.width <= 390);
+ok('carte sur toute la largeur (' + Math.round(bi.width) + ' px), flèches dessous, à gauche et à droite de la position', bi.width >= 370 && bp.y >= bi.y + bi.height - 1 && bn.y >= bi.y + bi.height - 1 && bp.x + bp.width < bn.x);
 await page.screenshot({ path: shot('zoomnav-2.png') });
 // 2. Flèche droite : 3ᵉ carte, fiche derrière qui suit.
 await next.click(); await page.waitForTimeout(500);

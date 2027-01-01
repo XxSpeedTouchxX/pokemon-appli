@@ -68,10 +68,10 @@ await step('fiche et zoom', async () => {
   await page.waitForTimeout(150);
   await page.locator('main button[aria-label*="n° 238/191"]').first().click();
   await page.waitForSelector(FI + ' button[aria-label^="Agrandir la carte"]');
-  const big = await page.locator(FI + ' button[aria-label^="Agrandir la carte"] img').first().getAttribute('src');
+  const big = await page.locator(FI + ' button[aria-label^="Agrandir la carte"] img[alt]:not([src*="img/lang/"])').first().getAttribute('src');
   ok('fiche en panneau, visuel haute qualité : ' + big.split('/').slice(-3).join('/'), /high\.(png|webp)$/.test(big));
   await page.waitForTimeout(300);
-  const box = await page.locator(FI + ' button[aria-label^="Agrandir la carte"] img').first().boundingBox();
+  const box = await page.locator(FI + ' button[aria-label^="Agrandir la carte"] img[alt]:not([src*="img/lang/"])').first().boundingBox();
   ok('carte entière ' + Math.round(box.width) + '×' + Math.round(box.height), Math.abs(box.width / box.height - 600 / 825) < 0.02);
   ok('en haut de la fiche', (await page.evaluate(sel => document.querySelector(sel).scrollTop, FI)) === 0);
   await page.waitForTimeout(400); await shot('v6-fiche');

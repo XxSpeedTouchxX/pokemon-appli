@@ -87,7 +87,7 @@
     }
     const b = /^https?:/.test(path) ? path : ((TCG.doc && TCG.doc.img) || ASSETS) + path;
     return { img: b + '/low.webp', hi: b + '/high.png', srcset: b + '/low.webp 245w, ' + b + '/high.webp 600w',
-      lang: (/^([a-z]{2}(?:-[a-z]{2})?)\//.exec(path) || [0, 'fr'])[1].toUpperCase(), credit: 'TCGdex · qualité maximale (PNG 600 × 825)' };
+      lang: (/^([a-z]{2}(?:-[a-z]{2})?)\//.exec(path) || [0, 'fr'])[1].toUpperCase(), credit: 'TCGdex' };
   }
   TCG.visual = visual; // visuel de la carte dans une autre langue (fiche.js, fiLangArt)
   // Carte dessinée en attendant un scan officiel : nom, extension, numéro et rareté, aux couleurs PKM.
@@ -623,7 +623,7 @@
     // Carte entière en qualité maximale, agrandissable.
     it.zoomImg = hiOf(p);
     it.fallbackHi = p.fallbackHi || '';
-    it.zoomCredit = p.tcg ? (p.imgLang ? 'Visuel officiel via ' + p.credit : p.credit) : 'Visuel officiel via TCGdex · qualité maximale (PNG 600 × 825)';
+    it.zoomCredit = p.tcg ? (p.imgLang ? 'Visuel officiel via ' + p.credit : p.credit) : 'Visuel officiel via TCGdex';
     if (it.plainCard) it.img = it.zoomImg;
     it.zoom = () => this.setState({ zoom: p.id });
     it.zoomLabel = 'Agrandir la carte ' + p.name;
@@ -693,7 +693,7 @@
     }
     ui.zoomOpen = !!s.zoom && s.zoom === s.itemId && ui.isItem && !!r.it.plainCard;
     r.zoom = {
-      img: r.it.zoomImg || '', name: r.it.name, sub: r.it.sub, label: 'Carte ' + r.it.name + ' en grand',
+      full: '', img: r.it.zoomImg || '', name: r.it.name, sub: r.it.sub, label: 'Carte ' + r.it.name + ' en grand',
       credit: (r.it.zoomCredit || '') + (r.it.zoomVersion ? ' · version ' + r.it.zoomVersion : ''), fallback: r.it.fallbackHi || '',
       close: () => this.setState({ zoom: null }),
       // Flèches de la carte agrandie : seulement depuis la fiche d'une carte du classeur (fiche.js, fiNavView).
