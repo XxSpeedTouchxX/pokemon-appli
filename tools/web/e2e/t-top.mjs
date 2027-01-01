@@ -24,10 +24,10 @@ const has = name => labels.some(l => l.startsWith(name + ','));
 // TCGplayer (moins de 2 fois d'écart), mêmes règles que catalog.js, calculées sur le catalogue du jour.
 const D = JSON.parse(readFileSync(ROOT + 'web/data/cards.json', 'utf8')), I = Object.fromEntries(D.fields.map((f, i) => [f, i]));
 const pos = v => typeof v === 'number' && v > 0;
-const med = (...a) => { const v = a.filter(pos).sort((x, y) => x - y), m = v.length >> 1; return !v.length ? 0 : v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+const med = (...a) => a.find(pos) || 0;
 const spread = (...a) => { const k = a.filter(pos); return k.length > 1 ? Math.max(...k) / Math.min(...k) : 1; };
 const thin = D.cards.filter(r => {
-  const k = r[I.c30] === 1 && pos(r[I.avg30]) ? r[I.avg30] : med(r[I.cm], r[I.avg30], r[I.avg7]), t = r[I.tcp];
+  const k = med(r[I.cm], r[I.avg7], r[I.avg30]), t = r[I.tcp];
   return k > 0 && pos(t) && k <= 2 * t && t <= 2 * k && (r[I.q] === 1 || spread(r[I.cm], r[I.avg30], r[I.avg7]) > 2.5);
 }).map(r => r[I.name] + ', ' + ((D.sets[r[I.set]] || [])[0] || '') + ' n° ');
 const thinIn = labels.filter(l => thin.some(k => l.startsWith(k)));

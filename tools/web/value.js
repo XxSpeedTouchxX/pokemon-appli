@@ -8,7 +8,7 @@
   // Ce module partage la portée des autres : ses noms commencent par VAL_ ou val.
   const VAL_COND = { MT: 1.15, NM: 1, EX: 0.85, GD: 0.7, PL: 0.55, PO: 0.3, SO: 1, AB: 0.85 };
   // Langue (2027-01-01, porteur : plus de pourcentage selon la langue) : FR à la cote Cardmarket ; une carte
-  // japonaise à la moyenne 30 jours de sa version japonaise (data/cards-jp.json), sinon à la cote ; une carte anglaise au prix TCGplayer
+  // japonaise à la tendance de sa version japonaise (data/cards-jp.json), sinon à la cote ; une carte anglaise au prix TCGplayer
   // (porteur, même jour : « mets aussi le prix TCGplayer dans le classeur »), sinon à la cote.
   // Garde-fou : TCGplayer et Cardmarket à plus de 5 fois l'un de l'autre, pour une carte d'au moins 5 €, c'est presque toujours le prix
   // d'une autre version (Mew ex ex12-88 : 1,37 € contre 226 €) ; la cote Cardmarket reste alors comptée.

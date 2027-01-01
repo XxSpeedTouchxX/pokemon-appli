@@ -18,7 +18,7 @@ Cartes promo : jamais par les attaques (dessins différents d'un pays à l'autre
 (jp_image.py), puis estimation de tout ce qui reste (estimate.py), affichée « Estimation » dans l'app.
 
 Sortie : web/data/cards-jp.json {"day", "prices": {id carte: [idProduct, tendance, moyenne 30 j, moyenne 7 j, numéro imprimé japonais s'il est connu]},
-"est": {"en": {id: prix TCGplayer estimé}, "ja": {id: prix japonais estimé (moyenne 30 jours)}}}.
+"est": {"en": {id: prix TCGplayer estimé}, "ja": {id: prix japonais estimé (tendance)}}}.
 Usage : python3 tools/cardmarket/jp_prices.py [--report]. Tests : test_jp_prices.py.
 """
 import json
@@ -242,7 +242,7 @@ def main():
             dropped.append((c, west[c], v))
         else:
             prices[c] = v
-    _, est_en, est_ja = estimate.all_estimates(doc, {c: v[2] or v[3] or v[1] for c, v in prices.items()})
+    _, est_en, est_ja = estimate.all_estimates(doc, {c: v[1] or v[3] or v[2] for c, v in prices.items()})
     old = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {"prices": {}}
     print(f"{len(pairs)} cartes reliées à leur version japonaise, {len(prices)} avec un prix (avant : {len(old['prices'])}), {sum(len(r) > 4 for r in prices.values())} avec leur numéro japonais ; "
           f"par le visuel {sum(c not in pairs for c in prices)} de plus ; estimées : {len(est_ja)} japonaises, {len(est_en)} anglaises")

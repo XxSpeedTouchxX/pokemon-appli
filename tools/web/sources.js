@@ -37,7 +37,7 @@
   };
 
   const SRC_METHOD = {
-    pkm: 'la cote Dropicards : moyenne des ventes Cardmarket sur 30 jours',
+    pkm: 'la cote Dropicards : tendance Cardmarket',
     cm: 'la tendance Cardmarket (calculée sur les ventes)',
     low: 'le plus bas Cardmarket : un prix demandé, pas un prix vendu'
   };
@@ -90,6 +90,6 @@
         : ['Vinted', 'Annonces en cours, prix demandés (hors cote) · mise en place sur le serveur', '#F5B14C', 'en attente']
     ];
     r.sources = rows.map((q, i) => Object.assign({}, r.sources[i] || {}, { label: q[0], sub: q[1], dot: q[2], state: q[3] }));
-    if (x.s.valuation === 'pkm' || !x.s.valuation) r.valHelp = 'Recommandé. Moyenne des ventes Cardmarket sur 30 jours.';
+    if (x.s.valuation === 'pkm' || !x.s.valuation) r.valHelp = 'Recommandé. Tendance Cardmarket.';
     return r;
   };

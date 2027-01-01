@@ -631,8 +631,8 @@
   // eBay × 1,10 (ventes réussies en général un peu au-dessus de Cardmarket : frais des vendeurs répercutés, acheteurs
   // de plusieurs pays), Vinted × 0,90 (vendeurs particuliers sans commission, prix négociés).
   // Nouveaux coefficients (2026-12-02, porteur : « × 1,15 sur les valeurs Vinted et × 1,30 pour les valeurs eBay ») :
-  // appliqués à la cote (moyenne 30 jours Cardmarket depuis le 2027-01-01).
-  const CM_AVG = 'Moyenne 30 jours';
+  // appliqués à la cote (tendance Cardmarket depuis le 2027-01-01).
+  const CM_AVG = 'Tendance';
   const FM_EST = { ebay: 1.30, vinted: 1.15 };
   // Langue de la carte (2026-11-14, porteur) : drapeau et flèche à droite de « Prix du marché », 3 choix (français par
   // défaut à chaque fiche, japonais, anglais) ; les liens « Voir sur » cherchent la carte dans cette langue
@@ -809,7 +809,7 @@
   // eBay montre alors le prix moyen de vraies ventes à la place de l'estimation ; × coef, il devient la cote (coteEbay). Sans
   // limite de durée ni date affichée (porteur, 2026-12-31) : retirer la carte du fichier pour revenir à l'estimation.
   // Version japonaise (2027-01-01, porteur : « fais pareil en prenant les ventes réussies d'eBay pour la version japonaise ») : rubrique
-  // « ja » du même fichier, affichée sur la ligne eBay seulement (cote : moyenne 30 jours Cardmarket, 2027-01-01).
+  // « ja » du même fichier, affichée sur la ligne eBay seulement (cote : tendance Cardmarket, 2027-01-01).
   let FI_SOLD = null, FI_SOLD_JA = {}, fiSoldAsk = false;
   const fiSoldJa = id => { const e = FI_SOLD_JA[id]; return e && e.avg > 0 ? { avg: e.avg, n: e.n } : null; };
   const fiSold = (app, id) => {
@@ -840,7 +840,7 @@
     const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' || (lang === 'en' && !num(p.tcp)) ? fiJp(this, p.id) : null, enEb = lang === 'en' && !!TCG.coteEbay(p.id), isEst = !!p.est && !(p.tcg && TCG.coteEbay(p.id)), jr = lang === 'ja' && jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || fiJpNum(((fiLangImgs(this, 'ja') || {}).p || {})[p.id])) : '', links = fmLinks(p, lang, sealed, jn);
     // Version anglaise d'une carte relevée sur eBay : ventes françaises, donc jamais leur cote.
     if (enEb && this.coteRef(p)) k = cardVal(p, this.coteRef(p));
-    // Lignes Cardmarket et Dropicards : la moyenne des ventes Cardmarket sur 30 jours (porteur, 2027-01-01).
+    // Lignes Cardmarket et Dropicards : la tendance Cardmarket (porteur, 2027-01-01).
     const ref = k !== null ? ((p.tcg || p.real) && this.coteRef(p) || k) : null;
     const nf = sealed || lang !== 'fr' ? null : fiNmfr(this, p.id), sold = sealed || lang !== 'fr' ? null : fiSold(this, p.id);
     // Vinted d'une carte relevée sur eBay (2027-01-01, porteur) : part de la moyenne eBay, avec le même rapport (1,15 / 1,30).

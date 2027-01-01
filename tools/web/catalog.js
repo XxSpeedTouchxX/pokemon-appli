@@ -176,10 +176,12 @@
   // Cote du 2027-01-01 (porteur : « ne prends plus en compte les ajouts de pourcentage ; prends la cote Cardmarket "moyenne des
   // 30 jours" pour toutes les cartes de toutes les langues ») : moyenne des ventes Cardmarket sur 30 jours, telle quelle (sans × 1,25),
   // sinon moyenne 7 jours, sinon tendance. Remplace les règles ci-dessus, sauf pour les cartes relevées sur eBay (COTE_EBAY_ON).
+  // Le même jour (porteur : « tu m'enlèves la moyenne des 30 j pour mettre la tendance sur toutes les cartes ») : tendance Cardmarket,
+  // telle quelle, sinon moyenne 7 jours, sinon moyenne 30 jours ; les cotes « à confirmer » (c30) aussi. Relevés eBay inchangés.
   const COTE_SPREAD = 2.5, COTE_MULT = 1;
   const coteNum = v => typeof v === 'number' && v > 0;
   function coteBase(cm, a30, a7) {
-    return [a30, a7, cm].find(coteNum) || 0;
+    return [cm, a7, a30].find(coteNum) || 0;
   }
   const coteMed = (cm, a30, a7) => coteBase(cm, a30, a7) * COTE_MULT;
   // Cote arrondie (2026-12-27, porteur) : à l'euro le plus proche dès 20 € (449,40 → 449, 449,50 → 450), au dixième en
@@ -189,20 +191,19 @@
   function cardVal(p, v) { return p && typeof v === 'number' && v > 0 ? coteRound(v) : v; }
   const coteSpread = (cm, a30, a7) => { const k = [cm, a30, a7].filter(coteNum); return k.length > 1 ? Math.max(...k) / Math.min(...k) : 1; };
   // Cote « à confirmer » plus de 3 fois au-dessus de TCGplayer (c30 = 1, tools/tcgdex/build_index.py, cap_doubtful ;
-  // 2026-11-13, « go » du porteur) : moyenne 30 jours de Cardmarket (Dracaufeu ex : 863 € au lieu de 1 867 €).
-  const coteC30 = (r, F) => F.c30 !== undefined && r[F.c30] === 1 && coteNum(r[F.avg30]);
+  // 2026-11-13) : seulement signalée dans la fiche depuis le 2027-01-01 (la moyenne 30 jours la remplaçait avant).
   // Cote d'après les ventes eBay relevées (2026-12-27, porteur : prix moyen eBay × 0,95 pour toutes les cartes relevées) :
   // toutes les cartes de web/data/ebay-sold.json, × son « coef », mises par le build, sans limite de durée (porteur, 2026-12-31) : retirer la carte du fichier pour revenir à
   // celle de Cardmarket. La ligne Cardmarket du « Prix du marché » garde son vrai prix (coteRef).
   const COTE_EBAY = __COTE_EBAY__;
-  // Gardées le 2027-01-01 (porteur : « sur les 248 cartes, tu gardes les cotes eBay ») ; toutes les autres cartes : moyenne 30 jours
+  // Gardées le 2027-01-01 (porteur : « sur les 248 cartes, tu gardes les cotes eBay ») ; toutes les autres cartes : tendance
   // Cardmarket. false : ces cartes passent aussi à Cardmarket.
   const COTE_EBAY_ON = true;
   const coteEbay = id => { const v = COTE_EBAY_ON && COTE_EBAY[id]; return v ? v[0] : 0; };
   // Carte sans prix Cardmarket (2027-01-01, porteur : « corrige-moi toutes les cartes qui n'ont pas de prix ») : prix estimé (est,
   // tools/cardmarket/estimate.py), toujours affiché « Estimation » dans la fiche, jamais dans « Les plus chères ».
   const coteEst = (r, F) => F.est !== undefined && coteNum(r[F.est]) ? r[F.est] : 0;
-  function coteOf(r, F) { return coteEbay(r[F.id]) || (coteEst(r, F) ? r[F.est] * COTE_MULT : TCG.dup.has(r[F.id]) ? 0 : coteC30(r, F) ? r[F.avg30] * COTE_MULT : coteMed(r[F.cm], r[F.avg30], r[F.avg7])); }
+  function coteOf(r, F) { return coteEbay(r[F.id]) || (coteEst(r, F) ? r[F.est] * COTE_MULT : TCG.dup.has(r[F.id]) ? 0 : coteMed(r[F.cm], r[F.avg30], r[F.avg7])); }
   // Marché assez régulier pour figurer dans « Les plus chères ».
   const coteSteady = (r, F) => coteSpread(r[F.cm], r[F.avg30], r[F.avg7]) <= COTE_SPREAD;
   // Cote confirmée (2026-11-01, porteur : « il en manque dans Les plus chères ») : marché mince (cote douteuse ou
@@ -297,7 +298,7 @@
       // Cote selon la version (2026-10-11) : cmv = groupe de prix de cm (« n » normal, « h » holo), cmh = tendance de
       // l'autre version (reverse, normale ou holo), doubt = cote douteuse (écart anormal, voir tools/tcgdex/README.md).
       cmh: typeof r[F.cmh] === 'number' ? r[F.cmh] : null, cmv: F.cmv !== undefined ? r[F.cmv] || '' : '', doubt: F.q !== undefined && r[F.q] === 1 && !coteConfirmed(r, F),
-      est: coteEst(r, F) || null, dup: !!(TCG.dup && TCG.dup.has(id)) && !coteEst(r, F), c30: coteC30(r, F),
+      est: coteEst(r, F) || null, dup: !!(TCG.dup && TCG.dup.has(id)) && !coteEst(r, F), c30: (F.c30 !== undefined && r[F.c30] === 1),
       // Premier tirage (2026-11-20, Set de Base) : cote de la fiche « V2 » de Cardmarket (Édition 1 et sans ombre) ;
       // cmh = tendance du tirage illimité (champ ed1, absent des catalogues plus anciens).
       ed1: F.ed1 !== undefined && r[F.ed1] === 1,
@@ -417,13 +418,13 @@
   }
 
   const proto = Component.prototype;
-  // Cote d'une carte du catalogue et d'un produit scellé réel : moyenne 30 jours Cardmarket (voir coteBase) ;
+  // Cote d'une carte du catalogue et d'un produit scellé réel : tendance Cardmarket (voir coteBase) ;
   // les articles de démo gardent la règle de la maquette. coteRef : le prix Cardmarket de départ (sans les 25 %).
   const baseCote = proto.cote;
   proto.coteRef = function (p) {
     if (!p || p.dup) return null;
     if (p.tcg && p.est) return p.est;
-    const v = p.tcg && p.c30 && coteNum(p.avg30) ? p.avg30 : coteBase(p.cm, p.avg30, p.avg7);
+    const v = coteBase(p.cm, p.avg30, p.avg7);
     return v > 0 ? v : null;
   };
   proto.cote = function (p) {
@@ -629,8 +630,8 @@
       it.sources = it.sources.filter(so => so.label !== 'TCGplayer');
       it.sources.forEach((so, i) => { so.border = x.line(i); });
       it.coteRule = p.est ? 'Estimation : Cardmarket n’a pas encore de prix pour cette carte. Montant calculé d’après son prix américain ou les cartes de la même extension et de la même rareté.' : p.dup ? 'Cote à confirmer : TCGdex donne la même cote Cardmarket à plusieurs cartes de cette extension (rattachement erroné). Aucune cote n’est comptée pour cette carte.'
-        : p.c30 ? 'Cote à confirmer : la tendance Cardmarket de cette carte est plus de 3 fois au-dessus de son prix TCGplayer (quelques ventes très chères, souvent des cartes gradées). La cote retenue est la moyenne des ventes Cardmarket sur 30 jours.'
-        : typeof p.cm === 'number' ? 'Cote Dropicards : moyenne des ventes Cardmarket sur 30 jours pour cette version de la carte. Le prix demandé est affiché, jamais compté.' + (coteSpread(p.cm, p.avg30, p.avg7) > COTE_SPREAD ? ' Marché peu actif : les prix Cardmarket varient fortement, cote à confirmer.' : '')
+        : p.c30 ? 'Cote à confirmer : la tendance Cardmarket de cette carte est plus de 3 fois au-dessus de son prix TCGplayer (quelques ventes très chères, souvent des cartes gradées).'
+        : typeof p.cm === 'number' ? 'Cote Dropicards : tendance Cardmarket pour cette version de la carte. Le prix demandé est affiché, jamais compté.' + (coteSpread(p.cm, p.avg30, p.avg7) > COTE_SPREAD ? ' Marché peu actif : les prix Cardmarket varient fortement, cote à confirmer.' : '')
           : 'Pas encore de prix Cardmarket pour cette carte : pas de cote pour l’instant.';
       if (p.ed1 && typeof p.cm === 'number') it.coteRule += ' Set de Base : cote du premier tirage (Édition 1 et sans ombre, toutes langues), d’après la fiche « V2 » de Cardmarket ; le tirage illimité est affiché à côté, jamais compté.';
       if (it.noCote) it.release = 'Pas encore de prix Cardmarket pour cette carte. Tu peux quand même l’ajouter à ta collection.';
@@ -643,7 +644,7 @@
         it.sources.forEach((so, i) => { so.border = x.line(i); });
       }
       it.doubt = !!p.doubt;
-      it.doubtText = p.c30 ? 'Cote à confirmer : la tendance Cardmarket est plus de 3 fois au-dessus du prix TCGplayer (quelques ventes très chères). La cote retenue est la moyenne Cardmarket sur 30 jours.'
+      it.doubtText = p.c30 ? 'Cote à confirmer : la tendance Cardmarket est plus de 3 fois au-dessus du prix TCGplayer (quelques ventes très chères).'
         : 'Cote à confirmer : les prix Cardmarket de cette carte s’écartent anormalement (peu de ventes ou annonce isolée). Vérifie les ventes réussies avant de te fier au chiffre.';
       const soon = (((TCG.doc || {}).stats || {}).setsPriceSoon || []);
       if (it.noCote && soon.some(z => (z.id || z) === p.set)) it.release = 'Cote à venir : extension sortie récemment, pas encore de prix Cardmarket pour cette carte. Tu peux déjà l’ajouter à ta collection.';
