@@ -82,7 +82,7 @@ ok('ventes eBay japonaises affichées, jamais dans la cote : ' + N(zs.dp) + ', e
 const noja = doc.cards.find(r => r[F.set] === 'svp' && !jp.prices[r[0]] && r[F.cm] > 5), nofr = doc.cards.find(r => r[F.est] && r[F.set] === 'dpp');
 const noen = doc.cards.find(r => r[F.set] === 'base1' && !r[F.tcp] && jp.est.en[r[0]]);
 await open(noen[0]); await pick('Anglais'); await page.waitForTimeout(400); const z2 = await read();
-ok('anglais estimé (' + noen[0] + ') : ' + N(z2.dp), N(z2.dp) === '≈ ' + N(eur(jp.est.en[noen[0]])) && /Estimation · version anglaise/.test(z2.rows[0]) && /Estimation/.test(z2.rows[1]));
+ok('anglais estimé (' + noen[0] + ') : ' + N(z2.dp), N(z2.dp) === '≈ ' + N(eur(/^base1-/.test(noen[0]) && noen[F.cmh] > 0 ? noen[F.cmh] : jp.est.en[noen[0]])) && /Estimation · version anglaise/.test(z2.rows[0]) && /Estimation/.test(z2.rows[1]));
 await open(noja[0]); await pick('Japonais'); const z1 = await read();
 ok('japonais estimé (' + noja[0] + ') : ' + N(z1.dp), N(z1.dp) === '≈ ' + N(eur(jp.est.ja[noja[0]])) && /Estimation · version japonaise/.test(z1.rows[0]) && !/Confiance/.test(z1.rows[0]) && /Estimation/.test(z1.rows[1]) && z1.vals.every(v => /\d/.test(v)));
 await open(nofr[0]); const z3 = await read(), h3 = await head();

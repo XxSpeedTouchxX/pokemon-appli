@@ -42,7 +42,7 @@
     const s = this.st(), a = s.purchases.find(x => x.id === aid);
     if (!a || !a.lines[k]) return;
     const l = a.lines[k], p = this.catalog().find(q => q.id === l.pid), conds = copyConds(p);
-    this.setState({ bed: { aid: aid, k: k, qty: l.qty, total: this.fmtIn(a.total), date: a.date, lang: l.lang || 'FR',
+    this.setState({ bed: { aid: aid, k: k, qty: l.qty, total: this.fmtIn(a.total), date: a.date, lang: l.lang || 'FR', ed: l.ed === 0 || l.ed === 1 ? l.ed : null,
       cond: Math.max(0, conds.findIndex(c => c[0] === (l.cond || copyDef(p)))), ask: false, err: '' } });
   };
   // Vérifie et applique de nouveaux achats ; message avec « Annuler ».
@@ -78,6 +78,7 @@
     if (String(b.total || '').trim() && !(total >= 0)) return this.setBed({ err: 'Prix illisible : écris par exemple 12,50.' });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date || '') || b.date > realToday()) return this.setBed({ err: 'Date invalide : choisis un jour passé ou aujourd’hui.' });
     const line = Object.assign({}, l, { qty: b.qty, lang: b.lang, cond: copyCode(p, b.cond) });
+    if (b.ed === 0 || b.ed === 1) line.ed = b.ed; else delete line.ed;
     const rec = Object.assign({}, a, { date: b.date, lines: a.lines.map((x, i) => (i === b.k ? line : x)), total: total > 0 ? this.r2(total) : null });
     this.edCommit(s.purchases.map(x => (x.id === a.id ? rec : x)), l.pid, 'Ajout modifié');
   };
@@ -128,7 +129,8 @@
       price: b.total, onPrice: e => this.setBed({ total: e.target.value }),
       isLot: lot, lotNote: lot ? 'Ce prix est réparti entre les ' + nArt + ' articles du lot. Supprimer cet article retire sa part du prix.' : '',
       date: b.date, maxDate: realToday(), onDate: e => this.setBed({ date: e.target.value }),
-      langs: COPY.langs.map(g => Object.assign({ label: g, flag: this.flag(g), on: b.lang === g, pick: () => this.setBed({ lang: g }) }, this.chip(b.lang === g))),
+      langs: COPY.langs.map(g => Object.assign({ label: g, flag: this.flag(g), on: b.lang === g, pick: () => this.setBed({ lang: g, ed: null }) }, this.chip(b.lang === g))),
+      ed: edBox(this, p, b.lang, b.ed, n => this.setBed({ ed: n })),
       conds: conds.map((c, i) => copyChip(this, p, c, b.cond === i, () => this.setBed({ cond: i }))),
       hasErr: !!b.err, err: b.err || '',
       save: () => this.edSave(),

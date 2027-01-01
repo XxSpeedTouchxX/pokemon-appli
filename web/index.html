@@ -2850,6 +2850,21 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-sfind-list .pkm-ms-cand { flex: none; }
 .pkm-ms-clear.pkm-sfind-back { flex: none; border-color: #2A3A5C; color: #F3F6FC; }
 
+/* Tampon « Édition 1 » (2027-01-01, porteur ; edition.js). */
+.pkm-ed { position: absolute; z-index: 1; display: block; pointer-events: none; }
+.pkm-ed-z { z-index: 2; }
+.pkm-fi-spinning > .pkm-ed { visibility: hidden; }
+.pkm-edb { flex: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 14px 6px 10px; box-sizing: border-box; border: 1px solid #2E3F6B; border-radius: 16px; background: rgba(11, 17, 32, 0.45); color: #F3F6FC; font: inherit; text-align: left; cursor: pointer; }
+.pkm-edb-on { border-color: #FFD60A; background: rgba(255, 214, 10, 0.12); }
+.pkm-edb-ico { flex: none; width: 38px; height: 34px; border-radius: 9px; background: #F3E7B0 url(img/ed1/tampon.png) center / 31px auto no-repeat; }
+.pkm-edb-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pkm-edb-t b { font-size: 14px; }
+.pkm-edb-t i { font-style: normal; font-size: 12px; color: #9AA8C3; }
+.pkm-edb-c { flex: none; position: relative; width: 24px; height: 24px; border-radius: 8px; border: 2px solid #6F7FA6; box-sizing: border-box; }
+.pkm-edb-on .pkm-edb-c { border-color: #FFD60A; background: #FFD60A; }
+.pkm-edb-on .pkm-edb-c::after { content: ''; position: absolute; left: 6px; top: 1px; width: 5px; height: 11px; border: solid #0B1120; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.pkm-sr-rarity { display: flex; width: 100%; }
+
 /* Jeux sans hasard (skill.js, 2026-12-09) : calque de « Plus ou moins cher ? » et du « Mémo des cartes », dans le style
    du Safari éclair ; super booster dans la carte du Booster PK. */
 .pkm-sk { position: fixed; z-index: 3000; overflow: hidden; border-radius: inherit; background: radial-gradient(120% 70% at 50% 0%, rgba(255, 214, 10, 0.14), rgba(255, 214, 10, 0) 60%), #0B1120; color: #F3F6FC; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: manipulation; animation: pkmSfIn 0.3s ease-out both; }
@@ -6721,6 +6736,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=605275fa"></script>
+<script src="app.js?v=10e6fc1e"></script>
 </body>
 </html>

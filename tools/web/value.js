@@ -19,8 +19,15 @@
     return b > 0 && Math.max(t, b) >= VAL_US_MIN && Math.max(t, b) > VAL_US_GAP * Math.min(t, b) ? 0 : t;
   };
   let valApp = null;
-  const valLang = (lang, raw, id) => {
+  // lang : « FR », « EN », « JP », suivi de l'édition (« FR Éd. 1 », edition.js).
+  const valLang = (key, raw, id) => {
     if (!(raw > 0) || !id) return 1;
+    const lang = edL(key), ed = edOfKey(key), p = ed === null ? null : TCG.item(id);
+    return valLang2(lang, raw, id) * (p ? edFactor(p, lang, ed, raw * valLang2(lang, raw, id)) : 1);
+  };
+  const valLang2 = (lang, raw, id) => {
+    // Set de Base anglais sans prix TCGplayer : tirage illimité de Cardmarket (la cote française est celle du premier tirage).
+    if (lang === 'EN' && !valUs(id)) { const b = TCG.item(id); if (b && b.ed1 && b.cmh > 0) return b.cmh / raw; }
     if (lang === 'EN') return (valUs(id) || raw) / raw;
     if (lang !== 'JP') return 1;
     const d = fiJp(valApp, id), j = d && d.prices && d.prices[id], e = d && d.est && d.est.ja && d.est.ja[id];
@@ -40,7 +47,7 @@
     ev.forEach(e => {
       if (e.t === 0) {
         e.a.lines.forEach((l, k) => {
-          (out[l.pid] = out[l.pid] || []).push({ aid: e.a.id, k: k, date: e.a.date, where: e.a.where || '', lang: l.lang || 'FR', cond: l.cond || '', gr: l.gr || '', qty: l.qty, left: l.qty });
+          (out[l.pid] = out[l.pid] || []).push({ aid: e.a.id, k: k, date: e.a.date, where: e.a.where || '', lang: edLang(l), cond: l.cond || '', gr: l.gr || '', qty: l.qty, left: l.qty });
         });
         return;
       }

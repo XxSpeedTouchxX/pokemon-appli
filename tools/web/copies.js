@@ -75,22 +75,23 @@
   const baseCopySaveScan = copyProto.saveScan;
   copyProto.saveScan = function () {
     const s = this.st(), sf = s.sf || {};
-    this.__copy = { lang: sf.lang || 'FR', cond: copyCode(copyItemOf(this, this.scanTarget(s)), sf.cond) };
+    this.__copy = Object.assign({ lang: sf.lang || 'FR', cond: copyCode(copyItemOf(this, this.scanTarget(s)), sf.cond) }, sf.ed === 0 || sf.ed === 1 ? { ed: sf.ed } : {});
     try { baseCopySaveScan.call(this); } finally { this.__copy = null; }
   };
   const baseCopySaveBuy = copyProto.saveBuy;
   copyProto.saveBuy = function () {
     const s = this.st(), f = s.f || {};
     this.__copy = { lang: f.lang || 'FR', cond: copyCode(copyItemOf(this, f.pid), f.cond) };
+    if (f.ed === 0 || f.ed === 1) this.__copy.ed = f.ed; // tampon « Édition 1 » (edition.js)
     if (f.grOn && gradeOf(f.gr)) this.__copy.gr = f.gr; // carte gradée (graded.js) : note de l'exemplaire
     try { baseCopySaveBuy.call(this); } finally { this.__copy = null; }
   };
   const baseCopySeed = copyProto.formSeed;
-  copyProto.formSeed = function (p) { return Object.assign(baseCopySeed.call(this, p), { lang: 'FR', cond: null }); };
+  copyProto.formSeed = function (p) { return Object.assign(baseCopySeed.call(this, p), { lang: 'FR', cond: null, ed: null }); };
 
   // Fiche du scan : mêmes états que le formulaire « Ajout » (Near Mint par défaut).
   const baseCopyScanSeed = copyProto.scanFormSeed;
-  copyProto.scanFormSeed = function () { return Object.assign(baseCopyScanSeed.call(this), { cond: null }); };
+  copyProto.scanFormSeed = function () { return Object.assign(baseCopyScanSeed.call(this), { cond: null, ed: null }); };
   const baseCopyScanResult = copyProto.vScanResult;
   copyProto.vScanResult = function (x) {
     const r = baseCopyScanResult.call(this, x), sf = x.s.sf || {}, p = x.P[this.scanTarget(x.s)], ci = copyIdx(p, sf.cond);
@@ -102,11 +103,11 @@
   const baseCopySheet = copyProto.vSheet;
   copyProto.vSheet = function (x) {
     const sh = baseCopySheet.call(this, x), f = x.s.f || {};
-    if (!sh.isBuy) return Object.assign(sh, { showCopy: false, copyLangs: [], copyConds: [] });
+    if (!sh.isBuy) return Object.assign(sh, { showCopy: false, ed: { show: false }, copyLangs: [], copyConds: [] });
     const lang = f.lang || 'FR', list = copyConds(x.P[f.pid]), ci = copyIdx(x.P[f.pid], f.cond);
     return Object.assign(sh, {
-      showCopy: true,
-      copyLangs: COPY.langs.map(l => Object.assign({ label: l, flag: this.flag(l), on: lang === l, pick: () => this.setF({ lang: l }) }, this.chip(lang === l))),
+      showCopy: true, ed: edBox(this, x.P[f.pid], lang, f.ed, n => this.setF({ ed: n })),
+      copyLangs: COPY.langs.map(l => Object.assign({ label: l, flag: this.flag(l), on: lang === l, pick: () => this.setF({ lang: l, ed: null }) }, this.chip(lang === l))),
       copyConds: list.map((c, i) => copyChip(this, x.P[f.pid], c, ci === i, () => this.setF({ cond: i })))
     });
   };
