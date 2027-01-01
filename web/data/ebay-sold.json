@@ -2,7 +2,8 @@
   "v": 1,
   "note": "Ventes réussies eBay.fr relevées à la main par le porteur ; « avg » = moyenne des ventes gardées, décision du porteur (cartes françaises non gradées ; offres acceptées, cartes gradées, lots et ventes à une enchère très basses écartés). Aucun vendeur gardé. « coef » (décision du porteur, 2026-12-27) : cote Dropicards de chaque carte de ce fichier = avg × coef, sans limite de durée (porteur, 2026-12-31), jusqu'à ce que la carte soit retirée du fichier. « cote » : cote fixée à la main par le porteur, à la place de avg × coef ; les ventes de la carte ne changent pas.",
   "coef": 0.95,
-  "cards": {
+  "ja": {},
+ "cards": {
     "me06-138": {
       "avg": 472.68,
       "n": 9,
