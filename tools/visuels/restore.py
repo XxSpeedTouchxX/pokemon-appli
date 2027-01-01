@@ -183,6 +183,7 @@ def jobs(only=None):
     return out
 
 
+# Une part du catalogue : voir le workflow.
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--part", default="0/1"); ap.add_argument("--out", required=True)
     ap.add_argument("--sample", type=int, default=0); ap.add_argument("--only", default="")
