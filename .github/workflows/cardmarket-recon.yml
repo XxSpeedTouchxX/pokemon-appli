@@ -4,6 +4,9 @@ name: Reconnaissance Cardmarket (cartes)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths: [tools/cardmarket/dump_singles.py]
 
 permissions:
   contents: read
@@ -15,3 +18,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/cardmarket/recon_singles.py
+      - run: python3 tools/cardmarket/dump_singles.py
