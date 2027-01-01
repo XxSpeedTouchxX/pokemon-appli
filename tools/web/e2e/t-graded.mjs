@@ -38,7 +38,7 @@ const SH = 'section[aria-label="Saisie"]';
 let afterAdd = '', gain = 0, slab = null, fly = null;
 await add(null);
 let nm = 0, psa = 0, coteNM = 0;
-const psa10 = k => 75 + 2.16 * k; // estimation du 2027-01-01 (Pikachu-ex 238 : pas assez de ventes PSA 10)
+const psa10 = k => 55 + 2.16 * k; // estimation du 2027-01-01 (Pikachu-ex 238 : pas assez de ventes PSA 10)
 await add(async SH => {
   const yn = page.locator(SH + ' [aria-label="Carte gradée"] button');
   ok('rubrique « Carte gradée » : ' + (await yn.allInnerTexts()).join(' / ') + ', Non par défaut', (await yn.allInnerTexts()).join(',') === 'Non,Oui' && (await yn.nth(0).getAttribute('aria-pressed')) === 'true');
@@ -56,7 +56,7 @@ await add(async SH => {
   await notes.nth(0).click(); await page.waitForTimeout(200);
   const t = await page.locator(SH).innerText();
   const unit = num(t.match(/Valeur à l’unité[^\n]*\n?\s*([\d\s  ]+(?:,\d\d)?)\s?€/)[1]);
-  ok('valeur PSA 10 : ' + unit + ' € = cote ' + coteNM + ' × 2,16 + 75', Math.abs(unit - psa10(coteNM)) <= 1.5 && /PSA 10/.test(t));
+  ok('valeur PSA 10 : ' + unit + ' € = cote ' + coteNM + ' × 2,16 + 55', Math.abs(unit - psa10(coteNM)) <= 1.5 && /PSA 10/.test(t));
   ok('note d’estimation : « ' + N(await page.locator(SH + ' .pkm-gr-note').innerText()).slice(0, 70) + '… »', /PSA 10 : environ/.test(await page.locator(SH + ' .pkm-gr-note').innerText()));
   await page.screenshot({ path: shot('graded-add.png') });
 });

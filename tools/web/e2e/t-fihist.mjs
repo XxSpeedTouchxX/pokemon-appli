@@ -83,10 +83,10 @@ const open = async (w, h, route, prem = true) => {
   const logos = await G.locator('img.pkm-fg-logo').evaluateAll(im => im.map(i => i.getAttribute('src').split('/').pop() + ':' + (i.naturalWidth > 0)));
   ok('logos : ' + logos.join(', '), logos.join(',') === 'pca.png:true,ccc.svg:true,psa-color.png:true');
   const k = Number(cote.replace(/[^\d,]/g, '').replace(',', '.')), psa10 = N(await G.locator('.pkm-fg-co').nth(2).locator('.pkm-fg-v').first().innerText());
-  const want = '≈ ' + (Math.round((75 + 2.16 * k) * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\u202f\u00a0]/g, ' ') + ' €';
+  const want = '≈ ' + (Math.round((55 + 2.16 * k) * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/[\u202f\u00a0]/g, ' ') + ' €';
   // Cote × 1,25 (2026-12-02) : la cote affichée est arrondie, l'app multiplie la cote exacte : 1 centime d'écart permis.
   const num = t => Number(String(t).replace(/[^\d,]/g, '').replace(',', '.'));
-  ok('PSA 10 « ' + psa10 + ' » = 75 € + cote × 2,16 (' + want + ')', Math.abs(num(psa10) - num(want)) <= 1.5);
+  ok('PSA 10 « ' + psa10 + ' » = 55 € + cote × 2,16 (' + want + ')', Math.abs(num(psa10) - num(want)) <= 1.5);
   ok('chaque note est une estimation signalée', (await G.locator('.pkm-fg-est').count()) === 19 && /estimation Dropicards/.test(await G.innerText()));
   const col = async sel => G.locator(sel).first().evaluate(e => { const c = getComputedStyle(e); return c.backgroundImage !== 'none' ? 'dégradé' : c.backgroundColor; });
   const cols = [await col('.pkm-fg-g10'), await col('.pkm-fg-g95'), await col('.pkm-fg-g9'), await col('.pkm-fg-g8'), await col('.pkm-fg-g7'), await col('.pkm-fg-g6'), await col('.pkm-fg-black'), await col('.pkm-fg-gold')];
