@@ -43,7 +43,7 @@
   // Valeur moyenne d'un exemplaire : chaque exemplaire d'une carte est arrondi comme la cote (cardVal, catalog.js).
   const valUnit = (s, p, u) => {
     const list = (valLeft(s)[p.id] || []).filter(g => g.left > 0), n = list.reduce((t, g) => t + g.left, 0);
-    return n ? list.reduce((t, g) => t + g.left * cardVal(p, u * valCoefG(g.lang, g.cond, g.gr)), 0) / n : u; // note d'une carte gradée : graded.js
+    return n ? list.reduce((t, g) => t + g.left * cardVal(p, u * valCoefG(g.lang, g.cond, g.gr, u, p.id)), 0) / n : u; // note d'une carte gradée : graded.js
   };
   valProto.valOn = function () { return !this.state || this.state.valAdj !== false; };
 

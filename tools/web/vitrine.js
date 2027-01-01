@@ -41,7 +41,7 @@
     try { p = typeof TCG !== 'undefined' && TCG.item ? TCG.item(id) : null; } catch (e) { p = null; }
     if (!p) p = this.catalog().find(q => q.id === id) || null; // cartes de la démo
     const k = p ? this.cote(p) : null, G = gr ? gradeOf(gr) : null;
-    const coef = this.valOn() ? (G ? valCoefG(lang || 'FR', cond || 'NM', gr) : valCoef(lang || 'FR', cond || 'NM')) : 1;
+    const coef = this.valOn() ? (G ? valCoefG(lang || 'FR', cond || 'NM', gr, k, id) : valCoef(lang || 'FR', cond || 'NM')) : 1;
     const name = p ? p.name : 'Carte', img = p && p.img ? p.img : '';
     return { id: id, name: name, img: img, fallback: (p && p.fallback) || '', hasImg: !!img, noImg: !img, sub: p ? [p.setName, p.numShort].filter(Boolean).join(' · ') : '',
       cond: G ? gradeName(G) : (HOME_COND_AB[cond] || cond || 'NM'), condLong: G ? gradeName(G) + ' · ' + (lang || 'FR') : (cond === 'MT' ? 'Mint' : copyLabel({ type: 'card' }, cond || 'NM')) + ' · ' + (lang || 'FR'),
