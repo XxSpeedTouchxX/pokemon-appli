@@ -20,7 +20,7 @@ const pick = async label => { await btn.click(); await box.getByRole('menuitemra
 const head = async () => page.evaluate(() => { const b = document.querySelector('section.pkm-fi .pkm-fi-src'); return b.parentElement.innerText; });
 const read = async () => box.evaluate(b => { const v = c => (b.querySelector(c) || {}).textContent || ''; return { rows: [...b.querySelectorAll('.pkm-fm-row')].map(r => r.innerText), dp: b.querySelector('.pkm-fm-row .pkm-fm-v').textContent, vals: [...b.querySelectorAll('.pkm-fm-row .pkm-fm-v')].map(e => e.textContent), cm: b.querySelector('a.pkm-fm-cm').href, eb: b.querySelector('a.pkm-fm-eb').href, vt: b.querySelector('a.pkm-fm-vt').href, drops: b.querySelectorAll('.pkm-fm-drop').length, over: b.scrollWidth - b.clientWidth, lang: v('.pkm-fm-lang') }; });
 // Visuels par langue (2027-01-01) : petites listes d'essai à la place des fichiers, images jamais demandées.
-await ctx.route(/data\/img-(ja|en)\.json/, r => r.fulfill({ json: /ja/.test(r.request().url().split('/').pop()) ? { p: { 'sv03.5-199': 'sv2a-201' } } : { no: ['sv03.5-006'], alt: {} } }));
+await ctx.route(/data\/img-(ja|en)\.json/, r => r.fulfill({ json: /ja/.test(r.request().url().split('/').pop()) ? { p: { 'sv03.5-199': 'sv2a-201', 'me02.5-276': 'mc-764' } } : { no: ['sv03.5-006'], alt: {} } }));
 const PX = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 await ctx.route(/images\.scrydex\.com|assets\.tcgdex\.net\/en\//, r => r.fulfill({ body: PX, contentType: 'image/png' }));
 const art = async () => page.evaluate(() => { const i = document.querySelector('section.pkm-fi .pkm-fi-card'), n = document.querySelector('section.pkm-fi .pkm-fi-imgnote'), b = document.querySelector('section.pkm-fi'); return { src: i.getAttribute('src'), cur: i.currentSrc, cls: i.className, note: n ? n.textContent : '', top: b.scrollTop, num: document.querySelector('.pkm-fi-num').textContent }; });
@@ -73,6 +73,7 @@ ok('carte sans visuel dans la langue : visuel français et message (« ' + a6.no
 // Plus aucune carte sans prix (2027-01-01, porteur) : Pikachu forêt en japonais, puis les estimations, marquées « ≈ » et « Estimation ».
 const PK = 'me02.5-276', pj = jp.prices[PK]; await open(PK); await pick('Japonais'); const zp = await read();
 ok('Pikachu forêt en japonais : ' + N(zp.dp), N(zp.dp) === N(eur(Math.max(...pj.slice(1, 4)) * 1.25)) && /Version japonaise/.test(zp.rows[1]));
+ok('Pikachu forêt : recherche eBay « ' + new globalThis.URL(zp.eb).searchParams.get('_nkw') + ' »', new globalThis.URL(zp.eb).searchParams.get('_nkw') === 'Pikachu ex 764/742 Japanese' && /LH_Sold=1/.test(zp.eb) && zp.vt.endsWith('Pikachu-ex-764%2F742-Japanese'));
 const noja = doc.cards.find(r => r[F.set] === 'svp' && !jp.prices[r[0]] && r[F.cm] > 5), noen = doc.cards.find(r => r[F.set] === 'base1' && !r[F.tcp]), nofr = doc.cards.find(r => r[F.est] && r[F.set] === 'dpp');
 await open(noja[0]); await pick('Japonais'); const z1 = await read();
 ok('japonais estimé (' + noja[0] + ') : ' + N(z1.dp), N(z1.dp) === '≈ ' + N(eur(jp.est.ja[noja[0]] * 1.25)) && /Estimation · version japonaise/.test(z1.rows[0]) && !/Confiance/.test(z1.rows[0]) && /Estimation/.test(z1.rows[1]) && z1.vals.every(v => /\d/.test(v)));

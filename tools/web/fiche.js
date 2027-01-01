@@ -647,6 +647,17 @@
   //   japonais  produit japonais de Cardmarket (data/cards-jp.json, tools/cardmarket/jp_prices.py), même règle que la cote.
   // Le choix change ce bloc et le grand prix de la fiche ; la cote du classeur reste la même. Sans prix dans une langue : estimation marquée « ≈ » et « Estimation » (2027-01-01).
   const FM_LANGS = [['fr', 'Français', 'FR'], ['en', 'Anglais', 'EN'], ['ja', 'Japonais', 'JP']];
+  // Numéro imprimé japonais d'après le visuel (2027-01-01, porteur : « nom du Pokémon + son numéro/numéro dans la série + Japanese », Pikachu
+  // forêt : « 764/742 ») : total imprimé de chaque extension japonaise (TCGdex japonais, 2027-01-01), ou marque des promos
+  // (« 323/S-P »). Avant 2001 (et Diamant et Perle), les cartes japonaises n'ont pas ce numéro : la recherche s'en passe.
+  const FI_JP_TOTAL = { mc: 742, swsh4a: 190, l1hg: 70, l1ss: 70, l2: 80, l3: 80, pcg1: 82, pcg2: 82, pcg3: 84, pcg4: 106, pcg5: 86, pcg6: 86, pcg7: 52, pcg8: 75, pcg9: 68, pcg10: 108,
+    ecard1: 128, ecard2: 92, ecard3: 87, ecard4: 88, ecard5: 88, adv2: 53, adv3: 54, adv4: 80, adv5: 83, dp6: 92, bw1b: 53, bw1w: 53, bw3h: 52, bw3p: 52, bw4: 69, bw5s: 50, bw5d: 50, bw6c: 59, bw6f: 59,
+    bw7: 70, bw9: 76, swsh1a: 70, swsh1h: 60, swsh1w: 60, swsh2: 96, swsh8a: 28, swsh10b: 71, cp2: 27, cp5: 36, sm1p: 51, sm4p: 114, mf: 40, mbg: 21, vs1: 141, web1: 48,
+    swshp: 'S-P', smp: 'SM-P', bwp: 'BW-P', xyp: 'XY-P', svp: 'SV-P', dpp: 'DP-P', pcgp: 'PCG-P', advp: 'ADV-P', mp: 'M-P', lp: 'L-P' };
+  const fiJpNum = v => {
+    const m = /^(.+)-(\d+)$/.exec(v || ''), t = m && FI_JP_TOTAL[m[1]];
+    return t ? m[2].padStart(3, '0') + '/' + (typeof t === 'number' ? String(t).padStart(3, '0') : t) : '';
+  };
   let FI_JP = null, fiJpAsk = false;
   const fiJp = (app, id) => {
     if (!fiJpAsk) {
@@ -819,7 +830,7 @@
     const body = 'Bonjour,\n\nLe prix de cette ' + (sealed ? 'référence' : 'carte') + ' me semble faux :\n- ' + name + (set ? ' (' + set + ')' : '') +
       '\n- Cote affichée : ' + (k !== null ? this.eur(k) : 'aucune') + (day ? ' (' + this.d2(day) + ')' : '') + '\n- Prix qui me semble juste et où je l’ai vu : \n\nMerci !';
     // Choix de la langue (2026-12-29, porteur) : cartes seulement ; un produit scellé garde le drapeau français.
-    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' || (lang === 'en' && !num(p.tcp)) ? fiJp(this, p.id) : null, isEst = !!p.est && !(p.tcg && TCG.coteEbay(p.id)), jr = lang === 'ja' && jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || '') : '', links = fmLinks(p, lang, sealed, jn);
+    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' || (lang === 'en' && !num(p.tcp)) ? fiJp(this, p.id) : null, isEst = !!p.est && !(p.tcg && TCG.coteEbay(p.id)), jr = lang === 'ja' && jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || fiJpNum(((fiLangImgs(this, 'ja') || {}).p || {})[p.id])) : '', links = fmLinks(p, lang, sealed, jn);
     // Ligne Cardmarket = le vrai prix Cardmarket de départ (le plus haut des 3, sans les 25 %, choix du porteur du
     // 2026-12-02) ; ligne Dropicards = la cote de l'app (ce prix × 1,25).
     const ref = k !== null ? (this.coteRef(p) || k / TCG.COTE_MULT) : null;
