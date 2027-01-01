@@ -13,6 +13,7 @@
     "@fontsource/plus-jakarta-sans": "5.2.6",
     "@fontsource/sora": "5.2.6",
     "@tesseract.js-data/fra": "1.0.0",
+    "@tesseract.js-data/jpn": "1.0.0",
     "@vue/compiler-dom": "3.5.43",
     "esbuild": "0.25.10",
     "maplibre-gl": "6.12.0",

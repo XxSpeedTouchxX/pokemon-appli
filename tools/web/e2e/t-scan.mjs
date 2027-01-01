@@ -37,7 +37,7 @@ while (Date.now() - t0 < 90000) {
 }
 const tRes = Date.now(), sheet = page.locator('section[aria-label="Résultat du scan"]');
 const ms = tLive ? tRes - tLive : -1;
-ok('carte reconnue en ' + ms + ' ms après le démarrage de la lecture (objectif 1 500 ms sur téléphone)', (await sheet.count()) === 1 && ms > 0 && ms <= 1500);
+ok('carte reconnue en ' + ms + ' ms après le démarrage de la lecture (objectif 1 700 ms : 0,2 s ajoutées le 2027-01-01 pour lire la langue)', (await sheet.count()) === 1 && ms > 0 && ms <= 1700);
 console.log('écran Scan ouvert → fiche : ' + (tRes - t0) + ' ms (dont chargement de la page et de la caméra)');
 const txt = (await sheet.innerText()).replace(/\s+/g, ' ');
 ok('fiche directe : ' + txt.slice(0, 90) + '…', /Zekrom/.test(txt) && /TG05/.test(txt) && (await page.locator('section[aria-label="C’est laquelle ?"]').count()) === 0);
@@ -109,9 +109,13 @@ ok('lecture pas sûre à la caméra : pas de fenêtre « C’est laquelle ? » (
   await page.evaluate(() => { const S = window.__pkmScan.SCAN; S.pauseUntil = 0; S.cool = new Map(); });
   await page.waitForSelector(SHEET, { timeout: 15000 });
   await page.locator(SHEET + ' button:has-text("Pas la bonne carte ?")').click(); await page.waitForTimeout(200);
-  ok('« Pas la bonne carte ? » ouvre les propositions', (await page.locator(PICK).count()) === 1);
-  await page.locator(PICK + ' button').last().click(); await page.waitForTimeout(200);
-  ok('« Réessayer » : retour à la caméra', (await page.locator(PICK).count()) === 0 && await page.evaluate(() => window.__pkm.st().scanPhase === 'live'));
+  // 2026-12-31 → 2027-01-01 (porteur) : directement la recherche, plus de « C'est laquelle ? ».
+  const FIND = 'section[aria-label="Trouver ma carte"]';
+  ok('« Pas la bonne carte ? » ouvre la recherche', (await page.locator(FIND + ' input').count()) === 1 && (await page.locator(PICK).count()) === 0);
+  await page.locator(FIND + ' button:has-text("Revenir à la fiche")').click(); await page.waitForTimeout(500);
+  ok('« Revenir à la fiche »', (await page.locator(FIND).count()) === 0 && (await page.locator(SHEET).count()) === 1);
+  await page.mouse.click(195, 30); await page.waitForFunction(() => !window.__pkm.st().scanSheet, null, { timeout: 3000, polling: 20 });
+  ok('fiche refermée : retour à la caméra', (await page.locator(PICK).count()) === 0 && await page.evaluate(() => window.__pkm.st().scanPhase === 'live'));
 }
 await page.goto(E2E + '/?start=home&today=2026-10-04', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('la carte scannée est dans « Mon classeur »', (await page.locator('section[aria-label="Mon classeur"] button[aria-label^="Zekrom"]').count()) > 0);

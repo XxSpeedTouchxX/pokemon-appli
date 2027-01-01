@@ -30,15 +30,19 @@
   // Exemplaires restants d'une carte pour le classeur : une entrée pour les non gradés, une par note.
   gradeProto.gradeEntries = function (s, p, v, q) {
     const list = p.type === 'sealed' ? [] : (valLeft(s)[p.id] || []).filter(g => g.left > 0);
-    if (!list.some(g => gradeOf(g.gr))) return [{ p: p, gr: null, q: q, v: v }];
+    // Une case par langue (2027-01-01, porteur : « la même carte dans toutes les langues, visible 3 fois avec un drapeau
+    // différent ; ×3 seulement si je la possède 3 fois dans la même langue »), et une par note comme avant.
+    if (!list.length) return [{ p: p, gr: null, q: q, v: v }];
+    if (new Set(list.map(g => g.lang || 'FR')).size < 2 && !list.some(g => gradeOf(g.gr))) return [{ p: p, gr: null, q: q, v: v, lang: list[0].lang || 'FR' }];
     const raw = this.rawVal(p, s.valuation) || 0, on = this.valOn(), m = new Map();
     list.forEach(g => {
-      const G = gradeOf(g.gr), k = G ? G.key : '', e = m.get(k) || { p: p, gr: G, q: 0, w: 0 };
+      const G = gradeOf(g.gr), l = g.lang || 'FR', k = l + '|' + (G ? G.key : ''), e = m.get(k) || { p: p, gr: G, lang: l, conds: {}, q: 0, w: 0 };
       e.q += g.left;
+      const c = g.cond || copyDef(p); e.conds[c] = (e.conds[c] || 0) + g.left;
       e.w += g.left * cardVal(p, raw * (on ? valCoefG(g.lang, g.cond, g.gr, raw, p.id) : 1));
       m.set(k, e);
     });
-    return [...m.values()].map(e => ({ p: p, gr: e.gr, q: e.q, v: e.w / e.q }));
+    return [...m.values()].map(e => ({ p: p, gr: e.gr, lang: e.lang, cond: Object.keys(e.conds).sort((a, b) => e.conds[b] - e.conds[a])[0], q: e.q, v: e.w / e.q }));
   };
   // Pastille de la note sur une carte : logo de l'entreprise et note, nuance de la note (comme « Prix gradés »).
   gradeProto.gradeBadge = function (G) {
@@ -84,7 +88,7 @@
   const gradeBaseOpen = gradeProto.fiOpen;
   gradeProto.fiOpen = function (id, opts) {
     gradeBaseOpen.call(this, id, opts);
-    this.setState({ fiGr: null, fiGrSel: opts && gradeOf(opts.gr) ? opts.gr : '' });
+    this.setState({ fiMy: (opts && opts.from === 'binder' && opts.lang) || '', fiGr: null, fiGrSel: opts && gradeOf(opts.gr) ? opts.gr : '' });
   };
   const gradeBaseClose = gradeProto.fiClose;
   gradeProto.fiClose = function () { gradeBaseClose.call(this); this.setState({ fiGr: null, fiGrSel: '' }); };

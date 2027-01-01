@@ -14,7 +14,7 @@
   };
   try { SCAN.debug = /[?&]debug=scan(&|$)/.test(location.search); } catch (e) { /* adresse sans paramètres */ }
   // Banc d'essai du scan (tools/web/e2e/bench-scan.mjs) : fonctions accessibles avec ?debug.
-  try { if (/[?&]debug\b/.test(location.search)) window.__pkmScan = { SCAN: SCAN, ScanOcr: ScanOcr, ScanCore: ScanCore, ScanPrint: ScanPrint, TCG: TCG }; } catch (e) { /* adresse sans paramètres */ }
+  try { if (/[?&]debug\b/.test(location.search)) window.__pkmScan = { SCAN: SCAN, ScanLang: ScanLang, ScanOcr: ScanOcr, ScanCore: ScanCore, ScanPrint: ScanPrint, TCG: TCG }; } catch (e) { /* adresse sans paramètres */ }
   const SCAN_PANELS = {
     denied: ['Caméra refusée', 'Autorise la caméra pour ce site dans les réglages du navigateur, puis réessaie. Tu peux aussi prendre une photo de la carte.', true],
     nocam: ['Pas de caméra disponible', 'Ce navigateur ne donne pas accès à la caméra (ordinateur, ou navigateur intégré d’une app). Prends une photo de la carte ou importe-la.', false],
@@ -257,6 +257,8 @@
           const id = ScanCore.visSure(SCAN.visFrames), now = Date.now();
           // Fiche seulement quand le téléphone est arrêté sur la carte (2026-12-23, SCAN.steady).
           if (SCAN.pendOpen(inst)) return SCAN.visLoop(inst, gen);
+          // Langue lue pendant l'arrêt sur la carte (2027-01-01) : souvent connue avant même l'ouverture de la fiche.
+          if (SCAN.same && SCAN.same.id === id && now - SCAN.same.t >= 150) SCAN.langAsk(id, look);
           if (SCAN.heldOn(look.vis, id) && !(SCAN.cool.get(id) > now) && SCAN.visOpen(inst, id, look.vis)) return SCAN.visLoop(inst, gen);
           // Bande de reflet sur 3 images de suite et carte pas reconnue (2026-11-26) : on demande d'incliner la carte
           // (sous toploader, la carte sans reflet est reconnue presque comme sans plastique).
@@ -383,7 +385,7 @@
   // Pause de 1,5 s après chaque carte ajoutée (2026-12-18, porteur : « entre chaque scan réussi d'une carte, 1,5 s avant
   // de scanner la prochaine carte ») : ni lecture du dessin ni lecture du texte, le temps de retirer la carte.
   SCAN.PAUSE_MS = 1500;
-  SCAN.paused = function () { return Date.now() < (SCAN.pauseUntil || 0); };
+  SCAN.paused = function () { return !!SCAN.opening || Date.now() < (SCAN.pauseUntil || 0); };
   SCAN.loop = function (inst, gen) {
     clearTimeout(SCAN.timer);
     const step = () => {
@@ -391,7 +393,7 @@
       const s = inst.st();
       if (s.screen !== 'scan' || s.scanPhase !== 'live' || s.scanSheet || s.sheet || document.hidden || SCAN.fine || s.scanMulti) { SCAN.timer = setTimeout(step, 400); return; }
       // Pause invisible (2026-12-23, porteur) : aucun message ne l'annonce.
-      if (SCAN.paused()) { SCAN.frames = []; SCAN.say(inst, ''); SCAN.timer = setTimeout(step, 150); return; }
+      if (SCAN.paused()) { SCAN.frames = []; if (!SCAN.opening) SCAN.say(inst, ''); SCAN.timer = setTimeout(step, 150); return; }
       // Dernière image de la reconnaissance du dessin, si elle a moins de 250 ms (2026-11-26) : sa carte trouvée et ses
       // dessins proches servent aussi à la lecture du texte (deux fois moins de calcul sur le téléphone pendant le scan).
       // La lecture copie ses bandes tout de suite (avant la prochaine image du dessin) : l'image peut ensuite changer.
@@ -407,6 +409,8 @@
       if (!SCAN.card) { SCAN.timer = setTimeout(step, 250); return; }
       const hint = SCAN.gate(shot);
       if (hint) { SCAN.say(inst, hint); SCAN.timer = setTimeout(step, 350); return; }
+      // Langue en cours de lecture (même moteur) : la lecture du numéro attend son tour.
+      if (SCAN.lg && !SCAN.lg.done) { SCAN.timer = setTimeout(step, 120); return; }
       // Polarité : celle choisie par l'image, puis l'inverse une fois sur deux tant que rien n'est lu.
       const invert = SCAN.miss % 2 === 1 ? !SCAN.inv : undefined;
       ScanOcr.read(look.src, look.rect, { invert: invert, debug: SCAN.debug }).then(read => {
@@ -483,8 +487,55 @@
     try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) { /* pas de vibreur */ }
     SCAN.seen = 0;
     inst.scanCount();
-    inst.setState({ scanPhase: 'pick', scanCands: ids, scanAsk: !auto, scanEv: Object.assign({}, SCAN.ev), scanMsg: '', scanMs: SCAN.lastMs });
-    if (auto) inst.scanPick(ids[0]);
+    const show = lg => {
+      inst.setState({ scanPhase: 'pick', scanCands: ids, scanAsk: !auto, scanEv: Object.assign({}, SCAN.ev), scanLg: lg || '', scanFind: false, scanMsg: '', scanMs: SCAN.lastMs });
+      if (auto) inst.scanPick(ids[0]);
+    };
+    // Langue de la carte (2027-01-01, porteur : une carte japonaise sort en japonais, une anglaise en anglais). La fiche attend la
+    // réponse quelques dixièmes de seconde ; plus tard, la carte déjà ouverte tourne vers sa langue, sauf si l'utilisateur en a choisi une.
+    const job = SCAN.langAsk(ids[0], fine ? SCAN.photoLook : null, true), gen = SCAN.gen, tok = SCAN.opening = {};
+    if (!auto || !job) { SCAN.opening = null; show(job && job.done ? job.lang : ''); if (job) job.p.then(l => SCAN.langLate(inst, ids, l)); return; }
+    SCAN.say(inst, 'Carte reconnue…');
+    let shown = false;
+    const go = lg => {
+      if (shown) return; shown = true;
+      if (SCAN.opening === tok) SCAN.opening = null;
+      const s = inst.st();
+      if (s.screen !== 'scan' || s.scanSheet || (!fine && gen !== SCAN.gen)) return;
+      show(lg);
+    };
+    if (job.done) { go(job.lang); return; }
+    // 0,2 s d'attente ; jusqu'à 0,9 s seulement si rien de français ni d'anglais n'a été lu (carte sans doute japonaise).
+    let tm = setTimeout(() => { if (!job.maybeJa) { go(''); return; } tm = setTimeout(() => go(''), 700); }, 200);
+    job.p.then(l => { if (shown) { SCAN.langLate(inst, ids, l); return; } clearTimeout(tm); go(l); });
+  };
+  // Lecture de la langue d'une carte reconnue : une seule par arrêt sur la carte ; look : carte trouvée dans l'image (sinon une
+  // nouvelle image de la caméra). Réponse { lang : 'FR' | 'EN' | 'JP' | '', done, p }.
+  SCAN.langAsk = function (id, look, now) {
+    const lg = SCAN.lg;
+    if (lg && lg.at === SCAN.stillAt && lg.stem === SCAN.lgStem(id) && !(now && lg.done && !lg.lang)) return lg;
+    if (!now && (!ScanOcr.on() || (lg && !lg.done))) return null;
+    const p = TCG.item(id);
+    if (!p || p.type === 'sealed') return null;
+    try {
+      if (!look) { const shot = SCAN.grab('cvLang'); look = shot && SCAN.look(shot.canvas, shot.rect, 'Lang'); }
+      if (!look || !look.src) return null;
+      if (SCAN.inst) { fiLangImgs(SCAN.inst, 'ja'); fiJp(SCAN.inst, id); }
+      const j = { at: SCAN.stillAt, stem: SCAN.lgStem(id), done: false, lang: '' };
+      const num = SCAN.ev.num ? ScanCore.parseNumber(SCAN.ev.num + ' ' + (SCAN.ev.lang || ''), SCAN.idx) : null;
+      j.p = ScanOcr.lang(look.src, look.rect, { fr: p.name, en: p.en || p.name, num: num, nFr: p.numShort, nJa: SCAN.inst ? fiJnum(SCAN.inst, p) : '' }, d => { j.maybeJa = Math.max(d.fr, d.en) < 1.5 && d.jp > -4; })
+        .then(d => { j.read = d; return d.lang; }, () => '').then(l => { j.done = true; j.lang = l; return l; });
+      return (SCAN.lg = j);
+    } catch (e) { return null; }
+  };
+  // Même dessin (réimpression des 30 ans et carte d'origine) : même lecture.
+  SCAN.lgStem = id => { const p = TCG.item(id); return p ? p.name : id; };
+  SCAN.langLate = function (inst, ids, l) {
+    const s = inst.st();
+    if (!l || s.screen !== 'scan' || s.scanCands !== ids && (s.scanCands || []).join() !== ids.join()) return;
+    if (!s.scanSheet || s.scanPid !== ids[0] || s.scanLgSet) { inst.setState({ scanLg: l }); return; }
+    inst.setState({ scanLg: l });
+    inst.scanLang(l, true);
   };
   // Retour à la caméra après une fiche ou des propositions refermées (2026-12-23, porteur : « quand je sors de la carte,
   // qu'il n'y ait pas directement une nouvelle fenêtre « C'est laquelle ? » ») : pause de 1,5 s comme après un ajout,
@@ -494,7 +545,9 @@
     ids.forEach(id => SCAN.cool.set(id, t));
     SCAN.pauseUntil = Date.now() + SCAN.PAUSE_MS; SCAN.coolMsg = msg;
     SCAN.unhold(); SCAN.frames = []; SCAN.visFrames = []; SCAN.lastVis = null; SCAN.ev = {}; SCAN.since = Date.now();
-    inst.setState({ scanSheet: false, scanPid: null, scanAsk: false, scanCands: [], scanEv: null, scanMsg: '', scanPhase: SCAN_PANELS[SCAN.back] ? SCAN.back : 'live' });
+    if (SCAN.wrongId) { SCAN.cool.set(SCAN.wrongId, t); SCAN.wrongId = null; }
+    SCAN.lg = null;
+    inst.setState({ scanFind: false, scanSheet: false, scanPid: null, scanAsk: false, scanCands: [], scanEv: null, scanMsg: '', scanPhase: SCAN_PANELS[SCAN.back] ? SCAN.back : 'live' });
   };
   SCAN.say = function (inst, msg) { if (inst.st().scanMsg !== msg) inst.setState({ scanMsg: msg }); };
   SCAN.GLARE = 'Reflet sur la carte : incline-la un peu';
@@ -517,7 +570,7 @@
       const center = { sx: (W - k * 0.716) / 2, sy: (H - k) / 2, sw: k * 0.716, sh: k };
       let look = null;
       Promise.all([ScanOcr.start(), SCAN.catalog(), SCAN.prints()])
-        .then(() => { look = SCAN.look(img, center, 'Photo'); return ScanOcr.read(look.src, look.rect, { fine: true, debug: SCAN.debug }); })
+        .then(() => { look = SCAN.photoLook = SCAN.look(img, center, 'Photo'); SCAN.lg = null; return ScanOcr.read(look.src, look.rect, { fine: true, debug: SCAN.debug }); })
         .then(a => ScanOcr.read(img, { sx: 0, sy: 0, sw: W, sh: H }, { fine: true }).then(b => ({ num: a.num + '\n' + b.num, name: a.name + '\n' + b.name, inverted: a.inverted, ms: a.ms, bands: a.bands, vis: look && look.vis, prints: look && look.prints })))
         .then(read => {
           URL.revokeObjectURL(url);
@@ -762,8 +815,39 @@
     const s = this.st(), p = TCG.item(id);
     if (!p) return;
     const extra = (s.extra || []).indexOf(id) >= 0 ? s.extra : (s.extra || []).concat([id]), ev = s.scanEv || {};
-    const lang = ev.lang === 'EN' || p.lang === 'EN' ? 'EN' : 'FR';
-    this.setState({ extra: extra, scanPid: id, scanSheet: true, sheet: null, sf: Object.assign(this.scanFormSeed(), { lang: lang }) });
+    // Langue lue sur la carte (SCAN.langAsk), sinon « EN » lu près du numéro ou extension sans version française.
+    const lang = p.type === 'sealed' ? 'FR' : s.scanLg === 'JP' ? 'JP' : s.scanLg === 'EN' || p.lang === 'EN' || (!s.scanLg && ev.lang === 'EN') ? 'EN' : 'FR';
+    if (lang === 'JP') { fiJp(this, id); fiLangImgs(this, 'ja'); } else if (lang === 'EN') fiLangImgs(this, 'en');
+    this.setState({ extra: extra, scanPid: id, scanSheet: true, scanFind: false, scanLgSet: false, sheet: null, sf: Object.assign(this.scanFormSeed(), { lang: lang }) });
+  };
+  // Autre langue sur la fiche du scan (2027-01-01, porteur) : la carte tourne sur elle-même comme dans la fiche d'une carte, sans fond ;
+  // visuel, numéro et cote de cette langue. auto : langue lue après l'ouverture.
+  const SC_ART = { FR: 'fr', EN: 'en', JP: 'ja' };
+  scanProto.scanLang = function (l, auto) {
+    const s = this.st(), p = TCG.item(s.scanPid), cur = (s.sf || {}).lang || 'FR';
+    if (!p || cur === l) return;
+    if (p.tcg) {
+      if (l === 'JP') fiJp(this, p.id);
+      if (l !== 'FR') fiLangArt(this, p, SC_ART[l]);
+      fiSpin(p, SC_ART[cur], SC_ART[l], { box: '.pkm-scan-card', img: 'img.pkm-scan-img' });
+    }
+    if (!auto) this.setState({ scanLgSet: true });
+    this.setSF({ lang: l });
+    const box = document.querySelector('section[aria-label="Résultat du scan"]');
+    if (box && box.scrollTop > 2) box.scrollTo({ top: 0, behavior: cashStill() ? 'auto' : 'smooth' });
+  };
+  // « Pas la bonne carte ? » : recherche à la main (nom ou numéro), la carte touchée remplace la carte reconnue.
+  scanProto.vScanFind = function (s) {
+    const q = String(s.scanFq || '').trim(), ids = q.length >= 2 && TCG.findIds ? TCG.findIds(q, 40) : [];
+    return {
+      on: !!s.scanFind, q: s.scanFq || '', onQ: e => this.setState({ scanFq: e.target.value }), close: () => this.setState({ scanFind: false }),
+      msg: q.length < 2 ? '' : ids.length ? '' : 'Aucune carte pour « ' + q + ' »',
+      list: !s.scanFind ? [] : ids.map(id => TCG.item(id)).filter(Boolean).map(p => {
+        const k = this.cote(p);
+        return { name: p.name, sub: [p.setName, p.numShort ? 'n° ' + p.numShort : ''].filter(Boolean).join(' · ') + (p.lang === 'EN' ? ' · EN' : ''), img: p.img,
+          cote: k ? this.eur(k) : 'Pas de cote', pick: () => { SCAN.wrongId = SCAN.wrongId || s.scanPid; this.setState({ scanEv: null, scanLg: '' }); this.scanPick(p.id); const b = document.querySelector('section[aria-label="Résultat du scan"]'); if (b) b.scrollTop = 0; } };
+      })
+    };
   };
   const baseOpenScan = scanProto.openScan;
   scanProto.openScan = function () {
@@ -875,31 +959,46 @@
   const baseScanSheet = scanProto.vScanResult;
   scanProto.vScanResult = function (x) {
     const r = baseScanSheet.call(this, x), s = x.s;
+    r.find = this.vScanFind(s); r.srcset = r.srcset || ''; r.artKey = ''; r.artNote = '';
     if (!s.scanPid || this.scanTarget(s) !== s.scanPid) return r;
     const p = TCG.item(s.scanPid), ev = s.scanEv || {}, parts = [ev.num ? 'n° ' + ev.num : '', ev.name ? '« ' + ev.name + ' »' : ''].filter(Boolean);
-    r.conf = p && p.type === 'sealed' ? 'Choisi dans la liste des produits scellés' : parts.length ? 'Lu sur la carte : ' + parts.join(' · ') + ' · vérifie le nom et le numéro' : 'Choisie dans les propositions';
+    r.conf = p && p.type === 'sealed' ? 'Choisi dans la liste des produits scellés' : parts.length ? 'Lu sur la carte : ' + parts.join(' · ') + ' · vérifie le nom et le numéro' : s.scanEv ? 'Reconnue à son dessin · vérifie le nom et le numéro' : 'Choisie à la main';
     // Fiche refermée sans ajouter : retour à la caméra. Les propositions ne s'ouvrent que par « Pas la bonne carte ? ».
     r.close = () => SCAN.resume(this, [s.scanPid], 5000, 'Place la carte suivante dans le cadre');
-    r.wrong = () => this.setState({ scanSheet: false, scanPid: null, scanAsk: true, scanPhase: (s.scanCands || []).length ? 'pick' : s.scanPhase });
+    r.wrong = () => { this.setState({ scanFind: true, scanFq: '' }); setTimeout(() => { const i = document.getElementById('pkm-sfind-q'); if (i) i.focus(); }, 80); };
     // Valeur selon l'état et la langue choisis (2026-10-25) : cote Cardmarket × coefficient, comme dans la collection.
     const sf = s.sf || {}, raw = p ? this.rawVal(p, s.valuation) : 0, sealed = p && p.type === 'sealed', lang = sf.lang || 'FR', cond = copyCode(p, sf.cond);
     const coef = this.valOn() ? valCoef(lang, cond, raw, p && p.id) : 1, unit = raw ? cardVal(p, raw * coef) : 0, q = Math.max(1, sf.qty || 1);
     r.fallback = (p && p.fallback) || '';
     // Rareté avec son symbole, sur sa propre ligne (2027-01-01, porteur) : retirée du sous-titre.
     r.rar = svRarLine(p); if (r.rar.has) r.sub = String(p.sub || '').split(' · ').slice(1).join(' · ');
+    // Visuel, numéro et cote dans la langue choisie (2027-01-01, porteur) ; FR, EN, JP avec leur drapeau.
+    const la = SC_ART[lang] || 'fr', art = p && p.tcg && la !== 'fr' ? fiLangArt(this, p, la) : null, av = art && art.v, jl = lang === 'JP' && p && p.tcg ? fiJp(this, p.id) : null, jn = lang === 'JP' && p && p.tcg ? fiJnum(this, p) : '';
+    r.srcset = (av ? av.srcset : p && p.srcset) || ''; if (av) { r.img = av.hi || av.img; r.fallback = av.back || av.fallback || r.fallback; }
+    r.artKey = p ? p.id + ':' + (art || la === 'fr' ? la : '…') : ''; r.artNote = (art && art.note) || '';
+    if (jn && p.numShort) r.sub = r.sub.replace(p.numShort, jn);
+    if (r.langs) r.langs = COPY.langs.map(l => Object.assign({ label: l, flag: this.flag(l), on: lang === l, pick: () => this.scanLang(l) }, this.chip(lang === l)));
+    if (s.scanLg && s.scanLg === lang && parts.length + 1 && p && p.tcg && s.scanEv) r.conf = 'Carte ' + { FR: 'française', EN: 'anglaise', JP: 'japonaise' }[lang] + ' reconnue · vérifie le nom et le numéro';
     // Cote écartée parce que TCGdex donne le même produit Cardmarket à plusieurs cartes (p.dup) : « à confirmer », pas
     // « pas encore de cote » (Cardmarket la cote, mais le prix lu peut être celui d'une autre carte ; 2026-11-11).
     r.big = raw ? this.eur(unit) : p && p.dup ? 'Cote à confirmer' : 'Pas encore de cote';
     r.bigSub = !raw ? (p && p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : prix non compté' : 'Cardmarket ne la cote pas encore') : p && p.est && !TCG.coteEbay(p.id) ? 'Estimation · pas encore de prix du marché' : (sealed ? 'Moyenne sur le prix du marché' : Math.abs(coef - 1) < 1e-9 ? 'Moyenne sur le prix du marché en Near Mint' : 'Moyenne sur le prix du marché · ' + copyLabel(p, cond) + (lang === 'JP' || lang === 'EN' ? ', ' + lang : ''))
       + (q > 1 ? ' · ×' + q + ' = ' + this.eur(unit * q) : '');
     // Animation du prix (2026-11-30, porteur) : valeur d'un exemplaire et carte, lues par SCAN.cash après l'affichage.
-    r.bigNum = raw ? Math.round(unit * 100) / 100 : 0;
+    if (raw && lang !== 'FR' && !sealed) {
+      const est = lang === 'JP' ? !(jl && jl.prices && jl.prices[p.id]) : !valUs(p.id);
+      if (lang === 'JP' && !jl) r.big = 'Chargement…';
+      r.bigSub = (est ? 'Estimation' : 'Cote') + ' de la version ' + (lang === 'JP' ? 'japonaise' : 'anglaise') + (cond !== 'NM' ? ' · ' + copyLabel(p, cond) : ' en Near Mint') + (q > 1 ? ' · ×' + q + ' = ' + this.eur(unit * q) : '');
+    }
+    r.bigNum = raw && !(lang === 'JP' && p.tcg && !jl) ? Math.round(unit * 100) / 100 : 0;
     r.bigKey = s.scanPid || '';
     // Première image de la fiche : 0 € (SCAN.cash fait monter le prix juste après, sans éclair de la valeur finale).
     if (raw && s.scanPid !== SCAN.cashK && !cashStill()) r.big = this.eur(0);
+    // Autre rendu pendant la montée (langue lue) : le montant du moment, sans éclair de la valeur finale.
+    else if (raw && SCAN.cashRun && SCAN.cashV === r.bigNum && SCAN.cashShown < SCAN.cashV) r.big = this.eur(coteRound(SCAN.cashShown));
     // Annonces eBay de la carte reconnue (2026-12-17, porteur : « en dessous, avant d'ajouter une carte, les annonces
     // eBay similaires ») : même bloc que la fiche (EB.view, ebay.js), jamais compté dans la cote.
-    r.ebl = p && typeof EB !== 'undefined' ? EB.view(this, p, sealed, true) : { show: false, items: [] };
+    r.ebl = p && typeof EB !== 'undefined' ? EB.view(this, p, sealed, true, la, jn) : { show: false, items: [] };
     r.saveLabel = q > 1 ? 'Ajouter ' + q + ' exemplaires à ma collection' : 'Ajouter à ma collection';
     return r;
   };
@@ -911,6 +1010,8 @@
     baseSaveScan.call(this);
     if (!pid || this.__binderBlocked) return;
     SCAN.cool.set(pid, Date.now() + 8000);
+    if (SCAN.wrongId) { SCAN.cool.set(SCAN.wrongId, Date.now() + 8000); SCAN.wrongId = null; }
+    SCAN.lg = null;
     SCAN.pauseUntil = Date.now() + SCAN.PAUSE_MS; SCAN.unhold(); SCAN.visFrames = []; SCAN.lastVis = null;
     SCAN.coolMsg = 'Carte ajoutée : place la suivante dans le cadre';
     SCAN.frames = []; SCAN.ev = {}; SCAN.since = Date.now();

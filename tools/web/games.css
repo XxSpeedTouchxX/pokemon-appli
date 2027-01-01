@@ -2556,3 +2556,15 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-hs-h { margin: 6px 0 0; padding: 0 6px; display: flex; align-items: baseline; gap: 8px; font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600; }
 .pkm-hs-h span { font-family: inherit; font-size: 13px; opacity: .72; }
 .pkm-hs-hint { margin: 0; padding: 0 6px; font-size: 12.5px; opacity: .78; }
+
+/* Fiche du scan (2027-01-01, porteur) : la carte tourne au changement de langue, sans fond derrière elle. */
+.pkm-scan-card { flex: none; align-self: center; position: relative; width: 156px; aspect-ratio: 63 / 88; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55); }
+.pkm-scan-img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.pkm-scan-card.pkm-fi-spinning { background: transparent !important; box-shadow: none; }
+.pkm-fi-spinning > img.pkm-scan-img { visibility: hidden; }
+.pkm-lgb { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 6px; }
+.pkm-lgb-f { flex: none; width: 21px; height: 15px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); }
+.pkm-sfind { height: 86%; max-height: 86%; display: flex; flex-direction: column; }
+.pkm-sfind-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.pkm-sfind-list .pkm-ms-cand { flex: none; }
+.pkm-ms-clear.pkm-sfind-back { flex: none; border-color: #2A3A5C; color: #F3F6FC; }

@@ -26,7 +26,7 @@
     const nv = opts && opts.nav;
     FI_NAV = nv && Array.isArray(nv.list) && nv.list.length > 1 && nv.i >= 0 && nv.list[nv.i] && nv.list[nv.i].id === id ? { list: nv.list, i: nv.i } : null;
     const ex = this.st().extra || [], p = this.catalog().find(q => q.id === id);
-    this.setState(Object.assign({ fiId: id, fiPer: 'COMPLET', fiCond: false, fiZoom: false, fiEtat: null, fiLang: 'fr', fiEbOpen: false, fiFrom: opts && opts.from || '' }, p ? {} : { extra: ex.indexOf(id) >= 0 ? ex : ex.concat([id]) }));
+    this.setState(Object.assign({ fiId: id, fiPer: 'COMPLET', fiCond: false, fiZoom: false, fiEtat: null, fiLang: (opts && opts.from === 'binder' && p && p.tcg && { EN: 'en', JP: 'ja' }[opts.lang]) || 'fr', fiEbOpen: false, fiFrom: opts && opts.from || '' }, p ? {} : { extra: ex.indexOf(id) >= 0 ? ex : ex.concat([id]) }));
   };
   fiProto.fiClose = function () { FI_NAV = null; this.setState({ fiId: null, fiZoom: false, fiEtat: null }); };
 
@@ -187,7 +187,7 @@
     const n = FI_NAV, j = n ? n.i + d : -1;
     if (!n || j < 0 || j >= n.list.length) return;
     const t = n.list[j], from = this.st().fiFrom || 'binder';
-    this.fiOpen(t.id, { gr: t.gr, from: from, nav: { list: n.list, i: j } });
+    this.fiOpen(t.id, { gr: t.gr, lang: t.lang, from: from, nav: { list: n.list, i: j } });
     this.setState({ fiZoom: true });
     // La nouvelle carte arrive du côté de la flèche touchée (sauf « mouvements réduits »), une fois son visuel prêt :
     // l'ancienne disparaît tout de suite, jamais de mélange des deux pendant le chargement.
@@ -729,13 +729,15 @@
   // tourne (fiSpin) ; la vraie, dessous, a déjà le bon visuel à la fin. Sens du tour : celui du menu (Français → Anglais → Japonais).
   const FI_SPIN_MS = 1200, fiBack = l => 'img/card-back' + (l === 'ja' ? '-ja' : '') + '.webp';
   let fiSpinOff = null;
-  const fiSpin = (p, from, to) => {
+  // at : { box, img } d'une autre fiche (carte scannée) ; sans at, la fiche d'une carte.
+  const fiSpin = (p, from, to, at) => {
     if (fiSpinOff) fiSpinOff();
-    const box = document.querySelector('section.pkm-fi .pkm-fi-cardbox'), old = box && box.querySelector('img.pkm-fi-card');
+    const IMG = at ? at.img : 'img.pkm-fi-card', box = document.querySelector(at ? at.box : 'section.pkm-fi .pkm-fi-cardbox'), old = box && box.querySelector(IMG);
     if (from === to || !old || !old.animate || fiStill()) return;
     const el = (c, up) => { const e = document.createElement('span'); e.className = c; if (up) up.appendChild(e); return e; };
     const pic = (src, up) => { const i = new Image(); i.alt = ''; i.src = src; if (up) up.appendChild(i); return i; };
     const ov = el('pkm-fi-spin'), turn = el('pkm-fi-spin-in', ov), front = el('pkm-fi-spin-f', turn), back = el('pkm-fi-spin-f pkm-fi-spin-b', turn);
+    const was = old.getAttribute('src'); // fiche du scan : une seule image, dont l'adresse change
     ov.setAttribute('aria-hidden', 'true');
     pic(old.currentSrc || old.src, front); pic(fiBack(to), back);
     box.appendChild(ov); box.classList.add('pkm-fi-spinning');
@@ -743,14 +745,14 @@
     const off = () => { if (!on) return; on = false; fiSpinOff = null; ov.remove(); box.classList.remove('pkm-fi-spinning'); };
     fiSpinOff = off;
     const wait = (test, ms) => new Promise(ok => { const t0 = Date.now(), go = () => (!on || test() || Date.now() - t0 > ms ? ok() : setTimeout(go, 30)); go(); });
-    const sec = box.closest('section.pkm-fi'), key = () => box.getAttribute('data-art') || '', seen = () => !sec || sec.scrollTop < 4;
+    const sec = box.closest(at ? 'section.pkm-sheet, section' : 'section.pkm-fi'), key = () => box.getAttribute('data-art') || '', seen = () => !sec || sec.scrollTop < 4;
     (async () => {
       await new Promise(ok => setTimeout(ok, 60));
       await wait(() => key() === p.id + ':' + to, 3000);
       if (!on) return;
-      const cur = box.querySelector('img.pkm-fi-card');
+      const cur = box.querySelector(IMG);
       if (!box.isConnected || !cur || key().indexOf(p.id + ':') !== 0) return off();
-      if (cur.getAttribute('src') === old.getAttribute('src') && cur === old) return off(); // pas de visuel dans cette langue : rien ne tourne
+      if (cur === old && cur.getAttribute('src') === was) return off(); // pas de visuel dans cette langue : rien ne tourne
       const nu = new Image(); nu.alt = ''; if (cur.getAttribute('srcset')) nu.srcset = cur.getAttribute('srcset'); nu.src = cur.getAttribute('src');
       let ready = false; const set = () => { ready = true; }; nu.decode().then(set, set);
       await wait(seen, 900); await wait(() => ready, 450);
@@ -774,6 +776,8 @@
       A.finished.then(() => (cur.decode ? cur.decode().catch(() => 0) : 0)).then(off, off);
     })();
   };
+  // Numéro imprimé japonais d'une carte ('' s'il est inconnu).
+  const fiJnum = (app, p) => { const d = fiLangImgs(app, 'ja') || {}, j = (fiJp(app, p.id) || {}).prices; return (d.n || {})[p.id] || (j && j[p.id] && j[p.id][4]) || fiJpNum((d.p || {})[p.id]) || ''; };
   // Fond de la carte selon la langue : 3 styles proposés le 2027-01-01 (tools/brand/langues/make.mjs, img/lang/) ; choix du
   // porteur : 2 « Nuit ». Les autres pour essai (?lgfond=1 Drapeau, 3 Estampe, 0 sans fond).
   const FI_SCENE = (() => { try { const v = new URLSearchParams(location.search).get('lgfond'); return /^[0-3]$/.test(v || '') ? Number(v) : 2; } catch (e) { return 2; } })();
@@ -932,14 +936,16 @@
     const conds = copyConds(p).map(([c, label]) => ({ label: label, value: k ? eur(cardVal(p, k * (VAL_COND[c] || 1))) : '—',
       hasIcon: !sealed, icon: sealed ? '' : 'img/conds/' + c.toLowerCase() + '.svg' }));
     const q = encodeURIComponent(p.name + (sealed || !p.numShort ? '' : ' ' + String(p.numShort).split('/')[0]));
-    const last = (it.copies || [])[0];
+    // Exemplaire de la langue (et de la note) ouverte depuis le classeur : c'est lui qu'on retire.
+    const last = (s.fiFrom === 'binder' && s.fiMy && (it.copies || []).find(c => (c.lang || 'FR') === s.fiMy && (c.gr || '') === (s.fiGrSel || ''))) || (it.copies || [])[0];
     // Grand prix de la fiche = celui de la carte touchée (2026-11-08, porteur : « le prix de base affiché sur toutes les
     // cartes de l'extension = le prix du marché en Near Mint », sans différence avec la fiche) : depuis une extension,
     // le Pokédex ou une recherche, la cote Cardmarket Near Mint ; depuis « Mon classeur », la valeur de mes exemplaires
     // selon leur état (comme sa pastille). Chaque état possédé garde sa bulle et sa valeur (2026-10-31, porteur).
     const fromBinder = s.fiFrom === 'binder';
-    const mine = fromBinder && owned && !sealed && k !== null ? x.val(p) : null, adj = mine !== null && Math.abs(mine - k) > 0.004;
-    const groups = owned && !sealed ? fiGroups(s, p) : [];
+    const ent = fromBinder && owned && !sealed && k !== null && s.fiMy ? this.gradeEntries(s, p, x.val(p), st.qty).find(e => e.lang === s.fiMy && (e.gr ? e.gr.key : '') === (s.fiGrSel || '')) : null;
+    const mine = ent ? ent.v : fromBinder && owned && !sealed && k !== null ? x.val(p) : null, adj = mine !== null && Math.abs(mine - k) > 0.004;
+    const groups = (owned && !sealed ? fiGroups(s, p) : []).filter((g, i, a) => !ent || !a.some(z => z.lang === s.fiMy) || g.lang === s.fiMy), myQ = ent ? groups.reduce((t, g) => t + g.qty, 0) : st.qty;
     const etats = groups.map(g => {
       // Exemplaires gradés (graded.js) : logo de l'entreprise et note ; leur note ne se modifie pas ici.
       const G = gradeOf(g.gr);
@@ -977,6 +983,7 @@
         k !== null ? { hasPct: true, pct: this.eur(cardVal(p, k * (this.valOn() ? valCoef(eg.lang, c[0], k, p.id) : 1))) } : {}))
     } : { open: false, list: [] };
     const mkt = fiMarket.call(this, p, k, rows, sealed, day, s);
+    const myLg = !!ent && { EN: 'en', JP: 'ja' }[s.fiMy] === mkt.lang; // prix affiché = mon exemplaire, dans sa langue
     const art = !sealed && p.tcg && mkt.lang !== 'fr' ? fiLangArt(this, p, mkt.lang) : null, av = art && art.v;
     return {
       // Une image par langue : une image neuve à chaque changement (les nouveaux essais de l'ancienne adresse ne la remplacent pas).
@@ -996,11 +1003,11 @@
       // Langue et origine du visuel (carte en anglais, scan d'une autre version, réimpression) : comme la fiche complète.
       imgNote: art ? art.note : it.imgNote || '', hasImgNote: !sealed && (art ? !!art.note : !!it.hasImgNote),
       // Grand prix : suit la langue choisie dans « Prix du marché » (2026-12-29) ; l'exemplaire et le classeur ne changent pas.
-      cote: mkt.lang !== 'fr' ? (mkt.dpVal === '—' ? 'Pas encore de cote' : mkt.dpVal) : mine !== null ? this.coteTxt(cardVal(p, mine)) : k !== null ? this.coteTxt(k) : p.dup ? 'Cote à confirmer' : (typeof p.low === 'number' ? '~' + this.eur(p.low) : 'Pas encore de cote'),
+      cote: mkt.lang !== 'fr' && myLg && mine !== null && mkt.dpVal !== '—' ? this.coteTxt(cardVal(p, mine)) : mkt.lang !== 'fr' ? (mkt.dpVal === '—' ? 'Pas encore de cote' : mkt.dpVal) : mine !== null ? this.coteTxt(cardVal(p, mine)) : k !== null ? this.coteTxt(k) : p.dup ? 'Cote à confirmer' : (typeof p.low === 'number' ? '~' + this.eur(p.low) : 'Pas encore de cote'),
       topFlag: mkt.lang !== 'fr' ? mkt.flag : this.flag(p.lang || 'FR'),
-      coteSrc: mkt.lang !== 'fr' ? mkt.dpSub : p.est && mkt.dpSub === 'Estimation Dropicards' ? 'Estimation · pas encore de prix du marché' : adj ? 'Moyenne sur le prix du marché · ' + (groups.some(g => !gradeOf(g.gr) && Math.abs(valLang(g.lang, k, p.id) - 1) > 1e-9) ? (groups.every(g => !gradeOf(g.gr) && VAL_COND[g.cond] === 1) ? 'selon la langue' : groups.some(g => gradeOf(g.gr)) ? 'selon la langue et la note' : 'selon la langue et l’état') : groups.some(g => gradeOf(g.gr)) ? (groups.every(g => gradeOf(g.gr)) ? 'selon la note' : 'selon l’état et la note') : 'selon l’état') : k !== null ? (sealed ? 'Moyenne sur le prix du marché' : 'Moyenne sur le prix du marché en Near Mint') : p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : non compté' : (typeof p.low === 'number' ? 'Prix demandé' : ''), flag: this.flag(p.lang || 'FR'),
+      coteSrc: mkt.lang !== 'fr' ? mkt.dpSub + (myLg && mine !== null && mkt.dpVal !== '—' && groups.some(g => gradeOf(g.gr) || VAL_COND[g.cond] !== 1) ? (s.fiGrSel ? ' · selon la note' : ' · selon l’état') : '') : p.est && mkt.dpSub === 'Estimation Dropicards' ? 'Estimation · pas encore de prix du marché' : adj ? 'Moyenne sur le prix du marché · ' + (groups.some(g => !gradeOf(g.gr) && Math.abs(valLang(g.lang, k, p.id) - 1) > 1e-9) ? (groups.every(g => !gradeOf(g.gr) && VAL_COND[g.cond] === 1) ? 'selon la langue' : groups.some(g => gradeOf(g.gr)) ? 'selon la langue et la note' : 'selon la langue et l’état') : groups.some(g => gradeOf(g.gr)) ? (groups.every(g => gradeOf(g.gr)) ? 'selon la note' : 'selon l’état et la note') : 'selon l’état') : k !== null ? (sealed ? 'Moyenne sur le prix du marché' : 'Moyenne sur le prix du marché en Near Mint') : p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : non compté' : (typeof p.low === 'number' ? 'Prix demandé' : ''), flag: this.flag(p.lang || 'FR'),
       // « Déjà possédée ×2 » (2026-10-31, porteur) à la place de « ×2 dans ta collection ».
-      owned: owned, ownedText: owned ? (sealed ? 'Déjà possédé ×' : 'Déjà possédée ×') + st.qty : '',
+      owned: owned, ownedText: owned ? (sealed ? 'Déjà possédé ×' : 'Déjà possédée ×') + myQ : '',
       etats: etats, hasEtats: etats.length > 0, etatPick: etatPick,
       addLabel: sealed ? 'Ajouter à mes produits scellés' : (owned ? 'Ajouter un exemplaire' : 'Ajouter à ma collection'),
       add: () => this.openSheet('buy', p.id), canAdd: !p.release,

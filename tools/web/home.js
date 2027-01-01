@@ -166,12 +166,15 @@
     // savoir directement si la carte est en vitrine ») : clé « carte|note » de chaque exemplaire de s.vit (vitrine.js).
     const vitIn = new Set(Object.keys(s.vit || {}).map(ref => { const a = String(ref).split('|'); return a[0] + '|' + (a[3] || ''); }));
     const tile = e => {
-      const p = e.p, k = homeCopy(s.purchases, p), q = e.q, l = this.look(p), G = e.gr;
+      const p = e.p, k0 = homeCopy(s.purchases, p), k = { lang: e.lang || k0.lang, cond: e.cond || k0.cond }, q = e.q, l = this.look(p), G = e.gr;
       const inVit = VIT_ON && p.type !== 'sealed' && vitIn.has(p.id + '|' + (G ? G.key : ''));
       // Carte gradée : logo de l'entreprise et note sur la carte, à la place de la bulle de l'état.
       const demoG = !G && p.grade ? gradeOf(String(p.grade).replace(/^(PCA|CCC|PSA)\s+(\d+(?:[,.]5)?).*$/, (m, c, n) => c + '-' + n.replace(',', '.'))) : null; // article de démo « PCA 9,5 »
       const gb = G || demoG ? this.gradeBadge(G || demoG) : { graded: !!p.grade, grade: p.grade || '', gradeMark: '', gradeHasMark: false, gradeCls: 'pkm-gr-badge', gradeTone: 'pkm-gr-badge-g', gradeName: p.grade || '' };
       const cond = !G && homeCondIcon(k.cond);
+      // Visuel de la langue de l'exemplaire (carte anglaise ou japonaise), dès que sa liste est chargée.
+      const la = p.tcg && p.type !== 'sealed' ? { EN: 'en', JP: 'ja' }[k.lang] : '', av = la ? (fiLangArt(this, p, la) || {}).v : null;
+      if (av) { l.photo = av.img; l.srcset = av.srcset || ''; l.fallback = av.fallback || p.img || ''; l.hasPhoto = true; }
       return Object.assign(l, gb, {
         name: p.name, sub: copyBase(p.sub), flag: this.flag(k.lang), cote: cote(e), condColor: HOME_COND[k.cond] || HOME_COND.NM, condIcon: cond || '', hasCond: !!cond, noCond: !cond && !G, condAb: G ? '' : HOME_COND_AB[k.cond] || '',
         many: q > 1, qty: '×' + q, bg: l.hasPhoto ? 'var(--pkm-photo-mat)' : l.bg, inVit: inVit,
@@ -180,7 +183,7 @@
         // Liste du classeur dans son ordre (onglet de l'article) : flèches de la carte agrandie (fiche.js, fiNavView).
         open: () => {
           const L = p.type === 'sealed' ? sealed : cards;
-          this.fiOpen(p.id, { gr: G ? G.key : '', from: 'binder', nav: { list: L.map(o => ({ id: o.p.id, gr: o.gr ? o.gr.key : '', sealed: o.p.type === 'sealed' })), i: L.indexOf(e) } });
+          this.fiOpen(p.id, { gr: G ? G.key : '', lang: e.lang || '', from: 'binder', nav: { list: L.map(o => ({ id: o.p.id, gr: o.gr ? o.gr.key : '', lang: o.lang || '', sealed: o.p.type === 'sealed' })), i: L.indexOf(e) } });
         }
       });
     };

@@ -7,7 +7,7 @@
   // États des cartes (2026-10-22, liste du porteur) : Mint, Near Mint, Excellent, Good, Played, Poor, du meilleur au
   // moins bon ; l'état par défaut reste Near Mint (celui des cotes Cardmarket). Les anciens « Joué » (PL) deviennent Played.
   const COPY = {
-    langs: ['FR', 'JP', 'EN'],
+    langs: ['FR', 'EN', 'JP'], // ordre du porteur (2027-01-01)
     conds: {
       card: [['MT', 'Mint'], ['NM', 'Near Mint'], ['EX', 'Excellent'], ['GD', 'Good'], ['PL', 'Played'], ['PO', 'Poor']],
       sealed: [['SO', 'Scellé d’origine'], ['AB', 'Boîte abîmée']]
@@ -106,7 +106,7 @@
     const lang = f.lang || 'FR', list = copyConds(x.P[f.pid]), ci = copyIdx(x.P[f.pid], f.cond);
     return Object.assign(sh, {
       showCopy: true,
-      copyLangs: COPY.langs.map(l => Object.assign({ label: l, on: lang === l, pick: () => this.setF({ lang: l }) }, this.chip(lang === l))),
+      copyLangs: COPY.langs.map(l => Object.assign({ label: l, flag: this.flag(l), on: lang === l, pick: () => this.setF({ lang: l }) }, this.chip(lang === l))),
       copyConds: list.map((c, i) => copyChip(this, x.P[f.pid], c, ci === i, () => this.setF({ cond: i })))
     });
   };

@@ -8,6 +8,7 @@ on:
     branches: [claude/pokemon-app-mockup-1mxt7p]
     paths:
       - tools/web/e2e/files/bench/cards.json
+      - tools/web/e2e/files/bench/langs.json
       - tools/web/e2e/fetch_bench.py
 
 permissions:

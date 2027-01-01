@@ -7,7 +7,10 @@
     // Bandes larges en hauteur : la carte n'est jamais parfaitement dans le cadre.
     const BANDS = {
       name: { x0: 0.03, x1: 0.97, y0: 0, y1: 0.125, cap: 0.028, px: 36, min: 0.6, max: 2 },
-      num: { x0: 0.02, x1: 0.98, y0: 0.86, y1: 1, cap: 0.0145, px: 36, min: 1, max: 3.5 }
+      num: { x0: 0.02, x1: 0.98, y0: 0.86, y1: 1, cap: 0.0145, px: 36, min: 1, max: 3.5 },
+      // Langue de la carte (scan-lang.js, 2027-01-01) : texte des attaques, puis bas de la carte.
+      body: { x0: 0.04, x1: 0.96, y0: 0.55, y1: 0.86, cap: 0.0145, px: 15.2, min: 0.8, max: 2.6 },
+      foot: { x0: 0.02, x1: 0.98, y0: 0.84, y1: 0.99, cap: 0.0145, px: 20.2, min: 1, max: 3.2 }
     };
     // Promos : le préfixe imprimé (« SWSH123 », « SVP 045 ») remplace le total.
     const PROMO = { swshp: 'SWSH', smp: 'SM', xyp: 'XY', bwp: 'BW', hgssp: 'HGSS', dpp: 'DP', svp: 'SVP', mep: 'MEP' };
