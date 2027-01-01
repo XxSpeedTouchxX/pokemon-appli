@@ -628,6 +628,10 @@
     ['PSA', 'img/grading/psa-color.png', [['10', 55, 2.16], ['9', 10, 1.04], ['8', 0, 0.85], ['7', 0, 0.75], ['6', 0, 0.65]]]
   ];
   const GRADED_SOLD = __GRADED_SOLD__; // { carte: { 'PSA-10': [moyenne, nombre de ventes] } }
+  // Cartes réglées à la main (2027-01-01, porteur, Pikachu-ex 276/217) : { carte: { min, est: { 'PSA-8': € } } }. Leurs ventes
+  // récentes comptent davantage ; « est » remplace l'estimation générale ; les notes sous « min » ne sont plus affichées
+  // dans la fiche (un exemplaire déjà noté plus bas garde une valeur).
+  const GRADED_TUNED = __GRADED_TUNED__;
   const fiSoldN = n => n + (n > 1 ? ' ventes eBay réussies' : ' vente eBay réussie');
   const fiGradeKey = (co, g, lab) => co + '-' + g + (lab === 'Black Label' ? 'BL' : lab === 'Gold Label' ? 'GL' : '');
   // Valeurs (version française) de toutes les notes d'une entreprise, de la plus haute à la plus basse :
@@ -635,10 +639,10 @@
   // reste du bon côté (un PSA 9 estimé ne dépasse jamais un PSA 10 vendu). Sous 5 €, le montant fixe diminue avec la
   // cote : une commune à 0,05 € ne vaut pas 75 € dans le classeur.
   const fiGradeLadder = (co, raw, id) => {
-    const real = GRADED_SOLD[id] || {}, fix = Math.min(1, raw / 5);
+    const real = GRADED_SOLD[id] || {}, est = (GRADED_TUNED[id] || {}).est || {}, fix = Math.min(1, raw / 5);
     const l = FI_GRADERS.find(c => c[0] === co)[2].map(([g, a, b, lab]) => {
       const key = fiGradeKey(co, g, lab), r = real[key];
-      return r ? { key: key, v: r[0], n: r[1] } : { key: key, v: a * fix + b * raw, n: 0 };
+      return r ? { key: key, v: r[0], n: r[1] } : { key: key, v: est[key] || a * fix + b * raw, n: 0 };
     });
     for (let i = 1; i < l.length; i++) if (!l[i].n) l[i].v = Math.min(l[i].v, l[i - 1].v * 0.96);
     for (let i = l.length - 2; i >= 0; i--) if (!l[i].n) l[i].v = Math.max(l[i].v, l[i + 1].v * 1.04);
@@ -649,6 +653,7 @@
   const FI_GRADED_MIN = 5;
   fiProto.fiGraded = function (p, x, k) {
     if (p.type === 'sealed' || !(k >= FI_GRADED_MIN || (k > 0 && GRADED_SOLD[p.id]))) return { has: false, companies: [] };
+    const tuned = GRADED_TUNED[p.id], min = tuned ? tuned.min : 0;
     return {
       has: true,
       companies: FI_GRADERS.map(([name, logo, grades]) => ({
@@ -656,11 +661,11 @@
         grades: fiGradeLadder(name, k, p.id).map((e, i) => {
           const [g, , , lab] = grades[i], t = g.replace('.', ','), v = x.mask(this.eur(cardVal(p, e.v)));
           return { g: t, label: lab || '', hasLabel: !!lab, value: (e.n ? '' : '≈ ') + v, est: e.n ? fiSoldN(e.n) : 'estimation', cls: 'pkm-fg-pill pkm-fg-' + FI_GRADE_CLS[lab || g],
-            aria: name + ' ' + t + (lab ? ' ' + lab : '') + ' : ' + (e.n ? v + ', ' + (e.n > 1 ? 'moyenne de ' : '') + fiSoldN(e.n) : 'environ ' + v + ', estimation') };
-        })
+            aria: name + ' ' + t + (lab ? ' ' + lab : '') + ' : ' + (e.n ? v + ', ' + (e.n > 1 ? (tuned ? 'moyenne récente de ' : 'moyenne de ') : '') + fiSoldN(e.n) : 'environ ' + v + ', estimation') };
+        }).filter((g, i) => Number(grades[i][0]) >= min)
       })),
       chip: GRADED_SOLD[p.id] ? 'Ventes et estimations' : 'Estimation',
-      note: (GRADED_SOLD[p.id] ? 'Prix sans ≈ : vente réussie sur eBay pour cette note, ou leur moyenne s’il y en a plusieurs. ' : '') + '≈ : estimation Dropicards d’après la cote de la carte et plus de 800 ventes eBay de cartes gradées. Sous 5 €, affichés seulement s’il existe une vente : la gradation coûterait plus que la carte.'
+      note: tuned ? 'Prix sans ≈ : moyenne des ventes réussies sur eBay pour cette note, en français ; les plus récentes comptent davantage. ≈ : estimation Dropicards d’après ces ventes.' : (GRADED_SOLD[p.id] ? 'Prix sans ≈ : vente réussie sur eBay pour cette note, ou leur moyenne s’il y en a plusieurs. ' : '') + '≈ : estimation Dropicards d’après la cote de la carte et plus de 800 ventes eBay de cartes gradées. Sous 5 €, affichés seulement s’il existe une vente : la gradation coûterait plus que la carte.'
     };
   };
 
