@@ -67,7 +67,8 @@
   // « EN », « Anglais », « JAP »…) : il sert au tri. Numéro japonais inconnu : pas d'annonce au hasard, seulement le lien.
   const EB_LANG = { en: ['english', 'eng', 'en', 'anglais', 'anglaise', 'uk', 'us', 'usa'], ja: ['japanese', 'jap', 'jp', 'jpn', 'japonais', 'japonaise', 'japan', 'japon'] };
   EB.specLang = function (p, lang, jnum) {
-    const s = EB.spec(Object.assign({}, p, lang === 'ja' ? { numShort: jnum || '', reprintOf: '', id: '', set: 'jp' } : {}), false);
+    const rgb = lang === 'ja' && p.set === '30th' && /^[RGB]$/.test(p.numShort || ''); // Mew RGB : même numéro « B/RGB » au Japon
+    const s = EB.spec(Object.assign({}, p, lang === 'ja' && !rgb ? { numShort: jnum || '', reprintOf: '', id: '', set: 'jp' } : {}), false);
     if (lang === 'ja') s.none = [];
     s.q = langSearch(p, lang, jnum).replace(/ (English|Japanese)$/, '');
     s.all = s.all.concat([EB_LANG[lang]]); s.none = s.none.concat(EB_LANG[lang === 'ja' ? 'en' : 'ja'].filter(w => w.length > 2)); s.fr = false;

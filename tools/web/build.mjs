@@ -635,6 +635,7 @@ patch(FRAG['market-browse'], `<sc-if value="{{ mk.releasesEntry.show }}" hint-pl
 <div style="flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center">
 <span style="padding: 2px 9px; border-radius: 999px; background: {{ sr.ownedBg }}; color: {{ sr.ownedFg }}; font-size: 11.5px; font-weight: 700">{{ sr.ownedText }}</span>
 <h2 style="margin: 0; font-family: 'Sora', sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">{{ sr.name }}</h2>
+<sc-if value="{{ sr.rar.has }}" hint-placeholder-val="{{ true }}"><span class="pkm-fi-rarity pkm-sr-rarity"><sc-if value="{{ sr.rar.sym }}" hint-placeholder-val="{{ true }}"><span class="{{ sr.rar.cls }}" aria-hidden="true">{{ sr.rar.glyph }}</span></sc-if>{{ sr.rar.name }}</span></sc-if>
 <span style="font-size: 13px; color: #9AA8C3">{{ sr.sub }}</span>
 <span style="font-size: 12px; color: #7D8BA8">{{ sr.conf }}</span>
 </div>
@@ -684,7 +685,7 @@ patch('<p style="margin: 0; padding: 24px 0; text-align: center; font-size: 14px
 // le nom et le pourcentage de la cote ; le scellé garde ses deux états en texte. Même bouton dans « Ajouter un
 // exemplaire », « Modifier l'ajout » et la fiche du scan.
 {
-  const condBtn = v => `<button type="button" class="pkm-cond" onClick="{{ ${v}.pick }}" aria-pressed="{{ ${v}.on }}" aria-label="{{ ${v}.aria }}" style="min-height: 44px; padding: 8px 4px 7px; border-radius: 18px; border: 1px solid {{ ${v}.bc }}; box-shadow: {{ ${v}.ring }}; background: {{ ${v}.bg }}; color: {{ ${v}.fg }}; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer"><sc-if value="{{ ${v}.hasIcon }}" hint-placeholder-val="{{ true }}"><img src="{{ ${v}.icon }}" alt="" width="48" height="48" style="display: block; width: 48px; height: 48px"></sc-if><span>{{ ${v}.label }}</span><sc-if value="{{ ${v}.hasIcon }}" hint-placeholder-val="{{ true }}"><span style="font-size: 11.5px; font-weight: 600; color: #9AA8C3">{{ ${v}.pct }}</span></sc-if></button>`;
+  const condBtn = v => `<button type="button" class="pkm-cond" onClick="{{ ${v}.pick }}" aria-pressed="{{ ${v}.on }}" aria-label="{{ ${v}.aria }}" style="min-height: 44px; padding: 8px 4px 7px; border-radius: 18px; border: 1px solid {{ ${v}.bc }}; box-shadow: {{ ${v}.ring }}; background: {{ ${v}.bg }}; color: {{ ${v}.fg }}; font: inherit; font-size: 13px; font-weight: 700; line-height: 1.2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer"><sc-if value="{{ ${v}.hasIcon }}" hint-placeholder-val="{{ true }}"><img src="{{ ${v}.icon }}" alt="" width="48" height="48" style="display: block; width: 48px; height: 48px"></sc-if><span>{{ ${v}.label }}</span><sc-if value="{{ ${v}.hasPct }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11.5px; font-weight: 600; color: #9AA8C3">{{ ${v}.pct }}</span></sc-if></button>`;
   let n = 0;
   tpl = tpl.replace(/(<sc-for list="\{\{ (?:sh\.copyConds|bed\.conds|sr\.conds|fi\.etatPick\.list) \}\}" as="(\w+)"[^>]*>\s*)<button[\s\S]*?<\/button>/g, (m, head, v) => { n++; return head + condBtn(v); });
   // (4ᵉ liste : changer l'état d'une carte depuis sa fiche, 2026-10-31.)

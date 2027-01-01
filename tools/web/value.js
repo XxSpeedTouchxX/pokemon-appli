@@ -1,12 +1,12 @@
   // ——— Cote selon l'état et la langue (B1), vendre un exemplaire précis (B2) ; 2026-10-09 ———
   // B1 : la valeur de la collection compte chaque exemplaire restant avec un coefficient d'estimation, affiché avec sa
-  // règle : état (Mint 115 %, Near Mint 100 %, Excellent 85 %, Good 70 %, Played 55 %, Poor 30 % depuis le 2026-10-22, validés par le porteur ;
+  // règle : état (Mint 108 % depuis le 2027-01-01, porteur ; 115 % avant ; Near Mint 100 %, Excellent 85 %, Good 70 %, Played 55 %, Poor 30 % depuis le 2026-10-22, validés par le porteur ;
   // Boîte abîmée 85 %) et langue (valLang). La cote d'une carte (fiche, Marché) reste celle d'un
   // exemplaire Near Mint. Réglages › « Selon l'état et la langue » permet de revenir à la cote brute.
   // B2 : à la vente, on choisit l'ajout d'où vient l'exemplaire ; la marge prend son prix d'achat (margin-patch.mjs).
   // Exemplaires restants : une vente désignée retire de son ajout ; les autres retirent les plus anciens d'abord.
   // Ce module partage la portée des autres : ses noms commencent par VAL_ ou val.
-  const VAL_COND = { MT: 1.15, NM: 1, EX: 0.85, GD: 0.7, PL: 0.55, PO: 0.3, SO: 1, AB: 0.85 };
+  const VAL_COND = { MT: 1.08, NM: 1, EX: 0.85, GD: 0.7, PL: 0.55, PO: 0.3, SO: 1, AB: 0.85 };
   // Langue (2027-01-01, porteur : plus de pourcentage selon la langue) : FR à la cote Cardmarket ; une carte
   // japonaise à la tendance de sa version japonaise (data/cards-jp.json), sinon à la cote ; une carte anglaise au prix TCGplayer
   // (porteur, même jour : « mets aussi le prix TCGplayer dans le classeur »), sinon à la cote.
@@ -104,7 +104,7 @@
     r.valAdj = {
       on: on, label: 'Selon l’état et la langue', state: on ? 'Activé' : 'Désactivé',
       toggle: () => this.setState({ valAdj: !on }),
-      rule: 'Estimation : Mint 115 %, Near Mint 100 %, Excellent 85 %, Good 70 %, Played 55 %, Poor 30 %, Boîte abîmée 85 % ; carte japonaise au prix de sa version japonaise, carte anglaise au prix TCGplayer. La fiche de chaque carte garde la cote Near Mint.',
+      rule: 'Estimation : Mint 108 %, Near Mint 100 %, Excellent 85 %, Good 70 %, Played 55 %, Poor 30 %, Boîte abîmée 85 % ; carte japonaise au prix de sa version japonaise, carte anglaise au prix TCGplayer. La fiche de chaque carte garde la cote Near Mint.',
       bg: on ? 'var(--pkm-accent)' : 'transparent', fg: on ? 'var(--pkm-on-accent)' : 'var(--pkm-t2)'
     };
     return r;

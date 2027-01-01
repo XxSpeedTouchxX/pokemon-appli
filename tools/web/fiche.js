@@ -951,7 +951,7 @@
       }
       const coef = this.valOn() ? valCoef(g.lang, g.cond, k, p.id) : 1, label = copyLabel(p, g.cond), value = k !== null ? this.eur(cardVal(p, k * coef)) : '—', on = s.fiEtat === g.key;
       return { icon: 'img/conds/' + g.cond.toLowerCase() + '.svg', label: label, ab: HOME_COND_AB[g.cond] || '', value: value, open: on,
-        sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + ' · ' + Math.round((this.valOn() ? valCoef('FR', g.cond) : 1) * 100) + ' % de la cote' + (g.lang === 'EN' && valUs(p.id) ? ' anglaise' : ''),
+        sub: (groups.length > 1 || g.qty > 1 ? '×' + g.qty + ' · ' : '') + g.lang + (g.lang === 'EN' && valUs(p.id) ? ' · cote anglaise' : ''),
         cls: 'pkm-fi-etat' + (on ? ' pkm-fi-etat-on' : ''), aria: 'État de ta carte : ' + label + ', ' + value + '. Modifier l’état',
         toggle: () => this.setState({ fiEtat: on ? null : g.key }) };
     });
@@ -972,9 +972,9 @@
     const eg = groups.find(g => g.key === s.fiEtat);
     const etatPick = eg ? {
       open: true, title: 'Quel est l’état de ' + (eg.qty > 1 ? 'tes ' + eg.qty + ' exemplaires' : 'ta carte') + ' ?',
-      note: 'La valeur suit l’état : cote Cardmarket (Near Mint) × pourcentage.',
+      note: 'La valeur suit l’état : cote en Near Mint, ajustée à l’état.',
       list: copyConds(p).map(c => Object.assign(copyChip(this, p, c, c[0] === eg.cond, () => this.fiSetCond(p.id, eg.lang, eg.cond, c[0])),
-        k !== null ? { pct: this.eur(cardVal(p, k * (this.valOn() ? valCoef(eg.lang, c[0], k, p.id) : 1))) } : {}))
+        k !== null ? { hasPct: true, pct: this.eur(cardVal(p, k * (this.valOn() ? valCoef(eg.lang, c[0], k, p.id) : 1))) } : {}))
     } : { open: false, list: [] };
     const mkt = fiMarket.call(this, p, k, rows, sealed, day, s);
     const art = !sealed && p.tcg && mkt.lang !== 'fr' ? fiLangArt(this, p, mkt.lang) : null, av = art && art.v;
@@ -992,7 +992,7 @@
       // Agrandissement du visuel (même écran que la fiche complète).
       big: { img: av ? av.big : it.zoomImg || it.img || it.photo || '', name: p.name, sub: it.sub, label: (sealed ? 'Photo de ' : 'Carte ') + p.name + ' en grand',
         credit: av ? 'Version ' + (mkt.lang === 'ja' ? 'japonaise' : 'anglaise') + ' · ' + av.credit : (it.zoomCredit || '') + (it.zoomVersion ? ' · version ' + it.zoomVersion : ''), fallback: av ? av.back || av.img : it.fallbackHi || '', close: () => this.setState({ fiZoom: false }) },
-      rarity: sealed ? '' : (p.rarity || ''), hasRarity: !sealed && !!p.rarity,
+      rar: svRarLine(p),
       // Langue et origine du visuel (carte en anglais, scan d'une autre version, réimpression) : comme la fiche complète.
       imgNote: art ? art.note : it.imgNote || '', hasImgNote: !sealed && (art ? !!art.note : !!it.hasImgNote),
       // Grand prix : suit la langue choisie dans « Prix du marché » (2026-12-29) ; l'exemplaire et le classeur ne changent pas.
@@ -1144,7 +1144,7 @@
       // Carte gradée (graded.js) : la note remplace l'état dans la valeur.
       const G = !sealed && f.grOn ? gradeOf(f.gr) : null;
       const coef = this.valOn() ? valCoefG(lang, cond, G ? G.key : '', raw, p.id) : 1, unit = raw ? cardVal(p, raw * coef) : 0, add = unit * (f.qty || 1);
-      const pct = Math.round(coef * 100) + ' %', tag = G ? ' (' + gradeName(G) + (lang === 'JP' || lang === 'EN' ? ', ' + lang : '') + ')' : coef !== 1 ? ' (' + (sealed ? lang : copyLabel(p, cond) + (lang === 'JP' || lang === 'EN' ? ', ' + lang : '')) + ', ' + pct + ')' : '';
+      const tag = G ? ' (' + gradeName(G) + (lang === 'JP' || lang === 'EN' ? ', ' + lang : '') + ')' : coef !== 1 ? ' (' + (sealed ? lang : copyLabel(p, cond) + (lang === 'JP' || lang === 'EN' ? ', ' + lang : '')) + ')' : '';
       if (raw) {
         sh.big = this.signed(add);
         sh.products.forEach(po => { po.right = (String(po.right).match(/^×\d+ · /) || [''])[0] + this.eur(unit); });
@@ -1155,7 +1155,7 @@
       });
       if (!sealed && !G) {
         sh.hasCondNote = true;
-        sh.condNote = copyLabel(p, cond) + ' · ' + Math.round(VAL_COND[cond] * 100) + ' % de la cote Near Mint. ' + COPY.notes[cond];
+        sh.condNote = copyLabel(p, cond) + '. ' + COPY.notes[cond];
       }
     }
     return sh;

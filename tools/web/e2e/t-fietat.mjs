@@ -28,27 +28,27 @@ await page.screenshot({ path: shot('fietat-1.png') });
 await chip.click(); await page.waitForTimeout(400);
 const grid = fi.locator('.pkm-fi-etat-grid button');
 const names = (await grid.allInnerTexts()).map(t => t.replace(/\s+/g, ' ').replace(/[  ]/g, ' ').trim());
-ok('6 états avec leur valeur : ' + names.join(' | '), names.length === 6 && /^Mint 114 €$/.test(names[0]) && /^Poor 30 €$/.test(names[5]) && (await fi.locator('.pkm-fi-etat-grid button[aria-pressed="true"]').innerText()).includes('Near Mint'));
+ok('6 états avec leur valeur : ' + names.join(' | '), names.length === 6 && /^Mint 107 €$/.test(names[0]) && /^Poor 30 €$/.test(names[5]) && (await fi.locator('.pkm-fi-etat-grid button[aria-pressed="true"]').innerText()).includes('Near Mint'));
 await page.screenshot({ path: shot('fietat-2.png') });
 await fi.locator('.pkm-fi-etat-grid button[aria-label^="Mint"]').click(); await page.waitForTimeout(500);
 const t1 = await price();
-ok('Mint : le prix suit (« ' + t1 + ' »)', /^114 € Moyenne sur le prix du marché · selon l’état Déjà possédée ×1$/.test(t1) && (await fi.locator('.pkm-fi-etat-pick').count()) === 0);
+ok('Mint : le prix suit (« ' + t1 + ' »)', /^107 € Moyenne sur le prix du marché · selon l’état Déjà possédée ×1$/.test(t1) && (await fi.locator('.pkm-fi-etat-pick').count()) === 0);
 ok('bulle Mint', /mt\.svg$/.test(await fi.locator('.pkm-fi-etat img').first().getAttribute('src')) && /Mint M/.test(await fi.locator('.pkm-fi-etat').first().innerText()));
 ok('message « État modifié : Mint » avec « Annuler »', /État modifié : Mint/.test(await page.locator('div[role="status"]').first().innerText()) && /Annuler/.test(await page.locator('div[role="status"]').first().innerText()));
 await page.screenshot({ path: shot('fietat-3.png') });
 await page.locator('section.pkm-fi button[aria-label="Fermer"]').click(); await page.waitForTimeout(500);
-ok('classeur : « ' + await pill() + ' »', /^114 € M$/.test((await pill()).replace(/[  ]/g, ' ')));
+ok('classeur : « ' + await pill() + ' »', /^107 € M$/.test((await pill()).replace(/[  ]/g, ' ')));
 await page.waitForTimeout(1200);
 await page.goto(URL, { waitUntil: 'load' }); await page.waitForTimeout(3000);
 const saved = await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('pkm-collection-v1')); return d.purchases.flatMap(a => a.lines).map(l => l.cond).filter(Boolean); });
-ok('gardé après rechargement : « ' + await pill() + ' »', /^114 € M$/.test((await pill()).replace(/[  ]/g, ' ')) && saved.indexOf('MT') >= 0);
+ok('gardé après rechargement : « ' + await pill() + ' »', /^107 € M$/.test((await pill()).replace(/[  ]/g, ' ')) && saved.indexOf('MT') >= 0);
 // Annuler : retour à Near Mint.
 await page.locator(TILE).click(); await page.waitForTimeout(600);
 await fi.locator('.pkm-fi-etat').first().click(); await page.waitForTimeout(300);
 await fi.locator('.pkm-fi-etat-grid button[aria-label^="Near Mint"]').click(); await page.waitForTimeout(400);
 ok('retour à Near Mint : « ' + await price() + ' »', /^99 € Moyenne sur le prix du marché en Near Mint Déjà possédée ×1$/.test(await price()));
 await page.locator('div[role="status"] button:has-text("Annuler")').click(); await page.waitForTimeout(400);
-ok('« Annuler » rend Mint : « ' + await price() + ' »', /^114 €/.test(await price()));
+ok('« Annuler » rend Mint : « ' + await price() + ' »', /^107 €/.test(await price()));
 // Bloc « Prix du marché » (2026-11-14, porteur) : drapeau et flèche pour choisir la langue de la carte (français par
 // défaut, japonais, anglais) ; 4 lignes Dropicards (cote Dropicards, Cardmarket × 1,25 depuis le 2026-12-02), Cardmarket (toutes langues :
 // aucune source ouverte par langue), eBay et Vinted (estimations) ; dessous, seulement « Voir sur Cardmarket / eBay /

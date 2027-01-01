@@ -125,6 +125,9 @@
   //   Réimpression de la Collection Classique (30 ans) : la recherche d'avant (nom, numéro d'origine, « 30 ans », « FR »).
   const ebayWords = t => String(t || '').replace(/☆/g, ' Star ').replace(/◇/g, ' Prism ')
     .replace(/[^0-9A-Za-zÀ-ÖØ-öø-ÿ'’./ -]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // Nom de la rareté écrit dans l'app (2027-01-01, porteur) : « Illustration spéciale rare (ALT) », « Illustration rare (AR) » ;
+  // les autres gardent leur nom. Le symbole imprimé sur la carte est donné par svRar (setview.js).
+  const rarName = n => { const t = String(n || ''); return /^illustration spéciale rare$/i.test(t) ? t + ' (ALT)' : /^illustration rare$/i.test(t) ? t + ' (AR)' : t; };
   // Recherche eBay et Vinted des fiches (2026-12-03, porteur : « nom du Pokémon sur le haut de la carte + numéro/numéro de
   // la série », ex. « Mega Rayquaza ex 138/103 ») : nom français imprimé, sans accents ni traits d'union, et numéro
   // imprimé ; rien d'autre (plus de mots de langue, d'« Édition 1 » ni de « Promo »). ☆ devient « Star » (ebayWords).
@@ -287,7 +290,7 @@
     const p = {
       id: id, tcg: true, type: 'card', code: 'CRT', name: r[F.name], rarity: rarity, ur: UR_RARITY.test(rarity),
       num: num, numShort: numShort, numLabel: 'n° ' + numShort,
-      sub: [rarity || 'Rareté non renseignée', set[0], 'n° ' + numShort].join(' · ') + (lang === 'EN' ? ' · EN' : ''),
+      sub: [rarName(rarity) || 'Rareté non renseignée', set[0], 'n° ' + numShort].join(' · ') + (lang === 'EN' ? ' · EN' : ''),
       setName: set[0], set: r[F.set], lang: lang, imgLang: v ? v.lang : '', credit: v ? v.credit : 'Carte dessinée par PKM en attendant le scan officiel',
       img: v ? v.img : '', imgHi: v ? v.hi : '', srcset: v ? v.srcset : '',
       fallback: 'drawn:' + id, fallbackHi: 'drawn:' + id,
