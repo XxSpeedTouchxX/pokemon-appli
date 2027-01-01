@@ -157,7 +157,7 @@
     if (old) old.remove();
     const host = document.getElementById('app') || document.body, l = this.look(p);
     // Le visuel déjà affiché par la fiche (repli compris), sinon celui du catalogue.
-    const shown = document.querySelector('section.pkm-fi .pkm-fi-visual img'), img = (shown && shown.complete && shown.naturalWidth && (shown.currentSrc || shown.src)) || l.img || '';
+    const shown = document.querySelector('section.pkm-fi .pkm-fi-cardbox img'), img = (shown && shown.complete && shown.naturalWidth && (shown.currentSrc || shown.src)) || l.img || '';
     const hide = !!this.st().masked, money = v => (hide ? '•••• €' : this.eur(v));
     const el = document.createElement('div');
     el.className = 'pkm-slfx pkm-slfx-' + G.co.toLowerCase() + (G.lab ? ' pkm-slfx-' + (G.lab === 'Black Label' ? 'bl' : 'gl') : '');
