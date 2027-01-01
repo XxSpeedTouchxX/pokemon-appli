@@ -67,7 +67,7 @@ const fmRows = await rowsOf(fm);
 ok('prix du marché : 4 lignes Dropicards, Cardmarket, eBay, Vinted (« ' + fmRows.map(r => r.text).join(' | ') + ' »)', fmRows.length === 4 && /^Dropicards /.test(fmRows[0].text) && /^Cardmarket /.test(fmRows[1].text) && /^eBay /.test(fmRows[2].text) && /^Vinted /.test(fmRows[3].text));
 const confBand = t => { const m = /(Confiance bonne|Confiance moyenne|Cote à confirmer) · (\d+) %/.exec(N(t)); if (!m) return false; const v = +m[2]; return m[1] === 'Confiance bonne' ? v >= 75 && v <= 100 : m[1] === 'Confiance moyenne' ? v >= 50 && v <= 74 : v >= 10 && v <= 49; };
 ok('Dropicards : « Cote Dropicards » sans « Cardmarket × 1,25 », 99 €, confiance en %', /Cote Dropicards/.test(fmRows[0].text) && !/1,25/.test(fmRows[0].text) && / 99 €$/.test(fmRows[0].text) && confBand(fmRows[0].text));
-ok('Cardmarket : 99 €, écrit « Toutes langues » (aucun prix par langue)', /^Cardmarket Toutes langues 99 €$/.test(fmRows[1].text));
+ok('Cardmarket : 99 €, écrit « Moyenne 30 jours »', /^Cardmarket Moyenne 30 jours 99 €$/.test(fmRows[1].text));
 // 2026-12-03 (porteur : « tout au même endroit ») : les lignes Cardmarket, eBay et Vinted sont les liens (flèche ↗),
 // plus de boutons « Voir sur … » en dessous ; la ligne Dropicards reste une information.
 ok('Cardmarket, eBay, Vinted : la ligne est le lien, « Voir sur … » + icône carrée (« ' + fmRows.slice(1).map(r => r.see).join(' / ') + ' ») ; Dropicards non', fmRows[0].tag === 'DIV' && !fmRows[0].arrow && !fmRows[0].see && ['Voir sur Cardmarket', 'Voir sur eBay', 'Voir sur Vinted'].every((t, i) => fmRows[i + 1].see === t) && fmRows.slice(1).every(r => r.tag === 'A' && r.arrow && r.target === '_blank' && /^https:/.test(r.href)) && (await fm.locator('a').count()) === 3);
@@ -81,7 +81,7 @@ ok('4 bulles de même taille (' + geo.map(g => g.h).join(', ') + ' px), icônes 
 ok('« Estimation » juste sous le prix d’eBay et de Vinted, au-dessus de « Voir sur … » (' + JSON.stringify(geo.map(g => g.est)) + ')', [2, 3].every(i => geo[i].est && geo[i].est.below && geo[i].est.right && geo[i].est.clear) && !geo[0].est && !geo[1].est);
 // Langue de la carte : seulement le drapeau français, sans menu (2026-12-02, porteur).
 const flag = fm.locator('.pkm-fm-lang');
-ok('drapeau français seul à droite de « Prix du marché », sans menu de langue', await flag.count() === 1 && (await flag.evaluate(e => e.tagName)) === 'SPAN' && /française/.test(await flag.getAttribute('aria-label')) && !(await fm.locator('button.pkm-fm-lang, .pkm-fm-langs').count()));
+ok('drapeau français seul à droite de « Prix du marché », sans menu de langue', await flag.count() === 1 && (await flag.evaluate(e => e.tagName)) === 'SPAN' && /française/.test(await flag.getAttribute('aria-label')) && !(await fm.locator('button.pkm-fm-fl, .pkm-fm-langs').count()));
 const fr = await linksOf(fm);
 ok('français : eBay et Vinted cherchent exactement « nom + numéro » (« ' + fr.eb + ' » / « ' + fr.vt + ' »), Cardmarket filtré en français', fr.ebSold && /^Pikachu ex/.test(fr.eb) && !/fr,français|\(/.test(fr.eb) && fr.eb === fr.vt && fr.vtOk && /Pikachu ex/.test(fr.vt) && !/pokemon/i.test(fr.vt) && /cardmarket\.com/.test(fr.cm) && (/language=2/.test(fr.cm) || /Search\?searchString=/.test(fr.cm)));
 await fm.screenshot({ path: shot('fiche-marche.png') });
@@ -97,7 +97,7 @@ await page.locator('section.pkm-fi button[aria-label="Fermer"]').click().catch((
 await page.goto(URL + '&debug&start=set&setId=sv08', { waitUntil: 'load' }); await page.waitForTimeout(3000);
 await page.evaluate(() => window.__pkm.fiOpen('sv08-238')); await page.waitForTimeout(900);
 const fm3 = fi.locator('section.pkm-fm'), r3 = await rowsOf(fm3), l3 = await linksOf(fm3);
-ok('carte d’une extension : Cardmarket « Toutes langues · au jj/mm » (« ' + (r3[1] || {}).text + ' »)', r3.length === 4 && /^Cardmarket Toutes langues · au \d{2}\/\d{2}/.test((r3[1] || {}).text));
+ok('carte d’une extension : Cardmarket « Moyenne 30 jours · au jj/mm » (« ' + (r3[1] || {}).text + ' »)', r3.length === 4 && /^Cardmarket Moyenne 30 jours · au \d{2}\/\d{2}/.test((r3[1] || {}).text));
 ok('carte d’une extension : Dropicards avec sa confiance en % (« ' + (r3[0] || {}).text + ' »)', /^Dropicards /.test((r3[0] || {}).text) && (confBand(r3[0].text) || /Pas encore de cote/.test(r3[0].text)));
 // Recherche « nom imprimé + numéro/total » (2026-12-03, porteur : « Mega Rayquaza ex 138/102 »).
 ok('carte d’une extension : eBay et Vinted « ' + l3.eb + ' » (nom + numéro/total)', l3.ebSold && /^[^()]+ \d+\/\d+$/.test(l3.eb) && l3.eb === l3.vt && l3.vtOk);

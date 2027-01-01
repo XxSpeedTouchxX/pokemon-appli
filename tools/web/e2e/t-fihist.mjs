@@ -43,7 +43,7 @@ const open = async (w, h, route, prem = true) => {
   const yl = (await H.locator('.pkm-fh-y span').allInnerTexts()).map(N);
   ok('axe des montants : ' + yl.join(' | '), yl.length >= 3 && yl.every(t => /^[\d ]+(,\d+)? €$/.test(t)));
   const xl = (await H.locator('.pkm-fh-x span').allInnerTexts()).map(N);
-  ok('dates : ' + xl.join(' | '), xl[0] === '3 oct.' && /^\d+(er)? (oct|nov|déc)\.$/.test(xl[xl.length - 1]));
+  ok('dates : ' + xl.join(' | '), /^3 oct\./.test(xl[0]) && /^\d+(er)? (oct|nov|déc|janv|févr)\.$/.test(xl[xl.length - 1]));
   ok('prix d’achat : « ' + N(await H.locator('.pkm-fh-buyl').innerText()) + ' » en pointillés', N(await H.locator('.pkm-fh-buyl').innerText()) === '🛒 375 €' && (await H.locator('path.pkm-fh-buy').count()) === 1);
   ok('courbe lissée', /C/.test(await H.locator('path.pkm-fh-line').getAttribute('d')));
   ok('source et début de l’archive', /archivée chaque jour par Dropicards/.test(await H.innerText()) && /depuis le 3 oct\. 2026/.test(await H.innerText()));
@@ -60,7 +60,7 @@ const open = async (w, h, route, prem = true) => {
   const off = await per.evaluateAll(bs => bs.filter(b => b.getAttribute('aria-disabled') === 'true' || b.disabled).map(b => b.textContent));
   ok('6M et 1A retirées, aucune bulle grisée', (await per.count()) === 3 && (await per.filter({ hasText: /^(6M|1A|MAX)$/ }).count()) === 0 && !off.length);
   await per.filter({ hasText: 'COMPLET' }).click(); await page.waitForTimeout(900);
-  ok('COMPLET : toute l’archive, du 3 octobre à aujourd’hui', (await per.filter({ hasText: 'COMPLET' }).getAttribute('aria-pressed')) === 'true' && N((await H.locator('.pkm-fh-x span').allInnerTexts())[0]) === '3 oct.');
+  ok('COMPLET : toute l’archive, du 3 octobre à aujourd’hui', (await per.filter({ hasText: 'COMPLET' }).getAttribute('aria-pressed')) === 'true' && N((await H.locator('.pkm-fh-x span').allInnerTexts())[0]).startsWith('3 oct.'));
   await H.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('fihist-2.png') });
   // Lecture au doigt : trait, point et bulle « prix · date » à l'endroit touché.
   const box = H.locator('.pkm-fh-box'), bb = await box.boundingBox();
@@ -108,7 +108,7 @@ const open = async (w, h, route, prem = true) => {
   const [ctx, page] = await open(360, 740, /data\/hist\//);
   await page.evaluate(id => window.__pkm.fiOpen(id), ID); await page.waitForTimeout(1500);
   const H = page.locator('section[aria-label="Historique du prix"]');
-  ok('sans archive : moyennes Cardmarket (« ' + N(await H.locator('.pkm-fi-note').first().innerText()) + ' »)', /Moyennes Cardmarket : 30 jours, 7 jours, veille/.test(await H.innerText()));
+const ht = await H.count() ? N(await H.innerText()) : ''; ok('sans archive : message, pas de fausse courbe (« ' + ht + ' »)', !/Moyennes Cardmarket/.test(ht) && !(await H.locator('.pkm-fh-line').count()));
   const over = await page.locator('section.pkm-fi').evaluate(e => e.scrollWidth - e.clientWidth);
   ok('360 : pas de débord (' + over + ')', over <= 0 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await ctx.close();

@@ -19,11 +19,17 @@
     // Valeur unitaire d'un article aux 4 dates. u : valeur du jour ; h, k : courbe simulée (30 jours) et cote
     // d'un article de démo ; days, today : archive du scellé (sealed.json) et date du jour.
     //  - démo : sa courbe, lue aux mêmes dates ;
-    //  - carte du catalogue (p.tcg) : u × moyenne Cardmarket (30 j, 7 j, 1 j) ÷ tendance Cardmarket (p.cm) ;
+    //  - carte du catalogue (p.tcg) : archive quotidienne de sa cote (arch : { days, c }, web/data/hist), sinon courbe plate ;
     //  - produit scellé réel (p.real) : u × tendance archivée ÷ tendance du jour.
-    const points = (p, u, h, k, days, today) => {
+    // Cote archivée d'une carte il y a « ago » jours, ramenée à sa valeur du jour u (état, note). Avant le premier jour : ce premier jour.
+    const past = (arch, today, ago, u) => {
+      if (!arch || !Array.isArray(arch.c)) return null;
+      const now = archived(arch.days, arch.c, today, 0), v = archived(arch.days, arch.c, today, ago) || arch.c.find(x => x > 0);
+      return now && v ? v / now * u : null;
+    };
+    const points = (p, u, h, k, days, today, arch) => {
       if (h && k) return [h[0], h[22], h[28], h[29]].map(v => v * u / k);
-      if (p.tcg && p.cm > 0) return fill([p.avg30, p.avg7, p.avg1].map(a => (typeof a === 'number' && a > 0 ? a / p.cm * u : null)).concat([u]));
+      if (p.tcg) return fill([30, 7, 1].map(d => past(arch, today, d, u)).concat([u]));
       if (p.real && p.cm > 0) return fill([30, 7, 1].map(d => { const v = archived(days, p.hist, today, d); return v ? v / p.cm * u : null; }).concat([u]));
       return [u, u, u, u];
     };
@@ -40,10 +46,11 @@
     // Valeur unitaire « ago » jours avant aujourd'hui. Entre deux points connus (30 j, 7 j, hier, aujourd'hui) : droite
     // qui les relie ; au-delà de 30 jours : la plus ancienne valeur connue (aucune cote plus ancienne n'est disponible).
     // Scellé réel : cote archivée ce jour-là si elle existe. Démo : sa courbe simulée de 30 jours.
-    const unitAt = (p, u, h, k, days, today, ago) => {
+    const unitAt = (p, u, h, k, days, today, ago, arch) => {
       if (h && k) return h[Math.max(0, 29 - Math.min(29, ago))] * u / k;
       if (p.real && p.cm > 0) { const v = archived(days, p.hist, today, ago); if (v) return v / p.cm * u; }
-      const P = points(p, u, h, k, days, today), A = [30, 7, 1, 0];
+      if (p.tcg && ago > 0) { const v = past(arch, today, ago, u); if (v) return v; }
+      const P = points(p, u, h, k, days, today, arch), A = [30, 7, 1, 0];
       if (ago >= 30) return P[0];
       for (let i = 0; i < 3; i++) {
         if (ago <= A[i] && ago >= A[i + 1]) { const t = (A[i] - ago) / (A[i] - A[i + 1]); return P[i] + (P[i + 1] - P[i]) * t; }

@@ -53,7 +53,7 @@
       Object.keys(x.c.stock || {}).forEach(id => {
         const p = x.P[id], q = x.c.stock[id] ? x.c.stock[id].qty : 0;
         if (!p || !(q > 0)) return;
-        const V = HomeCore.points(p, x.val(p) || 0, x.hist[p.id], this.cote(p), days, TODAY);
+        const V = HomeCore.points(p, x.val(p) || 0, x.hist[p.id], this.cote(p), days, TODAY, hvArch(this, x, [p.id])(p));
         if (isFinite(V[3] - V[1])) d += q * (V[3] - V[1]);
       });
     } catch (e) { d = 0; }

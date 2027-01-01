@@ -3,8 +3,8 @@ sa sortie », d'après sa photo d'un « Historique du prix »).
 
 Aucune source ouverte ne donne l'historique des prix depuis la sortie d'une carte : Dropicards garde donc lui-même,
 chaque jour, la cote qu'il affiche (principe 6 : « archiver chaque jour les prix utilisés »). Cote = celle de l'app
-(tools/web/catalog.js, coteOf) : le plus haut de la tendance et des moyennes 30 et 7 jours Cardmarket, × 1,25 (porteur,
-2026-12-02 ; la médiane de ces 3 prix avant) ; une cote recopiée sur plusieurs cartes d'une même extension (≥ 20 €,
+(tools/web/catalog.js, coteOf) : moyenne des ventes Cardmarket sur 30 jours (porteur, 2027-01-01 ; le plus haut des 3 prix
+× 1,25 avant) ; une cote recopiée sur plusieurs cartes d'une même extension (≥ 20 €,
 mêmes trois valeurs) ne compte pas. Changement de règle : archive refaite avec --backfill (tous les jours depuis le
 3 octobre recalculés avec la nouvelle règle, pour qu'une courbe ne saute pas le jour du changement).
 
@@ -39,13 +39,9 @@ def num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0
 
 
-COTE_MULT = 1.25  # comme COTE_MULT, catalog.js
-
-
 def med(cm, a30, a7):
-    """Cote de l'app (comme coteMed, catalog.js) : le plus haut des prix présents × 1,25."""
-    v = [x for x in (cm, a30, a7) if num(x)]
-    return max(v) * COTE_MULT if v else 0
+    """Cote de l'app (comme coteBase, catalog.js) : moyenne 30 jours, sinon 7 jours, sinon tendance."""
+    return next((x for x in (a30, a7, cm) if num(x)), 0)
 
 
 def cotes(doc):
@@ -61,8 +57,7 @@ def cotes(doc):
     out = {}
     for r in doc["cards"]:
         cid = g(r, "id")
-        # Cote « à confirmer » trop haute (c30 = 1, 2026-11-13) : moyenne 30 jours, comme dans l'app.
-        v = 0 if cid in dup else (g(r, "avg30") or 0) * COTE_MULT if g(r, "c30") == 1 else med(g(r, "cm"), g(r, "avg30"), g(r, "avg7"))
+        v = 0 if cid in dup else med(g(r, "cm"), g(r, "avg30"), g(r, "avg7"))
         out[cid] = (g(r, "set"), int(round(v * 100)) if v > 0 else None)
     return out
 

@@ -50,16 +50,15 @@ def nice(v):
 
 
 def western(doc):
-    """Prix Cardmarket de départ de la cote, par carte : le plus haut des trois, moyenne 30 jours pour une cote c30."""
+    """Cote Cardmarket par carte, comme dans l'app : moyenne 30 jours, sinon 7 jours, sinon tendance (porteur, 2027-01-01)."""
     f = {k: i for i, k in enumerate(doc["fields"])}
     num = lambda x: x if isinstance(x, (int, float)) and x > 0 else 0
-    return {c[0]: num(c[f["avg30"]]) if f.get("c30") is not None and c[f["c30"]] == 1 and num(c[f["avg30"]])
-            else max(num(c[f[k]]) for k in ("cm", "avg30", "avg7")) for c in doc["cards"]}
+    return {c[0]: next((num(c[f[k]]) for k in ("avg30", "avg7", "cm") if num(c[f[k]])), 0) for c in doc["cards"]}
 
 
 def all_estimates(doc, japan, skip=()):
-    """(fr, en, ja) : {carte: prix de départ estimé, en euros} pour chaque carte sans prix dans la langue. fr et ja : avant les 25 %
-    de la cote ; en : prix TCGplayer estimé. japan : {carte: prix japonais}. skip : cartes dont le prix français ne compte pas."""
+    """(fr, en, ja) : {carte: prix estimé, en euros} pour chaque carte sans prix dans la langue (en : TCGplayer, plus affiché
+    depuis le 2027-01-01). japan : {carte: prix japonais}. skip : cartes dont le prix français ne compte pas."""
     f = {k: i for i, k in enumerate(doc["fields"])}
     west = {c: (0 if c in skip else v) for c, v in western(doc).items()}
     sets = {c[0]: c[f["set"]] for c in doc["cards"]}

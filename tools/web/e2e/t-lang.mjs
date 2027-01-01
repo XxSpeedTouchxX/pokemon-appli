@@ -1,5 +1,5 @@
 // Prix du marché par langue (2026-12-29, porteur) : menu de 3 drapeaux dans la fiche d'une carte ; français = cote de l'app,
-// anglais = prix du marché américain (TCGplayer, tcp), japonais = version japonaise de Cardmarket (data/cards-jp.json).
+// anglais = la même cote, japonais = version japonaise de Cardmarket (data/cards-jp.json).
 // Les prix attendus sont relus dans les fichiers de données : le test ne dépend pas des cours du jour.
 import fs from 'node:fs';
 import { launch, BASE as E2E, shot } from './helpers.mjs';
@@ -14,11 +14,11 @@ const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.messag
 let asked = 0; page.on('request', r => { if (/cards-jp\.json/.test(r.url())) asked++; });
 await page.goto(E2E + '/?start=set&setId=sv03.5&debug', { waitUntil: 'load' });
 await page.waitForFunction(() => window.__pkm && window.__pkm.catalog().length > 3); await page.waitForTimeout(1500);
-const box = page.locator('section.pkm-fi section.pkm-fm'), btn = box.locator('button.pkm-fm-lang');
+const box = page.locator('section.pkm-fi section.pkm-fm'), fl = l => box.getByRole('radio', { name: l });
 const open = async id => { await page.evaluate(i => window.__pkm.fiOpen(i), id); await box.waitFor({ timeout: 15000 }); await page.waitForTimeout(500); await box.scrollIntoViewIfNeeded(); };
-const pick = async label => { await btn.click(); await box.getByRole('menuitemradio', { name: label }).click(); await page.waitForTimeout(700); };
+const pick = async label => { await fl(label).click(); await page.waitForTimeout(700); };
 const head = async () => page.evaluate(() => { const b = document.querySelector('section.pkm-fi .pkm-fi-src'); return b.parentElement.innerText; });
-const read = async () => box.evaluate(b => { const v = c => (b.querySelector(c) || {}).textContent || ''; return { rows: [...b.querySelectorAll('.pkm-fm-row')].map(r => r.innerText), dp: b.querySelector('.pkm-fm-row .pkm-fm-v').textContent, vals: [...b.querySelectorAll('.pkm-fm-row .pkm-fm-v')].map(e => e.textContent), cm: b.querySelector('a.pkm-fm-cm').href, eb: b.querySelector('a.pkm-fm-eb').href, vt: b.querySelector('a.pkm-fm-vt').href, drops: b.querySelectorAll('.pkm-fm-drop').length, over: b.scrollWidth - b.clientWidth, lang: v('.pkm-fm-lang') }; });
+const read = async () => box.evaluate(b => { const v = c => (b.querySelector(c) || {}).textContent || ''; return { rows: [...b.querySelectorAll('.pkm-fm-row')].map(r => r.innerText), dp: b.querySelector('.pkm-fm-row .pkm-fm-v').textContent, vals: [...b.querySelectorAll('.pkm-fm-row .pkm-fm-v')].map(e => e.textContent), cm: b.querySelector('a.pkm-fm-cm').href, eb: b.querySelector('a.pkm-fm-eb').href, vt: b.querySelector('a.pkm-fm-vt').href, drops: b.querySelectorAll('.pkm-fm-drop').length, over: b.scrollWidth - b.clientWidth, lang: (b.querySelector('.pkm-fm-fl[aria-checked="true"]') || b).getAttribute('aria-label') }; });
 const SOLD = J('ebay-sold.json'); await ctx.route(/data\/ebay-sold\.json/, r => r.fulfill({ json: Object.assign({}, SOLD, { ja: { 'sv08.5-161': { avg: 1000.5, n: 6 } } }) }));
 // Visuels par langue (2027-01-01) : petites listes d'essai à la place des fichiers, images jamais demandées.
 await ctx.route(/data\/img-(ja|en)\.json/, r => r.fulfill({ json: /ja/.test(r.request().url().split('/').pop()) ? { p: { 'sv03.5-199': 'sv2a-201', 'me02.5-276': 'mc-764' } } : { no: ['sv03.5-006'], alt: {} } }));
@@ -28,26 +28,24 @@ const art = async () => page.evaluate(() => { const i = document.querySelector('
 const id = 'sv03.5-199', row = doc.cards.find(r => r[0] === id), j = jp.prices[id];
 await open(id);
 const fr = await read();
-ok('menu fermé, français par défaut (« ' + N(fr.lang) + ' »), fichier japonais pas encore demandé', N(fr.lang) === 'Français' && !(await box.locator('.pkm-fm-langs').count()) && asked === 0);
+ok('français par défaut (« ' + N(fr.lang) + ' »), fichier japonais pas encore demandé', N(fr.lang) === 'Français' && !(await box.locator('.pkm-fm-langs').count()) && asked === 0);
 const scene = async () => page.evaluate(() => [...document.querySelectorAll('section.pkm-fi img.pkm-fi-scn-on')].map(i => i.getAttribute('src') + ':' + (i.naturalWidth > 0)).join());
 ok('fond « Nuit » de la langue : Paris (' + await scene() + ')', await scene() === 'img/lang/fr-2.svg:true');
-await btn.click();
-const opts = await box.locator('.pkm-fm-langopt').allInnerTexts();
-ok('3 choix avec drapeau : ' + opts.map(N).join(', '), opts.map(N).join() === 'Français,Anglais,Japonais' && await box.locator('.pkm-fm-langopt .pkm-fm-lflag').count() === 3);
-ok('drapeau du Royaume-Uni', /flag-uk\.svg/.test(await box.locator('.pkm-fm-langopt .pkm-fm-lflag').nth(1).evaluate(e => getComputedStyle(e).backgroundImage)) && await page.evaluate(() => fetch('img/brand/flag-uk.svg').then(r => r.ok)));
-const g = await box.locator('.pkm-fm-langs').boundingBox(); ok('menu entier à l’écran', g.x >= 0 && g.x + g.width <= 390);
-await page.screenshot({ path: shot('langue-menu.png') }); await btn.click();
-await btn.click(); await box.getByRole('menuitemradio', { name: 'Anglais' }).click();
+const fb = await box.locator('.pkm-fm-fl').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return [e.getAttribute('aria-label'), r.left, r.right, r.top + r.height / 2]; })), hb = await box.locator('.pkm-fm-head h3').boundingBox();
+ok('3 drapeaux à la suite, juste à droite du titre : ' + fb.map(x => x[0]).join(', '), fb.map(x => x[0]).join() === 'Français,Anglais,Japonais' && fb[0][1] - hb.x - hb.width < 24 && fb[0][1] >= hb.x + hb.width && fb.every((x, i) => Math.abs(x[3] - hb.y - hb.height / 2) < 6 && (!i || x[1] >= fb[i - 1][2])) && fb[2][2] <= 390);
+ok('drapeau du Royaume-Uni', /flag-uk\.svg/.test(await box.locator('.pkm-fm-fl .pkm-fm-lflag').nth(1).evaluate(e => getComputedStyle(e).backgroundImage)) && await page.evaluate(() => fetch('img/brand/flag-uk.svg').then(r => r.ok)));
+await page.screenshot({ path: shot('langue-menu.png') });
+await fl('Anglais').click();
 const turn = await page.evaluate(() => new Promise(ok => { const t0 = performance.now(), seen = { spin: 0, hidden: false, back: false }; const go = () => { const o = document.querySelector('.pkm-fi-spin-in'), c = document.querySelector('.pkm-fi-cardbox'); if (o && o.getAnimations().length) { seen.spin++; seen.hidden = getComputedStyle(c.querySelector('img.pkm-fi-card')).visibility === 'hidden'; seen.back = /img\/card-back\.webp$/.test(o.querySelector('.pkm-fi-spin-b img').src) && o.querySelector('.pkm-fi-spin-b img').naturalWidth > 700; } if ((seen.spin && !o) || performance.now() - t0 > 6000) ok(Object.assign(seen, { left: document.querySelectorAll('.pkm-fi-spin, .pkm-fi-spinning').length, ms: Math.round(performance.now() - t0) })); else requestAnimationFrame(go); }; go(); }));
 ok('la carte fait un tour (vrai dos de carte Pokémon), la vraie carte cachée pendant le tour, rien ne reste ensuite (' + turn.ms + ' ms)', turn.spin > 5 && turn.hidden && turn.back && !turn.left && turn.ms < 5000);
 const en = await read();
-ok('anglais : prix américain ' + N(en.dp) + ' (attendu ' + N(eur(row[F.tcp])) + ')', N(en.dp) === N(eur(row[F.tcp])) && /Marché américain · TCGplayer/.test(en.rows[0]) && N(en.lang) === 'Anglais');
-ok('anglais : liens dans la langue, eBay et Vinted recalculés', /language=1/.test(en.cm) && en.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 199/165 English') + '&LH_Sold=1') && en.vt.endsWith('search_text=Charizard-ex-199%2F165-English') && en.vals[2] !== fr.vals[2]);
+ok('anglais : moyenne 30 jours Cardmarket ' + N(en.dp) + ' (attendu ' + N(eur(row[F.avg30])) + ')', N(en.dp) === N(eur(row[F.avg30])) && N(fr.dp) === N(en.dp) && /Moyenne 30 jours/.test(en.rows[1]) && N(en.lang) === 'Anglais');
+ok('anglais : liens dans la langue, eBay et Vinted recalculés', /language=1/.test(en.cm) && en.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 199/165 English') + '&LH_Sold=1') && en.vt.endsWith('search_text=Charizard-ex-199%2F165-English'));
 await page.screenshot({ path: shot('langue-en.png') });
 await page.waitForTimeout(500); const aEn = await art();
 ok('anglais : visuel anglais, la fiche remonte jusqu’à la carte (' + aEn.src + ', ' + aEn.top + ')', /tcgdex\.net\/en\/sv\/sv03\.5\/199\//.test(aEn.src) && /pkm-fi-lg-en/.test(aEn.cls) && aEn.top < 5 && !aEn.note);
-await pick('Japonais'); await page.waitForTimeout(600); const ja = await read(), top = Math.max(j[1], j[2], j[3]);
-ok('japonais : cote ' + N(ja.dp) + ' (attendu ' + N(eur(top * 1.25)) + '), Cardmarket version japonaise', N(ja.dp) === N(eur(top * 1.25)) && /Version japonaise · au \d\d\/\d\d/.test(N(ja.rows[1])) && ja.cm.endsWith('idProduct=' + j[0]));
+await pick('Japonais'); await page.waitForTimeout(600); const ja = await read(), top = j[2];
+ok('japonais : cote ' + N(ja.dp) + ' (attendu ' + N(eur(top)) + '), Cardmarket version japonaise', N(ja.dp) === N(eur(top)) && /Moyenne 30 jours · au \d\d\/\d\d/.test(N(ja.rows[1])) && ja.cm.endsWith('idProduct=' + j[0]));
 ok('japonais : fichier demandé une fois, mêmes blocs d’annonces que le français, rien ne dépasse', asked === 1 && ja.drops === fr.drops && ja.over <= 0);
 ok('japonais : recherches « ' + decodeURIComponent(ja.vt.split('=')[1]) + ' »', j[4] === '201/165' && ja.eb.includes('_nkw=' + encodeURIComponent('Charizard ex 201/165 Japanese') + '&LH_Sold=1') && ja.vt.endsWith('search_text=Dracaufeu-ex-201%2F165'));
 ok('confiance affichée comme en français', [fr, en, ja].every(x => /(Confiance bonne|Confiance moyenne|Cote à confirmer) · \d+/.test(N(x.rows[0]))));
@@ -61,7 +59,7 @@ ok('carte japonaise agrandie : grand visuel', await page.evaluate(() => [...docu
 await pick('Anglais'); await page.waitForTimeout(1500); await page.locator('section.pkm-fi button.pkm-fi-visual').click(); await page.waitForTimeout(400);
 ok('carte anglaise agrandie : visuel haute définition', await page.evaluate(() => [...document.querySelectorAll('img')].some(i => /pokemon\/sv3pt5-199\/large$/.test(i.getAttribute('src') || '')))); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
 // Deux langues choisies coup sur coup : un seul tour reste, la dernière langue gagne.
-await btn.click(); await box.getByRole('menuitemradio', { name: 'Japonais' }).click(); await page.waitForTimeout(250); await btn.click(); await box.getByRole('menuitemradio', { name: 'Anglais' }).click(); const two = await page.evaluate(() => document.querySelectorAll('.pkm-fi-spin').length);
+await fl('Japonais').click(); await page.waitForTimeout(250); await fl('Anglais').click(); const two = await page.evaluate(() => document.querySelectorAll('.pkm-fi-spin').length);
 await page.waitForTimeout(2500); ok('deux choix de suite : un seul tour à la fois, la dernière langue reste', two <= 1 && /\/en\//.test((await art()).src) && !(await page.locator('.pkm-fi-spin, .pkm-fi-spinning').count()));
 ok('fond anglais : Londres', await scene() === 'img/lang/en-2.svg:true');
 await pick('Français'); const back = await read();
@@ -73,17 +71,15 @@ await pick('Anglais'); await page.waitForTimeout(500); const a6 = await art();
 ok('carte sans visuel dans la langue : visuel français et message (« ' + a6.note + ' »)', /Visuel anglais pas encore disponible/.test(a6.note) && !/\/en\//.test(a6.src));
 // Plus aucune carte sans prix (2027-01-01, porteur) : Pikachu forêt en japonais, puis les estimations, marquées « ≈ » et « Estimation ».
 const PK = 'me02.5-276', pj = jp.prices[PK]; await open(PK); await pick('Japonais'); const zp = await read();
-ok('Pikachu forêt en japonais : ' + N(zp.dp), N(zp.dp) === N(eur(Math.max(...pj.slice(1, 4)) * 1.25)) && /Version japonaise/.test(zp.rows[1]));
+ok('Pikachu forêt en japonais : ' + N(zp.dp), N(zp.dp) === N(eur(pj[2])) && /Moyenne 30 jours/.test(zp.rows[1]));
 ok('Pikachu forêt : recherche eBay « ' + new globalThis.URL(zp.eb).searchParams.get('_nkw') + ' »', new globalThis.URL(zp.eb).searchParams.get('_nkw') === 'Pikachu ex 764/742 Japanese' && /LH_Sold=1/.test(zp.eb) && zp.vt.endsWith('search_text=Pikachu-ex-764%2F742'));
 await open('sv08.5-161'); await pick('Japonais'); const zs = await read();
-ok('japonais d’après les ventes eBay : ' + N(zs.dp) + ', eBay ' + N(zs.vals[2]), N(zs.dp) === N(eur(1000.5 * SOLD.coef)) && /ventes eBay/.test(zs.rows[0]) && N(zs.vals[2]) === '1 000,50 €' && /6 ventes réussies/.test(zs.rows[2]) && !/Confiance/.test(zs.rows[0]));
-const noja = doc.cards.find(r => r[F.set] === 'svp' && !jp.prices[r[0]] && r[F.cm] > 5), noen = doc.cards.find(r => r[F.set] === 'base1' && !r[F.tcp]), nofr = doc.cards.find(r => r[F.est] && r[F.set] === 'dpp');
+ok('ventes eBay japonaises affichées, jamais dans la cote : ' + N(zs.dp) + ', eBay ' + N(zs.vals[2]), N(zs.dp) === N(eur(jp.prices['sv08.5-161'][2])) && N(zs.vals[2]) === '1 000,50 €' && /6 ventes réussies/.test(zs.rows[2])); 
+const noja = doc.cards.find(r => r[F.set] === 'svp' && !jp.prices[r[0]] && r[F.cm] > 5), nofr = doc.cards.find(r => r[F.est] && r[F.set] === 'dpp');
 await open(noja[0]); await pick('Japonais'); const z1 = await read();
-ok('japonais estimé (' + noja[0] + ') : ' + N(z1.dp), N(z1.dp) === '≈ ' + N(eur(jp.est.ja[noja[0]] * 1.25)) && /Estimation · version japonaise/.test(z1.rows[0]) && !/Confiance/.test(z1.rows[0]) && /Estimation/.test(z1.rows[1]) && z1.vals.every(v => /\d/.test(v)));
-await open(noen[0]); await pick('Anglais'); await page.waitForTimeout(400); const z2 = await read();
-ok('américain estimé (' + noen[0] + ') : ' + N(z2.dp), N(z2.dp) === '≈ ' + N(eur(jp.est.en[noen[0]])) && /Estimation · marché américain/.test(z2.rows[0]));
+ok('japonais estimé (' + noja[0] + ') : ' + N(z1.dp), N(z1.dp) === '≈ ' + N(eur(jp.est.ja[noja[0]])) && /Estimation · version japonaise/.test(z1.rows[0]) && !/Confiance/.test(z1.rows[0]) && /Estimation/.test(z1.rows[1]) && z1.vals.every(v => /\d/.test(v)));
 await open(nofr[0]); const z3 = await read(), h3 = await head();
-ok('français estimé (' + nofr[0] + ') : ' + N(z3.dp), N(z3.dp) === N(eur(nofr[F.est] * 1.25)) && /Estimation Dropicards/.test(z3.rows[0]) && /Estimation/.test(z3.rows[1]) && /Estimation · pas encore de prix du marché/.test(h3));
+ok('français estimé (' + nofr[0] + ') : ' + N(z3.dp), N(z3.dp) === N(eur(nofr[F.est])) && /Estimation Dropicards/.test(z3.rows[0]) && /Estimation/.test(z3.rows[1]) && /Estimation · pas encore de prix du marché/.test(h3));
 await page.screenshot({ path: shot('langue-estimation.png') });
 ok('les ' + doc.cards.length + ' cartes ont un prix dans les 3 langues', doc.cards.every(r => (r[F.cm] || r[F.avg30] || r[F.avg7] || r[F.est]) && (r[F.tcp] || jp.est.en[r[0]]) && (jp.prices[r[0]] || jp.est.ja[r[0]])));
 // Fichier injoignable

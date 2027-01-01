@@ -6,6 +6,11 @@
 
 ---
 
+- **2027-01-01 (porteur : « ne prends plus en compte les ajouts de pourcentage ; prends la cote Cardmarket "moyenne des 30 jours" pour toutes les cartes de toutes les langues »)** :
+  - **Cote Dropicards = moyenne des ventes Cardmarket sur 30 jours**, telle quelle (sinon 7 jours, sinon tendance). Fin du × 1,25 (cartes et scellé), du × 0,95 des ventes eBay relevées (248 cartes : ventes toujours affichées sur la ligne eBay, `COTE_EBAY_ON = false` dans `catalog.js` ; `true` les remet dans la cote), du prix américain TCGplayer en anglais (Cardmarket ne sépare pas l'anglais du français : même montant) et du coefficient 70 % des exemplaires japonais du classeur (prix de la version japonaise à la place).
+  - Gardés : estimations eBay × 1,30 et Vinted × 1,15, calculées sur la cote et marquées « Estimation » ; valeur selon l'état ; prix gradés.
+  - Historique de chaque carte recalculé depuis le 3 octobre ; courbe de la collection tirée de cette archive (relevés de l'appareil d'avant le 1er janvier ignorés) ; pages publiques de prix et site refaits. Films du site non refaits.
+  - « Prix du marché » : 3 drapeaux à la suite (français, anglais, japonais) à droite du titre, plus de menu déroulant. Cache v542.
 - **2027-01-01 (porteur : « sur Vinted le lien japonais ne marche pas » ; « fais pareil en prenant les ventes réussies d'eBay pour la version japonaise »)** :
   - Vinted en japonais : nom français et numéro japonais, sans mot de langue (« Pikachu ex 764/742 », « Dracaufeu ex 201/165 ») ; sans numéro imprimé, « nom japonais ». L'eBay japonais garde « … Japanese ». Non vérifiable d'ici (Vinted bloqué) : **essai sur téléphone à faire**.
   - Cote japonaise d'après les ventes eBay : rubrique « ja » de `web/data/ebay-sold.json`, relevée à la main comme les françaises (moyenne × 0,95) ; vide pour l'instant, sinon Cardmarket × 1,25. Cache v541.

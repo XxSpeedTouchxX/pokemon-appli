@@ -11,10 +11,10 @@ await page.waitForFunction(() => window.__pkm && window.__pkm.catalog, null, { t
 await page.evaluate(() => { window.__pkm.setState({ onb: 0, tuto: 'done', tutoStep: -2 }); window.__pkm.fiOpen('me06-138'); });
 await page.locator('section.pkm-fi .pkm-fm-row').first().waitFor({ timeout: 20000 });
 const r = await page.evaluate(() => {
-  const k = window.__pkm, c = v => k.cote({ id: 'zz', tcg: true, type: 'card', cm: v / 1.25 });
+  const k = window.__pkm, c = v => k.cote({ id: 'zz', tcg: true, type: 'card', cm: v });
   const all = window.__TCG ? window.__TCG.rows : null;
   return { ex: [449.4, 449.5, 449.99, 16.76, 19.94, 19.96, 20.49, 20.5, 0.07, 0.03].map(v => [v, c(v), k.eur(c(v))]),
-    sealed: k.cote({ id: 'zs', real: true, type: 'sealed', cm: 44.76 }), eur: [k.eur(449), k.eur(16.8), k.eur(244.64), k.eur(0)] };
+    sealed: k.cote({ id: 'zs', real: true, type: 'sealed', cm: 55.95 }), eur: [k.eur(449), k.eur(16.8), k.eur(244.64), k.eur(0)] };
 });
 const want = { 449.4: 449, 449.5: 450, 449.99: 450, 16.76: 16.8, 19.94: 19.9, 19.96: 20, 20.49: 20, 20.5: 21, 0.07: 0.1, 0.03: 0.03 };
 ok('arrondis : ' + r.ex.map(e => e[0] + ' → ' + N(e[2])).join(' · '), r.ex.every(e => Math.abs(e[1] - want[e[0]]) < 1e-9));
