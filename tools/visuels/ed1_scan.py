@@ -114,11 +114,15 @@ def patch(img, x, y, k, t0, ja=False):
     X0, Y0, X1, Y1 = max(0, px - 24), max(0, py - 24), min(W, px + CELL[0] + 24), min(H, py + CELL[1] + 24)
     a, mk = img[Y0:Y1, X0:X1].copy(), mask[Y0:Y1, X0:X1]
     f = cv2.inpaint(cv2.GaussianBlur(a, (0, 0), 1.2), mk, 5, cv2.INPAINT_TELEA).astype(np.float32)
-    f = np.where(mk[..., None] > 0, cv2.GaussianBlur(f, (0, 0), 1.6), f)
+    if ja:   # ligne par ligne, de la couleur de gauche à celle de droite : le bord de la carte reste droit
+        ys, xs = np.where(mk > 0); l, q = xs.min(), xs.max() + 1; b = cv2.GaussianBlur(a, (0, 0), .9).astype(np.float32)
+        A, B = np.median(b[:, max(0, l - 5):l], axis=1), np.median(b[:, q:q + 5], axis=1); u = np.linspace(0, 1, q - l)[None, :, None]
+        f = b; f[ys.min():ys.max() + 1, l:q] = (A[:, None] * (1 - u) + B[:, None] * u)[ys.min():ys.max() + 1]
+    f = np.where(mk[..., None] > 0, cv2.GaussianBlur(f, (0, 0), .8 if ja else 1.6), f)
     ring = (cv2.dilate(mk, np.ones((11, 11), np.uint8)) > 0) & (mk == 0)
     hi = a.astype(np.float32) - cv2.GaussianBlur(a.astype(np.float32), (0, 0), 1.2)
     sd = min(7., float(hi[ring].std())) if ring.any() else 2.
-    rng = np.random.default_rng(x * 1000 + y); n = cv2.GaussianBlur(rng.normal(0, 1, a.shape[:2]).astype(np.float32), (0, 0), .7); n *= sd / max(1e-3, n.std())
+    rng = np.random.default_rng(x * 1000 + y); n = cv2.GaussianBlur(rng.normal(0, 1, a.shape[:2]).astype(np.float32), (0, 0), .7); n *= (.55 if ja else 1) * sd / max(1e-3, n.std())
     w = cv2.GaussianBlur(mk.astype(np.float32), (0, 0), .8)[..., None]
     o = np.clip(a * (1 - w) + (f + n[..., None]) * w, 0, 255).astype(np.uint8)
     return o[py - Y0:py - Y0 + CELL[1], px - X0:px - X0 + CELL[0]], px, py
@@ -194,7 +198,7 @@ def main():
                 if g[0] >= .5:
                     on, (v, x, y, k) = True, g   # tampon pâle sur fond sombre
                 else:
-                    v, x, y, k = 0, mx, my, 1
+                    v, x, y, k = 0, mx, my, round(float(np.median([q[2] for q in u])), 2)
             else:
                 n["inconnu"] += 1; continue
         n["avec" if on else "sans"] += 1
