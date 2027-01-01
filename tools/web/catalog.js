@@ -194,7 +194,10 @@
   // celle de Cardmarket. La ligne Cardmarket du « Prix du marché » garde son vrai prix (coteRef).
   const COTE_EBAY = __COTE_EBAY__;
   const coteEbay = id => { const v = COTE_EBAY[id]; return v ? v[0] : 0; };
-  function coteOf(r, F) { return coteEbay(r[F.id]) || (TCG.dup.has(r[F.id]) ? 0 : coteC30(r, F) ? r[F.avg30] * COTE_MULT : coteMed(r[F.cm], r[F.avg30], r[F.avg7])); }
+  // Carte sans prix Cardmarket (2027-01-01, porteur : « corrige-moi toutes les cartes qui n'ont pas de prix ») : prix estimé (est,
+  // tools/cardmarket/estimate.py), toujours affiché « Estimation » dans la fiche, jamais dans « Les plus chères ».
+  const coteEst = (r, F) => F.est !== undefined && coteNum(r[F.est]) ? r[F.est] : 0;
+  function coteOf(r, F) { return coteEbay(r[F.id]) || (coteEst(r, F) ? r[F.est] * COTE_MULT : TCG.dup.has(r[F.id]) ? 0 : coteC30(r, F) ? r[F.avg30] * COTE_MULT : coteMed(r[F.cm], r[F.avg30], r[F.avg7])); }
   // Marché assez régulier pour figurer dans « Les plus chères ».
   const coteSteady = (r, F) => coteSpread(r[F.cm], r[F.avg30], r[F.avg7]) <= COTE_SPREAD;
   // Cote confirmée (2026-11-01, porteur : « il en manque dans Les plus chères ») : marché mince (cote douteuse ou
@@ -203,7 +206,7 @@
   const COTE_CONFIRM = 2;
   const coteConfirmed = (r, F) => { const k = coteOf(r, F), t = r[F.tcp]; return k > 0 && coteNum(t) && k <= COTE_CONFIRM * t && t <= COTE_CONFIRM * k; };
   // Carte retenue dans les classements (« Les plus chères », cartes d'un Pokémon) : cote sûre, ou confirmée.
-  const coteRanked = (r, F) => (!(F.q !== undefined && r[F.q] === 1) && coteSteady(r, F)) || coteConfirmed(r, F);
+  const coteRanked = (r, F) => !coteEst(r, F) && (!(F.q !== undefined && r[F.q] === 1) && coteSteady(r, F) || coteConfirmed(r, F));
 
   TCG.load = function (doc) {
     const F = {};
@@ -289,7 +292,7 @@
       // Cote selon la version (2026-10-11) : cmv = groupe de prix de cm (« n » normal, « h » holo), cmh = tendance de
       // l'autre version (reverse, normale ou holo), doubt = cote douteuse (écart anormal, voir tools/tcgdex/README.md).
       cmh: typeof r[F.cmh] === 'number' ? r[F.cmh] : null, cmv: F.cmv !== undefined ? r[F.cmv] || '' : '', doubt: F.q !== undefined && r[F.q] === 1 && !coteConfirmed(r, F),
-      dup: !!(TCG.dup && TCG.dup.has(id)), c30: coteC30(r, F),
+      est: coteEst(r, F) || null, dup: !!(TCG.dup && TCG.dup.has(id)) && !coteEst(r, F), c30: coteC30(r, F),
       // Premier tirage (2026-11-20, Set de Base) : cote de la fiche « V2 » de Cardmarket (Édition 1 et sans ombre) ;
       // cmh = tendance du tirage illimité (champ ed1, absent des catalogues plus anciens).
       ed1: F.ed1 !== undefined && r[F.ed1] === 1,
@@ -414,6 +417,7 @@
   const baseCote = proto.cote;
   proto.coteRef = function (p) {
     if (!p || p.dup) return null;
+    if (p.tcg && p.est) return p.est;
     const v = p.tcg && p.c30 && coteNum(p.avg30) ? p.avg30 : coteBase(p.cm, p.avg30, p.avg7);
     return v > 0 ? v : null;
   };
@@ -619,7 +623,7 @@
       // Cardmarket uniquement (2026-10-18) : plus de ligne TCGplayer dans la fiche.
       it.sources = it.sources.filter(so => so.label !== 'TCGplayer');
       it.sources.forEach((so, i) => { so.border = x.line(i); });
-      it.coteRule = p.dup ? 'Cote à confirmer : TCGdex donne la même cote Cardmarket à plusieurs cartes de cette extension (rattachement erroné). Aucune cote n’est comptée pour cette carte.'
+      it.coteRule = p.est ? 'Estimation : Cardmarket n’a pas encore de prix pour cette carte. Montant calculé d’après son prix américain ou les cartes de la même extension et de la même rareté.' : p.dup ? 'Cote à confirmer : TCGdex donne la même cote Cardmarket à plusieurs cartes de cette extension (rattachement erroné). Aucune cote n’est comptée pour cette carte.'
         : p.c30 ? 'Cote à confirmer : la tendance Cardmarket de cette carte est plus de 3 fois au-dessus de son prix TCGplayer (quelques ventes très chères, souvent des cartes gradées). La cote retenue est la moyenne des ventes Cardmarket sur 30 jours.'
         : typeof p.cm === 'number' ? 'Cote Dropicards : le plus haut des 3 prix Cardmarket de cette version (tendance, moyennes 7 et 30 jours), × 1,25. Le prix demandé est affiché, jamais compté.' + (coteSpread(p.cm, p.avg30, p.avg7) > COTE_SPREAD ? ' Marché peu actif : les prix Cardmarket varient fortement, cote à confirmer.' : '')
           : 'Pas encore de prix Cardmarket pour cette carte : pas de cote pour l’instant.';

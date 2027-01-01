@@ -645,7 +645,7 @@
   //   français  la cote de l'app (Cardmarket, toutes langues d'Europe confondues), inchangée ;
   //   anglais   prix du marché américain : moyenne des ventes TCGplayer donnée par TCGdex (tcp, convertie en euros), telle quelle ;
   //   japonais  produit japonais de Cardmarket (data/cards-jp.json, tools/cardmarket/jp_prices.py), même règle que la cote.
-  // Le choix change ce bloc et le grand prix de la fiche ; la cote du classeur reste la même. Sans prix dans une langue : « — », jamais un prix inventé.
+  // Le choix change ce bloc et le grand prix de la fiche ; la cote du classeur reste la même. Sans prix dans une langue : estimation marquée « ≈ » et « Estimation » (2027-01-01).
   const FM_LANGS = [['fr', 'Français', 'FR'], ['en', 'Anglais', 'EN'], ['ja', 'Japonais', 'JP']];
   let FI_JP = null, fiJpAsk = false;
   const fiJp = (app, id) => {
@@ -819,7 +819,7 @@
     const body = 'Bonjour,\n\nLe prix de cette ' + (sealed ? 'référence' : 'carte') + ' me semble faux :\n- ' + name + (set ? ' (' + set + ')' : '') +
       '\n- Cote affichée : ' + (k !== null ? this.eur(k) : 'aucune') + (day ? ' (' + this.d2(day) + ')' : '') + '\n- Prix qui me semble juste et où je l’ai vu : \n\nMerci !';
     // Choix de la langue (2026-12-29, porteur) : cartes seulement ; un produit scellé garde le drapeau français.
-    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' ? fiJp(this, p.id) : null, jr = jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || '') : '', links = fmLinks(p, lang, sealed, jn);
+    const L = (!sealed && p.tcg && FM_LANGS.find(l => l[0] === s.fiLang)) || FM_LANGS[0], lang = L[0], jl = lang === 'ja' || (lang === 'en' && !num(p.tcp)) ? fiJp(this, p.id) : null, isEst = !!p.est && !(p.tcg && TCG.coteEbay(p.id)), jr = lang === 'ja' && jl && jl.prices && jl.prices[p.id], jn = lang === 'ja' ? (((fiLangImgs(this, 'ja') || {}).n || {})[p.id] || (jr && jr[4]) || '') : '', links = fmLinks(p, lang, sealed, jn);
     // Ligne Cardmarket = le vrai prix Cardmarket de départ (le plus haut des 3, sans les 25 %, choix du porteur du
     // 2026-12-02) ; ligne Dropicards = la cote de l'app (ce prix × 1,25).
     const ref = k !== null ? (this.coteRef(p) || k / TCG.COTE_MULT) : null;
@@ -831,13 +831,13 @@
       chevCls: 'pkm-fm-chev' + (s.fiLangOpen ? ' pkm-fm-chev-up' : ''),
       toggleLang: () => { if (!this.st().fiLangOpen) fiPreArt(this, p); this.setState({ fiLangOpen: !this.st().fiLangOpen }); },
       langs: FM_LANGS.map(l => ({ code: l[0], label: l[1], flag: this.flag(l[2]), on: l[0] === lang, cls: 'pkm-fm-langopt' + (l[0] === lang ? ' pkm-fm-langopt-on' : ''),
-        pick: () => { if (l[0] === 'ja') fiJp(this, p.id); fiSpin(p, lang, l[0]); this.setState({ fiLang: l[0], fiLangOpen: false, fiEbOpen: false }); fiShowArt(); } })),
+        pick: () => { if (l[0] !== 'fr') fiJp(this, p.id); fiSpin(p, lang, l[0]); this.setState({ fiLang: l[0], fiLangOpen: false, fiEbOpen: false }); fiShowArt(); } })),
       dpVal: dp !== null ? this.eur(dp) : '—',
-      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : 'Cote Dropicards' + (p.tcg && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
+      dpSub: dp === null ? (p.dup ? 'Cote à confirmer' : 'Pas encore de cote') : isEst ? 'Estimation Dropicards' : 'Cote Dropicards' + (p.tcg && TCG.coteEbay(p.id) && !TCG.coteSet(p.id) ? ' · ventes eBay' : ''), // « Cardmarket × 1,25 » retiré (porteur, 2026-12-03)
       // Confiance = accord des prix Cardmarket : sans objet quand la cote vient des ventes eBay.
-      hasConf: !!lvl && !(p.tcg && TCG.coteEbay(p.id)), conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
-      cmVal: nf ? this.eur(nf[0]) : cmV !== null ? this.eur(cmV) : '—',
-      cmSub: nf ? '1er prix Near Mint · français · au ' + this.d2(nf[2]) : cmV === null ? 'Pas encore de prix' : (p.ed1 ? 'Édition 1 · toutes langues' : 'Toutes langues') + (day ? ' · au ' + this.d2(day) : ''),
+      hasConf: !!lvl && !isEst && !(p.tcg && TCG.coteEbay(p.id)), conf: lvl ? FM_CONF[lvl][0] + ' · ' + Math.round(pct) + '\u00a0%' : '', confPct: lvl ? Math.round(pct) : 0, confCls: lvl ? FM_CONF[lvl][1] : '',
+      cmVal: nf ? this.eur(nf[0]) : cmV !== null ? (isEst ? '≈ ' : '') + this.eur(cmV) : '—',
+      cmSub: isEst && !nf ? 'Estimation' : nf ? '1er prix Near Mint · français · au ' + this.d2(nf[2]) : cmV === null ? 'Pas encore de prix' : (p.ed1 ? 'Édition 1 · toutes langues' : 'Toutes langues') + (day ? ' · au ' + this.d2(day) : ''),
       // Set de Base (2026-11-20) : prix du tirage illimité sous la cote du premier tirage, affiché, jamais compté.
       hasCmAlt: !!p.ed1 && typeof p.cmh === 'number' && cmV !== null, cmAlt: p.ed1 && typeof p.cmh === 'number' ? 'Tirage illimité : ' + this.eur(p.cmh) : '',
       hasEst: k !== null,
@@ -851,20 +851,23 @@
     };
     if (lang === 'fr') return view;
     const all = jl, j = jr;
-    const wait = lang === 'ja' && !all, jref = j ? coteBase(j[1], j[2], j[3]) : 0;
+    // Sans prix dans la langue (2027-01-01, porteur : « toutes les cartes qui n'ont pas de prix dans toutes les langues ») : prix estimé
+    // d'après l'écart habituel entre les deux marchés (tools/cardmarket/estimate.py), marqué « ≈ » et « Estimation ».
+    const wait = !all && (lang === 'ja' || !num(p.tcp)), jreal = j ? coteBase(j[1], j[2], j[3]) : 0;
+    const guess = ((((all || {}).est || {})[lang]) || {})[p.id] || 0, est = lang === 'en' ? !num(p.tcp) && guess > 0 : !(jreal > 0) && guess > 0, jref = jreal || (est ? guess : 0), ap = est ? '≈ ' : '';
     // Prix de départ : anglais, ventes TCGplayer déjà conclues (pas de majoration) ; japonais, le plus haut des 3 prix Cardmarket.
-    const lk = lang === 'en' ? (num(p.tcp) ? cardVal(p, p.tcp) : null) : jref > 0 ? cardVal(p, jref * TCG.COTE_MULT) : null, base = lk !== null ? lk / TCG.COTE_MULT : null;
-    const none = wait ? 'Chargement…' : all && all.fail ? 'Prix japonais indisponibles : vérifie ta connexion' : lang === 'en' ? 'Pas encore de prix américain' : 'Pas encore de prix japonais';
+    const lk = lang === 'en' ? (num(p.tcp) ? cardVal(p, p.tcp) : est ? cardVal(p, guess) : null) : jref > 0 ? cardVal(p, jref * TCG.COTE_MULT) : null, base = lk !== null ? lk / TCG.COTE_MULT : null;
+    const none = wait ? 'Chargement…' : all && all.fail ? 'Prix indisponibles : vérifie ta connexion' : lang === 'en' ? 'Pas encore de prix américain' : 'Pas encore de prix japonais';
     // Confiance : japonais, la même règle que la cote ; anglais, accord du prix américain avec la tendance et la moyenne 30 jours Cardmarket.
     const ind = (lang === 'ja' ? (j ? [j[1], j[2], j[3]] : []) : [p.tcp, p.ed1 ? 0 : p.cm, p.ed1 ? 0 : p.avg30]).filter(num), sp = ind.length > 1 ? Math.max(...ind) / Math.min(...ind) : 1;
-    const lv = lk === null ? '' : fmLevel(ind.length, sp, false), pc = Math.round(fmPct(lv, ind.length, sp, false));
+    const lv = lk === null || est ? '' : fmLevel(ind.length, sp, false), pc = Math.round(fmPct(lv, ind.length, sp, false));
     return Object.assign(view, {
       jnum: jn,
-      dpVal: lk !== null ? this.eur(lk) : '—',
-      dpSub: lk === null ? none : lang === 'en' ? 'Marché américain · TCGplayer' + (p.ed1 ? ' · tirage illimité' : '') : 'Cote de la version japonaise',
+      dpVal: lk !== null ? ap + this.eur(lk) : '—',
+      dpSub: lk === null ? none : est ? (lang === 'en' ? 'Estimation · marché américain' : 'Estimation · version japonaise') : lang === 'en' ? 'Marché américain · TCGplayer' + (p.ed1 ? ' · tirage illimité' : '') : 'Cote de la version japonaise',
       hasConf: !!lv, conf: lv ? FM_CONF[lv][0] + ' · ' + pc + '\u00a0%' : '', confPct: pc, confCls: lv ? FM_CONF[lv][1] : '',
-      cmVal: lang === 'ja' ? (jref > 0 ? this.eur(jref) : '—') : cmV !== null ? this.eur(cmV) : '—',
-      cmSub: lang === 'ja' ? (jref > 0 ? 'Version japonaise · au ' + this.d2(all.day) : none) : cmV === null ? 'Pas encore de prix' : 'Toutes langues' + (day ? ' · au ' + this.d2(day) : ''),
+      cmVal: lang === 'ja' ? (jref > 0 ? ap + this.eur(jref) : '—') : cmV !== null ? (isEst ? '≈ ' : '') + this.eur(cmV) : '—',
+      cmSub: lang === 'ja' ? (est ? 'Estimation' : jref > 0 ? 'Version japonaise · au ' + this.d2(all.day) : none) : isEst ? 'Estimation' : cmV === null ? 'Pas encore de prix' : 'Toutes langues' + (day ? ' · au ' + this.d2(day) : ''),
       cmUrl: j ? 'https://www.cardmarket.com/fr/Pokemon/Products?idProduct=' + j[0] : links.cm,
       hasCmAlt: false, hasEst: lk !== null, ebEst: lk !== null, hasSold: false, ebCls: 'pkm-fm-v pkm-fm-est', ebLast: '', ebSub: 'Ventes réussies',
       ebVal: base !== null ? '≈ ' + this.eur(cardVal(p, base * FM_EST.ebay)) : '—', vtVal: base !== null ? '≈ ' + this.eur(cardVal(p, base * FM_EST.vinted)) : '—'
@@ -961,7 +964,7 @@
       // Grand prix : suit la langue choisie dans « Prix du marché » (2026-12-29) ; l'exemplaire et le classeur ne changent pas.
       cote: mkt.lang !== 'fr' ? (mkt.dpVal === '—' ? 'Pas encore de cote' : mkt.dpVal) : mine !== null ? this.coteTxt(cardVal(p, mine)) : k !== null ? this.coteTxt(k) : p.dup ? 'Cote à confirmer' : (typeof p.low === 'number' ? '~' + this.eur(p.low) : 'Pas encore de cote'),
       topFlag: mkt.lang !== 'fr' ? mkt.flag : this.flag(p.lang || 'FR'),
-      coteSrc: mkt.lang !== 'fr' ? mkt.dpSub : adj ? 'Moyenne sur le prix du marché · ' + (groups.some(g => gradeOf(g.gr)) ? (groups.every(g => gradeOf(g.gr)) ? 'selon la note' : 'selon l’état et la note') : 'selon l’état') : k !== null ? (sealed ? 'Moyenne sur le prix du marché' : 'Moyenne sur le prix du marché en Near Mint') : p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : non compté' : (typeof p.low === 'number' ? 'Prix demandé' : ''), flag: this.flag(p.lang || 'FR'),
+      coteSrc: mkt.lang !== 'fr' ? mkt.dpSub : p.est && mkt.dpSub === 'Estimation Dropicards' ? 'Estimation · pas encore de prix du marché' : adj ? 'Moyenne sur le prix du marché · ' + (groups.some(g => gradeOf(g.gr)) ? (groups.every(g => gradeOf(g.gr)) ? 'selon la note' : 'selon l’état et la note') : 'selon l’état') : k !== null ? (sealed ? 'Moyenne sur le prix du marché' : 'Moyenne sur le prix du marché en Near Mint') : p.dup ? 'Même prix Cardmarket que d’autres cartes de l’extension : non compté' : (typeof p.low === 'number' ? 'Prix demandé' : ''), flag: this.flag(p.lang || 'FR'),
       // « Déjà possédée ×2 » (2026-10-31, porteur) à la place de « ×2 dans ta collection ».
       owned: owned, ownedText: owned ? (sealed ? 'Déjà possédé ×' : 'Déjà possédée ×') + st.qty : '',
       etats: etats, hasEtats: etats.length > 0, etatPick: etatPick,

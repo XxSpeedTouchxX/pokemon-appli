@@ -70,12 +70,21 @@ await pick('Japonais'); await page.locator('section.pkm-fi button[aria-label="Fe
 await open('sv03.5-006'); ok('nouvelle fiche : revient au français', N((await read()).lang) === 'Français');
 await pick('Anglais'); await page.waitForTimeout(500); const a6 = await art();
 ok('carte sans visuel dans la langue : visuel français et message (« ' + a6.note + ' »)', /Visuel anglais pas encore disponible/.test(a6.note) && !/\/en\//.test(a6.src));
-// Carte sans version japonaise reliée : tiret, jamais un prix inventé
-const no = doc.cards.find(r => r[F.set] === 'svp' && !jp.prices[r[0]] && r[F.cm] > 5);
-if (no) { await open(no[0]); await pick('Japonais'); const z = await read(); ok('sans prix japonais (' + no[0] + ') : « — » partout et message', z.vals.every(v => N(v) === '—') && /Pas encore de prix japonais/.test(z.rows[0])); }
+// Plus aucune carte sans prix (2027-01-01, porteur) : Pikachu forêt en japonais, puis les estimations, marquées « ≈ » et « Estimation ».
+const PK = 'me02.5-276', pj = jp.prices[PK]; await open(PK); await pick('Japonais'); const zp = await read();
+ok('Pikachu forêt en japonais : ' + N(zp.dp), N(zp.dp) === N(eur(Math.max(...pj.slice(1, 4)) * 1.25)) && /Version japonaise/.test(zp.rows[1]));
+const noja = doc.cards.find(r => r[F.set] === 'svp' && !jp.prices[r[0]] && r[F.cm] > 5), noen = doc.cards.find(r => r[F.set] === 'base1' && !r[F.tcp]), nofr = doc.cards.find(r => r[F.est] && r[F.set] === 'dpp');
+await open(noja[0]); await pick('Japonais'); const z1 = await read();
+ok('japonais estimé (' + noja[0] + ') : ' + N(z1.dp), N(z1.dp) === '≈ ' + N(eur(jp.est.ja[noja[0]] * 1.25)) && /Estimation · version japonaise/.test(z1.rows[0]) && !/Confiance/.test(z1.rows[0]) && /Estimation/.test(z1.rows[1]) && z1.vals.every(v => /\d/.test(v)));
+await open(noen[0]); await pick('Anglais'); await page.waitForTimeout(400); const z2 = await read();
+ok('américain estimé (' + noen[0] + ') : ' + N(z2.dp), N(z2.dp) === '≈ ' + N(eur(jp.est.en[noen[0]])) && /Estimation · marché américain/.test(z2.rows[0]));
+await open(nofr[0]); const z3 = await read(), h3 = await head();
+ok('français estimé (' + nofr[0] + ') : ' + N(z3.dp), N(z3.dp) === N(eur(nofr[F.est] * 1.25)) && /Estimation Dropicards/.test(z3.rows[0]) && /Estimation/.test(z3.rows[1]) && /Estimation · pas encore de prix du marché/.test(h3));
+await page.screenshot({ path: shot('langue-estimation.png') });
+ok('les ' + doc.cards.length + ' cartes ont un prix dans les 3 langues', doc.cards.every(r => (r[F.cm] || r[F.avg30] || r[F.avg7] || r[F.est]) && (r[F.tcp] || jp.est.en[r[0]]) && (jp.prices[r[0]] || jp.est.ja[r[0]])));
 // Fichier injoignable
 await ctx.route(/cards-jp\.json/, r => r.abort()); await page.reload({ waitUntil: 'load' }); await page.waitForFunction(() => window.__pkm && window.__pkm.catalog().length > 3); await page.waitForTimeout(1500);
 await page.evaluate(() => caches.keys().then(k => Promise.all(k.map(x => caches.delete(x))))).catch(() => {});
-await open(id); await pick('Japonais'); ok('sans connexion : message clair, pas de prix', /Prix japonais indisponibles/.test((await read()).rows[0]));
+await open(id); await pick('Japonais'); ok('sans connexion : message clair, pas de prix', /Prix indisponibles/.test((await read()).rows[0]));
 console.log(res.join('\n')); console.log(errors.length ? '✗ Erreurs : ' + errors.join(' | ') : 'aucune erreur');
 await browser.close(); process.exit(res.some(r => r[0] === '✗') || errors.length ? 1 : 0);

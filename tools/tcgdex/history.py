@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[2]
 # sont retirés de l'archive, pour qu'une courbe ne relie pas deux tirages différents. Set de Base (2026-11-20, porteur) :
 # cote du premier tirage (Édition 1 et sans ombre, fiche « V2 ») à la place du tirage illimité (build_index.FIRST_PRINT).
 RESET = {"base1": "2026-11-20"}
+# Cartes reliées à leur vraie fiche Cardmarket le 1er janvier 2027 (cm-links.json) : avant, pas de prix ou celui d'une autre carte.
+RELINKED, RELINK_DAY = set(json.loads(Path(__file__).with_name("cm-links.json").read_text("utf-8"))), "2027-01-01"
 SRC = "web/data/cards.json"
 OUT = ROOT / "web" / "data" / "hist"
 
@@ -104,6 +106,10 @@ def reset(days, by_set):
         cut = sum(1 for d in days if d < start)
         for arr in by_set.get(sid, {}).values():
             arr[:cut] = [None] * min(cut, len(arr))
+    cut = sum(1 for d in days if d < RELINK_DAY)
+    for cards in by_set.values():
+        for cid in RELINKED & cards.keys():
+            cards[cid][:cut] = [None] * min(cut, len(cards[cid]))
 
 
 def save(days, by_set):
