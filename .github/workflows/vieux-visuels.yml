@@ -1,27 +1,25 @@
 # Vieux visuels français remis en beauté (2027-01-01, porteur ; tools/visuels/restore.py) : photos de cartes trop serrées et
 # ternes, réalignées sur le scan anglais de la même carte (bord, couleurs, dessin), texte français gardé.
-# À la main : essai à blanc (planches dans le journal) ou « publier = oui » (web/img/fix, web/data/img-fix.json).
+# À la main : essai à blanc (planches dans le journal) puis, avec « publier = numéro du passage », (web/img/fix, web/data/img-fix.json).
 name: Vieux visuels français
 on:
   workflow_dispatch:
     inputs:
       sample: { description: "Nombre de cartes par part (0 = toutes)", default: "12" }
-      publier: { description: "oui = publier dans l'app", default: "non" }
-  push:
-    branches: [claude/pokemon-app-mockup-1mxt7p]
-    paths: [tools/visuels/restore.py]
-permissions: { contents: write }
+      publier: { description: "Numéro d'un passage déjà vérifié : ses visuels sont publiés dans l'app (vide = essai à blanc)", default: "" }
+permissions: { contents: write, actions: read }
 concurrency: { group: vieux-visuels, cancel-in-progress: false }
 jobs:
   part:
+    if: inputs.publier == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7] } }
+    strategy: { fail-fast: false, matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] } }
     steps:
       - uses: actions/checkout@v4
         with: { ref: claude/pokemon-app-mockup-1mxt7p }
       - run: pip install -q opencv-python-headless==4.10.0.84 "numpy<3"
-      - run: python3 tools/visuels/restore.py --part ${{ matrix.k }}/8 --out out --sample "${{ inputs.sample || '12' }}"
+      - run: python3 tools/visuels/restore.py --part ${{ matrix.k }}/16 --out out --sample "${{ inputs.sample || '12' }}"
       - name: Mesures et planches (journal)
         run: |
           python3 - <<'P'
@@ -37,14 +35,17 @@ jobs:
           name: part-${{ matrix.k }}
           path: out
   publier:
-    needs: part
-    if: inputs.publier == 'oui'
+    if: inputs.publier != ''
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with: { ref: claude/pokemon-app-mockup-1mxt7p }
       - uses: actions/download-artifact@v4
-        with: { path: parts, merge-multiple: true }
+        with:
+          path: parts
+          merge-multiple: true
+          run-id: ${{ inputs.publier }}
+          github-token: ${{ github.token }}
       - run: python3 tools/visuels/restore_publish.py parts
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

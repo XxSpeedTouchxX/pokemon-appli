@@ -99,6 +99,31 @@ def align(fr, en):
     return M / M[2, 2], n
 
 
+def _edges(m, k):
+    g = cv2.GaussianBlur(cv2.cvtColor(m, cv2.COLOR_BGR2GRAY), (0, 0), 1.2).astype(np.float32)
+    e = np.sqrt(np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1)))
+    return cv2.GaussianBlur(e, (0, 0), k)
+
+
+def refine(fr, en, M):
+    """Recalage fin sur les contours de toute la carte (cadre, filets, symboles), pas seulement sur le dessin.
+    Renvoie (M, accord du bas de la carte), l'accord servant à écarter une carte mal posée."""
+    def score(T):
+        w = cv2.warpPerspective(fr, T, (W, H), borderMode=cv2.BORDER_REPLICATE)
+        return min(same(w, en, 25, 440, W - 25, 560), same(w, en, 25, 560, W - 25, 690), same(w, en, 25, 690, W - 25, H - 12)), w
+    best, _ = score(M)
+    for k in (5, 2.5):
+        try:
+            _, T = cv2.findTransformECC(_edges(en, k), _edges(fr, k), np.linalg.inv(M).astype(np.float32), cv2.MOTION_HOMOGRAPHY,
+                                        (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 60, 1e-5), None, 1)
+        except cv2.error:
+            break
+        N = np.linalg.inv(T.astype(np.float64)); N /= N[2, 2]; v, _ = score(N)
+        if v > best:
+            M, best = N, v
+    return M, best
+
+
 def lab(m):
     return cv2.cvtColor(m.astype(np.float32) / 255, cv2.COLOR_BGR2Lab)
 
@@ -126,6 +151,7 @@ def restore(fr, en, serie, kind="Pokemon"):
     q = {"n": n}
     if n < 60:
         return None, dict(q, why="alignement")
+    M, q["low"] = refine(fr, en, M); q["low"] = round(q["low"], 2)
     c = cv2.perspectiveTransform(np.float32([[[0, 0], [W, 0], [W, H], [0, H]]]), M)[0]
     d = c - np.float32([[0, 0], [W, 0], [W, H], [0, H]])
     q["move"] = round(float(np.abs(d).max()), 1)
@@ -148,6 +174,7 @@ def restore(fr, en, serie, kind="Pokemon"):
     res = np.clip(cv2.cvtColor((out + mE).astype(np.float32), cv2.COLOR_Lab2BGR), 0, 1) * 255
     a = cv2.GaussianBlur(cv2.erode(cov, np.ones((9, 9))), (0, 0), 3).astype(np.float32)[..., None] / 255
     res = res * a + en * (1 - a)
+    res = cv2.fastNlMeansDenoisingColored(res.astype(np.uint8), None, 3, 6, 3, 9).astype(np.float32)   # grain de la photo
     box = {"Pokemon": 0, "Trainer": 1}.get(kind)
     box = ART[serie][box] if box is not None and serie in ART else None
     if box:
@@ -155,7 +182,7 @@ def restore(fr, en, serie, kind="Pokemon"):
         cuts = np.linspace(y0, y1, 7).astype(int)
         m = float(np.mean([same(f, en, x0, cuts[i], x1, cuts[i + 1]) for i in range(6)]))
         q["same"] = round(m, 2)
-        if m >= .5:                                                           # sinon holo différent d'une langue à l'autre : celui du français
+        if m >= (.4 if serie == "ecard" else .5):                                                           # sinon holo différent d'une langue à l'autre : celui du français
             mk = np.zeros((H, W), np.float32); mk[y0:y1, x0:x1] = 1
             mk = cv2.GaussianBlur(mk, (0, 0), 1.5)[..., None]
             res = en * mk + res * (1 - mk)
@@ -224,14 +251,14 @@ def main():
                 done[cid] = dict(m, p=p, k=kind.get(cid, "Pokemon")[0])
                 if res is not None:
                     f = out / (key + ".webp")
-                    cv2.imwrite(str(f), rounded(res, W), [cv2.IMWRITE_WEBP_QUALITY, 72])
-                    cv2.imwrite(str(out / (key + "-low.webp")), rounded(res, LOW), [cv2.IMWRITE_WEBP_QUALITY, 72])
+                    cv2.imwrite(str(f), rounded(res, W), [cv2.IMWRITE_WEBP_QUALITY, 62])
+                    cv2.imwrite(str(out / (key + "-low.webp")), rounded(res, LOW), [cv2.IMWRITE_WEBP_QUALITY, 62])
                     done[cid]["h"] = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
                     s = np.hstack([fr, res, en]); s = cv2.resize(s, None, fx=.42, fy=.42, interpolation=cv2.INTER_AREA)
                     t = cid + " " + str({x: y for x, y in m.items()})
                     cv2.putText(s, t[:120], (6, 14), 0, .4, (0, 0, 255), 1, cv2.LINE_AA); rows.append(s)
     (out / f"part-{k}.json").write_text(json.dumps(done, ensure_ascii=False))
-    for i in range(0, min(len(rows), 36), 12):
+    for i in range(0, min(len(rows), 60), 12):
         g = rows[i:i + 12]; g += [np.zeros_like(rows[0])] * (-len(g) % 3)
         cv2.imwrite(str(out / f"sheet-{k}-{i // 12}.jpg"), np.vstack([np.hstack(g[z:z + 3]) for z in range(0, len(g), 3)]), [cv2.IMWRITE_JPEG_QUALITY, 66])
     why = {}
