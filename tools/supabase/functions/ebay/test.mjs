@@ -1,6 +1,6 @@
 // Tests de la fonction « ebay » (index.ts) sous Node, sans réseau ni base : un faux eBay en mémoire.
 // Jamais le vrai eBay ni le vrai serveur.   node --experimental-strip-types tools/supabase/functions/ebay/test.mjs
-import { makeHandler, fromEbay, cleanQuery, searchUrl, CATEGORY, keep, readRules, numRegex } from './index.ts';
+import { makeHandler, fromEbay, cleanQuery, searchUrl, affLink, CATEGORY, keep, readRules, numRegex } from './index.ts';
 
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l);
 let clock = Date.parse('2026-12-13T18:00:00Z');
@@ -22,6 +22,7 @@ ok('aucun vendeur ni code postal renvoyé', !/vendeur_secret|1234|13\*\*\*/.test
 ok('lien affilié préféré quand eBay le donne', fromEbay(IT(2, { itemAffiliateWebUrl: 'https://www.ebay.fr/itm/2?mkcid=1&campid=5338' })).url.includes('campid=5338'));
 ok('lien ou image hors eBay écartés', fromEbay(IT(3, { itemWebUrl: 'https://evil.example/x' })) === null && fromEbay(IT(4, { image: { imageUrl: 'https://evil.example/i.jpg' } })).img === '');
 ok('prix absent ou nul écarté', fromEbay(IT(5, { price: null })) === null && fromEbay(IT(6, { price: { value: '0' } })) === null);
+ok('campagne réglée mais lien affilié absent chez eBay : paramètres ajoutés, une seule fois', (() => { const u = fromEbay(IT(3), '5338123456').url; return u === 'https://www.ebay.fr/itm/3?mkevt=1&mkcid=1&mkrid=709-53476-19255-0&siteid=71&campid=5338123456&toolid=10001&customid=dropicards' && affLink(u, '5338123456') === u && affLink('https://www.ebay.fr/itm/3?var=7#x', '5338123456').startsWith('https://www.ebay.fr/itm/3?var=7&mkevt=1') && affLink('https://exemple.fr/', '5338123456') === 'https://exemple.fr/'; })());
 ok('lien de recherche normal puis affilié', searchUrl('Mew pokemon', '') === 'https://www.ebay.fr/sch/i.html?_nkw=Mew%20pokemon' && /campid=5338123456&/.test(searchUrl('Mew pokemon', '5338123456')));
 
 // ——— Faux eBay ———

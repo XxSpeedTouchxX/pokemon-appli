@@ -103,6 +103,14 @@ ok('fiche rouverte : annonces gardées en mémoire, aucun nouvel appel', S.calls
 S.aff = true;
 await page.evaluate(() => window.__pkmEb.memo.clear());
 await open(); await page.waitForSelector('section.pkm-ebl .pkm-ebl-card', { timeout: 8000 });
+await box.scrollIntoViewIfNeeded(); await page.screenshot({ path: shot('ebay-affiliation.png') });
+ok('affiliation : mention « Publicité » au-dessus de la première annonce', await page.evaluate(() => { const a = document.querySelector('section.pkm-ebl .pkm-ebl-aff'), c = document.querySelector('section.pkm-ebl .pkm-ebl-card'); return !!(a && c && /^Publicité/.test(a.textContent.trim()) && a.getBoundingClientRect().bottom <= c.getBoundingClientRect().top); }));
+{
+  const l = await page.evaluate(() => { const E = window.__pkmEb, app = { setState() {} }, p = E.item('me02.5-276') || E.item('sv03.5-025'); E.view(app, p, false, true, 'en'); return p && p.id; });
+  await page.waitForTimeout(600);
+  const v = await page.evaluate(id => { const E = window.__pkmEb, x = E.view({ setState() {} }, E.item(id), false, true, 'en'); return { u: x.moreUrl, aff: x.aff }; }, l);
+  ok('carte anglaise : « Voir toutes les annonces » affilié aussi', v.aff && /English/.test(decodeURIComponent(v.u)) && /&campid=5338123456$/.test(v.u));
+}
 ok('affiliation : liens affiliés et mention « Liens affiliés »', /campid=/.test(await box.locator('.pkm-ebl-card').first().getAttribute('href')) && /Liens affiliés/.test(N(await box.innerText())));
 S.aff = false;
 

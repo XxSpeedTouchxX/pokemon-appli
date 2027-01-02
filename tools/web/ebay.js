@@ -117,7 +117,9 @@
     })) : [];
     const loading = !m;
     const empty = spec.skip ? 'Numéro de la carte japonaise inconnu : ouvre la recherche eBay ci-dessous.' : loading ? 'Recherche des annonces eBay…' : m.err ? m.err : !items.length ? 'Aucune annonce eBay correspondant exactement à ' + (sealed ? 'ce produit' : other ? (lang === 'ja' ? 'la carte japonaise' : 'la carte anglaise') : 'cette carte') + ' en ce moment.' : '';
-    const more = other ? 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(spec.link) : (m && m.more) || 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q + (/pok[eé]mon/i.test(q) ? '' : ' pokemon'));
+    // Carte anglaise ou japonaise : recherche propre à la langue, avec les paramètres d'affiliation du lien du serveur.
+    const aff = !!(m && m.aff), track = aff ? String(m.more || '').split('&').slice(1).map(x => '&' + x).join('') : '';
+    const more = other ? 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(spec.link) + track : (m && m.more) || 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q + (/pok[eé]mon/i.test(q) ? '' : ' pokemon'));
     const nb = m && m.items ? Math.min(m.items.length, EB.MAX) : -1;
     return {
       show: true, open: !!open, items: items, hasCount: nb > 0, count: nb + (nb > 1 ? ' annonces' : ' annonce'),
@@ -127,7 +129,8 @@
       sub: items.length ? (m.fr ? 'Vendeurs en France · prix demandés' : 'Livrables en France · prix demandés') : 'Annonces en cours sur eBay.fr',
       moreUrl: more, moreLabel: 'Voir toutes les annonces sur eBay',
       foot: 'Prix demandés par les vendeurs eBay, jamais comptés dans la cote Dropicards. Dropicards ne vend rien : l’achat se fait sur eBay.',
-      aff: !!(m && m.aff), affNote: 'Liens affiliés : Dropicards peut recevoir une commission d’eBay, sans frais en plus pour toi.'
+      // Mention exigée par eBay et par la loi : « Publicité », lisible, au-dessus des liens (2027-01-02).
+      aff: aff, affNote: 'Publicité · Liens affiliés : en tant que partenaire eBay, Dropicards peut toucher une commission si tu achètes, sans frais en plus pour toi.'
     };
   };
   try { if (/[?&]debug\b/.test(location.search)) { window.__pkmEb = EB; EB.item = id => TCG.item(id); } } catch (e) { /* adresse sans paramètres */ }

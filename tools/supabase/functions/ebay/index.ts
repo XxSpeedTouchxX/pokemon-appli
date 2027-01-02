@@ -13,8 +13,10 @@
 //     l'app les montre dans un bloc séparé « Annonces eBay », avec un lien vers eBay pour chacune ;
 //   - l'ordre d'eBay (meilleure correspondance) est gardé tel quel.
 // Affiliation eBay Partner Network : si EBAY_CAMPAIGN_ID est réglé (chiffres seulement), l'en-tête
-// X-EBAY-C-ENDUSERCTX: affiliateCampaignId=… fait renvoyer à eBay des liens affiliés (itemAffiliateWebUrl) ; sinon les
-// liens normaux (itemWebUrl).
+// X-EBAY-C-ENDUSERCTX: affiliateCampaignId=… fait renvoyer à eBay des liens affiliés (itemAffiliateWebUrl) ; si eBay ne
+// le renvoie pas, le lien normal (itemWebUrl) reçoit les mêmes paramètres (format officiel : developer.ebay.com,
+// « Creating an EPN Tracking Link »). Sans campagne : liens normaux. ATTENTION : eBay exige son accord écrit AVANT toute
+// affiliation dans une app mobile (formulaire « Mobile Apps ») : ne régler EBAY_CAMPAIGN_ID qu'après cet accord.
 // Variables (Coolify, service supabase-edge-functions) : EBAY_CLIENT_ID, EBAY_CLIENT_SECRET (obligatoires),
 // EBAY_CAMPAIGN_ID (facultatif). Jamais dans le dépôt ni dans l'app.
 // Testée sous Node avec un faux eBay (tools/supabase/functions/ebay/test.mjs).
@@ -90,13 +92,20 @@ const money = v => {
 const isEbay = u => /^https:\/\/([a-z0-9-]+\.)*ebay\.[a-z.]{2,6}\//i.test(String(u || ''));
 const isImg = u => /^https:\/\/([a-z0-9-]+\.)*ebayimg\.com\//i.test(String(u || ''));
 
+// Lien eBay.fr → lien suivi par eBay Partner Network (rien à faire s'il porte déjà une campagne).
+export function affLink(u, campaign) {
+  if (!campaign || !isEbay(u) || /[?&]campid=/.test(u)) return u;
+  const [base, hash] = String(u).split('#');
+  return base + (base.includes('?') ? '&' : '?') + 'mkevt=1&mkcid=1&mkrid=' + EPN_ROT + '&siteid=71&campid=' + campaign + '&toolid=10001&customid=dropicards' + (hash ? '#' + hash : '');
+}
+
 // Une annonce de l'API Browse → ce que l'app affiche. Rien sur le vendeur.
-export function fromEbay(it) {
+export function fromEbay(it, campaign = '') {
   if (!it || typeof it !== 'object') return null;
   const id = String(it.itemId || '').slice(0, 80);
   const title = String(it.title || '').replace(/\s+/g, ' ').trim().slice(0, 160);
   const price = money(it.price);
-  const url = isEbay(it.itemAffiliateWebUrl) ? it.itemAffiliateWebUrl : isEbay(it.itemWebUrl) ? it.itemWebUrl : '';
+  const url = isEbay(it.itemAffiliateWebUrl) ? it.itemAffiliateWebUrl : isEbay(it.itemWebUrl) ? affLink(it.itemWebUrl, campaign) : '';
   if (!id || !title || price === null || price <= 0 || !url) return null;
   const im = (it.image && it.image.imageUrl) || (Array.isArray(it.thumbnailImages) && it.thumbnailImages[0] && it.thumbnailImages[0].imageUrl) || '';
   const so = Array.isArray(it.shippingOptions) ? it.shippingOptions.find(o => o && o.shippingCost) : null;
@@ -110,9 +119,7 @@ export function fromEbay(it) {
 
 // Lien de recherche ebay.fr (annonces en cours), affilié si une campagne est réglée.
 export function searchUrl(q, campaign) {
-  let u = 'https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q);
-  if (campaign) u += '&mkcid=1&mkrid=' + EPN_ROT + '&siteid=71&campid=' + campaign + '&toolid=10001&customid=dropicards&mkevt=1';
-  return u;
+  return affLink('https://www.ebay.fr/sch/i.html?_nkw=' + encodeURIComponent(q), campaign);
 }
 
 export function makeHandler(env, fetchImpl = fetch, now = () => Date.now()) {
@@ -163,7 +170,7 @@ export function makeHandler(env, fetchImpl = fetch, now = () => Date.now()) {
       if (r.status === 400 && cat) return null; // catégorie refusée : la recherche se refait sans elle
       if (r.status === 429) throw Object.assign(new Error('eBay limite les recherches pour le moment.'), { status: 503, code: 'ebay_busy' });
       if (!r.ok || !j) throw Object.assign(new Error('eBay ne répond pas normalement (code ' + r.status + ').'), { status: 502, code: 'ebay_error' });
-      return { items: (Array.isArray(j.itemSummaries) ? j.itemSummaries : []).map(fromEbay).filter(Boolean), total: Number(j.total) || 0 };
+      return { items: (Array.isArray(j.itemSummaries) ? j.itemSummaries : []).map(it => fromEbay(it, c)).filter(Boolean), total: Number(j.total) || 0 };
     }
     throw Object.assign(new Error('eBay refuse le jeton de l’application.'), { status: 502, code: 'ebay_auth' });
   }
