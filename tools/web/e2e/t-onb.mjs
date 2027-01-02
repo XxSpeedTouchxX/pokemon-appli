@@ -58,7 +58,7 @@ await form.locator('button[type=submit]').click(); await page.waitForTimeout(600
 // Page 3 : sans choix, refus ; âge, pseudo, starter.
 ok('quatre starters', (await f3.locator('button[aria-label^="Découvrir"]').count()) === 4);
 const ages = (await f3.locator('.pkm-onb-ages button').allInnerTexts()).map(t => t.replace('✓', '').trim());
-ok('quatre tranches d’âge : ' + ages.join(' / '), ages.join('|') === 'Moins de 15 ans|Entre 15 et 25 ans|Entre 25 et 35 ans|35 ans et plus');
+ok('quatre tranches d’âge : ' + ages.join(' / '), ages.join('|') === 'De 13 à 14 ans|Entre 15 et 25 ans|Entre 25 et 35 ans|35 ans et plus');
 await f3.locator('button:has-text("Entre 15 et 25 ans")').click(); await page.waitForTimeout(450);
 const chip = await f3.locator('button:has-text("Entre 15 et 25 ans")').evaluate(b => ({ bg: getComputedStyle(b).backgroundColor, ok: getComputedStyle(b.querySelector('.pkm-onb-ok')).display, other: getComputedStyle(b.parentElement.children[0]).opacity }));
 ok('âge choisi bien visible (fond ' + chip.bg + ', coche ' + chip.ok + ', autres ' + chip.other + ')', chip.bg === 'rgb(255, 255, 255)' && chip.ok === 'block' && Number(chip.other) < 0.7);

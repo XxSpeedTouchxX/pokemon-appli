@@ -57,7 +57,7 @@ const full = async () => {
   await page.locator('.pkm-onb-back').click(); await page.waitForTimeout(700);
   ok('retour au premier écran : plus de scan sans compte', (await page.locator(GO).count()) === 0);
   await page.locator('button:has-text("Créer mon compte")').click(); await page.waitForTimeout(600);
-  await page.fill('input[name=email]', EMAIL); await page.fill('input[name=nickname]', 'Ondine'); await page.fill('input[name=password]', 'motdepasse8');
+  await page.fill('input[name=email]', EMAIL); await page.fill('input[name=nickname]', 'Ondine'); await page.fill('input[name=password]', 'motdepasse8'); await page.check('input[name=age13]');
   await page.locator('.pkm-acc-go').click(); await page.waitForTimeout(1500);
   ok('compte créé : page du profil', /\/3$/.test(await screen(page)));
   ok('les 2 cartes ajoutées sont gardées', (await page.evaluate(() => window.__pkm.st().purchases.length)) === 2);
@@ -94,7 +94,7 @@ const trial = async () => {
   for (const id of IDS) { await see(page, id); early = early || await ask(); }
   await page.waitForTimeout(1500);
   ok('essai gratuit : pas proposé avant le compte', !early && !(await ask()) && /\/2$/.test(await screen(page)));
-  await page.fill('input[name=email]', EMAIL); await page.fill('input[name=nickname]', 'Ondine'); await page.fill('input[name=password]', 'motdepasse8');
+  await page.fill('input[name=email]', EMAIL); await page.fill('input[name=nickname]', 'Ondine'); await page.fill('input[name=password]', 'motdepasse8'); await page.check('input[name=age13]');
   await page.locator('.pkm-acc-go').click(); await page.waitForTimeout(1500);
   await page.evaluate(() => { window.__pkm.setState({ onb: 0, tuto: 'done' }); window.__pkm.openScan(); }); await page.waitForTimeout(900);
   await see(page, 'me02.5-288'); await page.waitForTimeout(1500);
