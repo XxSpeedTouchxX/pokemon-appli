@@ -108,6 +108,9 @@ async function fake(route) {
       if (/^ticket-/.test(body.item_id)) { G.tk = G.tk || {}; const t = G.tk[body.item_id] = G.tk[body.item_id] || {}; t[body.choice] = (t[body.choice] | 0) + 1; }
       return send(200, { item: body.item_id, count: G.shop[body.item_id], choice: body.choice || null, pk: G.pk, pa: G.pa, pk_earned: G.earned, draw_at: '2026-11-22T19:00:00Z' });
     }
+    // Mesure d'utilisation (059) : réponse gardée avec l'âge connu du serveur à ce moment (la question de l'accueil est testée dans t-usage).
+    if (fn === 'usage_consent') { const age = (u.meta || {}).age_range; u.use = { yes: body.yes, age: age || null }; return body.yes && (!age || age === 'u15') ? err('Mesure réservée aux 15 ans et plus') : send(200, { allowed: true, ok: body.yes }); }
+    if (fn === 'usage_state') return send(200, u.use ? { allowed: true, ok: u.use.yes } : { allowed: false, ok: null });
     // Fonction absente du serveur (script SQL pas installé) : réponse de PostgREST.
     return send(404, { code: 'PGRST202', message: 'Could not find the function public.' + fn + ' in the schema cache' });
   }
@@ -152,7 +155,22 @@ const offTxt = (await offer.count()) ? (await offer.innerText()).replace(/\s+/g,
 ok('Face ID / Touch ID proposé juste après : ' + offTxt.slice(0, 90), /Compte créé/.test(offTxt) && /Oui, utiliser/.test(offTxt) && /Non, plus tard/.test(offTxt));
 await page.screenshot({ path: shot('cloud-pky-offer.png') });
 await offer.locator('button:has-text("Non, plus tard")').click(); await page.waitForTimeout(500);
+// « Tu nous aides à améliorer Dropicards ? » (2027-01-02) : jamais avant l'âge ni avant 15 ans, rien de coché, facultatif.
+const f30 = page.locator('form[aria-label="Ton profil de dresseur"]'), use = f30.locator('.pkm-onb-use');
+const before = await use.count(); await f30.locator('button:has-text("Moins de 15 ans")').click(); await page.waitForTimeout(200);
+ok('mesure : pas de question avant le choix de l’âge ni avant 15 ans', before === 0 && (await use.count()) === 0);
+await f30.locator('button:has-text("Entre 15 et 25 ans")').click(); await page.waitForTimeout(500);
+const ub = await use.locator('.pkm-onb-chip').evaluateAll(l => l.map(b => [b.offsetWidth, b.offsetHeight, getComputedStyle(b).backgroundColor, b.getAttribute('aria-pressed')].join('|')));
+ok('mesure : question dès 15 ans, rien de coché, deux réponses identiques : ' + ub[0], ub.length === 2 && ub[0] === ub[1] && /\|false$/.test(ub[0]));
+await page.screenshot({ path: shot('usage-inscription.png') });
+await use.locator('button:has-text("En savoir plus")').click(); await page.waitForTimeout(700);
+ok('mesure : « En savoir plus » montre la politique par-dessus l’inscription', await page.evaluate(() => { const e = [...document.querySelectorAll('h1,h2,h3')].find(x => /Politique de confidentialité|Confidentialité/.test(x.textContent)); if (!e) return false; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!t && (e.contains(t) || t.contains(e)); }));
+await page.screenshot({ path: shot('usage-inscription-plus.png') });
+await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /^(Fermer|Retour)/.test(x.getAttribute('aria-label') || x.textContent)); window.__closed = b && b.outerHTML.slice(0, 120); if (b) b.click(); }); await page.waitForTimeout(700);
+await use.locator('button:has-text("Oui, avec plaisir")').click();
+ok('mesure : rien d’envoyé avant la fin de l’inscription', !users['sacha@exemple.fr'].use);
 await profilePage(page, 'Salamèche', 'Sacha', 'Entre 15 et 25 ans'); await page.waitForTimeout(1500);
+ok('mesure : « oui » enregistré après l’âge : ' + JSON.stringify(users['sacha@exemple.fr'].use), (users['sacha@exemple.fr'].use || {}).yes === true && users['sacha@exemple.fr'].use.age === '15-25');
 ok('profil enregistré sur le serveur (pseudo, âge, starter) : ' + JSON.stringify(users['sacha@exemple.fr'].meta), users['sacha@exemple.fr'].meta.pseudo === 'Sacha' && users['sacha@exemple.fr'].meta.starter === 4);
 await page.goto(E2E + '/?tksoon=0&start=profile&cloud=' + encodeURIComponent(FAKE) + '&cloudkey=test', { waitUntil: 'load' }); await page.waitForTimeout(1500);
 ok('Mon profil : adresse à vérifier, « Renvoyer l’e-mail »', (await page.locator('button:has-text("Renvoyer l’e-mail")').count()) === 1);
@@ -181,6 +199,7 @@ await f4.locator('input[name=code]').fill(CODE); await f4.locator('button[type=s
 const off1 = page.locator('section[aria-label="Face ID et empreinte"]');
 if (await off1.count()) { await off1.locator('button:has-text("Non, plus tard")').click(); await page.waitForTimeout(400); }
 await profilePage(page, 'Carapuce', 'Ondine', 'Entre 25 et 35 ans'); await page.waitForTimeout(2200);
+ok('mesure : sans réponse, l’inscription passe et rien n’est enregistré', !u.use);
 ok('profil enregistré sur le serveur : ' + JSON.stringify(u.meta), u.meta.pseudo === 'Ondine' && u.meta.age_range === '25-35' && u.meta.starter === 7 && u.meta.news_optin === true);
 let st = await page.evaluate(k => { const t = localStorage.getItem(k) || ''; return { d: JSON.parse(t || '{}'), pwd: t.includes('solide'), ses: JSON.parse(localStorage.getItem('pkm-cloud-session') || 'null') }; }, KEY);
 ok('bon code : compte actif, starter qui remercie', (await page.locator('.pkm-ty').count()) === 1 || st.d.onb === 0);

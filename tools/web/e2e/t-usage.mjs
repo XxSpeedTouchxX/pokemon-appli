@@ -44,15 +44,15 @@ const scen = [
     await ask.waitFor({ timeout: 20000 });
     ok('question posée sur l’accueil, rien d’envoyé avant la réponse', S.track.length === 0);
     const bs = await ask.locator('.pkm-uga-row button').evaluateAll(l => l.map(b => [b.innerText, b.offsetWidth, b.offsetHeight, getComputedStyle(b).backgroundColor].join('|').replace(/^[^|]*/, '')));
-    ok('« Non merci » et « Oui, j’accepte » : même taille, même couleur', bs.length === 2 && bs[0] === bs[1]);
+    ok('« Non merci » et « Oui, avec plaisir » : même taille, même couleur', bs.length === 2 && bs[0] === bs[1]);
     await page.waitForTimeout(900);
     ok('fenêtre opaque', await ask.evaluate(e => getComputedStyle(e).opacity === '1' && !/rgba\([^)]*, 0/.test(getComputedStyle(e).backgroundColor)));
     await page.screenshot({ path: shot('usage-question.png') });
-    await ask.locator('text=Politique de confidentialité').click(); await page.waitForTimeout(500);
+    await ask.locator('text=En savoir plus').click(); await page.waitForTimeout(500);
     ok('la politique s’ouvre et décrit la mesure par page', /Temps passé sur chaque page/.test(await page.evaluate(() => document.body.innerText)) && !(await ask.count()));
     await page.evaluate(() => window.__pkm.setState({ legal: '' })); await page.waitForTimeout(400);
     ok('politique fermée : la question est toujours là', (await ask.count()) === 1);
-    await ask.locator('text=Oui, j’accepte').click(); await page.waitForTimeout(3200);
+    await ask.locator('text=Oui, avec plaisir').click(); await page.waitForTimeout(3200);
     await page.evaluate(() => window.__pkm.tab('market')); await page.waitForTimeout(2600);
     await page.evaluate(() => window.__pkm.setState({ gameTab: 'dex' })); await page.waitForTimeout(2100);
     await page.evaluate(() => window.__pkm.setState({ points: 'pk' })); await page.waitForTimeout(2100);
@@ -79,7 +79,7 @@ const scen = [
     const a = await open({ ok: null, allowed: false }), b = await open({ ok: null, missing: true });
     await a.page.waitForTimeout(9000);
     ok('moins de 15 ans : ni question ni mesure', !(await a.ask.count()) && a.S.track.length === 0);
-    ok('serveur sans 059 : ni question ni mesure, un seul essai', !(await b.ask.count()) && b.S.calls.filter(c => c === 'usage_state').length === 1);
+    ok('serveur sans 059 : ni question ni mesure, un seul essai' + ' (' + b.S.calls.filter(c => c === 'usage_state').length + ', ' + (await b.ask.count()) + ')', !(await b.ask.count()) && b.S.calls.filter(c => c === 'usage_state').length === 1);
     await a.ctx.close(); await b.ctx.close();
   },
   async () => { // sans toucher l'écran pendant plus d'une minute (horloge avancée), réponse pas enregistrée
@@ -92,7 +92,7 @@ const scen = [
     ok('écran pas touché depuis une minute : le temps ne compte plus (' + m + ' s)', m <= 9);
     await ctx.close();
     const f = await open({ ok: null, fail: true });
-    await f.ask.waitFor({ timeout: 20000 }); await f.ask.locator('text=Oui, j’accepte').click(); await f.page.waitForTimeout(2500); await hide(f.page);
+    await f.ask.waitFor({ timeout: 20000 }); await f.ask.locator('text=Oui, avec plaisir').click(); await f.page.waitForTimeout(2500); await hide(f.page);
     ok('accord pas enregistré par le serveur : aucune mesure', f.S.track.length === 0);
     await f.ctx.close();
   },
