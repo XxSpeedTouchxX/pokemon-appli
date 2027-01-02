@@ -1,6 +1,7 @@
   // ——— Temps passé sur chaque page, par joueur (2026-12-26, porteur : « du tracking sur combien de temps chaque
   // utilisateur passe sur chaque page exactement et optimiser ça par la suite » ; « Go version par joueur ») ———
-  // 1. Accord : question posée une seule fois, sur l'accueil, après le didacticiel ; « Oui » et « Non merci » au même
+  // 1. Accord : question posée à l'inscription (page de l'âge, start.js, depuis le 2027-01-02), sinon une seule
+  //    fois sur l'accueil, après le didacticiel ; « Oui » et « Non merci » au même
   //    niveau. Jamais avant 15 ans. La réponse se change dans Réglages › Mesure d'utilisation (« Non » efface tout).
   // 2. Mesure (seulement après un « oui ») : deux fois par seconde, le temps s'ajoute à la page affichée si l'app est
   //    visible et si l'écran a été touché il y a moins d'une minute (5 minutes au scan et en pré-gradation, où l'on
@@ -40,7 +41,7 @@
     return UG_SCREENS[s.screen] || 'autre';
   };
   const UG_TICK = 500, UG_SEND = 30000, UG_IDLE = 60000, UG_IDLE_CAM = 300000, UG_AWAY = 300000;
-  const UG = { app: null, uid: '', state: null, asked: 0, busy: false, off: false, last: 0, act: Date.now(), sess: '', n: 0, cur: null, q: {}, sentAt: 0, away: 0 };
+  const UG = { app: null, uid: '', state: null, asked: 0, busy: false, off: false, ans: 0, last: 0, act: Date.now(), sess: '', n: 0, cur: null, q: {}, sentAt: 0, away: 0 };
   const ugSid = () => { const a = new Uint8Array(8); crypto.getRandomValues(a); return Array.from(a, x => x.toString(16).padStart(2, '0')).join(''); };
   const ugReset = () => { UG.sess = ''; UG.n = 0; UG.cur = null; UG.q = {}; };
   const ugOnline = () => typeof Cloud !== 'undefined' && Cloud.on() && Cloud.signedIn();
@@ -48,8 +49,8 @@
   const ugLoad = () => {
     if (UG.busy || UG.off || Date.now() - UG.asked < 60000) return;
     UG.busy = true; UG.asked = Date.now();
-    const uid = UG.uid;
-    Cloud.rpc('usage_state').then(st => { UG.busy = false; if (uid === UG.uid && st) ugSet(st); }, e => { UG.busy = false; if (!e || e.code !== 'network') UG.off = true; });
+    const uid = UG.uid, ans = UG.ans;
+    Cloud.rpc('usage_state').then(st => { UG.busy = false; if (uid === UG.uid && ans === UG.ans && st) ugSet(st); }, e => { UG.busy = false; if (!e || e.code !== 'network') UG.off = true; });
   };
   const ugSend = keep => {
     UG.sentAt = Date.now();
@@ -155,6 +156,7 @@
   // Réponse du joueur. Refus : la mesure s'arrête tout de suite, même si le serveur ne répond pas encore.
   ugProto.ugAnswer = function (yes) {
     const before = UG.state;
+    UG.ans++;
     if (!yes) { ugReset(); UGC.q = {}; UGC.cur = null; }
     this.setState({ ugAsk: false });
     UG.state = { allowed: true, ok: !!yes };
@@ -163,6 +165,18 @@
       if (yes) { ugReset(); UG.state = before; }
       this.setState({ ugAt: Date.now(), toast: 'Ton choix n’a pas pu être enregistré. Réessaie dans les Réglages.' });
     });
+  };
+  // Inscription : la question est-elle encore sans réponse ?
+  const ugUnanswered = () => !UG.off && !(UG.state && UG.state.ok !== null && UG.uid === (Cloud.session() || {}).uid);
+  // Réponse donnée à l'inscription. Pas enregistrée (réseau) : un refus vaut pour cette séance ; un « oui » n'active
+  // rien et la question reviendra une fois sur l'accueil.
+  ugProto.ugSignup = function (yes) {
+    const uid = (Cloud.session() || {}).uid || '';
+    if (!uid || UG.off) return;
+    if (UG.uid !== uid) { UG.uid = uid; ugReset(); }
+    UG.ans++; UG.state = yes ? null : { allowed: true, ok: false }; UG.asked = Date.now();
+    if (!yes) { UGC.q = {}; UGC.cur = null; }
+    Cloud.rpc('usage_consent', { yes: !!yes }).then(st => { if (st) ugSet(st); }, e => { if (e && e.code === 'not_installed') UG.off = true; else if (yes) UG.asked = 0; });
   };
   const ugDur = x => { const v = Math.max(0, Math.round(Number(x) || 0)); return v < 60 ? v + ' s' : v < 3600 ? Math.floor(v / 60) + ' min ' + String(v % 60).padStart(2, '0') : plyDur(v); };
   const ugName = p => UG_PAGES[p] || (p === 'autre' ? 'Autres pages' : String(p || ''));

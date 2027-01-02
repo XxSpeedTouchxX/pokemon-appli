@@ -105,7 +105,7 @@
       this.setState({
         account: { email: email, news: !!pr.news_optin && pr.age_range !== 'u15', age: pr.age_range, at: (a && a.at) || realToday(), server: true, uid: ses ? ses.uid : '' },
         trainer: Object.assign({}, t.trainer || {}, { email: email, name: nick }),
-        obEmail: undefined, obPwd: '', obShow: false, obNews: undefined, obNick: undefined, obAge: '', obStarter: '', obErr: '', obNote: '',
+        obEmail: undefined, obPwd: '', obShow: false, obNews: undefined, obNick: undefined, obAge: '', obStarter: '', obUse: undefined, obErr: '', obNote: '',
         obBusy: false, obCode: '', obMode: 'signup', obResetSent: false, obAfter: '', obPending: null, obLocal: false, obNickSet: false,
         toast: 'Content de te revoir, ' + nick + ' !'
       });
@@ -307,12 +307,14 @@
       this.setState({
         account: { email: email, news: (t.obNews !== undefined ? !!t.obNews : !!(acc && acc.news)) && !under, age: obAge, at: (acc && acc.at) || realToday(), server: !!server, uid: server && ses ? ses.uid : '' },
         trainer: Object.assign({}, t.trainer || {}, { email: email, name: nick }),
-        obEmail: undefined, obPwd: '', obShow: false, obNews: undefined, obNick: undefined, obAge: '', obStarter: '', obErr: '', obNote: '',
+        obEmail: undefined, obPwd: '', obShow: false, obNews: undefined, obNick: undefined, obAge: '', obStarter: '', obUse: undefined, obErr: '', obNote: '',
         obBusy: false, obCode: '', obMode: 'signup', obResetSent: false, obAfter: '', obPending: null, obLocal: false, obNickSet: false
       });
       setTimeout(() => this.finishOnb(false), 320);
       // PK, PA et Pokédex du compte relus sur le serveur (game-cloud.js).
       if (server) setTimeout(() => this.gcSync(), 400);
+      // Réponse à « Tu nous aides à améliorer Dropicards ? », envoyée une fois le profil (donc l'âge) sur le serveur.
+      if (server && !under && typeof t.obUse === 'boolean') this.ugSignup(t.obUse);
     };
     // Adresse validée (code, ou bouton de l'e-mail touché ailleurs) : la suite de l'inscription ou de la connexion.
     const afterVerified = async t => {
@@ -368,6 +370,10 @@
     const name = E ? E.name : '';
     r.p3 = {
       ages: ST_AGES.map(([k, label]) => ({ label: label, on: age === k ? 'true' : 'false', cls: 'pkm-onb-chip' + (age === k ? ' pkm-onb-chip-on' : ''), pick: () => this.setState({ obAge: k, obErr: '' }) })),
+      // Mesure d'utilisation (2027-01-02, porteur : « rajoute l'accord au moment de l'inscription ») : facultative, rien de
+      // coché d'avance, dès 15 ans ; sans réponse, la question revient une fois sur l'accueil (usage.js).
+      use: { ask: cloud && !!age && !kid && ugUnanswered(), more: () => this.legalOpen('privacy'),
+        opts: [[false, 'Non merci'], [true, 'Oui, avec plaisir']].map(([v, label]) => ({ label: label, on: s.obUse === v ? 'true' : 'false', cls: 'pkm-onb-chip' + (s.obUse === v ? ' pkm-onb-chip-on' : ''), pick: () => this.setState({ obUse: v }) })) },
       kid: kid, nick: s.obNick !== undefined ? s.obNick : (tr.name || ''), nickBad: /pseudo/.test(err) ? 'true' : 'false',
       // Pseudo déjà choisi avec l'adresse (page 2) : pas redemandé ici.
       askNick: !(s.obNickSet && s.obNick && String(s.obNick).trim().length >= 2),

@@ -1467,7 +1467,7 @@
 
 <!-- fragment: legal-sheet -->
 <sc-if value="{{ legal.open }}" hint-placeholder-val="{{ false }}">
-<div style="position: absolute; inset: 0; z-index: 35; display: flex; flex-direction: column; background: rgba(3, 6, 14, 0.62)">
+<div style="position: absolute; inset: 0; z-index: 41; display: flex; flex-direction: column; background: rgba(3, 6, 14, 0.62)">
 <button type="button" aria-label="Fermer les informations légales" onClick="{{ legal.close }}" style="flex: 1 1 auto; min-height: 36px; padding: 0; border: 0; background: transparent; cursor: pointer"></button>
 <section aria-label="Informations légales" role="dialog" aria-modal="true" style="flex: none; max-height: 92%; overflow-y: auto; scrollbar-width: none; box-sizing: border-box; background: #0F1828; border-top: 1px solid #24345C; border-radius: 28px 28px 0 0; padding: 8px 16px 22px; display: flex; flex-direction: column; gap: 12px" class="pkm-sheet">
 <div aria-hidden="true" style="flex: none; align-self: center; width: 40px; height: 5px; border-radius: 3px; background: #2A3A5C"></div>
@@ -2827,6 +2827,11 @@ PKCOUNTER
 <sc-if value="{{ ob.p3.askNick }}" hint-placeholder-val="{{ true }}"><label class="pkm-acc-l">Pseudo de dresseur
 <input class="pkm-tr-in" type="text" name="nickname" autocomplete="nickname" maxlength="24" placeholder="Ex. : Sacha du Bourg" value="{{ ob.p3.nick }}" onChange="{{ ob.p3.onNick }}" aria-invalid="{{ ob.p3.nickBad }}">
 </label></sc-if>
+<sc-if value="{{ ob.p3.use.ask }}" hint-placeholder-val="{{ false }}"><fieldset class="pkm-onb-set pkm-onb-use"><legend class="pkm-acc-l">Tu nous aides à améliorer Dropicards ?</legend>
+<p>On regarde quelles pages tu ouvres et combien de temps, avec ton compte, pour rendre l’app meilleure. Jamais tes recherches, ta position ni les cartes que tu regardes.</p>
+<div class="pkm-onb-ages"><sc-for list="{{ ob.p3.use.opts }}" as="ou" hint-placeholder-count="2"><button type="button" class="{{ ou.cls }}" aria-pressed="{{ ou.on }}" onClick="{{ ou.pick }}">{{ ou.label }}<i class="pkm-onb-ok" aria-hidden="true">✓</i></button></sc-for></div>
+<small>Facultatif, et tu peux changer d’avis dans les Réglages. <button type="button" onClick="{{ ob.p3.use.more }}">En savoir plus</button></small>
+</fieldset></sc-if>
 <fieldset class="pkm-onb-set"><legend class="pkm-acc-l">Choisis ton compagnon de voyage</legend>
 <div class="pkm-onb-starters"><sc-for list="{{ ob.p3.starters }}" as="os" hint-placeholder-count="4"><button type="button" class="{{ os.cls }}" style="{{ os.style }}" aria-pressed="{{ os.on }}" aria-label="{{ os.aria }}" onClick="{{ os.pick }}"><img src="{{ os.img }}" alt="" style="{{ os.imgStyle }}"><span>{{ os.name }}</span><i class="pkm-onb-ok" aria-hidden="true">✓</i></button></sc-for></div>
 </fieldset>
@@ -2881,10 +2886,10 @@ PKCOUNTER
 <div class="pkm-lockw-wrap pkm-uga-wrap"><div aria-hidden="true" class="pkm-pas-scrim pkm-lockw-scrim"></div>
 <section aria-label="Mesure d’utilisation" role="dialog" aria-modal="true" class="pkm-dark pkm-lockw pkm-uga">
 <h2>Tu nous aides à améliorer Dropicards ?</h2>
-<p class="pkm-lockw-p">Si tu acceptes, l’app mesure combien de temps tu passes sur chaque page (accueil, scan, jeux…). C’est relié à ton compte et seuls les admins de Dropicards le voient.</p>
-<p class="pkm-lockw-p">Jamais tes cartes, tes recherches ni ta position. Tout est effacé après 90 jours, et tu peux changer d’avis dans les Réglages.</p>
-<div class="pkm-uga-row"><button type="button" onClick="{{ ug.no }}">Non merci</button><button type="button" onClick="{{ ug.yes }}">Oui, j’accepte</button></div>
-<button type="button" onClick="{{ ug.more }}" class="pkm-pas-cancel">Politique de confidentialité</button>
+<p class="pkm-lockw-p">On regarde quelles pages tu ouvres et combien de temps, avec ton compte, pour rendre l’app meilleure. Jamais tes recherches, ta position ni les cartes que tu regardes.</p>
+<p class="pkm-lockw-p pkm-uga-s">Facultatif, et tu peux changer d’avis dans les Réglages.</p>
+<div class="pkm-uga-row"><button type="button" onClick="{{ ug.no }}">Non merci</button><button type="button" onClick="{{ ug.yes }}">Oui, avec plaisir</button></div>
+<button type="button" onClick="{{ ug.more }}" class="pkm-pas-cancel">En savoir plus</button>
 </section>
 </div>
 </sc-if>
