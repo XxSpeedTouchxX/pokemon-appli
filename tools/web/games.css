@@ -2607,3 +2607,13 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-edb-on .pkm-edb-c { border-color: #FFD60A; background: #FFD60A; }
 .pkm-edb-on .pkm-edb-c::after { content: ''; position: absolute; left: 6px; top: 1px; width: 5px; height: 11px; border: solid #0B1120; border-width: 0 3px 3px 0; transform: rotate(45deg); }
 .pkm-sr-rarity { display: flex; width: 100%; }
+
+/* Réglages › « Mon classeur est protégé » (2027-01-02, rescue.js) : copies du classeur à remettre. */
+.pkm-rsc-open, .pkm-rsc-row button { min-height: 44px; padding: 0 16px; border: 1px solid #2A3A5C; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.pkm-rsc-list { display: flex; flex-direction: column; gap: 8px; }
+.pkm-rsc-note { margin: 0; font-size: 13px; line-height: 1.45; color: #C9D3EA; }
+.pkm-rsc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid #1E2B45; }
+.pkm-rsc-row span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pkm-rsc-row b { font-size: 14px; }
+.pkm-rsc-row small { font-size: 12.5px; color: #9AA8C3; }
+.pkm-rsc-row button { flex: none; }

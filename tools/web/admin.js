@@ -193,7 +193,7 @@
       ['Collection vide', () => ({ purchases: [], sales: [], extra: [] })],
       ['Collection Novice', () => ({ purchases: this.purchasesSeed('novice'), sales: this.salesSeed('novice'), extra: [] })],
       ['Collection complète', () => ({ purchases: this.purchasesSeed('full'), sales: this.salesSeed('full'), extra: [] })]
-    ].map(([label, mk]) => ({ label: label, go: () => { this.setState(Object.assign(mk(), { toast: label + ' chargée' })); this.flash(); } }));
+    ].map(([label, mk]) => ({ label: label, go: () => { bnWipeOk(); this.setState(Object.assign(mk(), { toast: label + ' chargée' })); this.flash(); } }));
     // Sauvegarde de la collection (rubrique retirée des Réglages le 2026-11-06, porteur).
     r.demos.push({ label: 'Sauvegarder ou restaurer', go: () => { this.setState({ admSheet: false }); this.push('io'); } });
     r.replayOnb = () => this.setState({ admSheet: false, onb: 1 });

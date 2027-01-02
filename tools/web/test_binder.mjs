@@ -54,3 +54,20 @@ test('empreinte : ordre des articles et des champs sans effet ; réunion stable'
   const x = bk([buy(100, 'a'), buy(101, 'c')]), y = bk([buy(100, 'a'), buy(101, 'b')]), m = B.merge({}, x, y);
   assert.ok(B.same(B.map(B.merge(B.map(m), m, m)), B.map(m)));
 });
+// Garde-fou et copies (2027-01-02, C1).
+const many = (a, b) => Array.from({ length: b - a }, (_, i) => buy(a + i, 'c' + (a + i)));
+test('disparition massive sans geste du joueur : tout revient du serveur', () => {
+  const b = bk(many(100, 130)), base = B.map(b), g = B.guard(base, bk([]), 0);
+  assert.equal(g.lost, 30); assert.equal(B.merge(g.base, bk([]), b).purchases.length, 30);
+  const h = B.guard(base, bk(many(120, 130).concat(buy(200, 'new'))), 0);
+  assert.equal(B.merge(h.base, bk(many(120, 130).concat(buy(200, 'new'))), b).purchases.length, 31);
+});
+test('retraits voulus : comptés, ils restent retirés', () => {
+  const b = bk(many(100, 130)), base = B.map(b);
+  for (const [mine, cut] of [[[], 30], [many(103, 130), 0], [many(110, 130), 10]]) { const g = B.guard(base, bk(mine), cut); assert.equal(g.lost, 0); assert.equal(B.merge(g.base, bk(mine), b).purchases.length, mine.length); }
+});
+test('remettre une copie : ajoute ce qui manque, ne retire et ne double rien', () => {
+  const copy = bk(many(100, 110)), r = B.add(bk([buy(100, 'c100', { total: 9 }), buy(105, 'autre'), buy(300, 'neuf')]), copy);
+  assert.equal(r.n, 9); assert.equal(r.purchases.length, 12); assert.equal(new Set(r.purchases.map(a => a.id)).size, 12);
+  assert.equal(r.purchases[0].total, 9); assert.equal(B.add(r, copy).n, 0);
+});

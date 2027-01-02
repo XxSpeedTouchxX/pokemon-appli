@@ -62,7 +62,22 @@ ok('20 cartes : parties en ligne toutes seules', srv('uid-a') === 20, srv('uid-a
 ok('les cartes citées partent avec le classeur', Object.keys(saves['uid-a'].data.cards).length === 20);
 const w1 = writes['uid-a']; await A.open(); await A.page.waitForTimeout(3500);
 ok('réouverture : 20 cartes, rien à renvoyer', (await A.n()) === 20 && writes['uid-a'] === w1, [await A.n(), writes['uid-a'], w1]);
-await A.page.evaluate(() => { __pkm.saveNow = () => {}; __pkm.saveFlush = () => {}; localStorage.clear(); });
+// Bug imité : le classeur se vide en mémoire sans aucun geste du joueur, et c'est enregistré. Il revient du serveur.
+await A.page.evaluate(() => __pkm.setState({ purchases: [] })); await A.page.waitForTimeout(4200);
+ok('classeur vidé par un bug : les 20 cartes reviennent, en ligne aussi', (await A.n()) === 20 && srv('uid-a') === 20, [await A.n(), srv('uid-a')]);
+// Vidé exprès : respecté en ligne. Puis « Il me manque des cartes » : la copie du jour remet tout.
+await A.page.evaluate(() => { window.confirm = () => true; __pkm.resetCollection('empty'); }); await A.page.waitForTimeout(4200);
+ok('vidé exprès : vide partout', (await A.n()) === 0 && srv('uid-a') === 0, [await A.n(), srv('uid-a')]);
+await A.page.evaluate(() => __pkm.setState({ onb: 0, tuto: 'done', screen: 'settings', stack: [] }));
+await A.page.getByText('Il me manque des cartes').click(); await A.page.waitForTimeout(600);
+await A.page.locator('.pkm-rsc-row').first().scrollIntoViewIfNeeded(); await A.page.screenshot({ path: shot('binder-copies.png') });
+await A.page.locator('.pkm-rsc-row button').first().click(); await A.page.waitForTimeout(4000);
+ok('copie du jour remise : 20 cartes partout', (await A.n()) === 20 && srv('uid-a') === 20, [await A.n(), srv('uid-a')]);
+// Première mémoire effacée, sans réseau : la deuxième copie du téléphone suffit.
+await A.page.waitForTimeout(1500); await A.page.evaluate(() => { __pkm.saveNow = () => {}; __pkm.saveFlush = () => {}; localStorage.clear(); });
+A.net.down = true; await A.open(); await A.page.waitForTimeout(500);
+ok('mémoire effacée, sans réseau : les 20 cartes sont là', (await A.n()) === 20, await A.n()); A.net.down = false;
+await A.page.evaluate(async () => { __pkm.saveNow = () => {}; __pkm.saveFlush = () => {}; localStorage.clear(); const d = await new Promise(r => { const q = indexedDB.open('pkm-rescue'); q.onsuccess = () => r(q.result); }); await new Promise(r => { const t = d.transaction('copies', 'readwrite'); t.objectStore('copies').clear(); t.oncomplete = r; }); });
 await A.open(); ok('téléphone vidé : classeur vide avant la connexion', (await A.n()) === 0);
 await A.login('a@test.fr'); await A.page.waitForTimeout(500);
 ok('connexion : les 20 cartes reviennent', (await A.n()) === 20, await A.n());
@@ -82,6 +97,8 @@ await A.page.evaluate(() => { __pkm.setState({ onb: 0, tuto: 'done', screen: 'ho
 await A.page.waitForTimeout(400);
 ok('encadré sur l’accueil', await A.page.getByText('Ton téléphone n’enregistre plus ton classeur').count() > 0);
 await A.page.getByText('Ton téléphone n’enregistre plus ton classeur').first().scrollIntoViewIfNeeded().catch(() => {}); await A.page.screenshot({ path: shot('binder-alerte.png') });
+A.net.down = true; await A.open(); await A.page.waitForTimeout(800);
+ok('téléphone plein, rouvert sans réseau : les 30 cartes sont là', (await A.n()) === 30, await A.n()); A.net.down = false;
 await A.open(); await A.page.waitForTimeout(1500);
 ok('réouverture : les 30 cartes sont là', (await A.n()) === 30, await A.n());
 // Session impossible à écrire : la connexion marche quand même.

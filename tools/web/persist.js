@@ -22,7 +22,7 @@
   const storage = {
     raw() { try { return window.localStorage.getItem(SAVE_KEY); } catch (e) { return null; } },
     read() { try { const t = storage.raw(); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
-    write(v) { return lsPut(SAVE_KEY, JSON.stringify(v)); },
+    write(v) { DEVICE.text = JSON.stringify(v); DEVICE.at = v.savedAt; return lsPut(SAVE_KEY, DEVICE.text); },
     // Copie de secours d'un enregistrement illisible ou d'une autre version, avant toute nouvelle écriture
     // (2026-10-11) : sans elle, la collection de démo le remplaçait au lancement suivant.
     keep(t, why) {
@@ -97,6 +97,7 @@
       ? 'Vider ta collection ? Tes achats et tes ventes enregistrés sur cet appareil seront supprimés.'
       : 'Remettre la collection de démo ? Tes achats et tes ventes enregistrés sur cet appareil seront remplacés.';
     try { if (!window.confirm(ask)) return; } catch (e) { /* pas de boîte de dialogue : on continue */ }
+    bnWipeOk(); // geste voulu : vidé aussi en ligne (binder.js)
     this.setState(mode === 'empty'
       ? { purchases: [], sales: [], extra: [], toast: 'Collection vidée : ajoute tes cartes depuis le Marché ou le scan' }
       : { purchases: this.purchasesSeed('full'), sales: this.salesSeed('full'), extra: [], toast: 'Collection de démo remise' });

@@ -466,7 +466,7 @@ patchRe(/(<h2 style="margin: 0; font-family: 'Sora', sans-serif; font-size: 15px
 patchRe(/\n<button type="button" onClick="\{\{ replayOnb \}\}"[^>]*>Retour à la page d’accueil<\/button>/, '');
 // « Supprimer mon compte » tout en bas des Réglages (2026-11-14, porteur ; avant dans Mon profil) : visible avec un
 // compte connecté ; l'abonnement (s'il y en a un) est arrêté tout de suite, puis le compte est supprimé (profile.js).
-patchRe(/(<section aria-label="À propos"[\s\S]*?<\/section>\n)(<\/sc-if>\n\n<sc-if value="\{\{ ui\.isSales \}\}")/, '$1<sc-if value="{{ pf.trainer.delOn }}" hint-placeholder-val="{{ false }}">\n' + FRAG['settings-delete'].trim().replace(/\$/g, '$$$$') + '\n</sc-if>\n$2');
+patchRe(/(<section aria-label="À propos"[\s\S]*?<\/section>\n)(<\/sc-if>\n\n<sc-if value="\{\{ ui\.isSales \}\}")/, '$1' + FRAG['settings-rescue'].trim().replace(/\$/g, '$$$$') + '\n<sc-if value="{{ pf.trainer.delOn }}" hint-placeholder-val="{{ false }}">\n' + FRAG['settings-delete'].trim().replace(/\$/g, '$$$$') + '\n</sc-if>\n$2');
 // Articles mis en avant (tools/web/showcase.js).
 // - Vignettes des listes (ventes, lots, arrivages, Marché, scan…) : plus larges pour le scellé (largeur × wk),
 //   cadre doré des cartes ultra rares (ring).
@@ -935,6 +935,9 @@ Object.assign(img, Object.fromEntries([
 ].map(([k, f]) => [k, 'https://assets.tcgdex.net/fr/' + f + '.webp'])));
 
 const unknownTokens = usedTokens(tpl + logic + editionJs + catalogJs + sealedJs + showcaseJs + releasesJs + radarJs + territoryJs + homeCoreJs + homeJs + scanCoreJs + scanPrintJs + scanLangJs + scanOcrJs + scanJs + copiesJs + pkJs + profileJs + viewsJs + adminJs + backupJs + legalJs + seriesJs + setviewJs + editJs + sourcesJs + valueJs + importCoreJs + importJs + fxJs + cloudJs + startJs + gamesJs + pkshopJs + paCoreJs + paJs + notifJs + dexJs + voiceJs + tutoJs + ficheJs + gradedJs + sfxJs + gameCloudJs + passkeyJs + premiumJs + navJs + sheetJs + progressJs + plJs + qmsgJs + vitrineJs + orientJs + avatarJs + xppkJs + safariJs + skillJs + pregradeCoreJs + pregradeJs + multiscanJs + annoncesJs + ebayJs + signupsJs + adsadmJs + partadmJs + giveawayJs + playersJs + coinJs + partnersJs + pointsJs + storeJs + iapJs + trialJs + guestJs + geoaskJs + attribJs + reviewJs + usageJs + binderCoreJs + binderJs).filter(n => !(n in TOKENS));
+// Modules du classeur (2027-01-02, points C1 à K3) : une ligne à part, pour éviter les conflits entre sessions.
+const classeurJs = ['rescue.js'].map(f => mod(f)).join('');
+unknownTokens.push(...usedTokens(classeurJs));
 if (unknownTokens.length) throw new Error('Thème : variables inconnues : ' + unknownTokens.join(', '));
 
 const app = `/* Dropicards (nom de code PKM-App) · démo web. Fichier généré par tools/web/build.mjs à partir de
@@ -956,7 +959,7 @@ ${logic}
   Component.prototype.img = function () { return IMG; };
 ${catalogJs}${sealedJs}${showcaseJs}${releasesJs}${persistJs}${radarCoreJs}${radarJs}${territoryJs}${homeCoreJs}${buddiesJs}${homeJs}${scanCoreJs}${scanPrintJs}${scanLangJs}${scanOcrJs}${scanJs}${copiesJs}${pkJs}${profileJs}${viewsJs}${adminJs}${backupJs}${legalJs}${catalogJoinJs}${seriesJs}${setviewJs}${editJs}${sourcesJs}${editionJs}${valueJs}${importCoreJs}${importJs}${fxJs}${cloudJs}${startJs}${gamesJs}${pkshopJs}${paCoreJs}${paJs}${notifJs}${dexJs}${voiceJs}${tutoJs}${hdJs}${ficheJs}${gradedJs}${sfxJs}${gameCloudJs}${passkeyJs}${premiumJs}${progressJs}/*! qrcode-generator 2.0.4 · Copyright (c) 2009 Kazuhiko Arase · licence MIT · QR Code est une marque déposée de DENSO WAVE */
 ${qrJs}${plJs}${qmsgJs}${vitrineJs}${orientJs}${avatarJs}${xppkJs}${safariJs}${skillJs}${pregradeCoreJs}${pregradeJs}${multiscanJs}${annoncesJs}${ebayJs}${signupsJs}${playersJs}${coinJs}${partnersJs}${pointsJs}${navJs}${sheetJs}${storeJs}${iapJs}${trialJs}${guestJs}${geoaskJs}${attribJs}${reviewJs}${usageJs}${adsReportJs}${adsadmJs}${partadmJs}${binderCoreJs}${binderJs}${giveawayJs}${bugsCoreJs}${bugsJs}  // Carte du territoire : repères placés en pourcentage pour suivre la largeur de l'écran.
-  const vTerritory = Component.prototype.vTerritory;
+${classeurJs}  const vTerritory = Component.prototype.vTerritory;
   Component.prototype.vTerritory = function (x) {
     const r = vTerritory.call(this, x);
     r.pins.forEach(p => {
@@ -993,6 +996,8 @@ ${code}
     // Enregistrement illisible (copie gardée par persist.js) : on repart d'une collection vide, jamais de la démo.
     else if (DEVICE.enabled && !restored && DEVICE.kept) inst.state = Object.assign({}, inst.state || {}, { purchases: [], sales: [] });
   } catch (e) { /* stockage indisponible : démo */ }
+  // Deuxième copie du classeur sur le téléphone (rescue.js, 2027-01-02).
+  inst.rescueBoot(!!restored);
   // PK : bienvenue la première fois, puis 10 PK par jour d'ouverture (pk.js).
   inst.adminInit();
   inst.profileInit();

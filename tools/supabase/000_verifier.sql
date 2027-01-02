@@ -63,6 +63,7 @@ from (values
   ('075_pages_vues', to_regprocedure('public.page_count(jsonb)') is not null, 'pages vues par tout le monde, en totaux anonymes (mode Admin › « Pages vues »)'),
   ('078_rapport_bugs', to_regprocedure('public.bug_count(text,text,jsonb)') is not null, 'rapport de bug automatique, sans donnée personnelle (mode Admin › « Bugs repérés », e-mail du matin)'),
   ('073_partenaires', to_regprocedure('public.partner_state(integer,text)') is not null, 'espace partenaire : codes, inscriptions, abonnés, versements'),
+  ('085_classeur_copies', to_regprocedure('public.binder_history_get(date)') is not null, 'copies du classeur : version la plus complète de chaque jour, à remettre depuis les Réglages'),
   ('065_classeur_en_ligne', to_regprocedure('public.binder_save(bigint,jsonb)') is not null, 'classeur gardé avec le compte, remis à la connexion'),
   ('061_essai_gratuit', to_regprocedure('public.trial_reminders_claim(integer)') is not null, 'essai gratuit du DropiPass (avec les fonctions apple et notify à relancer)'),
   ('060_pubs_apple_ads', to_regprocedure('public.admin_ads(integer)') is not null, 'suivi des pubs Apple Ads, du mot-clé à l''abonné (avec la fonction attribution à relancer, docs/56)'),

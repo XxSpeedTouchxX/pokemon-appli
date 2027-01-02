@@ -3409,6 +3409,17 @@ PKCOUNTER
 </div>
 </sc-if>
 
+<!-- fragment: settings-rescue -->
+<section aria-label="Retrouver mon classeur" class="pkm-dark pkm-rsc-box" style="flex: none; padding: 16px; border-radius: 22px; border: 1px solid #1E2B45; background: #111A2C; color: #F3F6FC; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600">Mon classeur est protégé</h2>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: #C9D3EA">{{ rs.intro }}</p>
+<sc-if value="{{ rs.closed }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ rs.open }}" class="pkm-rsc-open">Il me manque des cartes</button></sc-if>
+<sc-if value="{{ rs.isOpen }}" hint-placeholder-val="{{ false }}"><div class="pkm-rsc-list">
+<p class="pkm-rsc-note">{{ rs.note }}</p>
+<sc-for list="{{ rs.rows }}" as="rsr" hint-placeholder-count="3"><div class="pkm-rsc-row"><span><b>{{ rsr.day }}</b><small>{{ rsr.sub }}</small></span><button type="button" onClick="{{ rsr.go }}" aria-label="{{ rsr.label }}">Remettre</button></div></sc-for>
+</div></sc-if>
+</section>
+
 <!-- fragment: settings-delete -->
 <section aria-label="Supprimer mon compte" class="pkm-dark pkm-set-del" style="flex: none; padding: 16px; border-radius: 22px; border: 1px solid #1E2B45; background: #111A2C; color: #F3F6FC; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-family: 'Sora', sans-serif; font-size: 15px; font-weight: 600">Mon compte</h2>
