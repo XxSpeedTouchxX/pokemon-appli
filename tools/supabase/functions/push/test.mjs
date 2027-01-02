@@ -3,7 +3,8 @@
 // (PostgreSQL avec 001 à 036, voir tools/supabase/README.md). Jamais sur le vrai serveur ni vers un vrai téléphone.
 //   node tools/supabase/functions/push/test.mjs        (PGPORT=5499, PGDB=t7 par défaut)
 import { execFileSync } from 'node:child_process';
-import { makeHandler, encryptPush, vapidAuth, makeVapidKeys, b64u, unb64u } from './index.ts';
+import { generateKeyPairSync } from 'node:crypto';
+import { makeHandler, encryptPush, vapidAuth, makeVapidKeys, b64u, unb64u, recapOf } from './index.ts';
 
 const PORT = process.env.PGPORT || '5499', DB = process.env.PGDB || 't7';
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l);
@@ -87,7 +88,7 @@ sql("update public.wallets set pa_day = '2026-11-20' where user_id = " + lit(UID
 const tokens = { 'tok-ok': { id: UID, email } };
 const P = { got: [], gone: new Set() };
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-const TABLES = new Set(['push_due', 'push_test_claim']);
+const TABLES = new Set(['push_due', 'push_test_claim', 'push_due_extra', 'recap_todo']);
 async function fakeFetch(url, init = {}) {
   const u = new URL(url), h = init.headers || {};
   if (u.hostname === 'fcm.googleapis.com' || u.hostname === 'web.push.apple.com') {
@@ -150,6 +151,56 @@ const t2 = await call('POST', 'test', 'tok-ok');
 ok('deuxième test dans les 10 minutes : refusé avec un message clair', t2.status === 429 && /10 minutes/.test((await t2.json()).error));
 const k404 = await call('GET', 'inconnu');
 ok('chemin inconnu : 404', k404.status === 404);
+
+// 5. Apps iPhone et Android, récapitulatif du dimanche (085).
+{
+  const ec = generateKeyPairSync('ec', { namedCurve: 'P-256' }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+  const SUN = '2027-01-10T17:05:00Z', U2 = sql('insert into auth.users (email) values (' + lit('app-' + email) + ') returning id');
+  const as = q => sql("select set_config('request.jwt.claim.sub', " + lit(U2) + ', false); set role authenticated; ' + q);
+  const ios = 'https://api.push.apple.com/3/device/' + 'ab'.repeat(32), droid = 'https://fcm.googleapis.com/native/jeton:droid';
+  for (const e of [ios, droid]) as('select public.push_subscribe(' + [e, 'A'.repeat(87), 'A'.repeat(22)].map(lit).join(', ') + ')');
+  as("select public.recap_set('{\"rest\":1000,\"items\":[[\"s1\",\"s1-1\",10000,\"Pikachu-ex\"],[\"~s\",\"sp-etb\",5000,\"ETB\"]]}')");
+  sql("update public.collection_recap set day = '2027-01-10', seen_at = " + lit(SUN) + ' where user_id = ' + lit(U2));
+  const days = Array.from({ length: 10 }, (_, i) => '2027-01-' + String(i + 1).padStart(2, '0'));
+  const N = { got: [], apple: 200, google: 200 };
+  const f2 = async (url, init = {}) => {
+    const u = new URL(url);
+    if (u.hostname === 'dropicards.fr') return u.pathname === '/data/hist/s1.json' ? reply(200, { days, c: { 's1-1': [80, 80, 80, 85, 90, 90, 90, 95, 100, 100] } })
+      : u.pathname === '/data/sealed.json' ? reply(200, { fields: ['id', 'hist'], days, products: [['etb', [50, 50, 50, 50, 50, 50, 50, 50, 50, 50]]] }) : reply(404, {});
+    if (u.hostname === 'oauth2.googleapis.com') return reply(200, { access_token: 'g-tok', expires_in: 3600 });
+    if (u.hostname === 'api.push.apple.com') { N.got.push({ url, init }); return N.apple === 200 ? new Response(null, { status: 200 }) : reply(N.apple, { reason: N.why }); }
+    if (/\/v1\/projects\//.test(u.pathname)) { N.got.push({ url, init }); return N.google === 200 ? reply(200, { name: 'x' }) : reply(N.google, { error: { details: [{ errorCode: N.gwhy }] } }); }
+    return fakeFetch(url, init);
+  };
+  const env2 = Object.assign({}, env, { PUSH_TEST_NOW: SUN, APNS_KEY: ec.replace(/\n/g, ' '), APNS_KEY_ID: 'KEY1', GOOGLE_PLAY_KEY: JSON.stringify({ client_email: 'a@b', private_key: rsa, project_id: 'dropicards' }) });
+  const mk = e => { const h = makeHandler(k => e[k], f2); return (path, tok) => h(new Request('https://api.dropicards.fr/functions/v1/push/' + path, { method: 'POST', headers: tok ? { Authorization: 'Bearer ' + tok } : {} })); };
+  const again = () => { sql("update public.push_runs set started_at = started_at - interval '10 minutes'"); sql('update public.collection_recap set sent_on = null where user_id = ' + lit(U2)); N.got = []; };
+  const mine2 = () => N.got.filter(g => /cette semaine/.test(String(g.init.body)));
+  again();
+  const r5 = await (await mk(env2)('run')).json();
+  const A = mine2().find(g => /apple/.test(g.url)), G = mine2().find(g => /projects/.test(g.url));
+  const ab = A && JSON.parse(A.init.body), gb = G && JSON.parse(G.init.body);
+  ok('récapitulatif calculé et reçu par l’iPhone : « ' + (ab && ab.aps.alert.title + ' · ' + ab.aps.alert.body) + ' » ' + JSON.stringify(r5), !!ab && /\+20\u00a0€ cette semaine/.test(ab.aps.alert.title) && /Elle vaut 160\u00a0€\. Ta carte star : Pikachu-ex \(\+20\u00a0€\)/.test(ab.aps.alert.body) && ab.u === './');
+  ok('en-têtes Apple (sujet, type, jeton ES256 de l’équipe)', A && A.init.headers['apns-topic'] === 'fr.dropicards.app' && A.init.headers['apns-push-type'] === 'alert' && JSON.parse(dec.decode(unb64u(A.init.headers.authorization.slice(7).split('.')[1]))).iss === 'X2DVDTFV47');
+  ok('Android : même message par FCM v1, jeton, étiquette et canal', gb && gb.message.token === 'jeton:droid' && gb.message.android.notification.tag === 'pkm-recap' && gb.message.android.notification.channel_id === 'rappels' && /projects\/dropicards\//.test(G.url) && G.init.headers.Authorization === 'Bearer g-tok');
+  ok('widget : valeur lue avec le jeton', JSON.parse(sql('select public.widget_value(' + lit(sql('select token from public.collection_recap where user_id = ' + lit(U2))) + ')', 'anon')).v === 16000);
+  const count = () => sql('select count(*) || \' \' || coalesce(max(fails), 0) from public.push_subs where user_id = ' + lit(U2));
+  sql('update public.push_subs set fails = 0 where user_id = ' + lit(U2));
+  again(); await (await mk(Object.assign({}, env2, { APNS_KEY: '', GOOGLE_PLAY_KEY: '' }))('run')).json();
+  ok('sans clés : rien n’est envoyé, aucun téléphone effacé ni noté en échec', mine2().length === 0 && count() === '2 0');
+  again(); N.apple = 403; N.why = 'InvalidProviderToken'; N.google = 403; N.gwhy = 'PERMISSION_DENIED'; await mk(env2)('run');
+  ok('clé refusée : téléphones gardés', count() === '2 0');
+  ok('essai des clés réservé au serveur', (await mk(env2)('check', 'x')).status === 403);
+  const c1 = await (await mk(env2)('check', 'service-key')).json();
+  N.apple = 400; N.why = 'BadDeviceToken'; N.google = 400; N.gwhy = 'INVALID_ARGUMENT';
+  const c2 = await (await mk(env2)('check', 'service-key')).json(), c3 = await (await mk(env)('check', 'service-key')).json();
+  ok('essai des clés : refusé, ok, absente (' + [c1, c2, c3].map(c => JSON.stringify(c)).join(' ') + ')', /refusé/.test(c1.apple) && /refusé/.test(c1.google) && c2.apple === 'ok' && c2.google === 'ok' && /absente/.test(c3.apple) && /absente/.test(c3.google));
+  again(); N.apple = 410; N.why = 'Unregistered'; N.google = 404; N.gwhy = 'UNREGISTERED'; await mk(env2)('run');
+  ok('app désinstallée : adresses effacées', count() === '0 0');
+  const odd = recapOf({ day: '2027-01-10', rest: 0, items: [['s', 'a', 1000, 'X']] }, () => ({ days, c: [1, 1, 1, 1, 1, 1, 1, 1, 50, 50] }), '2027-01-10');
+  ok('cote corrigée (× 50) : pas de fausse hausse', odd.v === 1000 && odd.v7 === 1000);
+}
 
 console.log(res.join('\n'));
 process.exit(res.some(l => l.startsWith('✗')) ? 1 : 0);
