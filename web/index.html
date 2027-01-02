@@ -19,6 +19,7 @@
 <script>try { var vs = location.search || '', vua = navigator.userAgent || ''; if (/[?&]app=1(&|$)/.test(vs)) sessionStorage.setItem('dpc-app', '1'); else if (location.pathname === '/' && !vs && !location.hash && !/DropicardsApp\//.test(vua) && !window.Capacitor && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && !navigator.standalone && window.top === window.self) { var vn = (performance.getEntriesByType('navigation')[0] || {}).type, vin = (vn && vn !== 'navigate') || (document.referrer || '').indexOf(location.origin + '/') === 0, vk = sessionStorage.getItem('dpc-app') || localStorage.getItem('pkm-collection-v1') || localStorage.getItem('pkm-cloud-session'); if (!vin || !vk) location.replace('/decouvrir/'); } } catch (e) {}</script>
 <script>try { if (/[?&]theme=classic(&|$)/.test(location.search)) { document.documentElement.classList.add('pkm-classic'); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = '#0B1120'; } } catch (e) {}</script>
 <script>try { var ua = navigator.userAgent || ''; if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || /[?&]iosgap=1(&|$)/.test(location.search)) document.documentElement.classList.add('pkm-ios'); } catch (e) {}</script>
+<script>(function(){var e=null,a=!1,o=(/[?&]cloud=(http[^&]+)/.exec(location.search)||[])[1],i=o&&/^http:\/\/127\.0\.0\.1:\d+$/.test(decodeURIComponent(o))?decodeURIComponent(o):"";!i&&!/^(www\.)?dropicards\.fr$/.test(location.hostname)||(addEventListener("error",function(t){t.target&&t.target.src?a=!0:e||(e=t)},!0),setTimeout(function(){try{var t=document.getElementById("app"),s=localStorage.getItem("pkm-bugs"),r=navigator.userAgent||"";if(a||document.readyState!=="complete"||!t||t.childElementCount||s==="0"||s!=="1"&&(localStorage.getItem("pkm-cloud-session")||/DropicardsApp\/iOS/.test(r)))return;var d=e&&/\/([\w.-]+\.js)(\?|$)/.exec(e.filename||""),c=e&&e.error&&/^[A-Za-z]{1,30}$/.test(e.error.name)?e.error.name:"Erreur",p=/iPhone|iPad/.test(r),m=(/Version\/(\d+)/.exec(r)||[])[1]||(/OS (\d+)_/.exec(r)||[])[1]||"",n=new XMLHttpRequest;n.open("POST",(i||"https://api.dropicards.fr")+"/rest/v1/rpc/bug_count"),n.setRequestHeader("Content-Type","application/json"),n.setRequestHeader("apikey","eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc5Mzk1OTI2MCwiZXhwIjo0OTQ5NjMyODYwLCJyb2xlIjoiYW5vbiJ9.MHlBLPLkoVqE9-SnparqMbxnkG7cQpRngeSHC5HmZss"),n.send(JSON.stringify({v:"v572",d:p?"iPhone · iOS "+m:/Android/.test(r)?"Android":"Ordinateur",bugs:[{k:"demarrage",m:e?c+" au démarrage":"Page chargée mais app absente",w:d?d[1]+":"+(e.lineno||0)+":"+(e.colno||0):"",p:"demarrage",n:1,o:1}]}))}catch(u){}},i?1500:2e4))})();</script>
 <script>try { var q = (location.search.match(/[?&]look=(dark|day|original|light)(&|$)/) || [])[1], d = JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}'), lk = q || d.look || 'dark', h = document.documentElement, k = lk === 'day' ? 'day' : lk === 'light' || lk === 'original' ? '' : 'night'; if (k && [382,383,384].indexOf(d.buddy) < 0 && !h.classList.contains('pkm-classic')) { h.classList.add('pkm-theme-' + k); var mm = document.querySelector('meta[name="theme-color"]'); if (mm) mm.content = k === 'day' ? '#EEF3FF' : '#1D1E22'; } } catch (e) {}</script>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -2818,6 +2819,8 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-ugp-head em, .pkm-ugp-mini em { font: 800 13px/1.1 'Sora', sans-serif; color: #FFD60A; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pkm-ugp-bar, .pkm-ugp-mini > i { display: block; height: 6px; border-radius: 3px; background: #1E2B45; overflow: hidden; }
 .pkm-ugp-bar > i, .pkm-ugp-mini > i > i { display: block; height: 100%; border-radius: 3px; background: #FFD60A; }
+.pkm-bug-new { align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: #FFD60A; color: #0B1120; font: 800 11px/1.4 'Sora', sans-serif; }
+.pkm-bug-msg { font: 12px/1.45 ui-monospace, Menlo, monospace; color: #FFFFFF; overflow-wrap: anywhere; }
 .pkm-ugp-see { align-self: flex-start; }
 .pkm-ugp-one { display: flex; flex-direction: column; gap: 8px; }
 .pkm-ugp-one p { margin: 0; font-size: 12px; color: #9AA8C3; }
@@ -6805,6 +6808,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=35edc92b"></script>
+<script src="app.js?v=3a75381f"></script>
 </body>
 </html>

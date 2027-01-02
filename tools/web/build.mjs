@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { compile } from '@vue/compiler-dom';
 import { transformSync, buildSync } from 'esbuild';
+import { SourceMap } from 'node:module';
 import { applyMarginPatches } from './margin-patch.mjs';
 import { SERIES as NAV_SERIES, COIN as NAV_COIN } from '../brand/navicons/icons.mjs';
 import { TOKENS, themeTemplate, themeScript, cssVars, v6Css, usedTokens, BUDDY_THEMES, NIGHT_THEME, DAY_THEME } from './theme.mjs';
@@ -880,7 +881,7 @@ const C30_GOLD = (() => { try { return readdirSync(ROOT + 'web/img/c30').filter(
 const FR_DATES = (() => { try { const o = {}; JSON.parse(readFileSync(ROOT + 'web/data/calendar.json', 'utf8')).items.forEach(it => { if (it.set && it.status === 'sortie' && /^\d{4}-\d{2}(-\d{2})?$/.test(it.date || '')) o[it.set] = it.date; }); return o; } catch (e) { return {}; } })();
 const catalogJs = mod('catalog.js').replace('__C30_GOLD__', JSON.stringify(C30_GOLD)).replace('__FR_DATES__', JSON.stringify(FR_DATES)).replace('__COTE_EBAY__', JSON.stringify((d => Object.fromEntries(Object.entries(d.cards).filter(([, v]) => v.avg > 0).map(([id, v]) => [id, [v.cote || Math.round(v.avg * d.coef * 100) / 100, v.seen, ...(v.cote ? [1] : [])]])))(JSON.parse(readFileSync(ROOT + 'web/data/ebay-sold.json', 'utf8'))))), persistJs = mod('persist.js'), sealedJs = mod('sealed.js'), showcaseJs = mod('showcase.js');
 const releasesJs = mod('releases.js'), radarCoreJs = mod('radar-core.js'), radarJs = mod('radar.js'), territoryJs = mod('territory.js');
-const homeCoreJs = mod('home-core.js'), homeJs = mod('home.js'), scanCoreJs = mod('scan-core.js'), scanPrintJs = mod('scan-print.js'), scanLangJs = mod('scan-lang.js'), scanOcrJs = mod('scan-ocr.js'), scanJs = mod('scan.js'), copiesJs = mod('copies.js'), pkJs = mod('pk.js'), profileJs = mod('profile.js'), viewsJs = mod('views.js'), adminJs = mod('admin.js').replace('__BUILD_VERSION__', 'v' + (/pkm-demo-v(\d+)/.exec(readFileSync(ROOT + 'web/sw.js', 'utf8')) || [0, '?'])[1]), backupJs = mod('backup.js'), legalJs = mod('legal.js'), catalogJoinJs = mod('catalog-join.js'), seriesJs = mod('series.js'), setviewJs = mod('setview.js'), editJs = mod('edit.js'), editionJs = mod('edition.js'), valueJs = mod('value.js'), importCoreJs = mod('import-core.js'), importJs = mod('import.js'), fxJs = mod('fx.js'), cloudJs = mod('cloud.js'), startJs = mod('start.js'), gamesJs = mod('games.js'), pkshopJs = mod('pkshop.js'), paCoreJs = mod('pa-core.js'), paJs = mod('pa.js'), notifJs = mod('notif.js'), dexJs = mod('dex.js'), voiceJs = mod('voice.js'), tutoJs = mod('tuto.js'), hdJs = mod('hd.js'), ficheJs = mod('fiche.js').replace('__GRADED_SOLD__', JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(readFileSync(ROOT + 'web/data/graded-sold.json', 'utf8')).cards).map(([id, g]) => [id, Object.fromEntries(Object.entries(g).map(([k, v]) => [k, [v.avg, v.n]]))])))).replace('__GRADED_TUNED__', JSON.stringify(JSON.parse(readFileSync(ROOT + 'web/data/graded-sold.json', 'utf8')).tuned.cards)), gradedJs = mod('graded.js'), sfxJs = mod('sfx.js'), gameCloudJs = mod('game-cloud.js'), passkeyJs = mod('passkey.js'), premiumJs = mod('premium.js'), navJs = mod('nav.js'), sheetJs = mod('sheet.js'), progressJs = mod('progress.js'), plJs = mod('pl.js'), qmsgJs = mod('qmsg.js'), vitrineJs = mod('vitrine.js'), orientJs = mod('orient.js'), qrJs = readFileSync(fileURLToPath(new URL('./node_modules/qrcode-generator/dist/qrcode.js', import.meta.url)), 'utf8').replace(/\n\(function \(factory\)[\s\S]*$/, '\n'), avatarJs = mod('avatar.js'), xppkJs = mod('xppk.js'), safariJs = mod('safari.js'), skillJs = mod('skill.js'), pregradeCoreJs = mod('pregrade-core.js'), pregradeJs = mod('pregrade.js'), multiscanJs = mod('multiscan.js'), annoncesJs = mod('annonces.js'), ebayJs = mod('ebay.js'), partnersJs = mod('partners.js'), signupsJs = mod('signups.js'), playersJs = mod('players.js'), coinJs = mod('coin.js'), pointsJs = mod('points.js'), storeJs = mod('store.js'), iapJs = mod('iap.js'), trialJs = mod('trial.js'), guestJs = mod('guest.js'), geoaskJs = mod('geoask.js'), attribJs = mod('attrib.js'), reviewJs = mod('review.js'), usageJs = mod('usage.js'), adsReportJs = mod('ads-report.js'), adsadmJs = mod('adsadm.js'), partadmJs = mod('partadm.js'), giveawayJs = mod('giveaway.js'), binderCoreJs = mod('binder-core.js'), binderJs = mod('binder.js');
+const homeCoreJs = mod('home-core.js'), homeJs = mod('home.js'), scanCoreJs = mod('scan-core.js'), scanPrintJs = mod('scan-print.js'), scanLangJs = mod('scan-lang.js'), scanOcrJs = mod('scan-ocr.js'), scanJs = mod('scan.js'), copiesJs = mod('copies.js'), pkJs = mod('pk.js'), profileJs = mod('profile.js'), viewsJs = mod('views.js'), adminJs = mod('admin.js').replace('__BUILD_VERSION__', 'v' + (/pkm-demo-v(\d+)/.exec(readFileSync(ROOT + 'web/sw.js', 'utf8')) || [0, '?'])[1]), backupJs = mod('backup.js'), legalJs = mod('legal.js'), catalogJoinJs = mod('catalog-join.js'), seriesJs = mod('series.js'), setviewJs = mod('setview.js'), editJs = mod('edit.js'), editionJs = mod('edition.js'), valueJs = mod('value.js'), importCoreJs = mod('import-core.js'), importJs = mod('import.js'), fxJs = mod('fx.js'), cloudJs = mod('cloud.js'), startJs = mod('start.js'), gamesJs = mod('games.js'), pkshopJs = mod('pkshop.js'), paCoreJs = mod('pa-core.js'), paJs = mod('pa.js'), notifJs = mod('notif.js'), dexJs = mod('dex.js'), voiceJs = mod('voice.js'), tutoJs = mod('tuto.js'), hdJs = mod('hd.js'), ficheJs = mod('fiche.js').replace('__GRADED_SOLD__', JSON.stringify(Object.fromEntries(Object.entries(JSON.parse(readFileSync(ROOT + 'web/data/graded-sold.json', 'utf8')).cards).map(([id, g]) => [id, Object.fromEntries(Object.entries(g).map(([k, v]) => [k, [v.avg, v.n]]))])))).replace('__GRADED_TUNED__', JSON.stringify(JSON.parse(readFileSync(ROOT + 'web/data/graded-sold.json', 'utf8')).tuned.cards)), gradedJs = mod('graded.js'), sfxJs = mod('sfx.js'), gameCloudJs = mod('game-cloud.js'), passkeyJs = mod('passkey.js'), premiumJs = mod('premium.js'), navJs = mod('nav.js'), sheetJs = mod('sheet.js'), progressJs = mod('progress.js'), plJs = mod('pl.js'), qmsgJs = mod('qmsg.js'), vitrineJs = mod('vitrine.js'), orientJs = mod('orient.js'), qrJs = readFileSync(fileURLToPath(new URL('./node_modules/qrcode-generator/dist/qrcode.js', import.meta.url)), 'utf8').replace(/\n\(function \(factory\)[\s\S]*$/, '\n'), avatarJs = mod('avatar.js'), xppkJs = mod('xppk.js'), safariJs = mod('safari.js'), skillJs = mod('skill.js'), pregradeCoreJs = mod('pregrade-core.js'), pregradeJs = mod('pregrade.js'), multiscanJs = mod('multiscan.js'), annoncesJs = mod('annonces.js'), ebayJs = mod('ebay.js'), partnersJs = mod('partners.js'), signupsJs = mod('signups.js'), playersJs = mod('players.js'), coinJs = mod('coin.js'), pointsJs = mod('points.js'), storeJs = mod('store.js'), iapJs = mod('iap.js'), trialJs = mod('trial.js'), guestJs = mod('guest.js'), geoaskJs = mod('geoask.js'), attribJs = mod('attrib.js'), reviewJs = mod('review.js'), usageJs = mod('usage.js'), bugsCoreJs = mod('bugs-core.js'), bugsJs = mod('bugs.js'), adsReportJs = mod('ads-report.js'), adsadmJs = mod('adsadm.js'), partadmJs = mod('partadm.js'), giveawayJs = mod('giveaway.js'), binderCoreJs = mod('binder-core.js'), binderJs = mod('binder.js');
 // Visuels locaux des cartes de démo (A4, sources.js) : secours si le CDN TCGdex ne répond pas.
 const DEMO_LOCAL = { k1: 'card-pikachu-ex', k2: 'card-mega-meganium-ex', k3: 'card-favianos-ex', k4: 'card-jirachi-ex', k5: 'card-pikachu-zekrom-gx' };
 for (const f of Object.values(DEMO_LOCAL)) if (!existsSync(ROOT + 'web/img/' + f + '.webp')) throw new Error('Visuel de démo absent : ' + f);
@@ -945,7 +946,7 @@ ${logic}
   const IMG = ${JSON.stringify(img)};
   Component.prototype.img = function () { return IMG; };
 ${catalogJs}${sealedJs}${showcaseJs}${releasesJs}${persistJs}${radarCoreJs}${radarJs}${territoryJs}${homeCoreJs}${buddiesJs}${homeJs}${scanCoreJs}${scanPrintJs}${scanLangJs}${scanOcrJs}${scanJs}${copiesJs}${pkJs}${profileJs}${viewsJs}${adminJs}${backupJs}${legalJs}${catalogJoinJs}${seriesJs}${setviewJs}${editJs}${sourcesJs}${editionJs}${valueJs}${importCoreJs}${importJs}${fxJs}${cloudJs}${startJs}${gamesJs}${pkshopJs}${paCoreJs}${paJs}${notifJs}${dexJs}${voiceJs}${tutoJs}${hdJs}${ficheJs}${gradedJs}${sfxJs}${gameCloudJs}${passkeyJs}${premiumJs}${progressJs}/*! qrcode-generator 2.0.4 · Copyright (c) 2009 Kazuhiko Arase · licence MIT · QR Code est une marque déposée de DENSO WAVE */
-${qrJs}${plJs}${qmsgJs}${vitrineJs}${orientJs}${avatarJs}${xppkJs}${safariJs}${skillJs}${pregradeCoreJs}${pregradeJs}${multiscanJs}${annoncesJs}${ebayJs}${signupsJs}${playersJs}${coinJs}${partnersJs}${pointsJs}${navJs}${sheetJs}${storeJs}${iapJs}${trialJs}${guestJs}${geoaskJs}${attribJs}${reviewJs}${usageJs}${adsReportJs}${adsadmJs}${partadmJs}${binderCoreJs}${binderJs}${giveawayJs}  // Carte du territoire : repères placés en pourcentage pour suivre la largeur de l'écran.
+${qrJs}${plJs}${qmsgJs}${vitrineJs}${orientJs}${avatarJs}${xppkJs}${safariJs}${skillJs}${pregradeCoreJs}${pregradeJs}${multiscanJs}${annoncesJs}${ebayJs}${signupsJs}${playersJs}${coinJs}${partnersJs}${pointsJs}${navJs}${sheetJs}${storeJs}${iapJs}${trialJs}${guestJs}${geoaskJs}${attribJs}${reviewJs}${usageJs}${adsReportJs}${adsadmJs}${partadmJs}${binderCoreJs}${binderJs}${giveawayJs}${bugsCoreJs}${bugsJs}  // Carte du territoire : repères placés en pourcentage pour suivre la largeur de l'écran.
   const vTerritory = Component.prototype.vTerritory;
   Component.prototype.vTerritory = function (x) {
     const r = vTerritory.call(this, x);
@@ -998,7 +999,7 @@ ${code}
   // Diagnostic (?debug) : l’app est accessible depuis la console (window.__pkm).
   try { if (/[?&]debug([&=]|$)/.test(location.search)) window.__pkm = inst; } catch (e) { /* adresse sans paramètres */ }
   let zoomOpen = false;
-  Vue.createApp({
+  const vueApp = Vue.createApp({
     setup() {
       const V = Vue.shallowRef(inst.renderVals());
       inst.__rerender = () => {
@@ -1016,7 +1017,10 @@ ${code}
       return { V: V, A: A };
     },
     render: render
-  }).mount('#app');
+  });
+  // Erreur d'affichage : toujours écrite dans la console, et comptée dans le rapport de bug (bugs.js).
+  vueApp.config.errorHandler = bugVue;
+  vueApp.mount('#app');
   inst.__changed = () => inst.scheduleSave();
   // Image qui ne charge plus. Photo ou logo du scellé : adresse notée, l'app affiche le visuel suivant.
   // Carte (ex. arrêt de pokemontcg.io) : visuel de secours, une fois par visuel.
@@ -1278,6 +1282,29 @@ const THEME_SWITCH = '<script>try { if (/[?&]theme=classic(&|$)/.test(location.s
 // démarrage (sauf avec un compagnon à thème, qui garde son fond) ; home.js reprend ensuite la main. 3 modes depuis le
 // 2026-11-15 (porteur) : Sombre (gris, par défaut, même sans choix enregistré), Clair (blanc et bleu), Original (jaune).
 // Ancienne valeur « light » (le jaune, choisi avant le 2026-11-15) = Original.
+// Rapport de bug (2027-01-02, J2) : l'app qui ne s'affiche pas du tout ne peut pas l'écrire elle-même. Ce petit script, avant
+// app.js, regarde 20 s après l'ouverture si elle est là ; sinon il envoie la sorte d'erreur et l'endroit, sans son texte.
+// « pkm-bugs » (bugs.js) : '1' envoyer, '0' ne rien envoyer ; sans réponse, seulement hors compte et hors app iPhone.
+const cloudSrc = readFileSync(fileURLToPath(new URL('./cloud.js', import.meta.url)), 'utf8'), cloudConst = k => new RegExp('const ' + k + " = '([^']+)'").exec(cloudSrc)[1];
+const swVersion = 'v' + (/pkm-demo-v(\d+)/.exec(readFileSync(ROOT + 'web/sw.js', 'utf8')) || [0, '0'])[1];
+const BUG_EARLY = '<script>' + transformSync(`(function () {
+  var first = null, net = false, q = (/[?&]cloud=(http[^&]+)/.exec(location.search) || [])[1], test = q && /^http:\\/\\/127\\.0\\.0\\.1:\\d+$/.test(decodeURIComponent(q)) ? decodeURIComponent(q) : '';
+  if (!test && !/^(www\\.)?dropicards\\.fr$/.test(location.hostname)) return;
+  addEventListener('error', function (e) { if (e.target && e.target.src) net = true; else if (!first) first = e; }, true);
+  setTimeout(function () {
+    try {
+      var root = document.getElementById('app'), flag = localStorage.getItem('pkm-bugs'), ua = navigator.userAgent || '';
+      if (net || document.readyState !== 'complete' || !root || root.childElementCount) return;
+      if (flag === '0' || (flag !== '1' && (localStorage.getItem('pkm-cloud-session') || /DropicardsApp\\/iOS/.test(ua)))) return;
+      var file = first && /\\/([\\w.-]+\\.js)(\\?|$)/.exec(first.filename || ''), name = first && first.error && /^[A-Za-z]{1,30}$/.test(first.error.name) ? first.error.name : 'Erreur';
+      var ios = /iPhone|iPad/.test(ua), v = (/Version\\/(\\d+)/.exec(ua) || [])[1] || (/OS (\\d+)_/.exec(ua) || [])[1] || '';
+      var x = new XMLHttpRequest();
+      x.open('POST', (test || ${JSON.stringify(cloudConst('CLOUD_URL'))}) + '/rest/v1/rpc/bug_count');
+      x.setRequestHeader('Content-Type', 'application/json'); x.setRequestHeader('apikey', ${JSON.stringify(cloudConst('CLOUD_KEY'))});
+      x.send(JSON.stringify({ v: ${JSON.stringify(swVersion)}, d: ios ? 'iPhone · iOS ' + v : /Android/.test(ua) ? 'Android' : 'Ordinateur', bugs: [{ k: 'demarrage', m: first ? name + ' au démarrage' : 'Page chargée mais app absente', w: file ? file[1] + ':' + (first.lineno || 0) + ':' + (first.colno || 0) : '', p: 'demarrage', n: 1, o: 1 }] }));
+    } catch (e) { /* stockage indisponible */ }
+  }, test ? 1500 : 20000);
+})();`, { minify: true, charset: 'utf8', target: 'es2015' }).code.trim() + '</script>';
 const NIGHT_EARLY = '<script>try { var q = (location.search.match(/[?&]look=(dark|day|original|light)(&|$)/) || [])[1], d = JSON.parse(localStorage.getItem(\'pkm-collection-v1\') || \'{}\'), lk = q || d.look || \'dark\', h = document.documentElement, k = lk === \'day\' ? \'' + DAY_THEME.key + '\' : lk === \'light\' || lk === \'original\' ? \'\' : \'' + NIGHT_THEME.key + '\'; if (k && ' + JSON.stringify(BUDDY_THEMES.map(t => t.buddy)) + '.indexOf(d.buddy) < 0 && !h.classList.contains(\'pkm-classic\')) { h.classList.add(\'pkm-theme-\' + k); var mm = document.querySelector(\'meta[name="theme-color"]\'); if (mm) mm.content = k === \'' + DAY_THEME.key + '\' ? \'' + DAY_THEME.bar + '\' : \'' + NIGHT_THEME.bar + '\'; } } catch (e) {}</script>';
 // Animation d'entrée « Ouverture de booster » (tools/web/intro.html) : démo hébergée seulement.
 const INTRO = readFileSync(fileURLToPath(new URL('./intro.html', import.meta.url)), 'utf8').trim();
@@ -1309,6 +1336,7 @@ ${LINK_EARLY}
 ${VITRINE_EARLY}
 ${THEME_SWITCH}
 ${IOS_EARLY}
+${BUG_EARLY}
 ${NIGHT_EARLY}
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -1351,6 +1379,15 @@ const appMin = '/* Dropicards · démo web générée par tools/web/build.mjs (s
 // « au lancement, toujours l'ancien logo »). Manifeste compris (icônes de l'app installée).
 const BRAND_FILES = ['img/brand/dropicards-header.png', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const brandVer = t => BRAND_FILES.reduce((acc, f) => acc.replace(new RegExp(f.replace(/[.]/g, '\\.') + '(\\?v=[0-9a-f]+)?(?=["\'])', 'g'), f + '?v=' + createHash('sha256').update(readFileSync(OUT + f)).digest('hex').slice(0, 8)), t);
+// BUG_AT=app.js:4:12345 node build.mjs : endroit d'un bug du rapport (Admin › « Bugs repérés ») dans les sources. Rien
+// n'est écrit ; à lancer sur la version citée par le rapport.
+if (process.env.BUG_AT) {
+  const [, l, c] = /:(\d+):(\d+)$/.exec(process.env.BUG_AT), src = brandVer(app), r = transformSync(src, { minify: true, charset: 'utf8', legalComments: 'none', sourcemap: true }), head = appMin.slice(0, appMin.length - transformSync(app, { minify: true, charset: 'utf8', legalComments: 'none' }).code.length).split('\n').length - 1;
+  const at = new SourceMap(JSON.parse(r.map)).findEntry(l - 1 - head, c - 1), line = src.split('\n')[at.originalLine] || '', key = line.trim();
+  const files = key.length > 8 ? readdirSync(fileURLToPath(new URL('.', import.meta.url))).filter(f => /\.js$/.test(f)).flatMap(f => readFileSync(fileURLToPath(new URL('./' + f, import.meta.url)), 'utf8').split('\n').flatMap((t, i) => t.trim() === key ? ['tools/web/' + f + ':' + (i + 1)] : [])) : [];
+  console.log((files.join(', ') || 'ligne ' + (at.originalLine + 1) + ' du fichier assemblé') + '\n… ' + line.slice(Math.max(0, at.originalColumn - 80), at.originalColumn + 120).trim());
+  process.exit(0);
+}
 const manifest = brandVer(readFileSync(OUT + 'manifest.webmanifest', 'utf8'));
 writeFileSync(OUT + 'manifest.webmanifest', manifest);
 const manifestVer = 'manifest.webmanifest?v=' + createHash('sha256').update(manifest).digest('hex').slice(0, 8);

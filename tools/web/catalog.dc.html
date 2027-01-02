@@ -1300,6 +1300,23 @@
 <sc-if value="{{ adm.ada.hasMsg }}" hint-placeholder-val="{{ false }}"><p role="status" class="{{ adm.ada.msgCls }}">{{ adm.ada.msg }}</p></sc-if>
 </sc-if>
 </section>
+<section aria-label="Bugs repérés" class="pkm-ply pkm-ugp pkm-bug">
+<div class="pkm-sig-top"><h3>Bugs repérés</h3><button type="button" onClick="{{ adm.bug.refresh }}" class="pkm-admz-chip">Actualiser</button></div>
+<sc-if value="{{ adm.bug.online }}" hint-placeholder-val="{{ true }}">
+<p role="status" class="pkm-sig-live">{{ adm.bug.live }}</p>
+<sc-if value="{{ adm.bug.hasErr }}" hint-placeholder-val="{{ false }}"><p role="alert" class="pkm-admz-err">{{ adm.bug.err }}</p></sc-if>
+<div role="group" aria-label="Période" class="pkm-ply-chips"><sc-for list="{{ adm.bug.periods }}" as="bgd" hint-placeholder-count="4"><button type="button" onClick="{{ bgd.pick }}" aria-pressed="{{ bgd.on }}" class="{{ bgd.cls }}">{{ bgd.label }}</button></sc-for></div>
+<sc-if value="{{ adm.bug.hasList }}" hint-placeholder-val="{{ true }}"><div class="pkm-sig-stats"><sc-for list="{{ adm.bug.stats }}" as="bgs" hint-placeholder-count="2"><span><b>{{ bgs.n }}</b><small>{{ bgs.label }}</small></span></sc-for></div></sc-if>
+<sc-if value="{{ adm.bug.empty }}" hint-placeholder-val="{{ false }}"><p class="pkm-admz-empty">Aucun bug repéré sur cette période.</p></sc-if>
+<sc-if value="{{ adm.bug.hasList }}" hint-placeholder-val="{{ true }}"><ul aria-label="Bugs, du plus fréquent au plus rare" class="pkm-ply-list"><sc-for list="{{ adm.bug.list }}" as="bgl" hint-placeholder-count="3"><li class="pkm-ply-row">
+<div class="pkm-ugp-head"><b>{{ bgl.title }}</b><span><small>Ouvertures</small><em>{{ bgl.opens }}</em></span><span><small>Fois</small><em>{{ bgl.hits }}</em></span></div>
+<sc-if value="{{ bgl.fresh }}" hint-placeholder-val="{{ false }}"><em class="pkm-bug-new">Nouveau</em></sc-if>
+<code class="pkm-bug-msg">{{ bgl.msg }}</code>
+<p class="pkm-ply-line">{{ bgl.line }}</p>
+<p class="pkm-ply-line">{{ bgl.when }}</p>
+</li></sc-for></ul></sc-if>
+</sc-if>
+</section>
 <section aria-label="Pages vues" class="pkm-ply pkm-ugp pkm-ugc">
 <div class="pkm-sig-top"><h3>Pages vues, tout le monde</h3><button type="button" onClick="{{ adm.ugc.refresh }}" class="pkm-admz-chip">Actualiser</button></div>
 <sc-if value="{{ adm.ugc.online }}" hint-placeholder-val="{{ true }}">
