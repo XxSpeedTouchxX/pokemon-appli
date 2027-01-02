@@ -8,5 +8,14 @@
 	<array>
 		<string>webcredentials:dropicards.fr</string>
 	</array>
+	<!-- Notifications de l'app (2027-01-02, docs/46). Codemagic active « Push Notifications » chez Apple. -->
+	<key>aps-environment</key>
+	<string>production</string>
+	<!-- Trousseau : celui de l'app (en premier, comme avant), puis celui partagé avec le widget (PartageWidget.swift). -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)fr.dropicards.app</string>
+		<string>$(AppIdentifierPrefix)fr.dropicards.partage</string>
+	</array>
 </dict>
 </plist>

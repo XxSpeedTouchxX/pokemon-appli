@@ -64,6 +64,23 @@ workflows:
             app-store-connect bundle-ids enable-capabilities "$BID" --capability "Associated Domains"
             echo "OK : Associated Domains activé sur $BUNDLE_ID."
           fi
+      - name: Notifications et widget (activés chez Apple)
+        # 2027-01-02 (docs/46) : « Push Notifications » sur l'app, et identifiant du widget (fr.dropicards.app.widget) créé
+        # s'il manque. Rien à faire à la main sur developer.apple.com, sauf la clé APNs du serveur.
+        script: |
+          ident() { app-store-connect bundle-ids list --bundle-id-identifier "$1" --strict-match-identifier --platform IOS --json 2>/dev/null \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); print(d[0]["id"] if d else "")'; }
+          BID=$(ident "$BUNDLE_ID")
+          if app-store-connect bundle-ids capabilities "$BID" --json 2>/dev/null | grep -q PUSH_NOTIFICATIONS; then
+            echo "OK : Push Notifications déjà activé."
+          else
+            app-store-connect bundle-ids enable-capabilities "$BID" --capability "Push Notifications"
+            echo "OK : Push Notifications activé sur $BUNDLE_ID."
+          fi
+          if [ -n "$(ident "$BUNDLE_ID.widget")" ]; then echo "OK : identifiant du widget déjà créé."
+          else app-store-connect bundle-ids create "$BUNDLE_ID.widget" --name "Dropicards widget" --platform IOS; fi
+      - name: Profil App Store du widget
+        script: app-store-connect fetch-signing-files "$BUNDLE_ID.widget" --type IOS_APP_STORE --strict-match-identifier --certificate-key=@file:/tmp/cert_key.pem --create
       - name: Certificat et profil App Store (créés chez Apple s'ils manquent)
         script: app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --certificate-key=@file:/tmp/cert_key.pem --create --delete-stale-profiles
       - name: Certificat dans le trousseau

@@ -605,6 +605,33 @@
     });
     return out;
   };
+  // Les mêmes alertes, à venir, pour que le serveur prévienne le jour dit, app fermée (recap.js, push_alerts_set, 085) :
+  // [{ k: clé, d: jour d'envoi, t: titre, b: texte }] ; null si le calendrier n'est pas encore lu.
+  proto.alertsPlan = function (s) {
+    const al = s.alerts || {}, done = s.alertsDone || {}, today = realToday(), out = [], keys = Object.keys(al).filter(k => al[k]);
+    const eve = d => new Date(Date.parse(d + 'T12:00:00Z') - 86400000).toISOString().slice(0, 10);
+    const add = (k, d, t, b) => { if (d >= today && !done[k]) out.push({ k: k.slice(0, 160), d: d, t: t.slice(0, 140), b: b }); };
+    const full = d => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d), shops = keys.filter(k => k.indexOf('osm:') === 0).length, cal = keys.filter(k => k.indexOf('cal:') === 0);
+    if (SEALED.status === 'ready') SEALED.list().forEach(p => {
+      if (al['rel:' + p.id] && full(p.release || p.released)) add('rel:' + p.id, p.release || p.released, 'C’est sorti : ' + p.name, 'Retrouve les liens directs des enseignes dans Sorties.');
+      if (!shops || !full(p.release)) return;
+      const key = 'osmday:' + p.id + ':' + p.release, txt = 'Tu suis ' + shops + (shops > 1 ? ' boutiques' : ' boutique') + ' : pense à passer les voir. Aucun stock garanti.';
+      if (!done[key]) { add(key + ':veille', eve(p.release), p.name + ' sort demain', txt); add(key + ':jour', p.release, p.name + ' sort aujourd’hui', txt); }
+    });
+    if (cal.length) {
+      if (typeof CAL === 'undefined') return out;
+      if (!CAL.data) { if (CAL.status === 'idle' && this.calLoad) this.calLoad(false); return CAL.status === 'error' ? out : null; }
+      (CAL.data.items || []).forEach((x, i) => {
+        const id = x.id || ('c' + i);
+        if (!al['cal:' + id] || !full(x.date)) return;
+        const where = x.status === 'japon' && !/Japon/.test(x.name || '') ? ' au Japon' : '', k = 'cal:' + id + ':';
+        add(k + 'veille:' + x.date, eve(x.date), x.name + ' sort demain' + where, 'Rappel du calendrier JCC : sortie le ' + this.d2(x.date) + where + '.');
+        add(k + 'jour:' + x.date, x.date, 'C’est le jour : ' + x.name, 'Sortie' + where + ' le ' + this.d2(x.date) + ' (rappel du calendrier JCC).');
+        if (full(x.preorder)) add(k + 'pre:' + x.preorder, x.preorder, 'Précommandes ouvertes : ' + x.name, 'Rappel du calendrier JCC.');
+      });
+    }
+    return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).slice(0, 60);
+  };
   proto.alertsSeen = function (keys) {
     const s = this.st(), done = Object.assign({}, s.alertsDone || {});
     keys.forEach(k => { done[k] = realToday(); });
@@ -619,13 +646,13 @@
     } catch (e) { /* notifications indisponibles */ }
   };
   // Autorisation des notifications demandée au moment où l'utilisateur crée une alerte (jamais au lancement).
-  const stAsk = () => { try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch (e) { /* rien */ } };
+  const stAsk = app => { ntAskQuiet(app); };
   const stBaseRelAlert = proto.releaseAlert;
   proto.releaseAlert = function (p) {
     const on = !this.st().alerts['rel:' + p.id];
     stBaseRelAlert.call(this, p);
     if (!on) return;
-    stAsk();
+    stAsk(this);
     this.setState({ toast: 'Alerte enregistrée : tu seras prévenu à l’ouverture de l’app le jour de la sortie de ' + p.name });
   };
   if (typeof radarProto !== 'undefined') {
@@ -634,7 +661,7 @@
       const on = !this.st().alerts['osm:' + id];
       stBaseShopAlert.call(this, id);
       if (!on) return;
-      stAsk();
+      stAsk(this);
       this.setState({ toast: 'Alerte activée pour cette boutique : rappel la veille et le jour de chaque sortie (suivi du stock en ligne pas encore branché)' });
     };
   }

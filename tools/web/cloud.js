@@ -294,6 +294,9 @@
         const reg = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? await Promise.race([navigator.serviceWorker.getRegistration(), new Promise(r => setTimeout(r, 800))]) : null;
         const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
         if (sub) { await this.rpc('push_unsubscribe', { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+        const nat = typeof ntLeave === 'function' ? ntLeave() : ''; // apps iPhone et Android (notif.js)
+        if (nat) await this.rpc('push_unsubscribe', { endpoint: nat }).catch(() => {});
+        if (typeof rcLeave === 'function') await rcLeave(); // widget (recap.js)
       } catch (e) { /* notifications indisponibles */ }
       cloudLs.set(null);
       if (s) { try { await this.req('/auth/v1/logout', { method: 'POST', token: s.access_token }); } catch (e) { /* déjà déconnecté */ } }

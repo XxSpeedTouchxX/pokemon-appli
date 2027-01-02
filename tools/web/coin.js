@@ -200,7 +200,7 @@
   coinProto.calRemind = function (id, name) {
     const s = this.st(), al = Object.assign({}, s.alerts || {}), key = 'cal:' + id, on = !al[key];
     if (on) al[key] = realToday(); else delete al[key];
-    if (on) { try { if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission().catch(() => {}); } catch (e) { /* rien */ } }
+    if (on) ntAskQuiet(this); // notif.js : site, iPhone et Android
     this.setState({ alerts: al, toast: on ? 'Rappel activé : tu seras prévenu pour ' + name : 'Rappel retiré pour ' + name });
   };
   coinProto.calHelp = function (on) { this.setState({ calHelp: !!on, calSel: null }); };
