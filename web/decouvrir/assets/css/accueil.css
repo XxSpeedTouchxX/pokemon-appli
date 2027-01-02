@@ -658,3 +658,24 @@ html.lenis, html.lenis body { height: auto; }
 .tarif__durees span { font-size: 14px; color: rgba(255, 255, 255, .8); }
 .tarif__durees b { font: 800 clamp(18px, 1.7vw, 22px)/1.15 var(--fd); color: var(--jaune); white-space: nowrap; }
 .tarif__durees small { font-size: 12px; line-height: 1.3; color: rgba(255, 255, 255, .72); }
+
+/* DropiPass : 1re semaine offerte en grand, puis 9,99 € par mois (2027-01-02, porteur) */
+.offre__t { margin: 4px 0 0; font: 800 clamp(38px, 4.6vw, 62px)/.98 var(--fd); letter-spacing: -.02em; text-transform: uppercase; color: #fff; }
+.offre__t sup { font-size: .45em; line-height: 0; vertical-align: .75em; text-transform: none; letter-spacing: 0; }
+.offre__t b { font-weight: inherit; white-space: nowrap; background: linear-gradient(90deg, #FFF3A6, #FFD60A, #F2A900); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.offre__s { margin: 0; font-size: 17px; line-height: 1.45; color: rgba(255, 255, 255, .88); }
+.offre__prix { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; border-radius: 16px; overflow: hidden; }
+.offre__prix li { display: flex; flex-wrap: wrap; align-items: baseline; align-content: start; gap: 4px 7px; padding: 16px 18px; background: rgba(255, 255, 255, .1); color: #fff; }
+.offre__prix span { flex: 0 0 100%; font-size: 14px; font-weight: 600; }
+.offre__prix b { font: 800 clamp(28px, 3vw, 38px)/1.05 var(--fd); letter-spacing: -.02em; white-space: nowrap; }
+.offre__prix small { font-size: 14px; color: rgba(255, 255, 255, .8); }
+.offre__prix .is-0 { background: var(--jaune); color: #111; }
+.tarif .tarif__cta { align-self: stretch; justify-content: center; height: 58px; font-size: 17px; font-weight: 700; }
+.offre__ou { margin: -4px 0 0; text-align: center; font-size: 14px; color: rgba(255, 255, 255, .75); }
+.offre__l { margin: 8px 0 -4px; font-size: 15px; font-weight: 600; color: #fff; }
+.tarif__durees em { justify-self: center; margin-top: 4px; padding: 2px 9px; border-radius: 999px; background: var(--jaune); color: #111; font: 800 13px/1.4 var(--fd); }
+@media (max-width: 900px) { .tarif--pass { order: -1; } }
+@media (max-width: 400px) { .offre__prix li { padding: 14px 12px; } .tarif .tarif__cta { font-size: 16px; padding: 0 12px; } }
+.tarifs__g > .tarif:not(.tarif--pass) { align-self: start; }
+@media (max-width: 900px) { .tarifs__g { grid-template-columns: minmax(0, 1fr); } .tarifs__g > .tarif:not(.tarif--pass) { align-self: stretch; } }
+@media (max-width: 400px) { .tarif { padding: 24px 18px; } .offre__prix span { font-size: 13px; } .tarif .tarif__cta { gap: 8px; } .tarif__durees { gap: 6px; } .tarif__durees li { padding: 12px 3px; } .tarif__durees b { font-size: 17px; } }
