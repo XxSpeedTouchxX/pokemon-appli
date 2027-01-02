@@ -634,6 +634,8 @@
   // dans la fiche (un exemplaire déjà noté plus bas garde une valeur).
   const GRADED_TUNED = __GRADED_TUNED__;
   const fiSoldN = n => n + (n > 1 ? ' ventes eBay réussies' : ' vente eBay réussie');
+  // Ligne verte (2027-01-02, choix du porteur parmi 4 maquettes) : logo eBay, coche et « Moyenne de N ventes ».
+  const fiSoldLbl = n => (n > 1 ? 'Moyenne de ' + n + ' ventes' : '1 vente réussie');
   const fiGradeKey = (co, g, lab) => co + '-' + g + (lab === 'Black Label' ? 'BL' : lab === 'Gold Label' ? 'GL' : '');
   // Valeurs (version française) de toutes les notes d'une entreprise, de la plus haute à la plus basse :
   // [{ key, v, n }] ; n = nombre de ventes réelles, 0 pour une estimation. Une estimation voisine d'une vraie moyenne
@@ -661,12 +663,12 @@
         name: name, mark: logo, nameCls: 'pkm-fg-name pkm-fg-name-' + name.toLowerCase(), aria: 'Prix gradés ' + name,
         grades: fiGradeLadder(name, k, p.id).map((e, i) => {
           const [g, , , lab] = grades[i], t = g.replace('.', ','), v = x.mask(this.eur(cardVal(p, e.v)));
-          return { g: t, label: lab || '', hasLabel: !!lab, value: (e.n ? '' : '≈ ') + v, est: e.n ? fiSoldN(e.n) : 'estimation', cls: 'pkm-fg-pill pkm-fg-' + FI_GRADE_CLS[lab || g],
+          return { g: t, label: lab || '', hasLabel: !!lab, value: (e.n ? '' : '≈ ') + v, est: e.n ? fiSoldLbl(e.n) : 'Estimation', sold: !!e.n, rowCls: 'pkm-fg-row' + (e.n ? ' pkm-fg-sold' : ''), cls: 'pkm-fg-pill pkm-fg-' + FI_GRADE_CLS[lab || g],
             aria: name + ' ' + t + (lab ? ' ' + lab : '') + ' : ' + (e.n ? v + ', ' + (e.n > 1 ? (tuned ? 'moyenne récente de ' : 'moyenne de ') : '') + fiSoldN(e.n) : 'environ ' + v + ', estimation') };
         }).filter((g, i) => Number(grades[i][0]) >= min)
       })),
       chip: GRADED_SOLD[p.id] ? 'Ventes et estimations' : 'Estimation',
-      note: tuned ? 'Prix sans ≈ : moyenne des ventes réussies sur eBay pour cette note, en français ; les plus récentes comptent davantage. ≈ : estimation Dropicards d’après ces ventes.' : (GRADED_SOLD[p.id] ? 'Prix sans ≈ : vente réussie sur eBay pour cette note, ou leur moyenne s’il y en a plusieurs. ' : '') + '≈ : estimation Dropicards d’après la cote de la carte et plus de 800 ventes eBay de cartes gradées. Sous 5 €, affichés seulement s’il existe une vente : la gradation coûterait plus que la carte.'
+      note: tuned ? 'En vert : moyenne des ventes réussies relevées sur eBay pour cette note, en français ; les plus récentes comptent davantage. ≈ : estimation Dropicards d’après ces ventes.' : (GRADED_SOLD[p.id] ? 'En vert : vente réussie relevée sur eBay pour cette note, ou leur moyenne s’il y en a plusieurs. ' : '') + '≈ : estimation Dropicards d’après la cote de la carte et plus de 800 ventes eBay de cartes gradées. Sous 5 €, affichés seulement s’il existe une vente : la gradation coûterait plus que la carte.'
     };
   };
 

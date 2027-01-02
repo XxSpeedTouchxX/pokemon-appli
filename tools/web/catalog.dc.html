@@ -2702,7 +2702,7 @@ PKCOUNTER
 <sc-for list="{{ fi.graded.companies }}" as="fgc" hint-placeholder-count="3">
 <div role="group" aria-label="{{ fgc.aria }}" class="pkm-fg-co">
 <span class="{{ fgc.nameCls }}"><img src="{{ fgc.mark }}" alt="{{ fgc.name }}" class="pkm-fg-logo"></span>
-<div class="pkm-fg-list"><sc-for list="{{ fgc.grades }}" as="fgg" hint-placeholder-count="6"><div class="pkm-fg-row" role="group" aria-label="{{ fgg.aria }}"><span class="{{ fgg.cls }}"><b>{{ fgg.g }}</b><sc-if value="{{ fgg.hasLabel }}" hint-placeholder-val="{{ false }}"><i>{{ fgg.label }}</i></sc-if></span><span class="pkm-fg-v">{{ fgg.value }}</span><span class="pkm-fg-est">{{ fgg.est }}</span></div></sc-for></div>
+<div class="pkm-fg-list"><sc-for list="{{ fgc.grades }}" as="fgg" hint-placeholder-count="6"><div class="{{ fgg.rowCls }}" role="group" aria-label="{{ fgg.aria }}"><span class="{{ fgg.cls }}"><b>{{ fgg.g }}</b><sc-if value="{{ fgg.hasLabel }}" hint-placeholder-val="{{ false }}"><i>{{ fgg.label }}</i></sc-if></span><span class="pkm-fg-v">{{ fgg.value }}</span><span class="pkm-fg-src"><sc-if value="{{ fgg.sold }}" hint-placeholder-val="{{ false }}"><span class="pkm-fg-ok" aria-hidden="true"><img src="img/market/ebay.svg" alt="" width="30" height="12"><svg viewBox="0 0 16 16" width="15" height="15"><circle cx="8" cy="8" r="8" fill="#22C55E"></circle><path d="M4.4 8.3l2.5 2.5 4.8-5.2" fill="none" stroke="#052E16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></sc-if><span class="pkm-fg-est">{{ fgg.est }}</span></span></div></sc-for></div>
 </div>
 </sc-for>
 <span class="pkm-fi-note">{{ fi.graded.note }}</span>

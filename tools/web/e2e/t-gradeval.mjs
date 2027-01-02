@@ -20,12 +20,12 @@ for (const w of [390, 320]) {
     await page.evaluate(i => window.__pkm.fiOpen(i), id); await page.waitForTimeout(w === 390 ? 130 : 900);
     if (!await G.count()) { await page.waitForTimeout(500); if (!await G.count()) continue; }
     seen++;
-    const cos = await G.locator('.pkm-fg-co').evaluateAll(cs => cs.map(c => [c.querySelector('img').alt, [...c.querySelectorAll('.pkm-fg-row')].map(r => [r.querySelector('b').textContent.replace(',', '.'), r.querySelector('i') ? r.querySelector('i').textContent : '', r.querySelector('.pkm-fg-v').textContent, r.querySelector('.pkm-fg-est').textContent, r.scrollWidth > r.clientWidth + 1])]));
-    cos.forEach(([co, rows]) => rows.forEach(([g, lab, v, est, ov], i) => {
+    const cos = await G.locator('.pkm-fg-co').evaluateAll(cs => cs.map(c => [c.querySelector('img').alt, [...c.querySelectorAll('.pkm-fg-row')].map(r => [r.querySelector('b').textContent.replace(',', '.'), r.querySelector('i') ? r.querySelector('i').textContent : '', r.querySelector('.pkm-fg-v').textContent, r.querySelector('.pkm-fg-est').textContent, r.scrollWidth > r.clientWidth + 1 || r.querySelector('.pkm-fg-v').scrollWidth > r.querySelector('.pkm-fg-v').clientWidth + 1, r.classList.contains('pkm-fg-sold') && !!r.querySelector('.pkm-fg-ok img')])]));
+    cos.forEach(([co, rows]) => rows.forEach(([g, lab, v, est, ov, green], i) => {
       const k = co + '-' + g + (lab ? lab.replace(/[^A-Z]/g, '') : ''), r = (sold[id] || {})[k];
-      if (r) { real++; if (Math.abs(num(v) - rnd(r.avg)) > 0.01 || /≈/.test(v) || est !== r.n + (r.n > 1 ? ' ventes eBay réussies' : ' vente eBay réussie')) wrong.push([id, k, v, est, r.avg]); }
+      if (r) { real++; if (Math.abs(num(v) - rnd(r.avg)) > 0.01 || /≈/.test(v) || est !== (r.n > 1 ? 'Moyenne de ' + r.n + ' ventes' : '1 vente réussie') || !green) wrong.push([id, k, v, est, r.avg]); }
       else if (((tuned[id] || {}).est || {})[k] && num(v) !== rnd(tuned[id].est[k])) wrong.push([id, k, v, 'estimation réglée', tuned[id].est[k]]);
-      else if (!/^≈/.test(v) || est !== 'estimation') wrong.push([id, k, v, est]);
+      else if (!/^≈/.test(v) || est !== 'Estimation' || green) wrong.push([id, k, v, est]);
       if (i && num(rows[i - 1][2]) < num(v) && (/≈/.test(v) || /≈/.test(rows[i - 1][2]))) order.push([id, k, rows[i - 1][2], v]);
       if (tuned[id] && Number(g) < tuned[id].min) wrong.push([id, k, 'note sous ' + tuned[id].min]);
       if (ov) over.push([id, k]);
