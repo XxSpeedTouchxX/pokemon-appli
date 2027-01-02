@@ -1124,7 +1124,10 @@ def main():
           + (" (" + ", ".join(f"{k}←{v[1]}" for k, v in sorted(found.items())[:40]) + ("…" if len(found) > 40 else "") + ")" if found else ""))
     # Dernières cartes sans image : scans copiés sur dropicards.fr (2027-01-02, point K2, tools/visuels/card_scans.py).
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "visuels"))
-    from card_scans import apply_local  # noqa: E402
+    from card_scans import apply_local, apply_reprints  # noqa: E402
+    n_hand = apply_reprints(cards, img_from)
+    stats["imgNone"] -= n_hand
+    stats["imgAlt"]["reprint"] = stats["imgAlt"].get("reprint", 0) + n_hand
     n_local = apply_local(cards)
     stats["imgNone"] -= n_local
     stats["imgAlt"]["local"] = n_local

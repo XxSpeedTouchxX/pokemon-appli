@@ -1,42 +1,9 @@
 {
  "about": "Cartes sans visuel chez TCGdex, pokemontcg.io ni Scrydex (point K2, 2027-01-02) : carte de l'app → scans à essayer chez CardDex (images.carddex.dev/cards/<extension>/<carte>.webp), dans l'ordre. Chaque scan a été regardé avant d'être gardé.",
  "scans": {
-  "mep-Museum": [
-   "mep/mep-Museum"
-  ],
-  "svp-500": [
-   "jumbo/jumbo-TerapagosFriends"
-  ],
-  "miscp-001": [
-   "miscp/miscp-001"
-  ],
   "xya-107a": [
    "alt-art-promos/alt-art-promos-BKP107a_Holofoil",
    "xy9/xy9-107a"
-  ],
-  "tk-dp-m-4": [
-   "tk-dp-m/tk-dp-m-4"
-  ],
-  "tk-dp-l-3": [
-   "tk-dp-l/tk-dp-l-3"
-  ],
-  "tk-dp-l-10": [
-   "tk-dp-l/tk-dp-l-10"
-  ],
-  "ex5.5-1": [
-   "ex5.5/ex5.5-1"
-  ],
-  "ex5.5-2": [
-   "ex5.5/ex5.5-2"
-  ],
-  "ex5.5-3": [
-   "ex5.5/ex5.5-3"
-  ],
-  "ex5.5-4": [
-   "ex5.5/ex5.5-4"
-  ],
-  "ex5.5-5": [
-   "ex5.5/ex5.5-5"
   ],
   "mfb-1": [
    "mfb/mfb-1"
@@ -133,9 +100,19 @@
   ],
   "mfb-32": [
    "mfb/mfb-32"
-  ],
-  "mfb-34": [
-   "mfb/mfb-34"
   ]
+ },
+ "reprints_about": "Réimpressions du même dessin que le calcul automatique ne relie pas (illustrateur ou PV mal saisis chez TCGdex) : carte sans visuel → carte d'origine, dont on montre le visuel français. Sources des origines : fiches Poképédia (texte seulement) et mêmes attaques dans TCGdex. Collection McDonald's 2013 = Noir & Blanc Explorateurs Obscurs ; 2018 (France) = Soleil et Lune Ombres Ardentes.",
+ "reprints": {
+  "2013bw-1": "bw5-6",
+  "2013bw-2": "bw5-12",
+  "2013bw-3": "bw5-25",
+  "2013bw-4": "bw5-30",
+  "2013bw-6": "bw5-37",
+  "2013bw-12": "bw5-83",
+  "2018sm-fr-4": "sm3-18",
+  "2018sm-fr-15": "sm3-36",
+  "mfb-34": "sv01-194",
+  "xya-28a": "g1-28"
  }
 }

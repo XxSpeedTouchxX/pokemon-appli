@@ -53,6 +53,20 @@ def apply_local(cards, f_id=0, f_img=5, listed=None):
     return n
 
 
+def apply_reprints(cards, img_from, f_id=0, f_img=5, table=None):
+    """Visuel de la carte d'origine pour les réimpressions de la table, et sa provenance (imgFrom)."""
+    if table is None:
+        table = json.loads(TABLE.read_text("utf-8"))["reprints"]
+    imgs = {c[f_id]: c[f_img] for c in cards if c[f_id] in table.values()}
+    n = 0
+    for c in cards:
+        src = table.get(c[f_id])
+        if src and not c[f_img] and imgs.get(src):
+            c[f_img], img_from[c[f_id]] = imgs[src], src
+            n += 1
+    return n
+
+
 def main(argv):
     doc = json.loads(LIST.read_text("utf-8"))
     for cid, tries in json.loads(TABLE.read_text("utf-8"))["scans"].items():
