@@ -17,6 +17,7 @@ for (const [id, want] of [['me06-138', /Rayquaza.*138\/\d+/i], ['base1-4', /Drac
   await page.evaluate(i => { window.__pkm.fiClose(); window.__pkm.fiOpen(i); }, id); await row.waitFor();
   const href = await row.getAttribute('href'), q = decodeURIComponent(new URL(href).searchParams.get('search_text')).replace(/-/g, ' ');
   ok(id + ' : une seule ligne « Voir sur Vinted », nouvelle page, recherche « ' + q + ' »', (await row.count()) === 1 && /Voir sur Vinted/.test(await row.innerText()) && href.startsWith('https://www.vinted.fr/catalog?search_text=') && want.test(q) && (await row.getAttribute('target')) === '_blank');
+  ok(id + ' : aucun prix ni « Estimation » à côté de Vinted (« ' + (await row.innerText()).replace(/\s+/g, ' ') + ' »)', (await row.innerText()).replace(/\s+/g, ' ').trim() === 'Vinted Annonces en ligne Voir sur Vinted');
   ok(id + ' : plus de menu déroulant Vinted', !/annonces Vinted/i.test(await page.locator('section.pkm-fi').innerText()) && (await page.locator('.pkm-fm-tog-vt, .pkm-vtl').count()) === 0);
 }
 await page.locator('section.pkm-fm').scrollIntoViewIfNeeded(); await page.locator('section.pkm-fm').screenshot({ path: '/tmp/fm-vt.png' });

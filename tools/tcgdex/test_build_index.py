@@ -128,6 +128,12 @@ class Prices(unittest.TestCase):
         self.assertEqual(prices(card({}, tcp), 0.9), (None, None, None, 9.0, None, None, None, None, None, 0))
         self.assertEqual(prices(card({"trend": 0, "avg7": -1}), 0.9)[0::5], (None, None))
 
+    def test_ask_price_never_used(self):
+        # « mid » = prix demandé (Charizard Skyridge, une annonce à 10 000 $) : pas de prix TCGplayer, même si la reverse se vend
+        self.assertIsNone(prices(card({"trend": 20}, {"holofoil": {"midPrice": 10000}}), 0.9)[3])
+        self.assertIsNone(prices(card({"trend": 20}, {"holofoil": {"midPrice": 10000}, "reverse-holofoil": {"marketPrice": 50}}), 0.9)[3])
+        self.assertEqual(prices(card({"trend": 20}, {"holofoil": {"midPrice": 99, "marketPrice": 10}}), 0.9)[3], 9.0)
+
     def test_row_order(self):
         r = row("ex8-107", "Rayquaza ☆", "ex8", "107", "Rare", "fr/ex/ex8/107", prices(card(RAYQUAZA, variants=variants(holo=True)), 0.9))
         f = {k: i for i, k in enumerate(FIELDS)}
@@ -307,6 +313,38 @@ class Scrydex(unittest.TestCase):
         self.assertIn("mee 0/2", report)
         self.assertTrue(any(r.startswith("mep 2/3") for r in report))
         self.assertNotIn("sdx:mcd23-1", asked)
+
+
+
+class FrPrinted(unittest.TestCase):
+    """Cartes imprimées en français que TCGdex ne donne qu'en anglais (fr-printed.json)."""
+
+    P = (4.0, 1.0, 4.0, 5.0, "2027-01-01", 4.0, 4.0, None, None, 0)
+
+    def rows(self):
+        mk = lambda cid, name, sid, img, lang="": build_index.row(cid, name, sid, cid.rsplit("-", 1)[1], "", img, self.P, lang)
+        return ([mk("mfb-1", "Bulbasaur", "mfb", ""), mk("mep-093", "Pikachu", "mep", "sdx:mep-93", "en"),
+                 mk("ecard3-146", "Charizard", "ecard3", "en/ecard/ecard3/146"), mk("svp-179", "Xerneas-ex", "svp", "en/sv/svp/179")],
+                {"mfb": ["My First Battle", "", "", "", 48, "en"], "mep": ["Promo", "", "", "", "", "fr"],
+                 "ecard3": ["Skyridge", "", "", "", 144, "en"], "svp": ["Promo", "", "", "", "", "fr"]})
+
+    def test_names_language_and_image(self):
+        F = {k: i for i, k in enumerate(build_index.FIELDS)}
+        cards, sets = self.rows()
+        before = [c[F["cm"]] for c in cards]
+        self.assertEqual(build_index.apply_fr_printed(cards, sets), 2)
+        self.assertEqual((cards[0][F["name"]], cards[0][F["en"]]), ("Bulbizarre", "Bulbasaur"))
+        self.assertEqual(sets["mfb"][0::5], ["Mon premier combat", "fr"])
+        self.assertEqual(cards[1][F["lang"]], "")
+        self.assertEqual(cards[3][F["img"]], "fr/sv/svp/179")
+        # Skyridge n'a jamais été imprimée en français : rien d'inventé, aucun prix modifié.
+        self.assertEqual((cards[2][F["name"]], sets["ecard3"][5]), ("Charizard", "en"))
+        self.assertEqual([c[F["cm"]] for c in cards], before)
+        self.assertEqual(build_index.apply_fr_printed(cards, sets), 0)
+
+    def test_every_group_has_a_source(self):
+        for g in build_index.load(build_index.FR_PRINTED)["groups"]:
+            self.assertTrue(g["why"] and g["source"].startswith("https://"))
 
 
 if __name__ == "__main__":

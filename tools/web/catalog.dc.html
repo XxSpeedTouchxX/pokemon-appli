@@ -2655,7 +2655,7 @@ PKCOUNTER
 </section>
 </sc-if>
 </div></sc-if>
-<a href="{{ fi.mkt.vintedUrl }}" target="_blank" rel="noopener" class="pkm-fm-row pkm-fm-link pkm-fm-vt"><span class="pkm-fm-logo"><img src="img/market/vinted.svg" alt="" width="20" height="28"></span><span class="pkm-fm-txt"><span class="pkm-fm-name">Vinted</span><span class="pkm-fm-sub">{{ fi.mkt.vtSub }}</span></span><span class="pkm-fm-end"><span class="pkm-fm-v pkm-fm-est">{{ fi.mkt.vtVal }}</span><sc-if value="{{ fi.mkt.hasEst }}" hint-placeholder-val="{{ true }}"><span class="pkm-fm-conf pkm-fm-conf-est pkm-fm-est-chip">Estimation</span></sc-if><span class="pkm-fm-see">Voir sur Vinted<span class="pkm-fm-ext"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></span></a>
+<a href="{{ fi.mkt.vintedUrl }}" target="_blank" rel="noopener" class="pkm-fm-row pkm-fm-link pkm-fm-vt"><span class="pkm-fm-logo"><img src="img/market/vinted.svg" alt="" width="20" height="28"></span><span class="pkm-fm-txt"><span class="pkm-fm-name">Vinted</span><span class="pkm-fm-sub">{{ fi.mkt.vtSub }}</span></span><span class="pkm-fm-end"><span class="pkm-fm-see">Voir sur Vinted<span class="pkm-fm-ext"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></span></a>
 </div>
 </section>
 <sc-if value="{{ fi.hist.has }}" hint-placeholder-val="{{ true }}">
@@ -2702,7 +2702,7 @@ PKCOUNTER
 <sc-for list="{{ fi.graded.companies }}" as="fgc" hint-placeholder-count="3">
 <div role="group" aria-label="{{ fgc.aria }}" class="pkm-fg-co">
 <span class="{{ fgc.nameCls }}"><img src="{{ fgc.mark }}" alt="{{ fgc.name }}" class="pkm-fg-logo"></span>
-<div class="pkm-fg-list"><sc-for list="{{ fgc.grades }}" as="fgg" hint-placeholder-count="6"><div class="pkm-fg-row" role="group" aria-label="{{ fgg.aria }}"><span class="{{ fgg.cls }}"><b>{{ fgg.g }}</b><sc-if value="{{ fgg.hasLabel }}" hint-placeholder-val="{{ false }}"><i>{{ fgg.label }}</i></sc-if></span><span class="pkm-fg-v">{{ fgg.value }}</span><span class="pkm-fg-est">{{ fgg.est }}</span></div></sc-for></div>
+<div class="pkm-fg-list"><sc-for list="{{ fgc.grades }}" as="fgg" hint-placeholder-count="6"><div class="{{ fgg.rowCls }}" role="group" aria-label="{{ fgg.aria }}"><span class="{{ fgg.cls }}"><b>{{ fgg.g }}</b><sc-if value="{{ fgg.hasLabel }}" hint-placeholder-val="{{ false }}"><i>{{ fgg.label }}</i></sc-if></span><span class="pkm-fg-v">{{ fgg.value }}</span><span class="pkm-fg-src"><sc-if value="{{ fgg.sold }}" hint-placeholder-val="{{ false }}"><span class="pkm-fg-ok" aria-hidden="true"><img src="img/market/ebay.svg" alt="" width="30" height="12"><svg viewBox="0 0 16 16" width="15" height="15"><circle cx="8" cy="8" r="8" fill="#22C55E"></circle><path d="M4.4 8.3l2.5 2.5 4.8-5.2" fill="none" stroke="#052E16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span></sc-if><span class="pkm-fg-est">{{ fgg.est }}</span></span></div></sc-for></div>
 </div>
 </sc-for>
 <span class="pkm-fi-note">{{ fi.graded.note }}</span>
@@ -2947,7 +2947,7 @@ PKCOUNTER
 <section aria-label="{{ pg.card.aria }}" class="{{ pg.card.cls }}">
 <sc-if value="{{ pg.card.zone }}" hint-placeholder-val="{{ false }}"><span class="pkm-pg-zonetag">Zone des récompenses</span></sc-if>
 <div class="pkm-pg-card-top">
-<span class="pkm-pg-ava"><img src="{{ pg.card.avatar }}" alt="" width="84" height="84"><img src="{{ pg.card.gImg }}" alt="" width="40" height="40" class="pkm-pg-ava-g"></span>
+<span class="pkm-pg-ava"><img src="{{ pg.card.avatar }}" alt="" width="84" height="84"></span>
 <span class="pkm-pg-id"><b class="pkm-pg-pseudo">{{ pg.card.pseudo }}</b><span class="pkm-pg-grade" style="{{ pg.card.gStyle }}"><img src="{{ pg.card.gImg }}" alt="" width="22" height="22">{{ pg.card.gName }}</span></span>
 <span class="pkm-pg-rank"><small>Classement</small><b>{{ pg.card.rank }}</b><small>{{ pg.card.of }}</small></span>
 </div>
@@ -2983,6 +2983,7 @@ PKCOUNTER
 </section>
 <section aria-label="Lots de la saison" class="pkm-pg-rewards pkm-dark">
 <h2>Lots de la saison</h2>
+<sc-if value="{{ pg.soon }}" hint-placeholder-val="{{ true }}"><p class="pkm-pg-rwwarn"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.2"></path><path d="M12 7.6v.2"></path></svg><span>Les lots sont susceptibles de changer avant le commencement officiel de la saison.</span></p></sc-if>
 <sc-for list="{{ pg.rewards }}" as="pgw" hint-placeholder-count="3"><div class="{{ pgw.cls }}"><span class="pkm-pg-rwvis" aria-hidden="true"><sc-if value="{{ pgw.hasImg }}" hint-placeholder-val="{{ true }}"><span class="{{ pgw.imgCls }}"><img src="{{ pgw.img }}" alt="" width="64" height="64"><sc-if value="{{ pgw.two }}" hint-placeholder-val="{{ false }}"><img src="{{ pgw.img }}" alt="" width="64" height="64" class="pkm-pg-rwimg-b"></sc-if><sc-if value="{{ pgw.three }}" hint-placeholder-val="{{ false }}"><img src="{{ pgw.img }}" alt="" width="64" height="64" class="pkm-pg-rwimg-c"></sc-if></span></sc-if><sc-if value="{{ pgw.plus }}" hint-placeholder-val="{{ false }}"><small class="pkm-pg-rwplus">+</small></sc-if><sc-if value="{{ pgw.dp }}" hint-placeholder-val="{{ false }}"><span class="pkm-pg-rwdp"><img src="img/brand/dropipass-2b.svg" alt="" width="64" height="64"><i>1M</i></span></sc-if><sc-if value="{{ pgw.hasTk }}" hint-placeholder-val="{{ false }}"><span class="{{ pgw.tkCls }}"><span class="pkm-shop-ticket-in">{{ pgw.tag }}</span></span></sc-if></span><span class="pkm-pg-rwt"><b>{{ pgw.range }}</b><span>{{ pgw.prize }}</span><sc-if value="{{ pgw.hasNote }}" hint-placeholder-val="{{ true }}"><small>{{ pgw.note }}</small></sc-if></span></div></sc-for>
 <p class="pkm-pg-rules">{{ pg.rewardsNote }}</p>
 <p class="pkm-pg-rules">{{ pg.rules }}</p>

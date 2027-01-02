@@ -15,7 +15,6 @@
 .pkm-pg-card-top { position: relative; display: flex; align-items: center; gap: 12px; }
 .pkm-pg-ava { flex: none; position: relative; width: 84px; height: 84px; }
 .pkm-pg-ava > img:first-child { width: 84px; height: 84px; border-radius: 26px; object-fit: cover; border: 3px solid #FFD60A; box-sizing: border-box; background: #0B1120; }
-.pkm-pg-ava-g { position: absolute; right: -10px; bottom: -8px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)); }
 .pkm-pg-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .pkm-pg-pseudo { font-family: 'Sora', sans-serif; font-size: 20px; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pkm-pg-grade { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; }
@@ -30,6 +29,9 @@
 .pkm-pg-note { margin: 0; font-size: 12.5px; line-height: 1.45; color: #9AA8C3; }
 
 .pkm-pg-board, .pkm-pg-rewards { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 22px; border: 1px solid #1E2B45; background: #111A2C; color: #F3F6FC; }
+/* Lots susceptibles de changer (2027-01-02, porteur) : juste au-dessus des lots, tant que la saison n'a pas commencé. */
+.pkm-pg-rwwarn { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 12px; border-radius: 14px; border: 1px solid rgba(255, 203, 5, 0.45); background: rgba(255, 203, 5, 0.1); color: #FFE08A; font-size: 13.5px; font-weight: 600; line-height: 1.4; }
+.pkm-pg-rwwarn svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .pkm-pg-board h2, .pkm-pg-rewards h2 { margin: 0; font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 600; }
 .pkm-pg-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pkm-pg-refresh { flex: none; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 20px; border: 1px solid #2A3A5C; background: transparent; color: #F3F6FC; cursor: pointer; }
@@ -58,6 +60,8 @@
 .pkm-pg-pk { flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 800; color: #FFD60A; font-variant-numeric: tabular-nums; }
 /* Logo de l'unité (PL, sinon PK) à droite du score, à la place des lettres (2026-11-18, porteur). */
 .pkm-pg-unit { flex: none; width: 18px; height: 18px; display: block; }
+/* Carte du joueur : logo des PL en grand (2027-01-02, porteur), comme dans la zone des récompenses. */
+.pkm-pg-stats .pkm-pg-unit { width: 46px; height: 46px; margin: -4px 0; }
 .pkm-pg-ppk .pkm-pg-unit { width: 16px; height: 16px; }
 .pkm-pg-top10 { border-color: rgba(255, 214, 10, 0.35); }
 .pkm-pg-me { background: rgba(255, 214, 10, 0.14); border-color: #FFD60A; box-shadow: inset 0 0 0 1px #FFD60A; }
@@ -186,6 +190,7 @@ html.pkm-calm .pkm-ple-head, html.pkm-calm .pkm-ple-ref, html.pkm-calm .pkm-ple-
 /* Saison et onglets figés en haut de « Ma ligue » (2026-11-14, porteur) : seul le contenu dessous défile, sur les deux
    onglets. Fond de l'app repris (--pkm-app-bg, progress.js) pour que rien ne se voie dessous. */
 .pkm-pg-pin { position: sticky; top: -4px; z-index: 6; flex: none; display: flex; flex-direction: column; gap: 10px; margin: -4px -16px 0; padding: 4px 16px 10px; background: var(--pkm-app-bg, #FFD60A); }
+html.pkm-tt-unpin .pkm-pg-pin { position: static; } /* explication de la ligue (tuto.js) */
 
 /* Animation des PL gagnés (pl.js, plFx). */
 .pkm-plfx { position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; background: rgba(5, 9, 20, 0.55); animation: pkm-plfx-in 0.25s ease-out both; }

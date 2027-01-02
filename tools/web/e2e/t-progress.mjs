@@ -25,6 +25,9 @@ const season = await page.locator('section.pkm-pg-season').innerText();
 // Saison 1 « Commence bientôt » (2026-11-24, porteur : « lève le chrono ») : ni compte à rebours, ni dates, ni barre.
 ok('saison 1 : « Commence bientôt », sans compte à rebours, dates ni barre (' + season.replace(/\s+/g, ' ') + ')', /Saison 1/.test(season) && /Commence bientôt/.test(season) && !/Se termine/.test(season) && !/novembre|janvier/.test(season) && /100 dresseurs/.test(season) && (await page.locator('.pkm-pg-sbar').count()) === 0);
 ok('sans serveur : carte sans place, invitation à se connecter', /Connecte-toi pour voir ta place/.test(await page.locator('section.pkm-pg-card').innerText()));
+// Lots susceptibles de changer (2027-01-02, porteur) : juste au-dessus des lots, seulement avant le départ de la saison.
+ok('avant la saison : « Les lots sont susceptibles de changer… » juste au-dessus du premier lot', await page.evaluate(() => { const w = document.querySelector('.pkm-pg-rewards .pkm-pg-rwwarn'); return !!w && /Les lots sont susceptibles de changer avant le commencement officiel de la saison\./.test(w.innerText) && w.nextElementSibling.classList.contains('pkm-pg-rw'); }));
+await page.locator('.pkm-pg-rewards').scrollIntoViewIfNeeded(); await page.waitForTimeout(900); await page.locator('.pkm-pg-rwwarn').evaluate(e => e.scrollIntoView({ block: 'center' })); await page.screenshot({ path: shot('progress-lots-avertissement.png') });
 // Classement du serveur imité : 40 joueurs, moi 34ᵉ.
 await page.evaluate(() => {
   const top = Array.from({ length: 30 }, (_, i) => ({ rank: i + 1, pseudo: ['SachaDuBourg', 'Ondine', 'PierreRoc', 'Flora', 'Régis'][i] || 'Dresseur' + (i + 1), grade: Math.max(0, 5 - Math.floor(i / 6)), pk: 52000 - i * 1500, me: false }));
@@ -42,10 +45,11 @@ ok('départ fixé plus tard : « Commence le … » et « Dans 6 j 4 h », sans 
 const past = new Date(Date.now() - 2 * 86400000), pastEnd = new Date(past.getTime() + 60 * 86400000);
 const sPast = await seasonAt(past.toISOString(), pastEnd.toISOString());
 ok('départ passé : « Se termine dans 57 j », dates et barre (' + sPast + ')', /Se termine dans 5[78] j/.test(sPast) && / au /.test(sPast) && /60 jours/.test(sPast) && (await page.locator('.pkm-pg-sbar').count()) === 1);
+ok('saison commencée : plus d’avertissement sur les lots', (await page.locator('.pkm-pg-rwwarn').count()) === 0);
 await seasonAt('2026-11-07T23:00:00Z', '2027-01-06T23:00:00Z');
 const card = await page.locator('section.pkm-pg-card').innerText();
 ok('carte : place #34 sur 40 joueurs, PK de la saison 4 200, plus de total (2026-11-15)', /#34/.test(card) && /sur 40 joueurs/.test(card) && /4\s200/.test(card) && !/12\s850/.test(card) && !/au total/.test(card));
-ok('carte : emblème du grade Collectionneur et avatar', /Collectionneur/.test(card) && (await page.locator('section.pkm-pg-card img.pkm-pg-ava-g').count()) === 1);
+ok('carte : grade écrit à côté du pseudo, plus d’emblème posé sur l’avatar (2027-01-02, porteur)', /Collectionneur/.test(card) && (await page.locator('section.pkm-pg-card .pkm-pg-ava img').count()) === 1);
 ok('carte : « Encore 4 places pour le top 30 »', /Encore 4 places pour le top 30/.test(card));
 await page.screenshot({ path: shot('progress-carte.png') });
 const pods = await page.locator('.pkm-pg-pod').evaluateAll(ps => ps.map(p => p.className + '|' + p.querySelector('.pkm-pg-ppseudo').textContent));
@@ -85,6 +89,8 @@ ok('5ᵉ : « Dans le top 5 », ligne surlignée dans la liste, pas de ligne en 
 // Zone des récompenses en PL (2026-12-21, porteur) : contour, étiquette, cœur enflammé, étincelles à l'entrée.
 await page.evaluate(() => { try { localStorage.setItem('pkm-pg-zone', '0'); } catch (e) {} const b = window.__pkm.st().progBoard; b.top.forEach(e => { e.pl = e.pk; }); b.unit = 'pl'; b.top[4].me = false; b.top[14].me = true; b.me = { rank: 15, pl: b.top[14].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });
 await page.waitForTimeout(300);
+await page.screenshot({ path: shot('progress-carte-pl.png') });
+ok('carte : logo des PL agrandi (46 px, 2027-01-02, porteur)', (await page.locator('section.pkm-pg-card img.pkm-pg-unit').evaluate(e => e.offsetWidth)) === 46);
 ok('15ᵉ en PL : pas de zone, logo PL normal', (await page.locator('section.pkm-pg-zone').count()) === 0 && (await page.locator('section.pkm-pg-card img.pkm-pg-unit[src="img/brand/pl.svg"]').count()) === 1);
 await page.evaluate(() => { window.__sp = 0; new MutationObserver(m => m.forEach(r => r.addedNodes.forEach(n => { if (n.classList && n.classList.contains('pkm-pg-sparks')) window.__sp = n.children.length; }))).observe(document.body, { childList: true, subtree: true });
   const b = window.__pkm.st().progBoard; b.top[14].me = false; b.top[4].me = true; b.me = { rank: 5, pl: b.top[4].pk }; window.__pkm.setState({ progBoard: Object.assign({}, b) }); });

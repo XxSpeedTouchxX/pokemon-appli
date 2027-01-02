@@ -175,7 +175,7 @@
   // Nouvelle cote (2026-12-02, porteur : « prends le montant le plus haut et multiplie par 1,25 pour toutes les valeurs
   // Cardmarket ») : le plus haut des 3 prix Cardmarket (tendance, moyennes 7 et 30 jours) × 1,25, pour les cartes et le
   // scellé ; une cote « à confirmer » trop haute (c30) part de la moyenne 30 jours, × 1,25 aussi. La ligne « Cardmarket »
-  // du « Prix du marché » garde le vrai prix (choix du porteur) ; eBay et Vinted partent du même prix le plus haut
+  // du « Prix du marché » garde le vrai prix (choix du porteur) ; eBay part du même prix le plus haut
   // (fiche.js, FM_EST). Remplace la médiane du 2026-10-16.
   // Cote du 2027-01-01 (porteur : « ne prends plus en compte les ajouts de pourcentage ; prends la cote Cardmarket "moyenne des
   // 30 jours" pour toutes les cartes de toutes les langues ») : moyenne des ventes Cardmarket sur 30 jours, telle quelle (sans × 1,25),
@@ -548,7 +548,7 @@
     });
     groups.sort((a, b) => a.en - b.en);
     res.groups = groups.map(g => ({
-      name: g.name, hasNote: g.en, note: g.en ? 'Cartes en anglais : ces extensions n’ont pas de version française dans le catalogue TCGdex.' : '',
+      name: g.name, hasNote: g.en, note: g.en ? 'Cartes en anglais : pas de version française connue de ces extensions.' : '',
       sets: g.sets.map((e, i) => {
         const k = own[e.id] || 0, cards = e.n + (e.n > 1 ? ' cartes' : ' carte'), logo = setLogo(e.id, e.logo), hasLogo = !!logo;
         return {
@@ -582,7 +582,7 @@
     const foreign = all.filter(p => p.imgLang && p.imgLang !== p.lang && !p.reprintOf), noImgs = all.filter(p => !p.imgLang).length;
     const versions = foreign.map(p => VERSION[p.imgLang] || p.imgLang).filter((v, i, a) => a.indexOf(v) === i);
     const notes = [], enCards = e.lang === 'EN' ? [] : all.filter(p => p.lang === 'EN');
-    if (e.lang === 'EN') notes.push('Cartes en anglais : cette extension n’a pas de version française dans le catalogue TCGdex.');
+    if (e.lang === 'EN') notes.push('Cartes en anglais : pas de version française connue de cette extension.');
     // 30ᵉ Anniversaire (extension avec une collection rattachée) : plus de description sous l'en-tête (2026-11-15, porteur :
     // « Dont 30 cartes de la Collection Classique… ça ne sert à rien »).
     const attached = all.some(p => p.set !== e.id);
@@ -656,8 +656,8 @@
       const soon = (((TCG.doc || {}).stats || {}).setsPriceSoon || []);
       if (it.noCote && soon.some(z => (z.id || z) === p.set)) it.release = 'Cote à venir : extension sortie récemment, pas encore de prix Cardmarket pour cette carte. Tu peux déjà l’ajouter à ta collection.';
       const notes = [];
-      if (p.lang === 'EN') notes.push(String(setOf(p.set)[5] || 'fr') === 'en' ? 'Carte en anglais : cette extension n’a pas de version française dans le catalogue TCGdex.'
-        : 'Carte en anglais : absente de la version française du catalogue TCGdex, elle vient de la version anglaise.');
+      if (p.lang === 'EN') notes.push(String(setOf(p.set)[5] || 'fr') === 'en' ? 'Carte en anglais : pas de version française connue de cette extension.'
+        : 'Carte en anglais : pas de version française connue de cette carte.');
       const fromRow = p.imgFrom && TCG.byId ? TCG.byId[p.imgFrom] : null;
       if (fromRow) { const fs = setOf(fromRow.r[TCG.F.set]) || []; notes.push('Visuel de la carte d’origine (' + (fs[0] || 'autre extension') + ', n° ' + fromRow.r[TCG.F.num] + '), même dessin : le scan de cette réimpression n’est pas encore disponible.'); }
       else if (p.reprintOf) notes.push('Réimpression de la carte ' + p.reprintSet + ' n° ' + p.numShort + ' : visuel de la carte d’origine, même dessin. La réimpression porte en plus le logo des 30 ans.');

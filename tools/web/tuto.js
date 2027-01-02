@@ -67,12 +67,14 @@
   // 5 étapes ; une seule fois par appareil (état « ligueTuto »), à revoir depuis le bas du classement.
   // « Ma ligue » est la 1ʳᵉ bulle de « Le coin des dresseurs » depuis le 2026-11-21 (coin.js).
   const ligueOn = s => s.screen === 'coin' && !(s.coinTab === 'vit' || s.coinTab === 'par' || s.coinTab === 'cal');
+  // 2027-01-02 (porteur) : « unpin » : la saison et les onglets, figés en haut de la page, défilent avec elle le temps de
+  // l'étape (ils cachaient une partie de la carte) ; « near » : la carte entière juste sous l'en-tête.
   const LIGUE_STEPS = [
     { tab: 'coin', pg: 'board', sel: 'section.pkm-pg-season', noRing: true, text: 'Bienvenue dans ta ligue ! Chaque saison dure 60 jours : c’est un championnat entre tous les dresseurs de Dropicards.' },
-    { tab: 'coin', pg: 'board', sel: 'section.pkm-pg-card', noRing: true, text: 'Voici ta carte : ta place au classement et tes Points de loyauté (PL) de la saison. Plus tu as de PL, plus tu montes !' },
-    { tab: 'coin', pg: 'board', sel: 'section[aria-label="Lots de la saison"]', noRing: true, text: 'À la fin de la saison, les 5 premiers du classement gagnent des lots : des boosters Règne Delta ou 1 mois de DropiPass ! La saison commence dès qu’il y aura 100 dresseurs.' },
+    { tab: 'coin', pg: 'board', sel: 'section.pkm-pg-card', noRing: true, unpin: true, near: true, text: 'Voici ta carte : ta place au classement et tes Points de loyauté (PL) de la saison. Plus tu as de PL, plus tu montes !' },
+    { tab: 'coin', pg: 'board', sel: 'section[aria-label="Lots de la saison"]', noRing: true, unpin: true, text: 'À la fin de la saison, les 5 premiers du classement gagnent des lots : des boosters Règne Delta ou 1 mois de DropiPass ! La saison commence dès qu’il y aura 100 dresseurs.' },
     { tab: 'coin', pg: 'board', sel: '.pkm-pg-tabs > button:last-child', pad: 4, noRing: true, text: 'Pour monter au classement, remplis les missions de l’onglet « Mes missions ».' },
-    { tab: 'coin', pg: 'earn', sel: 'section[aria-label="Missions"], .pkm-ple-msg', noRing: true, last: true, text: 'Parraine tes amis, suis Dropicards sur les réseaux, ouvre l’appli plusieurs jours d’affilée et partage-la : chaque mission te rapporte des PL. Bonne chance pour la saison !' }
+    { tab: 'coin', pg: 'earn', sel: 'section[aria-label="Missions"], .pkm-ple-msg', noRing: true, unpin: true, last: true, text: 'Parraine tes amis, suis Dropicards sur les réseaux, ouvre l’appli plusieurs jours d’affilée et partage-la : chaque mission te rapporte des PL. Bonne chance pour la saison !' }
   ];
   // Visite en cours : le didacticiel de l'app (TUTO_STEPS) ou celui de « Ma ligue » (LIGUE_STEPS).
   let TSTEPS = TUTO_STEPS;
@@ -273,6 +275,9 @@
   const tutoBottom = () => { const el = TUTO.el, b = el ? parseFloat(el.box.style.bottom) : NaN; return b >= 0 ? b : el && el.box.classList.contains('pkm-tt-low') ? 10 : 92; };
   // Marge sous la bulle sur un iPhone plein écran (fullscreen.css).
   const tutoMb = () => (TUTO.el ? parseFloat(getComputedStyle(TUTO.el.box).marginBottom) || 0 : 0);
+  // Haut de la bulle quand elle est en haut : 14 px, sous la barre d'état d'un iPhone plein écran (fullscreen.css ;
+  // 2027-01-02, porteur : le haut du texte passait sous l'encoche).
+  const tutoTop = () => 14 + (TUTO.el ? parseFloat(getComputedStyle(TUTO.el.box).marginTop) || 0 : 0);
   // Place libre entre le haut de la zone qui défile et la bulle en bas.
   const tutoRoom = (t, bottom) => {
     const main = t.closest('main'), top = main ? main.getBoundingClientRect().top : 0, bh = TUTO.el ? TUTO.el.box.offsetHeight : 260;
@@ -318,18 +323,20 @@
   // (borné à ce que la page peut réellement défiler).
   const tutoZone = (t, st, top) => {
     const main = t.closest('main'), H = TUTO.el.host.getBoundingClientRect(), M = main.getBoundingClientRect(), r = tutoRect(t, st), bh = TUTO.el.box.offsetHeight;
-    const lo = top ? Math.max(M.top + 8, H.top + 14 + bh + 14) : M.top + 8, hi = top ? tutoNavTop(H) - 8 : H.bottom - tutoBottom() - bh - 14;
+    const lo = top ? Math.max(M.top + 8, H.top + tutoTop() + bh + 14) : M.top + 8, hi = top ? tutoNavTop(H) - 8 : H.bottom - tutoBottom() - tutoMb() - bh - 14;
     // La marge du cadre (pad) compte aussi : le cadre entier tient entre l'en-tête et la bulle (2026-11-01, porteur).
-    const pad = st.pad != null ? st.pad : 6, want = Math.max(lo + pad, Math.min(top ? lo + pad : M.top + 96, hi - pad - r.height));
+    const pad = st.pad != null ? st.pad : 6, want = Math.max(lo + pad, Math.min(top || st.near ? lo + pad : M.top + 96, hi - pad - r.height));
     const d = Math.max(-main.scrollTop, Math.min(main.scrollHeight - main.clientHeight - main.scrollTop, r.top - want));
     return { d: d, seen: Math.min(hi, r.bottom - d) - Math.max(lo, r.top - d) };
   };
+  // Saison et onglets de « Ma ligue », figés sous l'en-tête : bulle toujours en bas (en haut, elle les cachait).
+  const tutoPinned = t => !!(t && t.closest('.pkm-pg-pin'));
   const tutoPlace = (t, st) => {
     const el = TUTO.el;
     if (st.top) return true;
     if (st.tabs) return !!TUTO.fitTop;
     if (st.under) return false;
-    if (!t) return false;
+    if (!t || tutoPinned(t)) return false;
     const H = el.host.getBoundingClientRect(), r = tutoRect(t, st), bh = el.box.offsetHeight, navTop = tutoNavTop(H);
     if (!t.closest('main') || t.closest(TUTO_NAV.trim()) || t.closest('header')) {
       const below = navTop - r.bottom, above = r.top - H.top;
@@ -509,7 +516,7 @@
     const topB = M.top + barH + 12 + (pl === t ? pad : 0), kB = Math.min(1, (room - topB) / h);
     const nav = document.querySelector(TUTO_NAV.trim()), scan = document.querySelector(TUTO_NAV + 'button[aria-label^="Scanner"]');
     const low = Math.min(nav ? nav.getBoundingClientRect().top : H.bottom, scan ? scan.getBoundingClientRect().top : H.bottom) - 8;
-    const barT = Math.max(M.top, H.top + 14 + bh + 6), topT = barT + barH + 12 + pad, kT = Math.min(1, (low - pad - topT) / h);
+    const barT = Math.max(M.top, H.top + tutoTop() + bh + 6), topT = barT + barH + 12 + pad, kT = Math.min(1, (low - pad - topT) / h);
     const useTop = pl === t && kB < 0.98 && kT > kB + 0.05;
     TUTO.fitTop = useTop;
     if (useTop) { el.box.style.bottom = ''; d.style.setProperty('--tt-tabs-top', Math.round(barT - M.top - 4) + 'px'); }
@@ -555,6 +562,7 @@
     if (el.dots.children.length !== TSTEPS.length) el.dots.innerHTML = TSTEPS.map(() => '<i></i>').join('');
     el.box.setAttribute('aria-label', TUTO.mode === 'ligue' ? 'Explication de Ma ligue' : 'Didacticiel');
     tutoGlideStop(); tutoSqueeze(0); TUTO.want = 0; TUTO.wantEl = null; TUTO.fitBh = 0;
+    document.documentElement.classList.toggle('pkm-tt-unpin', !!st.unpin);
     TUTO.i = i; TUTO.target = document.querySelector(st.sel); el.last = '';
     if (TUTO.switching) {
       // Après un changement d'onglet, le trou du cadre se rouvre depuis le centre de la nouvelle partie.
@@ -589,6 +597,7 @@
     // bulle, la bulle descend tout en bas, par-dessus la barre du bas, pour lui laisser la place.
     // (jamais quand l'anneau d'un onglet est affiché : la bulle le cacherait)
     el.box.classList.toggle('pkm-tt-low', !!((st.fit || (st.under && !TUTO.tab)) && TUTO.target && tutoRoom(TUTO.target, 92) < TUTO.target.getBoundingClientRect().height + 2 * (st.pad != null ? st.pad : 6)));
+    if (tutoPinned(TUTO.target)) el.box.classList.toggle('pkm-tt-low', tutoRect(TUTO.target, st).bottom + 20 > window.innerHeight - 92 - tutoMb() - el.box.offsetHeight);
     tutoWhole(st, el);
     const top = tutoPlace(TUTO.target, st);
     el.box.classList.toggle('pkm-tt-top', top);
@@ -606,7 +615,7 @@
   };
   const tutoStop = () => {
     clearTimeout(TUTO.typing); clearTimeout(TUTO.fly); clearTimeout(TUTO.hopT); clearTimeout(TUTO.sayT); cancelAnimationFrame(TUTO.raf); cancelAnimationFrame(TUTO.sweep);
-    voiceStop(); tutoGlideStop(); tutoSqueeze(0);
+    voiceStop(); tutoGlideStop(); tutoSqueeze(0); document.documentElement.classList.remove('pkm-tt-unpin');
     if (TUTO.el && TUTO.el.host) TUTO.el.host.innerHTML = '';
     TUTO.el = null; TUTO.tab = null; TUTO.target = null; TUTO.fr = null; TUTO.i = -1;
   };

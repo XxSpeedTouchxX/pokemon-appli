@@ -1,6 +1,6 @@
 {
  "note": "Cartes gradées : moyenne des ventes réussies eBay relevées à la main (porteur), par carte et par note, dès la première vente (2027-01-01, porteur). Une note absente garde l'estimation (FI_GRADERS, tools/web/fiche.js). Jamais de vendeur ni de titre d'annonce.",
- "seen": "2027-01-01",
+ "seen": "2027-01-02",
  "cards": {
   "30th-130": {
    "CCC-10": {
@@ -1394,25 +1394,25 @@
   },
   "me02.5-276": {
    "CCC-10": {
-    "avg": 835.1,
-    "n": 1,
-    "from": "2026-12-26",
+    "avg": 885.62,
+    "n": 2,
+    "from": "2026-10-24",
     "last": "2026-12-26"
    },
    "CCC-10GL": {
-    "avg": 1301.45,
+    "avg": 1230.74,
     "n": 4,
     "from": "2026-10-11",
     "last": "2026-12-20"
    },
    "PSA-10": {
-    "avg": 1670.0,
-    "n": 1,
+    "avg": 1414.47,
+    "n": 2,
     "from": "2026-11-11",
-    "last": "2026-11-11"
+    "last": "2026-12-28"
    },
    "PSA-9": {
-    "avg": 930.0,
+    "avg": 908.12,
     "n": 2,
     "from": "2026-11-01",
     "last": "2026-11-29"
@@ -1478,6 +1478,12 @@
     "n": 2,
     "from": "2026-10-09",
     "last": "2026-10-10"
+   },
+   "PCA-10": {
+    "avg": 504.46,
+    "n": 1,
+    "from": "2026-10-11",
+    "last": "2026-10-11"
    },
    "PSA-10": {
     "avg": 545.05,
@@ -3612,6 +3618,25 @@
     "n": 4,
     "from": "2026-10-14",
     "last": "2026-12-08"
+   }
+  }
+ },
+ "tuned": {
+  "note": "Cartes réglées à la main (porteur, 2027-01-01) : « avg » pondérée par l'âge de la vente (poids divisé par deux tous les 30 jours) ; « est » = notes sans vente, estimées en euros d'après les ventes de la carte ; « min » = plus basse note affichée dans la fiche.",
+  "cards": {
+   "me02.5-276": {
+    "min": 8,
+    "est": {
+     "PSA-8": 770,
+     "CCC-10BL": 1540,
+     "CCC-9.5": 780,
+     "CCC-9": 720,
+     "CCC-8": 650,
+     "PCA-10": 910,
+     "PCA-9.5": 800,
+     "PCA-9": 730,
+     "PCA-8": 650
+    }
    }
   }
  }

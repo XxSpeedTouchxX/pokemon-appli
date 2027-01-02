@@ -24,7 +24,7 @@
   .pkm-dexl { margin-top: calc(28px + var(--sat)) !important; }
   /* Messages et bulles du didacticiel : remontés comme la barre du bas. */
   .pkm-root > div[role="status"] { margin-bottom: max(0px, calc(var(--sab) - 18px)); }
-  .pkm-tuto-bubble { margin-bottom: max(0px, calc(var(--sab) - 18px)); }
+  .pkm-tuto-bubble { margin-top: var(--sat); margin-bottom: max(0px, calc(var(--sab) - 18px)); }
   .pkm-tuto-bubble.pkm-tt-low:not(.pkm-tt-top) { margin-bottom: var(--sab); }
   /* Haut des fenêtres : toujours sous la barre d'état. */
   .pkm-fi-back { flex-basis: max(52px, calc(var(--sat) + 8px)); }
