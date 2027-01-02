@@ -10,6 +10,9 @@ on:
       suites:
         description: "Suites à lancer sur le moteur de Safari (« toutes », des noms séparés par des espaces, ou vide)"
         default: ""
+      images:
+        description: "Écrire les photos réduites dans le journal (oui)"
+        default: ""
   schedule:
     - cron: "17 4 * * 1"
   push:
@@ -20,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: safari-${{ github.event_name }}
+  group: safari-${{ github.event_name }}-${{ inputs.suites != '' }}
   cancel-in-progress: ${{ github.event_name == 'push' }}
 
 jobs:
@@ -36,6 +39,9 @@ jobs:
       - run: npm run e2e -- parcours
         working-directory: tools/web
         env: { E2E_ENGINE: webkit }
+      - if: always() && inputs.images != ''
+        run: for f in parcours-safari-390-*.png; do [ -f "$f" ] && echo "IMG $f $(convert "$f" -resize 390x -quality 35 jpg:- | base64 -w0)"; done
+        working-directory: tools/web/e2e/out
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: visite-safari, path: tools/web/e2e/out/, retention-days: 7 }
@@ -51,6 +57,7 @@ jobs:
       - run: sudo safaridriver --enable
       - run: node e2e/ios-safari.mjs
         working-directory: tools/web
+        env: { LOG_IMG: "${{ inputs.images }}" }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone-safari, path: tools/web/e2e/out/, retention-days: 7 }

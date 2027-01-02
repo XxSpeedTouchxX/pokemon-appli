@@ -2,11 +2,11 @@
 // ouvre la démo servie localement, visite tous les écrans (parcours-core.mjs) et photographie l'écran entier, barres de
 // Safari comprises. Lancer sur un Mac avec Xcode : node e2e/ios-safari.mjs
 import { spawn, execFileSync } from 'node:child_process';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 import { STEPS, RESET, CHECK, faults } from './parcours-core.mjs';
-const OUT = fileURLToPath(new URL('./out/', import.meta.url)), PORT = 8791, WD = 'http://127.0.0.1:4723';
+const OUT = fileURLToPath(new URL('./out/', import.meta.url)), PORT = 8791, WD = 'http://localhost:4723';
 mkdirSync(OUT, { recursive: true });
 const server = await serve(fileURLToPath(new URL('../../../web/', import.meta.url)), PORT), wait = ms => new Promise(r => setTimeout(r, ms));
 const sim = JSON.parse(execFileSync('xcrun', ['simctl', 'list', 'devices', 'available', '-j'], { maxBuffer: 1e8 })).devices;
@@ -20,9 +20,13 @@ const wd = async (m, p, b) => { const r = await fetch(WD + p, { method: m, body:
 const res = [], ok = (l, c) => { res.push(c); console.log((c ? '✓ ' : '✗ ') + l); };
 let S = '';
 try {
-  for (let i = 0; i < 4 && !S; i++) try { S = '/session/' + (await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': dev.udid } } })).sessionId; } catch (e) { console.log('Session : ' + e.message); await wait(8000); }
+  for (let i = 0; i < 4 && !S; i++) try { S = '/session/' + (await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'Safari', platformName: 'iOS', 'safari:useSimulator': true, 'safari:deviceUDID': dev.udid } } })).sessionId; } catch (e) { console.log('Session : ' + e.message + (e.cause ? ' (' + (e.cause.code || e.cause.message) + ')' : '')); await wait(8000); }
   if (!S) throw new Error('Safari du simulateur injoignable');
-  const js = code => wd('POST', S + '/execute/sync', { script: code, args: [] }), photo = n => execFileSync('xcrun', ['simctl', 'io', dev.udid, 'screenshot', OUT + n], { stdio: 'ignore' });
+  const js = code => wd('POST', S + '/execute/sync', { script: code, args: [] }), photo = n => {
+    execFileSync('xcrun', ['simctl', 'io', dev.udid, 'screenshot', OUT + n], { stdio: 'ignore' });
+    // LOG_IMG=1 : photo réduite écrite dans le journal (IMG nom base64), pour la relire sans télécharger l'archive.
+    if (process.env.LOG_IMG) { execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '35', '-Z', '760', OUT + n, '--out', OUT + 'petit.jpg'], { stdio: 'ignore' }); console.log('IMG ' + n + ' ' + readFileSync(OUT + 'petit.jpg').toString('base64')); }
+  };
   const B = 'http://localhost:' + PORT;
   await wd('POST', S + '/url', { url: B + '/robots.txt' }); await js("localStorage.setItem('pkm-premium-force', '1'); localStorage.setItem('pkm-grade-force', '6')");
   await wd('POST', S + '/url', { url: B + '/?start=home&debug' });
