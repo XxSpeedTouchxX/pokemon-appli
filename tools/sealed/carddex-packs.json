@@ -1,0 +1,1592 @@
+{
+ "cm-271439": {
+  "label": "Aegislash",
+  "set": "xy4",
+  "url": "https://images.carddex.dev/packs/xy4/aegislash.webp?v=2"
+ },
+ "cm-271823": {
+  "label": "Blastoise",
+  "set": "base1",
+  "url": "https://images.carddex.dev/packs/base1/blastoise.webp?v=2"
+ },
+ "cm-271825": {
+  "label": "Reshiram",
+  "set": "bw1",
+  "url": "https://images.carddex.dev/packs/bw1/reshiram.webp?v=2"
+ },
+ "cm-271826": {
+  "label": "Darkrai",
+  "set": "bw5",
+  "url": "https://images.carddex.dev/packs/bw5/darkrai.webp?v=2"
+ },
+ "cm-271827": {
+  "label": "Giratina",
+  "set": "bw6",
+  "url": "https://images.carddex.dev/packs/bw6/giratina.webp?v=2"
+ },
+ "cm-271828": {
+  "label": "Braviary",
+  "set": "bw2",
+  "url": "https://images.carddex.dev/packs/bw2/braviary.webp?v=2"
+ },
+ "cm-271829": {
+  "label": "Genesect",
+  "set": "bw11",
+  "url": "https://images.carddex.dev/packs/bw11/genesect.webp?v=2"
+ },
+ "cm-271830": {
+  "label": "Mewtwo",
+  "set": "bw4",
+  "url": "https://images.carddex.dev/packs/bw4/mewtwo.webp?v=2"
+ },
+ "cm-271831": {
+  "label": "Druddigon",
+  "set": "bw3",
+  "url": "https://images.carddex.dev/packs/bw3/druddigon.webp?v=2"
+ },
+ "cm-271832": {
+  "label": "Dialga",
+  "set": "bw10",
+  "url": "https://images.carddex.dev/packs/bw10/dialga.webp?v=2"
+ },
+ "cm-271833": {
+  "label": "Dialga",
+  "set": "dp1",
+  "url": "https://images.carddex.dev/packs/dp1/dialga.webp?v=2"
+ },
+ "cm-271834": {
+  "label": "Cresselia",
+  "set": "dp4",
+  "url": "https://images.carddex.dev/packs/dp4/cresselia.webp?v=2"
+ },
+ "cm-271835": {
+  "label": "Giratina",
+  "set": "dp6",
+  "url": "https://images.carddex.dev/packs/dp6/giratina.webp?v=2"
+ },
+ "cm-271836": {
+  "label": "Darkrai",
+  "set": "dp5",
+  "url": "https://images.carddex.dev/packs/dp5/darkrai.webp?v=2"
+ },
+ "cm-271837": {
+  "label": "Azelf, Mesprit, Uxie",
+  "set": "dp2",
+  "url": "https://images.carddex.dev/packs/dp2/azelf-mesprit-uxie.webp?v=2"
+ },
+ "cm-271838": {
+  "label": "Gallade",
+  "set": "dp3",
+  "url": "https://images.carddex.dev/packs/dp3/gallade.webp?v=2"
+ },
+ "cm-271839": {
+  "label": "Blaziken",
+  "set": "ex14",
+  "url": "https://images.carddex.dev/packs/ex14/blaziken.webp?v=2"
+ },
+ "cm-271840": {
+  "label": "Dragonite",
+  "set": "ex11",
+  "url": "https://images.carddex.dev/packs/ex11/dragonite.webp?v=2"
+ },
+ "cm-271841": {
+  "label": "Deoxys",
+  "set": "ex8",
+  "url": "https://images.carddex.dev/packs/ex8/deoxys.webp?v=2"
+ },
+ "cm-271842": {
+  "label": "Absol",
+  "set": "ex3",
+  "url": "https://images.carddex.dev/packs/ex3/absol.webp?v=2"
+ },
+ "cm-271843": {
+  "label": "Deoxys",
+  "set": "ex9",
+  "url": "https://images.carddex.dev/packs/ex9/deoxys.webp?v=2"
+ },
+ "cm-271844": {
+  "label": "Blastoise",
+  "set": "ex6",
+  "url": "https://images.carddex.dev/packs/ex6/blastoise.webp?v=2"
+ },
+ "cm-271845": {
+  "label": "Metagross",
+  "set": "ex5",
+  "url": "https://images.carddex.dev/packs/ex5/metagross.webp?v=2"
+ },
+ "cm-271846": {
+  "label": "Gyarados",
+  "set": "ex13",
+  "url": "https://images.carddex.dev/packs/ex13/gyarados.webp?v=2"
+ },
+ "cm-271847": {
+  "label": "Absol",
+  "set": "ex16",
+  "url": "https://images.carddex.dev/packs/ex16/absol.webp?v=2"
+ },
+ "cm-271848": {
+  "label": "Lairon",
+  "set": "ex1",
+  "url": "https://images.carddex.dev/packs/ex1/lairon.webp?v=2"
+ },
+ "cm-271849": {
+  "label": "Aerodactyl",
+  "set": "base3",
+  "url": "https://images.carddex.dev/packs/base3/aerodactyl.webp?v=2"
+ },
+ "cm-271850": {
+  "label": "Blaine",
+  "set": "gym2",
+  "url": "https://images.carddex.dev/packs/gym2/blaine.webp?v=2"
+ },
+ "cm-271851": {
+  "label": "Dialga",
+  "set": "hgss4",
+  "url": "https://images.carddex.dev/packs/hgss4/dialga.webp?v=2"
+ },
+ "cm-271852": {
+  "label": "Crobat",
+  "set": "hgss2",
+  "url": "https://images.carddex.dev/packs/hgss2/crobat.webp?v=2"
+ },
+ "cm-271853": {
+  "label": "Flareon, Vaporeon, Jolteon",
+  "set": "lc",
+  "url": "https://images.carddex.dev/packs/lc/flareon-vaporeon-jolteon.webp?v=2"
+ },
+ "cm-271854": {
+  "label": "Celebi",
+  "set": "neo4",
+  "url": "https://images.carddex.dev/packs/neo4/celebi.webp?v=2"
+ },
+ "cm-271855": {
+  "label": "Feraligatr",
+  "set": "neo1",
+  "url": "https://images.carddex.dev/packs/neo1/feraligatr.webp?v=2"
+ },
+ "cm-271856": {
+  "label": "Entei",
+  "set": "neo3",
+  "url": "https://images.carddex.dev/packs/neo3/entei.webp?v=2"
+ },
+ "cm-271857": {
+  "label": "Dialga",
+  "set": "pl1",
+  "url": "https://images.carddex.dev/packs/pl1/dialga.webp?v=2"
+ },
+ "cm-271858": {
+  "label": "Arceus",
+  "set": "pl4",
+  "url": "https://images.carddex.dev/packs/pl4/arceus-1.webp?v=2"
+ },
+ "cm-271859": {
+  "label": "Absol",
+  "set": "pl3",
+  "url": "https://images.carddex.dev/packs/pl3/absol.webp?v=2"
+ },
+ "cm-271860": {
+  "label": "Ho-Oh",
+  "set": "ecard3",
+  "url": "https://images.carddex.dev/packs/ecard3/ho-oh.webp?v=2"
+ },
+ "cm-271861": {
+  "label": "Blastoise",
+  "set": "xy1",
+  "url": "https://images.carddex.dev/packs/xy1/blastoise.webp?v=2"
+ },
+ "cm-271862": {
+  "label": "Charizard",
+  "set": "xy2",
+  "url": "https://images.carddex.dev/packs/xy2/charizard-1.webp?v=2"
+ },
+ "cm-271863": {
+  "label": "Hawlucha",
+  "set": "xy3",
+  "url": "https://images.carddex.dev/packs/xy3/hawlucha.webp?v=2"
+ },
+ "cm-271864": {
+  "label": "Arcanine",
+  "set": "ecard2",
+  "url": "https://images.carddex.dev/packs/ecard2/arcanine.webp?v=2"
+ },
+ "cm-271865": {
+  "label": "Gyarados",
+  "set": "base4",
+  "url": "https://images.carddex.dev/packs/base4/gyarados.webp?v=2"
+ },
+ "cm-271866": {
+  "label": "Articuno",
+  "set": "bw8",
+  "url": "https://images.carddex.dev/packs/bw8/articuno.webp?v=2"
+ },
+ "cm-271867": {
+  "label": "Dusknoir",
+  "set": "dp7",
+  "url": "https://images.carddex.dev/packs/dp7/dusknoir.webp?v=2"
+ },
+ "cm-271868": {
+  "label": "Aerodactyl",
+  "set": "ex12",
+  "url": "https://images.carddex.dev/packs/ex12/aerodactyl.webp?v=2"
+ },
+ "cm-271869": {
+  "label": "Gyarados",
+  "set": "ex7",
+  "url": "https://images.carddex.dev/packs/ex7/gyarados.webp?v=2"
+ },
+ "cm-271870": {
+  "label": "Raikou",
+  "set": "ex10",
+  "url": "https://images.carddex.dev/packs/ex10/raikou.webp?v=2"
+ },
+ "cm-271871": {
+  "label": "Blastoise",
+  "set": "ecard1",
+  "url": "https://images.carddex.dev/packs/ecard1/blastoise.webp?v=2"
+ },
+ "cm-271872": {
+  "label": "Brock",
+  "set": "gym1",
+  "url": "https://images.carddex.dev/packs/gym1/brock.webp?v=2"
+ },
+ "cm-271873": {
+  "label": "Flareon",
+  "set": "base2",
+  "url": "https://images.carddex.dev/packs/base2/flareon.webp?v=2"
+ },
+ "cm-271874": {
+  "label": "Gyarados, Gloom, Charizard, Electrode",
+  "set": "base5",
+  "url": "https://images.carddex.dev/packs/base5/gyarados-gloom-charizard-electrode.webp?v=2"
+ },
+ "cm-271875": {
+  "label": "Houndoom",
+  "set": "hgss3",
+  "url": "https://images.carddex.dev/packs/hgss3/houndoom.webp?v=2"
+ },
+ "cm-271876": {
+  "label": "Scizor",
+  "set": "neo2",
+  "url": "https://images.carddex.dev/packs/neo2/scizor.webp?v=2"
+ },
+ "cm-271877": {
+  "label": "Aggron",
+  "set": "ex4",
+  "url": "https://images.carddex.dev/packs/ex4/aggron.webp?v=2"
+ },
+ "cm-271878": {
+  "label": "Ampharos",
+  "set": "hgss1",
+  "url": "https://images.carddex.dev/packs/hgss1/ampharos.webp?v=2"
+ },
+ "cm-271879": {
+  "label": "Houndoom",
+  "set": "pl2",
+  "url": "https://images.carddex.dev/packs/pl2/houndoom.webp?v=2"
+ },
+ "cm-271880": {
+  "label": "Absol",
+  "set": "bw9",
+  "url": "https://images.carddex.dev/packs/bw9/absol.webp?v=2"
+ },
+ "cm-271881": {
+  "label": "Keldeo",
+  "set": "bw7",
+  "url": "https://images.carddex.dev/packs/bw7/keldeo.webp?v=2"
+ },
+ "cm-271882": {
+  "label": "Deoxys",
+  "set": "col1",
+  "url": "https://images.carddex.dev/packs/col1/deoxys.webp?v=2"
+ },
+ "cm-271883": {
+  "label": "Latios, Latias",
+  "set": "ex15",
+  "url": "https://images.carddex.dev/packs/ex15/latios-latias.webp?v=2"
+ },
+ "cm-271884": {
+  "label": "Aggron",
+  "set": "xy5",
+  "url": "https://images.carddex.dev/packs/xy5/aggron.webp?v=2"
+ },
+ "cm-271885": {
+  "label": "Dusclops",
+  "set": "ex2",
+  "url": "https://images.carddex.dev/packs/ex2/dusclops.webp?v=2"
+ },
+ "cm-282553": {
+  "label": "Groudon",
+  "set": "dc1",
+  "url": "https://images.carddex.dev/packs/dc1/groudon.webp?v=2"
+ },
+ "cm-282561": {
+  "label": "Blaziken",
+  "set": "pop1",
+  "url": "https://images.carddex.dev/packs/pop1/blaziken.webp?v=2"
+ },
+ "cm-282562": {
+  "label": "Venusaur",
+  "set": "pop2",
+  "url": "https://images.carddex.dev/packs/pop2/venusaur.webp?v=2"
+ },
+ "cm-282563": {
+  "label": "Jolteon, Vaporeon, Flareon",
+  "set": "pop3",
+  "url": "https://images.carddex.dev/packs/pop3/jolteon-vaporeon-flareon.webp?v=2"
+ },
+ "cm-282564": {
+  "label": "Deoxys",
+  "set": "pop4",
+  "url": "https://images.carddex.dev/packs/pop4/deoxys.webp?v=2"
+ },
+ "cm-282565": {
+  "label": "Ho-Oh",
+  "set": "pop5",
+  "url": "https://images.carddex.dev/packs/pop5/ho-oh.webp?v=2"
+ },
+ "cm-282566": {
+  "label": "Lucario",
+  "set": "pop6",
+  "url": "https://images.carddex.dev/packs/pop6/lucario.webp?v=2"
+ },
+ "cm-282567": {
+  "label": "Gallade",
+  "set": "pop7",
+  "url": "https://images.carddex.dev/packs/pop7/gallade.webp?v=2"
+ },
+ "cm-282568": {
+  "label": "Heatran",
+  "set": "pop8",
+  "url": "https://images.carddex.dev/packs/pop8/heatran.webp?v=2"
+ },
+ "cm-282569": {
+  "label": "Garchomp",
+  "set": "pop9",
+  "url": "https://images.carddex.dev/packs/pop9/garchomp.webp?v=2"
+ },
+ "cm-282787": {
+  "label": "Deoxys",
+  "set": "xy6",
+  "url": "https://images.carddex.dev/packs/xy6/deoxys.webp?v=2"
+ },
+ "cm-283942": {
+  "label": "Groudon",
+  "set": "xy7",
+  "url": "https://images.carddex.dev/packs/xy7/groudon.webp?v=2"
+ },
+ "cm-285574": {
+  "label": "Houndoom",
+  "set": "xy8",
+  "url": "https://images.carddex.dev/packs/xy8/houndoom.webp?v=2"
+ },
+ "cm-287243": {
+  "label": "Greninja",
+  "set": "xy9",
+  "url": "https://images.carddex.dev/packs/xy9/greninja.webp?v=2"
+ },
+ "cm-289046": {
+  "label": "Alakazam",
+  "set": "xy10",
+  "url": "https://images.carddex.dev/packs/xy10/alakazam.webp?v=2"
+ },
+ "cm-290087": {
+  "label": "Gardevoir",
+  "set": "xy11",
+  "url": "https://images.carddex.dev/packs/xy11/gardevoir.webp?v=2"
+ },
+ "cm-293301": {
+  "label": "Blastoise",
+  "set": "g1",
+  "url": "https://images.carddex.dev/packs/g1/blastoise.webp?v=2"
+ },
+ "cm-293335": {
+  "label": "Blastoise",
+  "set": "xy12",
+  "url": "https://images.carddex.dev/packs/xy12/blastoise.webp?v=2"
+ },
+ "cm-294125": {
+  "label": "Decidueye",
+  "set": "sm1",
+  "url": "https://images.carddex.dev/packs/sm1/decidueye.webp?v=2"
+ },
+ "cm-296851": {
+  "label": "Kommo-o",
+  "set": "sm2",
+  "url": "https://images.carddex.dev/packs/sm2/kommo-o.webp?v=2"
+ },
+ "cm-298777": {
+  "label": "Ho-Oh",
+  "set": "sm3",
+  "url": "https://images.carddex.dev/packs/sm3/ho-oh.webp?v=2"
+ },
+ "cm-301163": {
+  "label": "Genesect",
+  "set": "sm3.5",
+  "url": "https://images.carddex.dev/packs/sm3.5/genesect.webp?v=2"
+ },
+ "cm-301170": {
+  "label": "Buzzwole",
+  "set": "sm4",
+  "url": "https://images.carddex.dev/packs/sm4/buzzwole.webp?v=2"
+ },
+ "cm-315122": {
+  "label": "Giratina",
+  "set": "sm5",
+  "url": "https://images.carddex.dev/packs/sm5/giratina.webp?v=2"
+ },
+ "cm-316136": {
+  "label": "Greninja",
+  "set": "sm6",
+  "url": "https://images.carddex.dev/packs/sm6/greninja.webp?v=2"
+ },
+ "cm-357064": {
+  "label": "Blaziken",
+  "set": "sm7",
+  "url": "https://images.carddex.dev/packs/sm7/blaziken.webp?v=2"
+ },
+ "cm-361541": {
+  "label": "Charizard",
+  "set": "sm7.5",
+  "url": "https://images.carddex.dev/packs/sm7.5/charizard.webp?v=2"
+ },
+ "cm-363268": {
+  "label": "Blacephalon",
+  "set": "sm8",
+  "url": "https://images.carddex.dev/packs/sm8/blacephalon.webp?v=2"
+ },
+ "cm-366887": {
+  "label": "Eevee, Snorlax",
+  "set": "sm9",
+  "url": "https://images.carddex.dev/packs/sm9/eevee-snorlax.webp?v=2"
+ },
+ "cm-370621": {
+  "label": "Gardevoir, Sylveon",
+  "set": "sm10",
+  "url": "https://images.carddex.dev/packs/sm10/gardevoir-sylveon.webp?v=2"
+ },
+ "cm-370625": {
+  "label": "Poke Ball",
+  "set": "det1",
+  "url": "https://images.carddex.dev/packs/det1/poke-ball.webp?v=2"
+ },
+ "cm-377490": {
+  "label": "Darkrai, Umbreon",
+  "set": "sm11",
+  "url": "https://images.carddex.dev/packs/sm11/darkrai-umbreon.webp?v=2"
+ },
+ "cm-381201": {
+  "label": "Articuno, Moltres, Zapdos",
+  "set": "sm115",
+  "url": "https://images.carddex.dev/packs/sm115/articuno-moltres-zapdos.webp?v=2"
+ },
+ "cm-398444": {
+  "label": "Arceus, Dialga, Palkia",
+  "set": "sm12",
+  "url": "https://images.carddex.dev/packs/sm12/arceus-dialga-palkia.webp?v=2"
+ },
+ "cm-427151": {
+  "label": "Lapras",
+  "set": "swsh1",
+  "url": "https://images.carddex.dev/packs/swsh1/lapras.webp?v=2"
+ },
+ "cm-453278": {
+  "label": "Cinderace",
+  "set": "swsh2",
+  "url": "https://images.carddex.dev/packs/swsh2/cinderace.webp?v=2"
+ },
+ "cm-462244": {
+  "label": "Centiskorch",
+  "set": "swsh3",
+  "url": "https://images.carddex.dev/packs/swsh3/centiskorch.webp?v=2"
+ },
+ "cm-463754": {
+  "label": "Dragonite",
+  "set": "dv1",
+  "url": "https://images.carddex.dev/packs/dv1/dragonite.webp?v=2"
+ },
+ "cm-488309": {
+  "label": "Alcremie",
+  "set": "swsh3.5",
+  "url": "https://images.carddex.dev/packs/swsh3.5/alcremie.webp?v=2"
+ },
+ "cm-494514": {
+  "label": "Celebi",
+  "set": "swsh4",
+  "url": "https://images.carddex.dev/packs/swsh4/celebi.webp?v=2"
+ },
+ "cm-526125": {
+  "label": "Charizard",
+  "set": "swsh4.5",
+  "url": "https://images.carddex.dev/packs/swsh4.5/charizard.webp?v=2"
+ },
+ "cm-527435": {
+  "label": "Empoleon",
+  "set": "swsh5",
+  "url": "https://images.carddex.dev/packs/swsh5/empoleon.webp?v=2"
+ },
+ "cm-557969": {
+  "label": "Articuno",
+  "set": "swsh6",
+  "url": "https://images.carddex.dev/packs/swsh6/articuno.webp?v=2"
+ },
+ "cm-562392": {
+  "label": "Manectric",
+  "set": "ex1",
+  "url": "https://images.carddex.dev/packs/ex1/manectric.webp?v=2"
+ },
+ "cm-562395": {
+  "label": "Ice Rider Calyrex",
+  "set": "swsh6",
+  "url": "https://images.carddex.dev/packs/swsh6/ice-rider-calyrex.webp?v=2"
+ },
+ "cm-562396": {
+  "label": "Tyranitar",
+  "set": "swsh5",
+  "url": "https://images.carddex.dev/packs/swsh5/tyranitar.webp?v=2"
+ },
+ "cm-562397": {
+  "label": "Corviknight",
+  "set": "swsh4.5",
+  "url": "https://images.carddex.dev/packs/swsh4.5/corviknight.webp?v=2"
+ },
+ "cm-562398": {
+  "label": "Orbeetle",
+  "set": "swsh4",
+  "url": "https://images.carddex.dev/packs/swsh4/orbeetle.webp?v=2"
+ },
+ "cm-562399": {
+  "label": "Drednaw",
+  "set": "swsh3.5",
+  "url": "https://images.carddex.dev/packs/swsh3.5/drednaw.webp?v=2"
+ },
+ "cm-562400": {
+  "label": "Charizard",
+  "set": "swsh3",
+  "url": "https://images.carddex.dev/packs/swsh3/charizard.webp?v=2"
+ },
+ "cm-562401": {
+  "label": "Inteleon",
+  "set": "swsh2",
+  "url": "https://images.carddex.dev/packs/swsh2/inteleon.webp?v=2"
+ },
+ "cm-562402": {
+  "label": "Snorlax",
+  "set": "swsh1",
+  "url": "https://images.carddex.dev/packs/swsh1/snorlax.webp?v=2"
+ },
+ "cm-562403": {
+  "label": "Cleffa, Igglybuff, Togepi",
+  "set": "sm12",
+  "url": "https://images.carddex.dev/packs/sm12/cleffa-igglybuff-togepi.webp?v=2"
+ },
+ "cm-562404": {
+  "label": "Charizard",
+  "set": "sm115",
+  "url": "https://images.carddex.dev/packs/sm115/charizard.webp?v=2"
+ },
+ "cm-562405": {
+  "label": "Espeon, Deoxys",
+  "set": "sm11",
+  "url": "https://images.carddex.dev/packs/sm11/espeon-deoxys.webp?v=2"
+ },
+ "cm-562406": {
+  "label": "Marshadow, Machamp",
+  "set": "sm10",
+  "url": "https://images.carddex.dev/packs/sm10/marshadow-machamp.webp?v=2"
+ },
+ "cm-562407": {
+  "label": "Gengar, Mimikyu",
+  "set": "sm9",
+  "url": "https://images.carddex.dev/packs/sm9/gengar-mimikyu.webp?v=2"
+ },
+ "cm-562408": {
+  "label": "Celebi",
+  "set": "sm8",
+  "url": "https://images.carddex.dev/packs/sm8/celebi.webp?v=2"
+ },
+ "cm-562409": {
+  "label": "Dragonite",
+  "set": "sm7.5",
+  "url": "https://images.carddex.dev/packs/sm7.5/dragonite.webp?v=2"
+ },
+ "cm-562410": {
+  "label": "Jirachi",
+  "set": "sm7",
+  "url": "https://images.carddex.dev/packs/sm7/jirachi.webp?v=2"
+ },
+ "cm-562411": {
+  "label": "Naganadel",
+  "set": "sm6",
+  "url": "https://images.carddex.dev/packs/sm6/naganadel.webp?v=2"
+ },
+ "cm-562412": {
+  "label": "Leafeon",
+  "set": "sm5",
+  "url": "https://images.carddex.dev/packs/sm5/leafeon.webp?v=2"
+ },
+ "cm-562413": {
+  "label": "Guzzlord",
+  "set": "sm4",
+  "url": "https://images.carddex.dev/packs/sm4/guzzlord.webp?v=2"
+ },
+ "cm-562414": {
+  "label": "Mew",
+  "set": "sm3.5",
+  "url": "https://images.carddex.dev/packs/sm3.5/mew.webp?v=2"
+ },
+ "cm-562415": {
+  "label": "Marshadow",
+  "set": "sm3",
+  "url": "https://images.carddex.dev/packs/sm3/marshadow.webp?v=2"
+ },
+ "cm-562416": {
+  "label": "Lycanroc",
+  "set": "sm2",
+  "url": "https://images.carddex.dev/packs/sm2/lycanroc.webp?v=2"
+ },
+ "cm-562417": {
+  "label": "Incineroar",
+  "set": "sm1",
+  "url": "https://images.carddex.dev/packs/sm1/incineroar.webp?v=2"
+ },
+ "cm-562418": {
+  "label": "Charizard",
+  "set": "g1",
+  "url": "https://images.carddex.dev/packs/g1/charizard.webp?v=2"
+ },
+ "cm-562419": {
+  "label": "Charizard",
+  "set": "xy12",
+  "url": "https://images.carddex.dev/packs/xy12/charizard.webp?v=2"
+ },
+ "cm-562420": {
+  "label": "Volcanion",
+  "set": "xy11",
+  "url": "https://images.carddex.dev/packs/xy11/volcanion.webp?v=2"
+ },
+ "cm-562421": {
+  "label": "Delphox",
+  "set": "xy10",
+  "url": "https://images.carddex.dev/packs/xy10/delphox.webp?v=2"
+ },
+ "cm-562422": {
+  "label": "Gyarados",
+  "set": "xy9",
+  "url": "https://images.carddex.dev/packs/xy9/gyarados.webp?v=2"
+ },
+ "cm-562423": {
+  "label": "Mewtwo",
+  "set": "xy8",
+  "url": "https://images.carddex.dev/packs/xy8/mewtwo-1.webp?v=2"
+ },
+ "cm-562424": {
+  "label": "Hoopa",
+  "set": "xy7",
+  "url": "https://images.carddex.dev/packs/xy7/hoopa.webp?v=2"
+ },
+ "cm-562425": {
+  "label": "Gallade",
+  "set": "xy6",
+  "url": "https://images.carddex.dev/packs/xy6/gallade.webp?v=2"
+ },
+ "cm-562426": {
+  "label": "Gardevoir",
+  "set": "xy5",
+  "url": "https://images.carddex.dev/packs/xy5/gardevoir.webp?v=2"
+ },
+ "cm-562427": {
+  "label": "Diancie",
+  "set": "xy4",
+  "url": "https://images.carddex.dev/packs/xy4/diancie.webp?v=2"
+ },
+ "cm-562428": {
+  "label": "Heracross",
+  "set": "xy3",
+  "url": "https://images.carddex.dev/packs/xy3/heracross.webp?v=2"
+ },
+ "cm-562429": {
+  "label": "Charizard",
+  "set": "xy2",
+  "url": "https://images.carddex.dev/packs/xy2/charizard-2.webp?v=2"
+ },
+ "cm-562430": {
+  "label": "Venusaur",
+  "set": "xy1",
+  "url": "https://images.carddex.dev/packs/xy1/venusaur.webp?v=2"
+ },
+ "cm-562431": {
+  "label": "Bisharp",
+  "set": "bw9",
+  "url": "https://images.carddex.dev/packs/bw9/bisharp.webp?v=2"
+ },
+ "cm-562433": {
+  "label": "Infernape",
+  "set": "bw8",
+  "url": "https://images.carddex.dev/packs/bw8/infernape.webp?v=2"
+ },
+ "cm-562434": {
+  "label": "Kyurem",
+  "set": "bw7",
+  "url": "https://images.carddex.dev/packs/bw7/kyurem-1.webp?v=2"
+ },
+ "cm-562435": {
+  "label": "Gyarados",
+  "set": "bw6",
+  "url": "https://images.carddex.dev/packs/bw6/gyarados.webp?v=2"
+ },
+ "cm-562436": {
+  "label": "Excadrill",
+  "set": "bw5",
+  "url": "https://images.carddex.dev/packs/bw5/excadrill.webp?v=2"
+ },
+ "cm-562437": {
+  "label": "Regigigas",
+  "set": "bw4",
+  "url": "https://images.carddex.dev/packs/bw4/regigigas.webp?v=2"
+ },
+ "cm-562438": {
+  "label": "Hydreigon",
+  "set": "bw3",
+  "url": "https://images.carddex.dev/packs/bw3/hydreigon.webp?v=2"
+ },
+ "cm-562439": {
+  "label": "Cobalion",
+  "set": "bw2",
+  "url": "https://images.carddex.dev/packs/bw2/cobalion.webp?v=2"
+ },
+ "cm-562440": {
+  "label": "Zebstrika",
+  "set": "bw1",
+  "url": "https://images.carddex.dev/packs/bw1/zebstrika.webp?v=2"
+ },
+ "cm-562441": {
+  "label": "Entei",
+  "set": "hgss2",
+  "url": "https://images.carddex.dev/packs/hgss2/entei.webp?v=2"
+ },
+ "cm-562442": {
+  "label": "Donphan",
+  "set": "hgss1",
+  "url": "https://images.carddex.dev/packs/hgss1/donphan.webp?v=2"
+ },
+ "cm-562443": {
+  "label": "Giratina",
+  "set": "pl1",
+  "url": "https://images.carddex.dev/packs/pl1/giratina.webp?v=2"
+ },
+ "cm-562444": {
+  "label": "Honchkrow, Murkrow",
+  "set": "dp3",
+  "url": "https://images.carddex.dev/packs/dp3/honchkrow-murkrow.webp?v=2"
+ },
+ "cm-562445": {
+  "label": "Garchomp",
+  "set": "dp2",
+  "url": "https://images.carddex.dev/packs/dp2/garchomp.webp?v=2"
+ },
+ "cm-562446": {
+  "label": "Electivire",
+  "set": "dp1",
+  "url": "https://images.carddex.dev/packs/dp1/electivire.webp?v=2"
+ },
+ "cm-562447": {
+  "label": "Steelix",
+  "set": "ex10",
+  "url": "https://images.carddex.dev/packs/ex10/steelix.webp?v=2"
+ },
+ "cm-562448": {
+  "label": "Groudon",
+  "set": "ex9",
+  "url": "https://images.carddex.dev/packs/ex9/groudon.webp?v=2"
+ },
+ "cm-562449": {
+  "label": "Rayquaza",
+  "set": "ex8",
+  "url": "https://images.carddex.dev/packs/ex8/rayquaza.webp?v=2"
+ },
+ "cm-563274": {
+  "label": "Ho-Oh",
+  "set": "hgss1",
+  "url": "https://images.carddex.dev/packs/hgss1/ho-oh.webp?v=2"
+ },
+ "cm-563275": {
+  "label": "Raikou",
+  "set": "hgss2",
+  "url": "https://images.carddex.dev/packs/hgss2/raikou.webp?v=2"
+ },
+ "cm-563276": {
+  "label": "Jolteon",
+  "set": "hgss3",
+  "url": "https://images.carddex.dev/packs/hgss3/jolteon.webp?v=2"
+ },
+ "cm-563277": {
+  "label": "Electivire",
+  "set": "hgss4",
+  "url": "https://images.carddex.dev/packs/hgss4/electivire.webp?v=2"
+ },
+ "cm-563278": {
+  "label": "Groudon",
+  "set": "col1",
+  "url": "https://images.carddex.dev/packs/col1/groudon.webp?v=2"
+ },
+ "cm-563279": {
+  "label": "Zekrom",
+  "set": "bw1",
+  "url": "https://images.carddex.dev/packs/bw1/zekrom.webp?v=2"
+ },
+ "cm-563280": {
+  "label": "Darmanitan",
+  "set": "bw2",
+  "url": "https://images.carddex.dev/packs/bw2/darmanitan.webp?v=2"
+ },
+ "cm-563281": {
+  "label": "Kyurem",
+  "set": "bw3",
+  "url": "https://images.carddex.dev/packs/bw3/kyurem.webp?v=2"
+ },
+ "cm-563282": {
+  "label": "Zekrom",
+  "set": "bw4",
+  "url": "https://images.carddex.dev/packs/bw4/zekrom.webp?v=2"
+ },
+ "cm-563283": {
+  "label": "Scrafty",
+  "set": "bw5",
+  "url": "https://images.carddex.dev/packs/bw5/scrafty.webp?v=2"
+ },
+ "cm-563284": {
+  "label": "Rayquaza",
+  "set": "bw6",
+  "url": "https://images.carddex.dev/packs/bw6/rayquaza.webp?v=2"
+ },
+ "cm-563285": {
+  "label": "Kyurem",
+  "set": "bw7",
+  "url": "https://images.carddex.dev/packs/bw7/kyurem-2.webp?v=2"
+ },
+ "cm-563286": {
+  "label": "Lugia",
+  "set": "bw8",
+  "url": "https://images.carddex.dev/packs/bw8/lugia.webp?v=2"
+ },
+ "cm-563287": {
+  "label": "Thundurus",
+  "set": "bw9",
+  "url": "https://images.carddex.dev/packs/bw9/thundurus.webp?v=2"
+ },
+ "cm-563288": {
+  "label": "Palkia",
+  "set": "bw10",
+  "url": "https://images.carddex.dev/packs/bw10/palkia.webp?v=2"
+ },
+ "cm-563289": {
+  "label": "Reshiram",
+  "set": "bw11",
+  "url": "https://images.carddex.dev/packs/bw11/reshiram.webp?v=2"
+ },
+ "cm-563290": {
+  "label": "Yveltal",
+  "set": "xy1",
+  "url": "https://images.carddex.dev/packs/xy1/yveltal.webp?v=2"
+ },
+ "cm-563291": {
+  "label": "Pyroar",
+  "set": "xy2",
+  "url": "https://images.carddex.dev/packs/xy2/pyroar.webp?v=2"
+ },
+ "cm-563292": {
+  "label": "Tyrantrum",
+  "set": "xy3",
+  "url": "https://images.carddex.dev/packs/xy3/tyrantum.webp?v=2"
+ },
+ "cm-563293": {
+  "label": "Manectric",
+  "set": "xy4",
+  "url": "https://images.carddex.dev/packs/xy4/manectric.webp?v=2"
+ },
+ "cm-563294": {
+  "label": "Kyogre",
+  "set": "xy5",
+  "url": "https://images.carddex.dev/packs/xy5/kyogre.webp?v=2"
+ },
+ "cm-563295": {
+  "label": "Rayquaza",
+  "set": "xy6",
+  "url": "https://images.carddex.dev/packs/xy6/rayquaza.webp?v=2"
+ },
+ "cm-563296": {
+  "label": "Tyranitar",
+  "set": "xy7",
+  "url": "https://images.carddex.dev/packs/xy7/tyranitar.webp?v=2"
+ },
+ "cm-563297": {
+  "label": "Zoroark",
+  "set": "xy8",
+  "url": "https://images.carddex.dev/packs/xy8/zoroark.webp?v=2"
+ },
+ "cm-563298": {
+  "label": "Scizor",
+  "set": "xy9",
+  "url": "https://images.carddex.dev/packs/xy9/scizor.webp?v=2"
+ },
+ "cm-563299": {
+  "label": "Zygarde",
+  "set": "xy10",
+  "url": "https://images.carddex.dev/packs/xy10/zygarde.webp?v=2"
+ },
+ "cm-563300": {
+  "label": "Yveltal",
+  "set": "xy11",
+  "url": "https://images.carddex.dev/packs/xy11/yveltal.webp?v=2"
+ },
+ "cm-563301": {
+  "label": "Venusaur",
+  "set": "xy12",
+  "url": "https://images.carddex.dev/packs/xy12/venusaur.webp?v=2"
+ },
+ "cm-563302": {
+  "label": "Primarina",
+  "set": "sm1",
+  "url": "https://images.carddex.dev/packs/sm1/primarina.webp?v=2"
+ },
+ "cm-563303": {
+  "label": "Tapu Koko",
+  "set": "sm2",
+  "url": "https://images.carddex.dev/packs/sm2/tapu-koko.webp?v=2"
+ },
+ "cm-563304": {
+  "label": "Tapu Fini",
+  "set": "sm3",
+  "url": "https://images.carddex.dev/packs/sm3/tapu-fini.webp?v=2"
+ },
+ "cm-563305": {
+  "label": "Silvally",
+  "set": "sm4",
+  "url": "https://images.carddex.dev/packs/sm4/silvally.webp?v=2"
+ },
+ "cm-563306": {
+  "label": "Necrozma",
+  "set": "sm5",
+  "url": "https://images.carddex.dev/packs/sm5/necrozma.webp?v=2"
+ },
+ "cm-563307": {
+  "label": "Zygarde",
+  "set": "sm6",
+  "url": "https://images.carddex.dev/packs/sm6/zygarde.webp?v=2"
+ },
+ "cm-563308": {
+  "label": "Stakataka",
+  "set": "sm7",
+  "url": "https://images.carddex.dev/packs/sm7/stakataka.webp?v=2"
+ },
+ "cm-563309": {
+  "label": "Zeraora",
+  "set": "sm8",
+  "url": "https://images.carddex.dev/packs/sm8/zeraora.webp?v=2"
+ },
+ "cm-563310": {
+  "label": "Venusaur, Celebi",
+  "set": "sm9",
+  "url": "https://images.carddex.dev/packs/sm9/venusaur-celebi.webp?v=2"
+ },
+ "cm-563311": {
+  "label": "Reshiram, Charizard",
+  "set": "sm10",
+  "url": "https://images.carddex.dev/packs/sm10/reshiram-charizard.webp?v=2"
+ },
+ "cm-563312": {
+  "label": "Mewtwo, Mew",
+  "set": "sm11",
+  "url": "https://images.carddex.dev/packs/sm11/mewtwo-mew.webp?v=2"
+ },
+ "cm-563313": {
+  "label": "Solgaleo, Lunala",
+  "set": "sm12",
+  "url": "https://images.carddex.dev/packs/sm12/solgaleo-lunala.webp?v=2"
+ },
+ "cm-563314": {
+  "label": "Zamazenta",
+  "set": "swsh1",
+  "url": "https://images.carddex.dev/packs/swsh1/zamazenta.webp?v=2"
+ },
+ "cm-563315": {
+  "label": "Toxtricity",
+  "set": "swsh2",
+  "url": "https://images.carddex.dev/packs/swsh2/toxtricity.webp?v=2"
+ },
+ "cm-563316": {
+  "label": "Grimmsnarl",
+  "set": "swsh3",
+  "url": "https://images.carddex.dev/packs/swsh3/grimmsnarl.webp?v=2"
+ },
+ "cm-563317": {
+  "label": "Zarude",
+  "set": "swsh4",
+  "url": "https://images.carddex.dev/packs/swsh4/zarude.webp?v=2"
+ },
+ "cm-563318": {
+  "label": "Urshifu",
+  "set": "swsh5",
+  "url": "https://images.carddex.dev/packs/swsh5/urshifu-2.webp?v=2"
+ },
+ "cm-564634": {
+  "label": "Charizard",
+  "set": "pl3",
+  "url": "https://images.carddex.dev/packs/pl3/charizard.webp?v=2"
+ },
+ "cm-564635": {
+  "label": "Leafeon",
+  "set": "pl2",
+  "url": "https://images.carddex.dev/packs/pl2/leafeon.webp?v=2"
+ },
+ "cm-564636": {
+  "label": "Palkia",
+  "set": "pl1",
+  "url": "https://images.carddex.dev/packs/pl1/palkia.webp?v=2"
+ },
+ "cm-564637": {
+  "label": "Infernape",
+  "set": "dp7",
+  "url": "https://images.carddex.dev/packs/dp7/infernape.webp?v=2"
+ },
+ "cm-568060": {
+  "label": "Arceus",
+  "set": "pl4",
+  "url": "https://images.carddex.dev/packs/pl4/arceus-2.webp?v=2"
+ },
+ "cm-568764": {
+  "label": "Duraludon",
+  "set": "swsh7",
+  "url": "https://images.carddex.dev/packs/swsh7/duraludon.webp?v=2"
+ },
+ "cm-570888": {
+  "label": "Pikachu, Bulbasaur, Charmander, Squirtle, Chikorita, Cyndaquil, Totodile, Treecko, Torchic, Mudkip, Turtwig, Chimchar, Piplup, Snivy, Tepig, Oshawott, Chespin, Fennekin, Froakie, Rowlet, Litten, Popplio, Grookey, Scorbunny, Sobble",
+  "set": "cel25",
+  "url": "https://images.carddex.dev/packs/cel25/pikachu-bulbasaur-charmander-squirtle-chikorita-cyndaquil-to.webp?v=2"
+ },
+ "cm-573878": {
+  "label": "Shadow Rider Calyrex",
+  "set": "swsh6",
+  "url": "https://images.carddex.dev/packs/swsh6/shadow-rider-calyrex.webp?v=2"
+ },
+ "cm-574591": {
+  "label": "Boltund",
+  "set": "swsh8",
+  "url": "https://images.carddex.dev/packs/swsh8/boltund.webp?v=2"
+ },
+ "cm-574907": {
+  "label": "Poke Ball",
+  "set": "det1",
+  "url": "https://images.carddex.dev/packs/det1/poke-ball.webp?v=2"
+ },
+ "cm-583513": {
+  "label": "Arceus",
+  "set": "swsh9",
+  "url": "https://images.carddex.dev/packs/swsh9/arceus.webp?v=2"
+ },
+ "cm-606768": {
+  "label": "Rayquaza",
+  "set": "swsh7",
+  "url": "https://images.carddex.dev/packs/swsh7/rayquaza.webp?v=2"
+ },
+ "cm-606769": {
+  "label": "Genesect",
+  "set": "swsh8",
+  "url": "https://images.carddex.dev/packs/swsh8/genesect.webp?v=2"
+ },
+ "cm-606770": {
+  "label": "Charizard",
+  "set": "swsh9",
+  "url": "https://images.carddex.dev/packs/swsh9/charizard.webp?v=2"
+ },
+ "cm-606771": {
+  "label": "Umbreon",
+  "set": "swsh7",
+  "url": "https://images.carddex.dev/packs/swsh7/umbreon.webp?v=2"
+ },
+ "cm-606772": {
+  "label": "Mew",
+  "set": "swsh8",
+  "url": "https://images.carddex.dev/packs/swsh8/mew.webp?v=2"
+ },
+ "cm-606773": {
+  "label": "Whimsicott",
+  "set": "swsh9",
+  "url": "https://images.carddex.dev/packs/swsh9/whimsicott.webp?v=2"
+ },
+ "cm-611348": {
+  "label": "Samurott",
+  "set": "swsh10",
+  "url": "https://images.carddex.dev/packs/swsh10/samurott.webp?v=2"
+ },
+ "cm-611349": {
+  "label": "Dialga",
+  "set": "swsh10",
+  "url": "https://images.carddex.dev/packs/swsh10/dialga.webp?v=2"
+ },
+ "cm-611350": {
+  "label": "Decidueye",
+  "set": "swsh10",
+  "url": "https://images.carddex.dev/packs/swsh10/decidueye.webp?v=2"
+ },
+ "cm-653699": {
+  "label": "Mewtwo, Gyarados, Aipom, Larvitar, Pikachu, Blissey, Conkeldurr",
+  "set": "swsh10.5",
+  "url": "https://images.carddex.dev/packs/swsh10.5/mewtwo-gyarados-aipom-larvitar-pikachu-blissey-conkeldurr.webp?v=2"
+ },
+ "cm-665527": {
+  "label": "Enamorus",
+  "set": "swsh11",
+  "url": "https://images.carddex.dev/packs/swsh11/enamorus.webp?v=2"
+ },
+ "cm-666145": {
+  "label": "Zoroark",
+  "set": "swsh11",
+  "url": "https://images.carddex.dev/packs/swsh11/zoroark.webp?v=2"
+ },
+ "cm-666146": {
+  "label": "Gardevoir",
+  "set": "swsh11",
+  "url": "https://images.carddex.dev/packs/swsh11/gardevoir.webp?v=2"
+ },
+ "cm-672323": {
+  "label": "Lugia",
+  "set": "swsh12",
+  "url": "https://images.carddex.dev/packs/swsh12/lugia.webp?v=2"
+ },
+ "cm-672326": {
+  "label": "Vulpix",
+  "set": "swsh12",
+  "url": "https://images.carddex.dev/packs/swsh12/vulpix.webp?v=2"
+ },
+ "cm-672330": {
+  "label": "Regidrago",
+  "set": "swsh12",
+  "url": "https://images.carddex.dev/packs/swsh12/regidrago.webp?v=2"
+ },
+ "cm-674698": {
+  "label": "Giratina",
+  "set": "swsh11",
+  "url": "https://images.carddex.dev/packs/swsh11/giratina.webp?v=2"
+ },
+ "cm-674699": {
+  "label": "Regieleki",
+  "set": "swsh12",
+  "url": "https://images.carddex.dev/packs/swsh12/regieleki.webp?v=2"
+ },
+ "cm-674702": {
+  "label": "Zacian",
+  "set": "swsh1",
+  "url": "https://images.carddex.dev/packs/swsh1/zacian.webp?v=2"
+ },
+ "cm-674703": {
+  "label": "Rillaboom",
+  "set": "swsh2",
+  "url": "https://images.carddex.dev/packs/swsh2/rillaboom.webp?v=2"
+ },
+ "cm-674704": {
+  "label": "Eternatus",
+  "set": "swsh3",
+  "url": "https://images.carddex.dev/packs/swsh3/eternatus.webp?v=2"
+ },
+ "cm-674705": {
+  "label": "Pikachu",
+  "set": "swsh4",
+  "url": "https://images.carddex.dev/packs/swsh4/pikachu.webp?v=2"
+ },
+ "cm-674706": {
+  "label": "Urshifu",
+  "set": "swsh5",
+  "url": "https://images.carddex.dev/packs/swsh5/urshifu-1.webp?v=2"
+ },
+ "cm-674707": {
+  "label": "Moltres",
+  "set": "swsh6",
+  "url": "https://images.carddex.dev/packs/swsh6/moltres.webp?v=2"
+ },
+ "cm-674708": {
+  "label": "Sylveon",
+  "set": "swsh7",
+  "url": "https://images.carddex.dev/packs/swsh7/sylveon.webp?v=2"
+ },
+ "cm-674709": {
+  "label": "Gengar",
+  "set": "swsh8",
+  "url": "https://images.carddex.dev/packs/swsh8/gengar.webp?v=2"
+ },
+ "cm-674710": {
+  "label": "Shaymin",
+  "set": "swsh9",
+  "url": "https://images.carddex.dev/packs/swsh9/shaymin.webp?v=2"
+ },
+ "cm-674711": {
+  "label": "Palkia",
+  "set": "swsh10",
+  "url": "https://images.carddex.dev/packs/swsh10/palkia.webp?v=2"
+ },
+ "cm-683006": {
+  "label": "Zacian, Zamazenta",
+  "set": "swsh12.5",
+  "url": "https://images.carddex.dev/packs/swsh12.5/zacian-zamazenta.webp?v=2"
+ },
+ "cm-692088": {
+  "label": "Gyarados",
+  "set": "sv01",
+  "url": "https://images.carddex.dev/packs/sv01/gyarados.webp?v=2"
+ },
+ "cm-692089": {
+  "label": "Koraidon",
+  "set": "sv01",
+  "url": "https://images.carddex.dev/packs/sv01/koraidon.webp?v=2"
+ },
+ "cm-692090": {
+  "label": "Quaxly, Fuecoco, Sprigatito",
+  "set": "sv01",
+  "url": "https://images.carddex.dev/packs/sv01/quaxly-fuecoco-sprigatito.webp?v=2"
+ },
+ "cm-692091": {
+  "label": "Miraidon",
+  "set": "sv01",
+  "url": "https://images.carddex.dev/packs/sv01/miraidon.webp?v=2"
+ },
+ "cm-703155": {
+  "label": "Chien-Pao",
+  "set": "sv02",
+  "url": "https://images.carddex.dev/packs/sv02/chien-pao.webp?v=2"
+ },
+ "cm-703159": {
+  "label": "Quaquaval",
+  "set": "sv02",
+  "url": "https://images.carddex.dev/packs/sv02/quaquaval.webp?v=2"
+ },
+ "cm-703160": {
+  "label": "Meowscarada",
+  "set": "sv02",
+  "url": "https://images.carddex.dev/packs/sv02/meowscarada.webp?v=2"
+ },
+ "cm-703161": {
+  "label": "Skeledirge",
+  "set": "sv02",
+  "url": "https://images.carddex.dev/packs/sv02/skeledirge.webp?v=2"
+ },
+ "cm-715466": {
+  "label": "Charizard",
+  "set": "sv03",
+  "url": "https://images.carddex.dev/packs/sv03/charizard.webp?v=2"
+ },
+ "cm-715769": {
+  "label": "Revavroom",
+  "set": "sv03",
+  "url": "https://images.carddex.dev/packs/sv03/revavroom.webp?v=2"
+ },
+ "cm-715770": {
+  "label": "Dragonite",
+  "set": "sv03",
+  "url": "https://images.carddex.dev/packs/sv03/dragonite.webp?v=2"
+ },
+ "cm-715771": {
+  "label": "Tyranitar",
+  "set": "sv03",
+  "url": "https://images.carddex.dev/packs/sv03/tyranitar.webp?v=2"
+ },
+ "cm-719694": {
+  "label": "Mew",
+  "set": "sv03.5",
+  "url": "https://images.carddex.dev/packs/sv03.5/mew.webp?v=2"
+ },
+ "cm-728716": {
+  "label": "Armarouge",
+  "set": "sv04",
+  "url": "https://images.carddex.dev/packs/sv04/armarouge.webp?v=2"
+ },
+ "cm-728743": {
+  "label": "Iron Valiant",
+  "set": "sv04",
+  "url": "https://images.carddex.dev/packs/sv04/iron-valiant.webp?v=2"
+ },
+ "cm-729183": {
+  "label": "Garchomp",
+  "set": "sv04",
+  "url": "https://images.carddex.dev/packs/sv04/garchomp.webp?v=2"
+ },
+ "cm-729185": {
+  "label": "Roaring Moon",
+  "set": "sv04",
+  "url": "https://images.carddex.dev/packs/sv04/roaring-moon.webp?v=2"
+ },
+ "cm-745544": {
+  "label": "Ceruledge",
+  "set": "sv04.5",
+  "url": "https://images.carddex.dev/packs/sv04.5/ceruledge.webp?v=2"
+ },
+ "cm-750399": {
+  "label": "Iron Crown",
+  "set": "sv05",
+  "url": "https://images.carddex.dev/packs/sv05/iron-crown.webp?v=2"
+ },
+ "cm-750400": {
+  "label": "Raging Bolt",
+  "set": "sv05",
+  "url": "https://images.carddex.dev/packs/sv05/raging-bolt.webp?v=2"
+ },
+ "cm-750401": {
+  "label": "Walking Wake",
+  "set": "sv05",
+  "url": "https://images.carddex.dev/packs/sv05/walking-wake.webp?v=2"
+ },
+ "cm-750402": {
+  "label": "Iron Leaves",
+  "set": "sv05",
+  "url": "https://images.carddex.dev/packs/sv05/iron-leaves.webp?v=2"
+ },
+ "cm-761217": {
+  "label": "Dragapult",
+  "set": "sv06",
+  "url": "https://images.carddex.dev/packs/sv06/dragapult.webp?v=2"
+ },
+ "cm-761218": {
+  "label": "Ogerpon",
+  "set": "sv06",
+  "url": "https://images.carddex.dev/packs/sv06/ogerpon.webp?v=2"
+ },
+ "cm-770953": {
+  "label": "Fezandipiti",
+  "set": "sv06.5",
+  "url": "https://images.carddex.dev/packs/sv06.5/fezandipiti.webp?v=2"
+ },
+ "cm-776321": {
+  "label": "Cinderace",
+  "set": "sv07",
+  "url": "https://images.carddex.dev/packs/sv07/cinderace.webp?v=2"
+ },
+ "cm-776322": {
+  "label": "Lapras",
+  "set": "sv07",
+  "url": "https://images.carddex.dev/packs/sv07/lapras.webp?v=2"
+ },
+ "cm-776323": {
+  "label": "Galvantula",
+  "set": "sv07",
+  "url": "https://images.carddex.dev/packs/sv07/galvantula.webp?v=2"
+ },
+ "cm-776324": {
+  "label": "Terapagos",
+  "set": "sv07",
+  "url": "https://images.carddex.dev/packs/sv07/terapagos.webp?v=2"
+ },
+ "cm-784945": {
+  "label": "Archaludon",
+  "set": "sv08",
+  "url": "https://images.carddex.dev/packs/sv08/archaludon.webp?v=2"
+ },
+ "cm-784946": {
+  "label": "Latias",
+  "set": "sv08",
+  "url": "https://images.carddex.dev/packs/sv08/latias.webp?v=2"
+ },
+ "cm-784947": {
+  "label": "Exeggutor",
+  "set": "sv08",
+  "url": "https://images.carddex.dev/packs/sv08/exeggutor.webp?v=2"
+ },
+ "cm-784948": {
+  "label": "Pikachu",
+  "set": "sv08",
+  "url": "https://images.carddex.dev/packs/sv08/pikachu.webp?v=2"
+ },
+ "cm-789470": {
+  "label": "Sinistcha",
+  "set": "sv06",
+  "url": "https://images.carddex.dev/packs/sv06/sinistcha.webp?v=2"
+ },
+ "cm-798923": {
+  "label": "Eevee, Sylveon",
+  "set": "sv08.5",
+  "url": "https://images.carddex.dev/packs/sv08.5/eevee-sylveon.webp?v=2"
+ },
+ "cm-805575": {
+  "label": "Bellibolt, Iono",
+  "set": "sv09",
+  "url": "https://images.carddex.dev/packs/sv09/bellibolt-iono.webp?v=2"
+ },
+ "cm-805577": {
+  "label": "Clefairy, Lillie",
+  "set": "sv09",
+  "url": "https://images.carddex.dev/packs/sv09/clefairy-lillie.webp?v=2"
+ },
+ "cm-805578": {
+  "label": "Zoroark, N",
+  "set": "sv09",
+  "url": "https://images.carddex.dev/packs/sv09/zoroark-n.webp?v=2"
+ },
+ "cm-818570": {
+  "label": "Ariana, Murkrow, Koffing, Arbok, Rattata, Team Rocket Grunt",
+  "set": "sv10",
+  "url": "https://images.carddex.dev/packs/sv10/ariana-murkrow-koffing-arbok-rattata-team-rocket-grunt.webp?v=2"
+ },
+ "cm-818571": {
+  "label": "Cynthia, Garchomp",
+  "set": "sv10",
+  "url": "https://images.carddex.dev/packs/sv10/cynthia-garchomp.webp?v=2"
+ },
+ "cm-818572": {
+  "label": "Giovanni, Mewtwo",
+  "set": "sv10",
+  "url": "https://images.carddex.dev/packs/sv10/giovanni-mewtwo.webp?v=2"
+ },
+ "cm-824086": {
+  "label": "Zekrom",
+  "set": "sv10.5b",
+  "url": "https://images.carddex.dev/packs/sv10.5b/zekrom.webp?v=2"
+ },
+ "cm-824087": {
+  "label": "Reshiram",
+  "set": "sv10.5w",
+  "url": "https://images.carddex.dev/packs/sv10.5w/reshiram.webp?v=2"
+ },
+ "cm-926194": {
+  "label": "Lunala",
+  "set": "sm1",
+  "url": "https://images.carddex.dev/packs/sm1/lunala.webp?v=2"
+ },
+ "cm-926195": {
+  "label": "Ninetales",
+  "set": "sm2",
+  "url": "https://images.carddex.dev/packs/sm2/ninetales.webp?v=2"
+ },
+ "cm-926196": {
+  "label": "Necrozma",
+  "set": "sm3",
+  "url": "https://images.carddex.dev/packs/sm3/necrozma.webp?v=2"
+ },
+ "cm-926197": {
+  "label": "Necrozma",
+  "set": "sm5",
+  "url": "https://images.carddex.dev/packs/sm5/necromza.webp?v=2"
+ },
+ "cm-926198": {
+  "label": "Necrozma",
+  "set": "sm6",
+  "url": "https://images.carddex.dev/packs/sm6/necrozma.webp?v=2"
+ },
+ "cm-926199": {
+  "label": "Rayquaza",
+  "set": "sm7",
+  "url": "https://images.carddex.dev/packs/sm7/rayquaza.webp?v=2"
+ },
+ "cm-926200": {
+  "label": "Lugia",
+  "set": "sm8",
+  "url": "https://images.carddex.dev/packs/sm8/lugia.webp?v=2"
+ },
+ "cm-926201": {
+  "label": "Pikachu, Zekrom",
+  "set": "sm9",
+  "url": "https://images.carddex.dev/packs/sm9/pikachu-zekrom.webp?v=2"
+ },
+ "cm-926202": {
+  "label": "Meltan, Lucario",
+  "set": "sm10",
+  "url": "https://images.carddex.dev/packs/sm10/meltan-lucario.webp?v=2"
+ },
+ "cm-926203": {
+  "label": "Giratina, Garchomp",
+  "set": "sm11",
+  "url": "https://images.carddex.dev/packs/sm11/giratina-garchomp.webp?v=2"
+ },
+ "cm-926204": {
+  "label": "Piplup, Blastoise",
+  "set": "sm12",
+  "url": "https://images.carddex.dev/packs/sm12/piplup-blastoise.webp?v=2"
+ },
+ "cm-926205": {
+  "label": "Kartana",
+  "set": "sm4",
+  "url": "https://images.carddex.dev/packs/sm4/kartana.webp?v=2"
+ },
+ "cm-926213": {
+  "label": "Rayquaza",
+  "set": "xy7",
+  "url": "https://images.carddex.dev/packs/xy7/rayquaza.webp?v=2"
+ },
+ "cm-926214": {
+  "label": "Luxray",
+  "set": "xy9",
+  "url": "https://images.carddex.dev/packs/xy9/luxray.webp?v=2"
+ },
+ "cm-926215": {
+  "label": "Mewtwo",
+  "set": "xy8",
+  "url": "https://images.carddex.dev/packs/xy8/mewtwo-2.webp?v=2"
+ },
+ "cm-926216": {
+  "label": "Raichu",
+  "set": "xy12",
+  "url": "https://images.carddex.dev/packs/xy12/raichu.webp?v=2"
+ },
+ "cm-926217": {
+  "label": "Kangaskhan",
+  "set": "xy2",
+  "url": "https://images.carddex.dev/packs/xy2/kangaskhan.webp?v=2"
+ },
+ "cm-926218": {
+  "label": "Lugia",
+  "set": "xy10",
+  "url": "https://images.carddex.dev/packs/xy10/lugia.webp?v=2"
+ },
+ "cm-926219": {
+  "label": "Gengar",
+  "set": "xy4",
+  "url": "https://images.carddex.dev/packs/xy4/gengar.webp?v=2"
+ },
+ "cm-926220": {
+  "label": "Lucario",
+  "set": "xy3",
+  "url": "https://images.carddex.dev/packs/xy3/lucario.webp?v=2"
+ },
+ "cm-926221": {
+  "label": "Mewtwo",
+  "set": "bw11",
+  "url": "https://images.carddex.dev/packs/bw11/mewtwo.webp?v=2"
+ },
+ "cm-926222": {
+  "label": "Reshiram",
+  "set": "bw4",
+  "url": "https://images.carddex.dev/packs/bw4/reshiram.webp?v=2"
+ },
+ "cm-926223": {
+  "label": "Genesect",
+  "set": "bw10",
+  "url": "https://images.carddex.dev/packs/bw10/genesect.webp?v=2"
+ },
+ "cm-926224": {
+  "label": "Deoxys",
+  "set": "bw9",
+  "url": "https://images.carddex.dev/packs/bw9/deoxys.webp?v=2"
+ },
+ "cm-926225": {
+  "label": "Groudon",
+  "set": "xy5",
+  "url": "https://images.carddex.dev/packs/xy5/groudon.webp?v=2"
+ },
+ "cm-926226": {
+  "label": "Xerneas",
+  "set": "xy11",
+  "url": "https://images.carddex.dev/packs/xy11/xerneas.webp?v=2"
+ },
+ "cm-926227": {
+  "label": "Latios",
+  "set": "xy6",
+  "url": "https://images.carddex.dev/packs/xy6/latios.webp?v=2"
+ },
+ "cm-926228": {
+  "label": "Xerneas",
+  "set": "xy1",
+  "url": "https://images.carddex.dev/packs/xy1/xerneas.webp?v=2"
+ },
+ "cm-926229": {
+  "label": "Liepard",
+  "set": "bw8",
+  "url": "https://images.carddex.dev/packs/bw8/liepard.webp?v=2"
+ }
+}
