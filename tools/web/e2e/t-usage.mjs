@@ -8,15 +8,17 @@ const PAGES = { yes: 12, no: 3, users: 11, sessions: 40, pages: [
   { p: 'jeux', visits: 50, users: 9, total: 5400, med: 95, exits: 10, prev: [{ p: 'home', n: 40 }], next: [{ p: 'safari', n: 25 }, { p: 'home', n: 10 }] },
   { p: 'dropipass', visits: 8, users: 6, total: 100, med: 12, exits: 4, prev: [], next: [] }] };
 const open = async (o) => {
-  const S = { calls: [], track: [], ok: o.ok, fail: !!o.fail };
+  const S = { calls: [], track: [], count: [], ok: o.ok, fail: !!o.fail };
   const TOKEN = 'h.' + Buffer.from(JSON.stringify({ sub: 'u1', email: 'x@exemple.fr' })).toString('base64url') + '.s';
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...(o.ua ? { userAgent: 'Mozilla/5.0 ' + o.ua } : {}) });
   await ctx.route(/fonts\.(googleapis|gstatic)|openfreemap|tcgdex|pokemontcg|scrydex/, r => r.abort());
   await ctx.route(FAKE + '/**', route => {
     const rq = route.request(), p = new URL(rq.url()).pathname.replace('/rest/v1/rpc/', ''), b = rq.method() === 'POST' ? JSON.parse(rq.postData() || '{}') : {};
     const send = (c, j) => route.fulfill({ status: c, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(j) });
     S.calls.push(p);
     if (o.missing && /usage|page/.test(p)) return send(404, { code: 'PGRST202', message: 'Could not find the function' });
+    if (p === 'page_count') { S.count.push({ b: b, auth: rq.headers().authorization }); return send(200, true); }
+    if (p === 'admin_page_totals') { S.cdays = b.days; return send(200, { n: 4, first: '2027-01-02', pages: [{ p: 'home', opens: 90, secs: 1800 }, { p: 'scan', opens: 10, secs: 600 }] }); }
     if (p === 'usage_state') return send(200, { allowed: o.allowed !== false, ok: S.ok });
     if (p === 'usage_consent') { if (S.fail) return send(500, {}); S.ok = b.yes; return send(200, { allowed: true, ok: S.ok }); }
     if (p === 'page_track') { S.track.push(b); return send(200, S.ok === true); }
@@ -28,8 +30,8 @@ const open = async (o) => {
   });
   const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message));
   await page.goto(E2E + '/?start=home' + Q, { waitUntil: 'load' }); await page.waitForTimeout(400);
-  await page.evaluate(([k, t, role]) => { const d = JSON.parse(localStorage.getItem(k) || '{}'); d.tuto = 'done'; d.onb = 0; d.ligueTuto = 'done'; localStorage.setItem(k, JSON.stringify(d));
-    localStorage.setItem('pkm-cloud-session', JSON.stringify({ access_token: t, refresh_token: 'r', expires_at: Date.now() + 3600e3, uid: 'u1', email: 'x@exemple.fr', role: role })); }, [KEY, TOKEN, o.role || 'user']);
+  await page.evaluate(([k, t, role, guest]) => { const d = JSON.parse(localStorage.getItem(k) || '{}'); d.tuto = 'done'; d.onb = 0; d.ligueTuto = 'done'; localStorage.setItem(k, JSON.stringify(d));
+    if (!guest) localStorage.setItem('pkm-cloud-session', JSON.stringify({ access_token: t, refresh_token: 'r', expires_at: Date.now() + 3600e3, uid: 'u1', email: 'x@exemple.fr', role: role })); }, [KEY, TOKEN, o.role || 'user', !!o.guest]);
   await page.goto(E2E + '/?start=home&debug' + Q, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__pkm && window.__pkm.ugAnswer, null, { timeout: 15000 });
   await page.evaluate(() => window.__pkm.setState({ tuto: 'done', tutoStep: -2 }));
@@ -94,9 +96,35 @@ const scen = [
     ok('accord pas enregistré par le serveur : aucune mesure', f.S.track.length === 0);
     await f.ctx.close();
   },
+  async () => { // pages vues : visiteur sans compte, puis refus, iPhone, admin, serveur sans 075
+    const a = await open({ ok: null, guest: true }), b = await open({ ok: false }), c = await open({ ok: null, ua: 'DropicardsApp/iOS PK/1' }), d = await open({ ok: null, role: 'admin' }), e = await open({ ok: null, allowed: false }), f = await open({ ok: true, ua: 'DropicardsApp/iOS PK/1' }), g = await open({ ok: null, guest: true, missing: true });
+    const all = [a, b, c, d, e, f, g];
+    for (const x of [a, g]) await x.page.evaluate(() => window.__pkm.guestStart()); // sans compte : seul le scan est ouvert
+    await a.page.waitForTimeout(3000);
+    for (const x of all) if (x !== a && x !== g) await x.page.evaluate(() => window.__pkm.tab('market'));
+    await a.page.waitForTimeout(3000);
+    for (const x of all) await hide(x.page);
+    await a.page.waitForTimeout(600);
+    const sum = (x, p) => x.S.count.flatMap(y => y.b.pages).filter(v => v.p === p).reduce((t, v) => [t[0] + v.o, t[1] + v.s], [0, 0]);
+    ok('pages vues : visiteur sans compte, scan compté une fois : ' + JSON.stringify(a.S.count.map(x => x.b)), sum(a, 'scan')[0] === 1 && sum(a, 'scan')[1] >= 4);
+    ok('pages vues : seulement p, o et s, jamais le jeton du compte', [a, e, f].every(x => x.S.count.length && x.S.count.every(y => y.auth === 'Bearer test' && Object.keys(y.b).join() === 'pages' && y.b.pages.every(v => Object.keys(v).sort().join() === 'o,p,s'))));
+    ok('pages vues : réponse « Non » et compte admin : rien', !b.S.count.length && !d.S.count.length);
+    ok('pages vues : app iPhone sans « Oui » : rien ; avec « Oui » : compté', !c.S.count.length && sum(f, 'home')[0] === 1);
+    ok('pages vues : compte sans réponse ou moins de 15 ans : total anonyme, rien de relié au compte', sum(e, 'home')[0] === 1 && sum(e, 'jeux')[0] === 1 && sum(e, 'jeux')[1] >= 2 && !e.S.track.length);
+    await g.page.evaluate(() => { Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+    await g.page.waitForTimeout(1800); await hide(g.page); await g.page.waitForTimeout(300);
+    ok('pages vues : serveur sans 075 : un seul essai', g.S.calls.filter(x => x === 'page_count').length === 1);
+    for (const x of all) await x.ctx.close();
+  },
   async () => { // Admin
     const { ctx, page, S } = await open({ ok: false, role: 'admin' });
     await page.evaluate(() => window.__pkm.setState({ admin: { on: true, hash: 'x', salt: 'y' }, cloudGame: Object.assign({}, window.__pkm.st().cloudGame || {}, { adminUntil: new Date(Date.now() + 864e5).toISOString() }), admSheet: true }));
+    const pv = page.locator('section[aria-label="Pages vues"]'); await pv.locator('.pkm-ugp-row').first().waitFor();
+    const u = N(await pv.innerText());
+    ok('Admin : pages vues, 100 ouvertures, 25 par jour, accueil 90, 20 s en moyenne', /100 pages ouvertes/.test(u) && /25 par jour en moyenne/.test(u) && /Accueil Ouvertures 90 Temps moyen 20 s/i.test(u) && /22,5|23 par jour/.test(u) && /90 % des pages ouvertes/.test(u));
+    await pv.locator('button', { hasText: 'Aujourd’hui' }).click(); await page.waitForTimeout(300);
+    ok('Admin : pages vues d’aujourd’hui demandées', S.cdays === 1);
+    await pv.scrollIntoViewIfNeeded(); await pv.screenshot({ path: shot('usage-pages-vues.png') });
     const sec = page.locator('section[aria-label="Temps par page"]'); await sec.locator('.pkm-ugp-row').first().waitFor();
     const t = N(await sec.innerText());
     ok('Admin : « Jeux à PK », temps typique 1 min 35, total 1 h 30, 20 % quittent ici', /Jeux à PK/.test(t) && /1 min 35/.test(t) && /1 h 30/.test(t) && /50 visites · 9 joueurs · 20 % quittent l’app ici/.test(t));

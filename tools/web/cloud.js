@@ -205,7 +205,7 @@
     },
     // Fonction du serveur ouverte aux visiteurs non connectés (rôle « anon ») : invitation d'un lien de parrainage
     // (pl_invite, 037_parrainage.sql), lue avant l'inscription.
-    rpcPublic(fn, args) { return this.req('/rest/v1/rpc/' + fn, { method: 'POST', body: args || {} }); },
+    rpcPublic(fn, args, opt) { return this.req('/rest/v1/rpc/' + fn, { method: 'POST', body: args || {}, keepalive: !!(opt && opt.keepalive) }); },
     // Adresse déjà inscrite (056_compte_existant.sql, 2026-12-20) : true, false, ou null si le serveur ne sait pas
     // répondre (056 pas installé, réseau, trop de questions) ; l'inscription continue alors comme avant.
     async emailTaken(email) {
