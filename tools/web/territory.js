@@ -49,7 +49,7 @@
     return {
       name: st.name, kind: k.label + (st.brand && st.brand !== st.name ? ' · ' + st.brand : ''),
       place: [st.city, (RADAR.dept[st.dept] || {}).nom ? RADAR.dept[st.dept].nom + ' (' + st.dept + ')' : ''].filter(Boolean).join(' · ') + (dist !== null ? ' · à ' + this.km(Math.round(dist * 10) / 10) : ''),
-      pct: c.pct + ' %', level: lv.label, color: lv.color, tint: lv.tint,
+      pct: fndPct(c.pct), level: lv.label, color: lv.color, tint: lv.tint,
       why: why, whyLabel: why ? 'Masquer le détail' : 'Pourquoi ' + c.pct + ' % ?', toggleWhy: opts.toggleWhy,
       reasons: c.reasons.map(rs => ({ sign: rs.sign, text: rs.text, color: rs.pts > 0 ? 'var(--pkm-green)' : 'var(--pkm-red)' })),
       total: 'Total ' + c.raw + ' points' + (c.clamped ? ', ramené entre 5 et 90 %' : '') + ' · arrondi à 5 % près.',
@@ -67,7 +67,7 @@
       tel: tel.length >= 8 ? 'tel:' + tel : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([st.name, st.address, st.city].filter(Boolean).join(' ')),
       telTarget: tel.length >= 8 ? '_self' : '_blank', telLabel: 'Appeler',
       telAria: tel.length >= 8 ? 'Appeler ' + st.name + ' : ' + st.tel : 'Trouver le numéro de ' + st.name + ' sur Google Maps (nouvel onglet)',
-      hasHours: !!st.hours, hoursState: now ? now.label : 'Horaires', hoursColor: now ? (now.open ? 'var(--pkm-green)' : 'var(--pkm-t3)') : 'var(--pkm-t2)',
+      hasHours: !!st.hours, hoursState: now ? now.label : 'Horaires', hoursColor: fndNowColor(now),
       hoursText: RadarCore.hoursText(st.hours) + (hours ? '' : ' (horaires OpenStreetMap)'),
       hasAddress: !!st.address, address: st.address || '',
       // Logo de l'enseigne en bas de la fiche (2026-10-24, demande du porteur).
@@ -77,7 +77,7 @@
       // Alerte de stock demandée par le porteur : le stock en ligne des boutiques n'est pas encore suivi (aucune source
       // ouverte, pas de scraping) ; l'alerte est gardée et rappelle les sorties en attendant.
       alertNote: 'Alerte active. Le suivi du stock sur le site de la boutique n’est pas encore branché : en attendant, tu es prévenu la veille et le jour de chaque sortie.',
-      note: 'Indice estimé, pas un stock réel. Boutique réelle (OpenStreetMap) : PKM n’a pas d’accord avec elle.'
+      note: 'Indice estimé, pas un stock réel : type de boutique, produit et calendrier des sorties. Boutique réelle (OpenStreetMap) : PKM n’a pas d’accord avec elle.'
     };
   };
 
@@ -86,16 +86,18 @@
     const km = Number(s.tkm) || 5, ctx = terCtx(s.tprod), now = new Date(), out = [];
     const dLat = km / 110.57, dLon = km / (111.32 * Math.cos(pos.lat * Math.PI / 180));
     for (const st of RADAR.stores) {
-      if (Math.abs(st.lat - pos.lat) > dLat || Math.abs(st.lon - pos.lon) > dLon) continue;
+      // Favorites : toutes, même plus loin que le rayon choisi (2027-01-02).
+      if (!s.tfav && (Math.abs(st.lat - pos.lat) > dLat || Math.abs(st.lon - pos.lon) > dLon)) continue;
+      if ((s.tfav || s.topen) && !fndPass(s, st, s.topen, s.tfav)) continue;
       const d = RadarCore.distanceKm(pos, st);
-      if (d > km) continue;
+      if (d > km && !s.tfav) continue;
       out.push({ st: st, d: d, c: RadarCore.chance(st, ctx), deg: RadarCore.bearing(pos, st), now: RadarCore.openState(RadarCore.parseHours(st.hours), now) });
     }
     return out.sort(s.tsort === 'chance' ? (a, b) => b.c.pct - a.c.pct || a.d - b.d : (a, b) => a.d - b.d);
   };
 
   const EMPTY_TX = { hasNext: false, next: null, needPos: false, located: false, loading: false, intro: '', hasMsg: false, msg: '', locate: null, radar: null,
-    prods: [], radii: [], sorts: [], rings: [], pins: [], rows: [], hasRows: false, count: '', empty: false, emptyText: '', canWiden: false, widen: null, widenLabel: '',
+    prods: [], radii: [], sorts: [], filters: [], warn: '', rings: [], pins: [], rows: [], hasRows: false, count: '', empty: false, emptyText: '', canWiden: false, widen: null, widenLabel: '',
     demoOpen: false, toggleDemo: null, demoLabel: '' };
   proto.vTerritoryReal = function (s) {
     const pos = s.tpos || s.raround || null;
@@ -133,27 +135,28 @@
       prods: chips([['all', 'Tout'], ['ETB', 'ETB'], ['DSP', 'Display'], ['UPC', 'UPC'], ['value', 'Objets de valeur']], s.tprod, 'tprod'),
       radii: chips(TER_RADII.map(v => [v, v + ' km']), String(km), 'tkm'),
       sorts: chips([['dist', 'Plus proches'], ['chance', 'Meilleure chance']], s.tsort === 'chance' ? 'chance' : 'dist', 'tsort'),
+      filters: [['topen', 'Ouvert maintenant'], ['tfav', 'Mes favorites']].map(([k, label]) => Object.assign({ label: label, on: !!s[k], pick: () => this.setState({ [k]: !s[k] }) }, this.chip(!!s[k]))), warn: FND_WARN,
       // Carte : nord en haut, distance à l'échelle racine carrée (les boutiques proches restent lisibles).
       rings: [1, 3, 5, 10, 20].filter(v => v <= km).map(v => ({ r: scale(v).toFixed(1), label: v + ' km', ly: (-scale(v) + 11).toFixed(1) })),
       // Pastilles : les meilleures chances d'abord, sans recouvrement (une pastille qui en cache une autre est omise).
-      pins: RadarCore.pinLayout(rows, km, 100, 46, 24, TER_PINS).map(x => {
-        return { x: (50 + x.px / 358 * 100).toFixed(2) + '%', y: (50 + x.py / 230 * 100).toFixed(2) + '%', text: x.c.pct + ' %',
+      pins: RadarCore.pinLayout(s.tfav ? rows.filter(x => x.d <= km) : rows, km, 100, 46, 24, TER_PINS).map(x => {
+        return { x: (50 + x.px / 358 * 100).toFixed(2) + '%', y: (50 + x.py / 230 * 100).toFixed(2) + '%', text: fndPct(x.c.pct),
           fill: this.probLevel(x.c.pct).color, label: x.st.name + ', ' + this.km(Math.round(x.d * 10) / 10) + ', chance ' + x.c.pct + ' %', open: () => this.push('shop', { shopId: x.st.id, swhy: false }) };
       }),
       rows: rows.slice(0, TER_LIST).map((x, i) => {
         const lv = this.probLevel(x.c.pct), k = RadarCore.KINDS[x.st.kind] || RadarCore.KINDS.collec;
         return {
           name: x.st.name, lg: RADAR.logoOf(x.st), sub: [x.st.brand && x.st.brand !== x.st.name ? x.st.brand : k.label, x.st.city].filter(Boolean).join(' · '),
-          dist: this.km(Math.round(x.d * 10) / 10), hasNow: !!x.now, now: x.now ? x.now.label.split(' · ')[0] : '', nowColor: x.now && x.now.open ? 'var(--pkm-green)' : 'var(--pkm-t3)',
-          pct: x.c.pct + ' %', level: lv.label, color: lv.color, tint: lv.tint, border: i === 0 ? 'none' : '1px solid var(--pkm-line)',
+          dist: this.km(Math.round(x.d * 10) / 10), hasNow: !!x.now, now: x.now ? x.now.label.split(' · ')[0] : '', nowColor: fndNowColor(x.now), find: fndShort(x.st.id), hasFind: fndOf(x.st.id).length > 0, fav: fndIsFav(s, x.st.id),
+          pct: fndPct(x.c.pct), level: lv.label, color: lv.color, tint: lv.tint, border: i === 0 ? 'none' : '1px solid var(--pkm-line)',
           label: x.st.name + ', ' + this.km(Math.round(x.d * 10) / 10) + (x.now ? ', ' + x.now.label : '') + ', chance ' + lv.label.toLowerCase() + ' ' + x.c.pct + ' %',
           open: () => this.push('shop', { shopId: x.st.id, swhy: false }),
           id: x.st.id, src: x // boutique, distance et chance, pour la bulle d'infos (views.js)
         };
       }),
-      count: rows.length ? rows.length + (rows.length > 1 ? ' boutiques' : ' boutique') + ' à moins de ' + km + ' km' + (rows.length > TER_LIST ? ' · les ' + TER_LIST + ' ' + (s.tsort === 'chance' ? 'meilleures' : 'plus proches') : '') + ' · position à 100 m près' : '',
-      hasRows: rows.length > 0, empty: rows.length === 0, emptyText: 'Aucune boutique repérée à moins de ' + km + ' km.',
-      canWiden: !!wider && rows.length === 0, widen: wider ? () => this.setState({ tkm: wider }) : null, widenLabel: wider ? 'Élargir à ' + wider + ' km' : ''
+      count: rows.length ? rows.length + (s.tfav ? (rows.length > 1 ? ' boutiques favorites' : ' boutique favorite') : (rows.length > 1 ? ' boutiques' : ' boutique') + (s.topen ? (rows.length > 1 ? ' ouvertes' : ' ouverte') : '') + ' à moins de ' + km + ' km') + (rows.length > TER_LIST ? ' · les ' + TER_LIST + ' ' + (s.tsort === 'chance' ? 'meilleures' : 'plus proches') : '') + ' · position à 100 m près' : '',
+      hasRows: rows.length > 0, empty: rows.length === 0, emptyText: fndEmpty(s.topen, s.tfav) || 'Aucune boutique repérée à moins de ' + km + ' km.',
+      canWiden: !!wider && !s.tfav && rows.length === 0, widen: wider ? () => this.setState({ tkm: wider }) : null, widenLabel: wider ? 'Élargir à ' + wider + ' km' : ''
     });
     return r;
   };

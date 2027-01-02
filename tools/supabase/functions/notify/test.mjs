@@ -3,7 +3,7 @@
 // vrai serveur ni le vrai Brevo.
 //   node tools/supabase/functions/notify/test.mjs        (PGPORT=5499, PGDB=t7, PGHOST=/tmp par défaut)
 import { execFileSync } from 'node:child_process';
-import { makeHandler, buildMail, buildPlayerMail, buildSecurityMail, buildTrialMail, buildGiveawayMail, refOf } from './index.ts';
+import { makeHandler, buildMail, buildPlayerMail, buildSecurityMail, buildTrialMail, buildGiveawayMail, buildBugMail, refOf } from './index.ts';
 
 const PORT = process.env.PGPORT || '5499', DB = process.env.PGDB || 't7', HOST = process.env.PGHOST || '/tmp';
 const res = []; const ok = (l, c) => res.push((c ? '✓ ' : '✗ ') + l);
@@ -150,6 +150,19 @@ if (sql("select to_regprocedure('public.giveaway_mails_claim(integer)') is not n
   ok('giveaway : e-mail « Ton lot est parti »', (await go()).sent === 1 && /^Ton lot est parti/.test(B.mails[n0 + 1].subject));
   sql('delete from public.giveaways');
 } else ok('giveaway : modèle', /Tu as gagné/.test(buildGiveawayMail({ lot: 'X' }).subject));
+// Bugs de la veille (078).
+const bm = buildBugMail({ day: '2027-01-02', bugs: [{ k: 'js', m: 'TypeError : <b>x', w: 'app.js:3:120', v: 'v600', pages: ['scan', 'home'], devices: ['iPhone · iOS 26 · Safari'], opens: 3, hits: 9, fresh: true }, { k: 'affichage', m: 'y', v: 'v600', pages: ['jeux'], devices: [], opens: 1, hits: 1 }] });
+ok('bugs : objet, nombre, nouveau, message échappé', bm.subject === 'Bugs Dropicards, samedi 2 janvier : 2 bugs, dont 1 nouveau' && /&lt;b&gt;x/.test(bm.html) && !/<b>x/.test(bm.html) && /4 ouvertures/.test(bm.text) && /scan, home/.test(bm.text));
+if (sql("select to_regprocedure('public.bug_mail_claim()') is not null") === 't' && Number(sql("select extract(hour from now() at time zone 'Europe/Paris')")) >= 8) {
+  sql("delete from public.bug_mails; delete from public.bug_totals; insert into public.bug_totals values ((now() at time zone 'Europe/Paris')::date - 1, 'js', 'TypeError : essai', '', 'scan', 'v600', 'Android', 4, 2)");
+  const go = async () => (await handle(new Request('http://x/notify/bugs', { method: 'POST', body: '{}' }))).json(), n0 = B.mails.length;
+  B.down = true; const d = await go(); B.down = false;
+  ok('bugs, Brevo en panne : rien de perdu', d.failed === 1 && B.mails.length === n0);
+  const g = await go(), m = B.mails[n0] || {};
+  ok('bugs : un seul e-mail, à contact@ seulement', g.sent === 1 && m.to.length === 1 && m.to[0].email === (process.env.NOTIFY_TO || 'contact@dropicards.fr') && /TypeError : essai/.test(m.textContent) && (await go()).sent === 0 && B.mails.length === n0 + 1);
+  sql('delete from public.bug_mails; delete from public.bug_totals');
+  ok('jour sans bug : aucun e-mail', (await go()).sent === 0 && B.mails.length === n0 + 1);
+}
 r = await handle(new Request('http://x/notify/autre', { method: 'POST' }));
 ok('chemin inconnu : 404', r.status === 404);
 console.log(res.join('\n'));

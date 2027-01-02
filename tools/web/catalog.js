@@ -75,7 +75,7 @@
       const k = 'img/local/' + path.replace(/\//g, '_'), lo = k + '-low.webp?v=' + lc, hi = k + '.webp?v=' + lc;
       return { img: lo, hi: hi, srcset: lo + ' 245w, ' + hi + ' 600w',
         lang: (/^([a-z]{2}(?:-[a-z]{2})?)\//.exec(path) || [0, 'fr'])[1].toUpperCase(),
-        credit: TCG.ed1 && TCG.ed1[path] ? 'TCGdex · tampon « Édition 1 » posé par Dropicards (scan du tirage illimité)' : 'TCGdex · copie hébergée par Dropicards (600 × 825)' };
+        credit: path.indexOf('en/dc/') === 0 ? 'CardDex · copie hébergée par Dropicards' : TCG.ed1 && TCG.ed1[path] ? 'TCGdex · tampon « Édition 1 » posé par Dropicards (scan du tirage illimité)' : 'TCGdex · copie hébergée par Dropicards (600 × 825)' };
     }
     // Photo de travers redressée et recadrée (2026-11-13, porteur : « certaines cartes sont tordues, arrange cela dans
     // le cadrage » ; tools/cadrage/redresse.py, web/img/fix/) : même format que les visuels TCGdex.

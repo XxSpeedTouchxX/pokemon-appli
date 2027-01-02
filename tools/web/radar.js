@@ -111,13 +111,14 @@
   RADAR.rows = function (s) {
     if (RADAR.status !== 'ready') return [];
     const km = Number(s.rkm) || 5, at = s.raround;
-    const key = [s.rlevel, s.rregion, s.rdept, at ? at.lat + ',' + at.lon : '', km, s.rprod, RADAR.today(), SEALED.status].join('|');
+    const key = [s.rlevel, s.rregion, s.rdept, at ? at.lat + ',' + at.lon : '', km, s.rprod, RADAR.today(), SEALED.status, fndKey(s, s.ropen, s.rfav, s.rstore)].join('|');
     if (RADAR.cache.key === key) return RADAR.cache.rows;
     const ctx = Object.assign({ prod: s.rprod, today: RADAR.today() }, RadarCore.releaseContext(RADAR.releases(), RADAR.today()));
     let list = [];
     if (s.rlevel === 'around' && at) list = RADAR.stores.filter(x => Math.abs(x.lat - at.lat) < km / 100 && RadarCore.distanceKm(at, x) <= km);
     else if (s.rlevel === 'dept') list = RADAR.stores.filter(x => x.dept === s.rdept);
     else if (s.rlevel === 'region') list = RADAR.stores.filter(x => x.region === s.rregion);
+    if (s.ropen || s.rfav) list = list.filter(x => fndPass(s, x, s.ropen, s.rfav, s.rstore));
     const rows = RadarCore.rank(list.map(x => {
       const c = RadarCore.chance(x, ctx);
       return { st: x, name: x.name, pct: c.pct, c: c, lvl: lvlOf(c.pct), dist: at ? RadarCore.distanceKm(at, x) : null };
@@ -193,12 +194,12 @@
   // bulles (Itinéraire, Activer une alerte, Site, Appeler) sans défiler ; la suite (indice, horaires) défile dessous.
   // Puis (2026-10-25) : la fiche s'arrête juste sous les bulles, mesurées après l'affichage (RADAR.storeH) ; le texte
   // qui suit (indice, horaires, adresse) se voit en faisant défiler.
-  const STORE_SHEET = 344, STORE_MAX = 0.62;
+  const STORE_SHEET = 460, STORE_MAX = 0.62;
   const storeH = h => Math.min(RADAR.storeH || STORE_SHEET, h * STORE_MAX);
   const sheetPx = h => RADAR.sel ? Math.max(h * SHEET, storeH(h)) : h * SHEET;
   const pad = () => {
     const h = RADAR.el ? RADAR.el.clientHeight : 800;
-    return { top: 128, bottom: Math.round(sheetPx(h)) + 12, left: 18, right: 18 };
+    return { top: 172, bottom: Math.round(sheetPx(h)) + 12, left: 18, right: 18 };
   };
   function fit(box, instant) {
     const map = RADAR.map;
@@ -256,7 +257,7 @@
       const key = [s.rlevel, s.rregion, s.rdept, s.rstore, s.rscan === 'done', s.rlist].join('|'), sheet = document.getElementById('pkm-radar-sheet');
       if (sheet && key !== RADAR.sheetKey) { RADAR.sheetKey = key; sheet.scrollTop = 0; }
       // Boutique choisie : hauteur de la fiche = jusqu'au bas des quatre bulles + 10 px (moins que l'écart de 12 px avant le texte, qui reste caché).
-      const acts = s.rstore && !s.rlist && sheet && sheet.querySelector('[aria-label="Actions de la boutique"]');
+      const acts = s.rstore && !s.rlist && sheet && sheet.querySelector('.pkm-shop-end');
       if (acts) {
         const h = Math.ceil(acts.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top + sheet.scrollTop + 10);
         if (h > 0 && Math.abs(h - (RADAR.storeH || 0)) > 1) {
@@ -381,7 +382,7 @@
     const map = RADAR.map, s = inst.st();
     if (!map || !RADAR.loaded) return;
     const at = s.raround, view = [s.rlevel, s.rregion, s.rdept, at ? at.lat + ',' + at.lon : '', s.rkm].join('|');
-    const rows = RADAR.rows(s), dataKey = view + '|' + s.rprod;
+    const rows = RADAR.rows(s), dataKey = view + '|' + s.rprod + '|' + fndKey(s, s.ropen, s.rfav, s.rstore);
     if (view !== RADAR.view) {
       const first = RADAR.view === '';
       RADAR.view = view; RADAR.sweepGen++; removeSweep();
@@ -640,7 +641,9 @@
       toggleList: () => this.setState({ rlist: !s.rlist, rscan: s.rscan === 'scanning' ? '' : s.rscan }),
       // Produit recherché (2026-10-24) : une bulle à la fois, un second appui la retire (toutes les boutiques).
       prods: [['BST', 'Booster'], ['ETB', 'ETB'], ['UPC', 'UPC'], ['other', 'Autres items']].map(([k, label]) => chip(s.rprod === k, label, () => this.setState({ rprod: s.rprod === k ? '' : k }))),
-      sheetMax: listMode ? 'calc(100% - 118px - var(--sat, 0px))' : s.rstore ? 'min(' + (RADAR.storeH || STORE_SHEET) + 'px + var(--sab, 0px), ' + Math.round(STORE_MAX * 100) + '%)' : Math.round(SHEET * 100) + '%', mapOn: !listMode, showLegend: !listMode && s.rscan === 'done',
+      sheetMax: listMode ? 'calc(100% - 162px - var(--sat, 0px))' : s.rstore ? 'min(' + (RADAR.storeH || STORE_SHEET) + 'px + var(--sab, 0px), ' + Math.round(STORE_MAX * 100) + '%)' : Math.round(SHEET * 100) + '%', mapOn: !listMode, showLegend: !listMode && s.rscan === 'done',
+      // Filtres (2027-01-02, porteur, point L3) : ouvertes en ce moment, boutiques favorites de l'appareil.
+      filters: [['ropen', 'Ouvert maintenant'], ['rfav', 'Mes favorites']].map(([k, label]) => chip(!!s[k], label, () => { if (s.rscan !== 'scanning') this.setState({ [k]: !s[k] }); })), warn: FND_WARN, emptyText: fndEmpty(s.ropen, s.rfav) || 'Aucune boutique repérée ici : élargis le rayon ou choisis un autre secteur.',
       // Aide au zoom (2026-10-25, porteur) : petite icône animée en haut à droite une fois le scan fini, jusqu'au premier zoom.
       showZoomHint: !listMode && s.rscan === 'done' && !s.rzoomed && !!RADAR.map,
       zoomIn: () => { if (RADAR.map) RADAR.map.zoomIn({ duration: reducedMotion() ? 0 : 400 }); this.setState({ rzoomed: true }); },
@@ -677,12 +680,13 @@
     if (s.rscan === 'done' && !s.rstore) {
       const top = rows.slice(0, 40);
       r.results = top.map((x, i) => {
-        const lv = this.probLevel(x.pct), k = RadarCore.KINDS[x.st.kind] || RadarCore.KINDS.collec;
+        const lv = this.probLevel(x.pct), k = RadarCore.KINDS[x.st.kind] || RadarCore.KINDS.collec, now = fndNow(x.st);
         return {
+          hasNow: !!now, now: now ? now.label : '', nowColor: fndNowColor(now), find: fndShort(x.st.id), hasFind: fndOf(x.st.id).length > 0, fav: fndIsFav(s, x.st.id),
           name: x.st.name, kind: k.label + (x.st.brand && x.st.brand !== x.st.name ? ' · ' + x.st.brand : ''), lg: RADAR.logoOf(x.st),
           place: [x.st.city, (RADAR.dept[x.st.dept] || {}).nom].filter(Boolean).join(' · ') + (x.dist !== null ? ' · ' + this.km(Math.round(x.dist * 10) / 10) : ''),
-          pct: x.pct + ' %', color: lv.color, tint: lv.tint, level: lv.label, border: i ? '1px solid var(--pkm-line)' : 'none',
-          label: x.st.name + ', indice ' + x.pct + ' %, ' + lv.label.toLowerCase(), open: () => this.radarStore(x.st.id)
+          pct: fndPct(x.pct), color: lv.color, tint: lv.tint, level: lv.label, border: i ? '1px solid var(--pkm-line)' : 'none',
+          label: x.st.name + ', indice estimé ' + x.pct + ' %, ' + lv.label.toLowerCase() + (now ? ', ' + now.label : ''), open: () => this.radarStore(x.st.id)
         };
       });
       r.hasResults = r.results.length > 0;

@@ -1,0 +1,83 @@
+# Tests sur Safari (2027-01-02, porteur : point J6, « essaye sur Safari »). Les tests habituels tournent sur Chromium.
+#   - « visite » : tous les écrans sur le moteur de Safari (Playwright WebKit), à chaque envoi de l'app ;
+#   - « iphone » : les mêmes écrans dans le vrai Safari d'un iPhone simulé (Mac de GitHub), chaque lundi et à la main ;
+#   - « suites » : les suites habituelles sur le moteur de Safari, à la main seulement (« toutes »).
+name: Tests Safari
+
+on:
+  workflow_dispatch:
+    inputs:
+      suites:
+        description: "Suites à lancer sur le moteur de Safari (« toutes », des noms séparés par des espaces, ou vide)"
+        default: ""
+      images:
+        description: "Écrire les photos réduites dans le journal (oui)"
+        default: ""
+  schedule:
+    - cron: "17 4 * * 1"
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths: [.github/workflows/safari.yml, web/app.js, web/index.html, tools/web/e2e/parcours-core.mjs, tools/web/e2e/t-parcours.mjs, tools/web/e2e/ios-safari.mjs]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: safari-${{ github.event_name }}-${{ inputs.suites != '' }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  visite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: tools/web/package-lock.json }
+      - run: npm ci && npx playwright-core install --with-deps webkit
+        working-directory: tools/web
+      - run: npm run e2e -- parcours
+        working-directory: tools/web
+        env: { E2E_ENGINE: webkit }
+      - if: always() && inputs.images != ''
+        run: for f in parcours-safari-390-*.png; do [ -f "$f" ] && echo "IMG $f $(convert "$f" -resize 390x -quality 35 jpg:- | base64 -w0)"; done
+        working-directory: tools/web/e2e/out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: visite-safari, path: tools/web/e2e/out/, retention-days: 7 }
+
+  iphone:
+    if: github.event_name != 'push'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo safaridriver --enable
+      - run: node e2e/ios-safari.mjs
+        working-directory: tools/web
+        env: { LOG_IMG: "${{ inputs.images }}" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: iphone-safari, path: tools/web/e2e/out/, retention-days: 7 }
+
+  suites:
+    if: github.event_name == 'workflow_dispatch' && inputs.suites != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: [1, 2, 3, 4, 5, 6] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: tools/web/package-lock.json }
+      - run: npm ci && npx playwright-core install --with-deps webkit
+        working-directory: tools/web
+      - run: if [ "$SUITES" = toutes ]; then npm run e2e; else npm run e2e -- $SUITES; fi
+        working-directory: tools/web
+        env: { E2E_ENGINE: webkit, E2E_TIMEOUT: "200", E2E_SHARD: "${{ matrix.part }}/6", SUITES: "${{ inputs.suites }}" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "suites-safari-${{ matrix.part }}", path: tools/web/e2e/out/, retention-days: 7 }
