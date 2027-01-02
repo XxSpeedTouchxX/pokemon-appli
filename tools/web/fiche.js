@@ -243,16 +243,15 @@
   // 3,3 s (2026-11-15, porteur : « 1 seconde de plus, qu'on ait bien le temps de voir ») ; games.css suit.
   const FI_AFX_MS = 3300, FI_AFX_SPARKS = 10;
   // out (2026-11-20, porteur : « l'animation inverse, la carte sort du classeur avec le solde qui descend ») : retrait.
-  // undo : bouton « Annuler » dans l'animation (retrait seulement), qui remet l'exemplaire.
   // many (2026-12-03, porteur : multi-scan « on voit un panel de toutes les cartes qui s'ajoutent, pas une seule ; les 9
   // arrivent très rapidement dans le classeur, pareil pour 12 ») : { items: [cartes], cols } ; toutes les cartes de la page
   // apparaissent en grille (3 × 3 ou 4 × 3), puis plongent l'une après l'autre (55 ms d'écart) dans le classeur.
   // gr (2026-12-04, porteur : « la carte + le boîtier ») : note de l'exemplaire (« PSA-10 ») ; une carte gradée voyage
   // dans son étui de gradation (étiquette de l'entreprise et note), à l'entrée comme à la sortie du classeur.
-  fiProto.addFx = function (p, before, after, out, undo, many, gr) {
+  fiProto.addFx = function (p, before, after, out, many, gr) {
     if (typeof document === 'undefined' || !p) return;
     // Ajout d'une carte gradée : l'animation attend la fin de l'étui de gradation (graded.js), puis la joue.
-    if (this.__afxHold && !out) { this.__afxHold.push([p, before, after, out, undo, many, gr]); return; }
+    if (this.__afxHold && !out) { this.__afxHold.push([p, before, after, out, many, gr]); return; }
     const list = many && many.items && many.items.length > 1 ? many.items.slice(0, 12) : null;
     const host = document.getElementById('app') || document.body, old = document.querySelector('.pkm-afx');
     if (old) old.remove();
@@ -274,7 +273,7 @@
         : src ? '<div class="pkm-afx-item" aria-hidden="true"><img class="pkm-afx-pic" alt=""></div>' : '')
       + (sealed ? '<div class="pkm-afx-doors" aria-hidden="true"><i></i><i></i></div>' : '')
       + '<p class="pkm-afx-gain"></p><p class="pkm-afx-what"></p><p class="pkm-afx-total"><span></span><b class="pkm-strict-text"></b></p>'
-      + (out && undo ? '<button type="button" class="pkm-afx-undo">Annuler</button>' : '') + '</div>';
+      + '</div>';
     if (list) {
       // Grille centrée au-dessus du classeur ; chaque carte connaît le chemin jusqu'au classeur (--dx, --dy).
       const cols = Math.max(1, Math.min(4, many.cols || 3)), rows = Math.ceil(list.length / cols), W = cols === 4 ? 54 : 62, H = W * 88 / 63, G = 6;
@@ -308,8 +307,6 @@
     const b = el.querySelector('.pkm-afx-total b');
     b.textContent = money(before);
     el.setAttribute('aria-label', list ? what + ' · ' + label + ' : ' + money(after) : p.name + ' ' + what.charAt(0).toLowerCase() + what.slice(1) + ' · ' + label + ' : ' + money(after));
-    const ub = el.querySelector('.pkm-afx-undo');
-    if (ub) ub.onclick = () => { el.remove(); undo(); };
     host.appendChild(el);
     // La valeur du classeur monte (ajout) ou descend (retrait) de l'ancienne à la nouvelle quand l'article passe.
     const t0 = Date.now() + (out ? 1250 : 1520), dur = list ? 900 + (list.length - 1) * 55 : 900, raf = window.requestAnimationFrame || (f => setTimeout(f, 16));
@@ -327,7 +324,7 @@
   // solde qui descend ») ———
   // Un appui retire un exemplaire, celui du dernier ajout (sa quantité baisse de 1, ou l'ajout disparaît ; dans un lot, le
   // prix du lot baisse de la part de l'exemplaire). Une vente déjà saisie qui n'aurait plus d'exemplaire bloque le retrait,
-  // comme dans « Modifier l'ajout ». « Annuler », dans l'animation, remet l'exemplaire.
+  // comme dans « Modifier l'ajout ». Pendant 5 secondes, un bandeau permet de le remettre (undo.js).
   fiProto.fiRemoveOne = function (p, cp) {
     const s = this.st(), a = p && cp && s.purchases.find(x => x.id === cp.aid), k = cp ? cp.lk : -1, l = a && a.lines[k];
     if (!l || l.pid !== p.id) return;
@@ -340,15 +337,13 @@
     const left = l.qty - 1, need = s.sales.reduce((n, v) => n + (v.from === a.id && v.pid === p.id ? v.qty : 0), 0);
     if (edDeficit(purchases, s.sales, p.id).miss > edDeficit(s.purchases, s.sales, p.id).miss || need > left)
       return this.setState({ toast: 'Impossible : une vente déjà saisie utilise cet exemplaire. Modifie ou supprime d’abord la vente.' });
-    const sealed = p.type === 'sealed', before = this.fiBinderVal(s, sealed), prev = s.purchases;
+    const sealed = p.type === 'sealed', before = this.fiBinderVal(s, sealed), rec = { a: a, at: s.purchases.indexOf(a), k: k, l: l, part: l.qty > 1 ? part / l.qty : part };
     const still = purchases.some(x => x.lines.some(y => y.pid === p.id)), wasOpen = s.fiId === p.id, from = s.fiFrom;
     if (this._tt) { clearTimeout(this._tt); this._tt = null; }
     // Plus aucun exemplaire et fiche ouverte depuis le classeur : la fiche se ferme, la carte a quitté le classeur.
     this.setState(Object.assign({ purchases: purchases, toast: null }, !still && from === 'binder' ? { fiId: null, fiZoom: false, fiEtat: null } : {}));
-    this.addFx(p, before, this.fiBinderVal(this.st(), sealed), true, () => {
-      this.setState({ purchases: prev });
-      if (wasOpen && !this.st().fiId) this.fiOpen(p.id, { from: from });
-    }, null, l.gr || ''); // carte gradée : elle sort du classeur dans son étui (2026-12-04, porteur)
+    this.addFx(p, before, this.fiBinderVal(this.st(), sealed), true, null, l.gr || ''); // carte gradée : elle sort du classeur dans son étui (2026-12-04, porteur)
+    this.undoBar(p.name, rec, sealed, () => { if (wasOpen && !this.st().fiId) this.fiOpen(p.id, { from: from, lang: edLang(l), gr: l.gr || '' }); });
   };
   // « Ajouter » du formulaire d'ajout (fiche d'une carte ou d'un produit, catalogue du scellé…) : l'animation à la place
   // du message du bas. Rien n'est joué si rien n'a été ajouté (classeur plein au grade actuel, quantité nulle).
