@@ -1,0 +1,36 @@
+# Photos des boosters (2027-01-02, porteur, point K1) : photos de CardDex, avec la mention demandée (Réglages › Sources).
+# Chaque mardi pour les nouvelles extensions, à la main sinon. La liste de l'app est refaite avec les photos.
+name: Photos des boosters
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "23 12 * * 2"
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths:
+      - tools/sealed/carddex_packs.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sealed-catalog
+  cancel-in-progress: false
+
+jobs:
+  packs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - run: |
+          pip install -q pillow
+          python3 tools/sealed/carddex_packs.py
+      - if: github.event_name != 'push'
+        run: |
+          python3 tools/sealed/build_sealed.py --offline
+          python3 tools/check_data.py sealed --revert
+      - run: tools/publish_data.sh sealed "Photos des boosters ($(date -u +%Y-%m-%d))" tools/sealed/carddex-packs.json web/img/products web/data/sealed.json web/data/status.json

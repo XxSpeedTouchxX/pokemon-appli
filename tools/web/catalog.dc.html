@@ -1485,6 +1485,7 @@
 <div style="flex: none; display: flex; flex-direction: column; gap: 4px">
 <h3 style="margin: 0; font-size: 14.5px; font-weight: 700">{{ lgb.title }}</h3>
 <p style="margin: 0; font-size: 13.5px; line-height: 1.55; color: #C9D3EA">{{ lgb.text }}</p>
+<sc-for list="{{ lgb.links }}" as="lgl" hint-placeholder-count="0"><a href="{{ lgl.url }}" target="_blank" rel="noopener" style="font-size: 13.5px; color: #C9D3EA; text-decoration: underline">{{ lgl.label }}</a></sc-for>
 </div>
 </sc-for>
 </sc-if>

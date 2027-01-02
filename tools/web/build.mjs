@@ -1404,7 +1404,7 @@ copyFileSync(fileURLToPath(new URL('./node_modules/anime4k.js/LICENSE', import.m
   for (const [k, f] of PAGES) {
     const L = LEGAL[k];
     const nav = PAGES.map(([k2, f2]) => (k2 === k ? '<b>' + esc(LEGAL[k2].label) + '</b>' : '<a href="' + f2 + '">' + esc(LEGAL[k2].label) + '</a>')).join('');
-    const body = L.blocks.map(([t, p]) => '<section><h2>' + esc(t) + '</h2><p>' + esc(p).split(todo).join('<mark>' + todo + '</mark>') + '</p></section>').join('\n');
+    const body = L.blocks.map(([t, p, l]) => '<section><h2>' + esc(t) + '</h2><p>' + esc(p).split(todo).join('<mark>' + todo + '</mark>') + '</p>' + (l || []).map(x => '<p><a href="' + esc(x[1]) + '" rel="noopener">' + esc(x[0]) + '</a></p>').join('') + '</section>').join('\n');
     writeFileSync(OUT + f, `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(L.label)} · Dropicards</title><meta name="description" content="${esc(L.label)} de Dropicards, application indépendante de suivi de collection Pokémon TCG.">
