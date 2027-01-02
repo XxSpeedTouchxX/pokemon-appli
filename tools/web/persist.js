@@ -6,7 +6,7 @@
   // PK (pk.js) : solde, compagnons débloqués, articles déjà récompensés, dernier jour d'ouverture, version des règles, partage récompensé.
   // Les liens de démonstration (#novice, ?demo=…) montrent la démo sans toucher à la collection.
   const SAVE_KEY = 'pkm-collection-v1';
-  const SAVED_KEYS = ['purchases', 'sales', 'platforms', 'lotMethod', 'valuation', 'split', 'seq', 'masked', 'answers', 'declared', 'alerts', 'buddy', 'pk', 'pkOwn', 'pkSeen', 'pkDay', 'pkV', 'pkShared', 'since', 'admin', 'backupAt', 'backupSnooze', 'valAdj', 'bgFx', 'orphans', 'alertsDone', 'games', 'tickets', 'avatarImg', 'trainer', 'pkEarned', 'referrals', 'gradeSeen', 'favs', 'setSize', 'setSort', 'hvr', 'valDays', 'pa', 'paDay', 'paAt', 'paStreak', 'evo', 'tuto', 'megas', 'scanDay', 'scanN', 'dexSeen', 'dexTips', 'notif', 'notifDone', 'account', 'look', 'avatarCfg', 'avatarPng', 'avatarFg', 'avOwned', 'xpUntil', 'shopLots', 'shopPicks', 'shopPrizes', 'scanBonus', 'scanExtraDay', 'scanExtra', 'paXpUntil', 'paRun', 'myFree', 'ligueTuto', 'pgLast', 'pgMonth', 'pgUsed', 'pgHist', 'pgCost', 'hvFold', 'hkFold', 'hbSort', 'vit', 'wants', 'tradeAdult', 'vtEver', 'ptsSeen', 'ptsLast', 'scanMulti', 'msLayout', 'bRun', 'bDay', 'binder'];
+  const SAVED_KEYS = ['purchases', 'sales', 'platforms', 'lotMethod', 'valuation', 'split', 'seq', 'masked', 'answers', 'declared', 'alerts', 'shopFavs', 'buddy', 'pk', 'pkOwn', 'pkSeen', 'pkDay', 'pkV', 'pkShared', 'since', 'admin', 'backupAt', 'backupSnooze', 'valAdj', 'bgFx', 'orphans', 'alertsDone', 'games', 'tickets', 'avatarImg', 'trainer', 'pkEarned', 'referrals', 'gradeSeen', 'favs', 'setSize', 'setSort', 'hvr', 'valDays', 'pa', 'paDay', 'paAt', 'paStreak', 'evo', 'tuto', 'megas', 'scanDay', 'scanN', 'dexSeen', 'dexTips', 'notif', 'notifDone', 'account', 'look', 'avatarCfg', 'avatarPng', 'avatarFg', 'avOwned', 'xpUntil', 'shopLots', 'shopPicks', 'shopPrizes', 'scanBonus', 'scanExtraDay', 'scanExtra', 'paXpUntil', 'paRun', 'myFree', 'ligueTuto', 'pgLast', 'pgMonth', 'pgUsed', 'pgHist', 'pgCost', 'hvFold', 'hkFold', 'hbSort', 'vit', 'wants', 'tradeAdult', 'vtEver', 'ptsSeen', 'ptsLast', 'scanMulti', 'msLayout', 'bRun', 'bDay', 'binder'];
   const DEVICE = { enabled: true, ok: null, timer: null, kept: '' };
   const SAVE_V = 1;
   // Écriture importante (collection, session). Espace de l'app plein (2026-12-28) : les vignettes des pré-gradations, les
@@ -22,7 +22,7 @@
   const storage = {
     raw() { try { return window.localStorage.getItem(SAVE_KEY); } catch (e) { return null; } },
     read() { try { const t = storage.raw(); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
-    write(v) { return lsPut(SAVE_KEY, JSON.stringify(v)); },
+    write(v) { DEVICE.text = JSON.stringify(v); DEVICE.at = v.savedAt; DEVICE.data = v; return lsPut(SAVE_KEY, DEVICE.text); },
     // Copie de secours d'un enregistrement illisible ou d'une autre version, avant toute nouvelle écriture
     // (2026-10-11) : sans elle, la collection de démo le remplaçait au lancement suivant.
     keep(t, why) {
@@ -97,6 +97,7 @@
       ? 'Vider ta collection ? Tes achats et tes ventes enregistrés sur cet appareil seront supprimés.'
       : 'Remettre la collection de démo ? Tes achats et tes ventes enregistrés sur cet appareil seront remplacés.';
     try { if (!window.confirm(ask)) return; } catch (e) { /* pas de boîte de dialogue : on continue */ }
+    bnWipeOk(); // geste voulu : vidé aussi en ligne (binder.js)
     this.setState(mode === 'empty'
       ? { purchases: [], sales: [], extra: [], toast: 'Collection vidée : ajoute tes cartes depuis le Marché ou le scan' }
       : { purchases: this.purchasesSeed('full'), sales: this.salesSeed('full'), extra: [], toast: 'Collection de démo remise' });

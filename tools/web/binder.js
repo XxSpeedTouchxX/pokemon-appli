@@ -31,6 +31,21 @@
     if (!bnMemo || k.some((v, i) => v !== bnMemo.k[i])) bnMemo = { k: k, v: !BinderCore.same(BinderCore.map(bnLocal(s)), m.base || {}) };
     return bnMemo.v;
   };
+  // Retraits voulus (2027-01-02, C1) : quelques lignes à la fois, ou un geste qui remplace tout le classeur (bnWipeOk).
+  // Ils sont comptés dans la marque (« cut ») et repartent de zéro à chaque synchronisation. Une disparition massive qui
+  // ne vient d'aucun geste n'est pas comptée : BinderCore.guard la répare depuis le serveur.
+  const bnWipeOk = () => { BN.allow = true; };
+  const bnTrack = s => {
+    const ref = [s.purchases, s.sales, s.orphans];
+    if (BN.ref && ref.every((v, i) => v === BN.ref[i])) return;
+    const b = bnLocal(s), ids = new Set(b.purchases.map(a => 'p:' + a.id).concat(b.sales.map(v => 's:' + v.id))), mk = bnMark(s);
+    if (BN.ids && mk) {
+      let gone = 0;
+      BN.ids.forEach(k => { if (!ids.has(k) && mk.base && mk.base[k]) gone++; });
+      if (gone && (BN.allow || gone < BinderCore.LOST)) mk.cut = (mk.cut || 0) + gone;
+    }
+    BN.ids = ids; BN.ref = ref; BN.allow = false;
+  };
   bnProto.bnData = function (b) {
     const cards = {};
     const add = id => { if (cards[id]) return; const raw = TCG.raw(id); if (raw) cards[id] = raw; };
@@ -40,6 +55,7 @@
   };
   // Classeur reçu ou réuni : affiché et enregistré avec sa marque.
   bnProto.bnApply = function (b, cards, mark) {
+    bnWipeOk();
     TCG.saved = Object.assign({}, cards || {}, TCG.saved || {});
     const s = this.st(), have = new Set(s.extra || []), ids = [];
     b.purchases.forEach(a => (a.lines || []).forEach(l => ids.push(l.pid)));
@@ -51,6 +67,7 @@
     // Cartes revenues : déjà récompensées, comme pour un import.
     if (Array.isArray(s.pkSeen)) patch.pkSeen = Array.from(new Set(s.pkSeen.concat(ids)));
     this.setState(patch);
+    bnTrack(this.st());
   };
 
   bnProto.binderSync = function () {
@@ -80,29 +97,32 @@
     for (let i = 0; i < 5; i++) {
       if (!still() || !got) return;
       // Aucune attente entre ici et l'envoi : l'état lu est celui du moment.
+      bnTrack(this.st());
       const s = this.st(), mk = bnMark(s), rev = Number(got.rev) || 0, key = BN_WAIT + uid;
-      let mine = bnLocal(s), base = mk && mk.uid === uid ? mk.base || {} : {}, waited = false;
+      let mine = bnLocal(s), base = mk && mk.uid === uid ? mk.base || {} : {}, cut = (mk && mk.cut) || 0, waited = false;
       if (mk && mk.uid !== uid) {
         // Autre compte sur ce téléphone : son classeur est à lui. Ce qui n'est pas encore en ligne est gardé pour son retour.
         if (!BinderCore.same(BinderCore.map(mine), mk.base || {})) {
-          try { localStorage.setItem(BN_WAIT + mk.uid, JSON.stringify(Object.assign(this.bnData(mine), { base: mk.base || {} }))); } catch (e) { const x = new Error('Espace plein'); x.code = 'full'; throw x; }
+          try { localStorage.setItem(BN_WAIT + mk.uid, JSON.stringify(Object.assign(this.bnData(mine), { base: mk.base || {}, cut: mk.cut || 0 }))); } catch (e) { const x = new Error('Espace plein'); x.code = 'full'; throw x; }
         }
-        mine = { purchases: [], sales: [], seq: 100 }; base = {};
+        mine = { purchases: [], sales: [], seq: 100 }; base = {}; cut = 0;
         try {
           const w = JSON.parse(localStorage.getItem(key) || 'null');
-          if (w && Array.isArray(w.purchases) && Array.isArray(w.sales)) { mine = w; base = w.base || {}; waited = true; TCG.saved = Object.assign({}, w.cards || {}, TCG.saved || {}); }
+          if (w && Array.isArray(w.purchases) && Array.isArray(w.sales)) { mine = w; base = w.base || {}; cut = w.cut || 0; waited = true; TCG.saved = Object.assign({}, w.cards || {}, TCG.saved || {}); }
         } catch (e) { /* illisible : la version du serveur suffit */ }
       }
       // Pas de classeur sur le serveur : rien n'a pu y être retiré.
       const srv = got.data && Array.isArray(got.data.purchases) ? got.data : rev ? null : { purchases: [], sales: [] };
       if (!rev) base = {};
+      const G = BinderCore.guard(base, mine, cut); base = G.base;
+      if (G.lost && !srv) { got = await Cloud.rpc('binder_get', { p_rev: 0 }); continue; } // il faut la version du serveur pour réparer
       if (srv) {
         const all = BinderCore.merge(base, mine, srv), theirs = BinderCore.map(srv);
         const before = BinderCore.map(bnLocal(s)), back = bnCount(all);
         const mark = { uid: uid, rev: rev, base: theirs };
         if (!BinderCore.same(BinderCore.map(all), before)) {
           this.bnApply(all, srv.cards, mark);
-          if (!Object.keys(before).length && back) { this.setState({ toast: 'Ton classeur est de retour : ' + bnPlural(back) }); this.flash(); }
+          if ((!Object.keys(before).length || G.lost) && back) { this.setState({ toast: 'Ton classeur est de retour : ' + bnPlural(back) }); this.flash(); }
         } else this.setState({ binder: mark });
       }
       const now = this.st(), out = bnLocal(now), map = BinderCore.map(out), cur = bnMark(now);
@@ -119,6 +139,7 @@
   // Chaque enregistrement sur le téléphone : envoi 2,5 s plus tard s'il y a du nouveau, et alerte si l'écriture échoue.
   const bnBaseSave = bnProto.saveNow;
   bnProto.saveNow = function () {
+    if (DEVICE.enabled) bnTrack(this.st());
     bnBaseSave.call(this);
     if (!DEVICE.enabled) return;
     if (DEVICE.ok === false && !BN.warned) {

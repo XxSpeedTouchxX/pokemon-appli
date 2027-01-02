@@ -100,6 +100,7 @@
   edProto.edRevert = function () {
     const u = this.st().edUndo;
     if (!u) return;
+    bnWipeOk(); // l'annulation d'un import retire beaucoup de lignes d'un coup (binder.js)
     this.setState({ purchases: u.purchases, edUndo: null, toast: 'Modification annulée' });
     this.flash();
   };

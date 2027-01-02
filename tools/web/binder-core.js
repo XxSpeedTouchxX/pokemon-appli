@@ -16,6 +16,7 @@
     const sig = r => hash(stable(Array.isArray(r.lines) ? Object.assign({}, r, { lines: r.lines.map(stable).sort() }) : r));
     // Même achat enregistré sous un autre numéro (union sans base) : date, articles et montant identiques.
     const twin = r => hash(stable(Object.assign({}, r, { id: 0, seq: 0, lines: Array.isArray(r.lines) ? r.lines.map(stable).sort() : 0 })));
+    const LOST = 5; // lignes disparues d'un coup, sans geste du joueur, à partir desquelles on les remet
     const KINDS = [['purchases', 'p:', 'n'], ['sales', 's:', 'v']];
     const list = (b, k) => (b && Array.isArray(b[k]) ? b[k] : []).filter(r => r && r.id !== undefined);
     const map = b => { const o = {}; KINDS.forEach(([k, x]) => list(b, k).forEach(r => { o[x + r.id] = sig(r); })); return o; };
@@ -50,5 +51,29 @@
       out.seq = seq + 1;
       return out;
     };
-    return { map: map, same: same, merge: merge, sig: sig };
+    // Garde-fou (2027-01-02, porteur : « que l'utilisateur ne perde pas tout son classeur, quoi qu'il arrive ») : des lignes
+    // connues du serveur qui manquent ici sans que le joueur les ait retirées (cut = retraits comptés par l'app) ne sont
+    // pas une suppression. On les oublie de la base : la réunion les reprend alors du serveur.
+    const guard = (base, mine, cut) => {
+      const here = new Set(KINDS.reduce((l, [k, x]) => l.concat(list(mine, k).map(r => x + r.id)), [])), miss = Object.keys(base || {}).filter(k => !here.has(k));
+      if (miss.length - (Number(cut) || 0) < LOST) return { base: base || {}, lost: 0 };
+      const b = Object.assign({}, base); miss.forEach(k => { delete b[k]; });
+      return { base: b, lost: miss.length };
+    };
+    // Remettre une copie : ajoute ce qui manque, ne retire et ne modifie rien.
+    const add = (mine, copy) => {
+      let seq = Math.max(top(mine), top(copy)), n = 0;
+      const out = {};
+      KINDS.forEach(([k, x, pre]) => {
+        const M = list(mine, k), ids = new Map(M.map(r => [String(r.id), r])), tw = {}, arts = r => (r.lines || [r]).map(l => l.pid);
+        const drop = r => { const w = twin(r); if (!tw[w]) return false; tw[w]--; return true; };
+        M.forEach(m => { const w = twin(m); tw[w] = (tw[w] || 0) + 1; });
+        // Même numéro et au moins un article commun : même ligne, déjà là (peut-être modifiée depuis).
+        const rest = list(copy, k).filter(c => { const m = ids.get(String(c.id)); if (!m || !arts(c).some(p => arts(m).indexOf(p) >= 0)) return true; drop(m); return false; });
+        out[k] = M.concat(rest.filter(c => !drop(c)).map(c => { n++; if (!ids.has(String(c.id))) return c; seq++; return Object.assign({}, c, { id: pre + seq, seq: seq }); }));
+      });
+      out.seq = seq + 1; out.n = n;
+      return out;
+    };
+    return { map: map, same: same, merge: merge, sig: sig, guard: guard, add: add, LOST: LOST };
   })();
