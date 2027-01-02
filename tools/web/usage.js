@@ -17,7 +17,7 @@
     scan: 'Scan', scelle: 'Catalogue du scellé', 'pre-gradation': 'Pré-gradation', jeux: 'Jeux à PK', safari: 'Safari éclair (partie)',
     'cartes-eclair': 'Cartes éclair (partie)', pokedex: 'Pokédex', pkshop: 'PK shop', dropipass: 'Offre DropiPass', 'recharge-pa': 'Recharger mes PA',
     ligue: 'Ma ligue', vitrine: 'Vitrine des partenaires', parrainage: 'Parrainer un ami', calendrier: 'Calendrier JCC', radar: 'Radar', points: 'Mes points',
-    profil: 'Mon profil', avatar: 'Mon avatar', grades: 'Information sur les grades', reglages: 'Réglages', 'infos-legales': 'Informations légales',
+    profil: 'Mon profil', inventaire: 'Inventaire pour l’assurance', avatar: 'Mon avatar', grades: 'Information sur les grades', reglages: 'Réglages', 'infos-legales': 'Informations légales',
     messages: 'Mes messages', dresseur: 'Carte d’un dresseur', didacticiel: 'Didacticiel', sorties: 'Sorties', boutiques: 'Boutiques', annonces: 'Annonces', classeur: 'Classeur en grand'
   };
   const UG_SCREENS = { home: 'home', sets: 'series', collection: 'series', set: 'extension', item: 'fiche', product: 'fiche', search: 'recherche', scan: 'scan', sealed: 'scelle',
@@ -29,6 +29,7 @@
     if (s.tutoStep >= 0) return 'didacticiel';
     if (s.legal) return 'infos-legales';
     if (s.premOpen) return 'dropipass';
+    if (s.asOpen) return 'inventaire';
     if (s.paStore) return 'recharge-pa'; // pas paShop : c'est l'état de la 1re recharge, toujours présent dans l'app iPhone
     if (s.points) return 'points';
     if (s.sfOpen) return 'safari';

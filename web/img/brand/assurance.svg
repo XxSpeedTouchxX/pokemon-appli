@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <!-- Inventaire pour l'assurance (2027-01-02, assure.js) : un document et un bouclier coché. -->
+  <rect x="14" y="8" width="54" height="72" rx="9" fill="#F3F6FC" stroke="#0B1120" stroke-width="4"/>
+  <path d="M26 26H56M26 39H56M26 52H42" fill="none" stroke="#6E80AD" stroke-width="5" stroke-linecap="round"/>
+  <path d="M64 42L84 49V64C84 76 75 84 64 88C53 84 44 76 44 64V49Z" fill="#FFD60A" stroke="#0B1120" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M54 65L61 72L74 57" fill="none" stroke="#0B1120" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

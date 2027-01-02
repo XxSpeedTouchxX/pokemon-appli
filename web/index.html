@@ -5780,6 +5780,61 @@ html.pkm-th-dark .pkm-anl-note { color: #9AA8C3; }
 /* Modes Sombre et Clair, thèmes des compagnons (2026-11-15) : texte olive prévu pour le fond jaune, remplacé par le texte secondaire du thème. */
 html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-anh-sub, html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-anl-count, html[class*="pkm-theme-"]:not(.pkm-classic) .pkm-anl-note { color: var(--pkm-t3); }
 
+/* Inventaire pour l'assurance (assure.js, 2027-01-02) : écran plein cadre sur le modèle de « Tout afficher » (.pkm-hf). */
+.pkm-as { z-index: 24; gap: 14px; }
+.pkm-as .pkm-hf-title { font-size: 20px; }
+.pkm-as-x { flex: none; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid #2A3A5C; border-radius: 22px; background: #111A2C; color: #F3F6FC; cursor: pointer; }
+.pkm-as-x svg, .pkm-as-ico { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-as-card { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; border: 1px solid #1E2B45; background: #111A2C; }
+.pkm-as-card h3 { margin: 0; font: 600 16px/1.25 'Sora', sans-serif; }
+.pkm-as-card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: #C9D3EA; }
+.pkm-as-val { font: 700 30px/1.1 'Sora', sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.pkm-as-dim { font-size: 13px; line-height: 1.4; color: #B4C0D8; }
+.pkm-as-bar { height: 8px; border-radius: 4px; background: #24345C; overflow: hidden; }
+.pkm-as-bar i { display: block; height: 100%; border-radius: 4px; background: #3DDC84; }
+.pkm-as-fold { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pkm-as-fold > span { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pkm-as-fold b { font: 600 16px/1.25 'Sora', sans-serif; }
+.pkm-as-fold small { font-size: 13px; color: #B4C0D8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pkm-as-fold svg { flex: none; transition: transform 0.2s ease-out; }
+.pkm-as-fold[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pkm-as .pkm-acc-l { color: #F3F6FC; }
+.pkm-as .pkm-tr-in { min-height: 48px; color-scheme: dark; }
+.pkm-as-list { display: flex; flex-direction: column; margin: 0 -6px; }
+.pkm-as-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 72px; padding: 8px 6px; border: 0; border-top: 1px solid #1E2B45; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pkm-as-row:first-child { border-top: 0; }
+.pkm-as-row > img, .pkm-as-head > img { width: 40px; height: 56px; object-fit: contain; border-radius: 4px; }
+.pkm-as-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pkm-as-txt b { font-size: 14.5px; line-height: 1.25; overflow-wrap: anywhere; }
+.pkm-as-txt small { font-size: 12.5px; line-height: 1.35; color: #B4C0D8; }
+.pkm-as-num { font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pkm-as-badge { font-size: 12.5px; font-weight: 700; color: #FFD60A; }
+.pkm-as-badge-ok { color: #3DDC84; }
+.pkm-as-chips { display: flex; gap: 8px; }
+.pkm-as-chip { flex: 1 1 0; min-height: 44px; padding: 0 8px; border-radius: 999px; border: 1px solid #2A3A5C; background: transparent; color: #F3F6FC; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.pkm-as-chip-on { border-color: #FFD60A; background: #FFD60A; color: #0B1120; }
+.pkm-as-go { flex: none; min-height: 54px; padding: 0 18px; border: 0; border-radius: 999px; background: #FFD60A; color: #0B1120; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.pkm-as-ghost { flex: none; min-height: 48px; padding: 0 18px; border: 1px solid #2A3A5C; border-radius: 999px; background: transparent; color: #F3F6FC; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+.pkm-as-done { border-color: #2E8F5B; }
+.pkm-as-step { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; font-size: 14.5px; font-weight: 700; }
+.pkm-as-step i { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #2A3A5C; border-top-color: #FFD60A; animation: pkmAsTurn 0.8s linear infinite; }
+@keyframes pkmAsTurn { to { transform: rotate(360deg); } }
+.pkm-as-tips { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 9px; font-size: 13.5px; line-height: 1.5; color: #C9D3EA; }
+.pkm-as-tips b { color: #F3F6FC; }
+.pkm-as-head { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; align-items: center; }
+.pkm-as-head > img { width: 74px; height: 103px; border-radius: 6px; }
+.pkm-as-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pkm-as-slot { position: relative; min-width: 0; height: 168px; border-radius: 16px; border: 1.5px dashed #3A4A75; background: #0B1322; overflow: hidden; }
+.pkm-as-slot-on { border-style: solid; border-color: #2E8F5B; }
+.pkm-as-slot label { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; text-align: center; font-size: 13.5px; font-weight: 700; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; }
+.pkm-as-slot input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pkm-as-slot:focus-within { outline: 2px solid #FFD60A; outline-offset: 2px; }
+.pkm-as-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.pkm-as-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 7px 10px; background: rgba(5, 8, 15, 0.82); color: #FFFFFF; font-size: 12.5px; font-weight: 700; pointer-events: none; }
+.pkm-as-rm { position: absolute; right: 0; top: 0; width: 44px; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; cursor: pointer; }
+.pkm-as-rm span { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: rgba(5, 8, 15, 0.86); color: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .pkm-as-step i { animation-duration: 2.4s; } .pkm-as-fold svg { transition: none; } }
+
 /* ——— Annonces eBay de la fiche (2026-12-13, ebay.js) : bloc séparé du « Prix du marché » ——— */
 .pkm-ebl-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .pkm-ebl-logo { flex: none; display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 8px; background: #FFFFFF; }
@@ -6805,6 +6860,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=35edc92b"></script>
+<script src="app.js?v=ce2fa524"></script>
 </body>
 </html>
