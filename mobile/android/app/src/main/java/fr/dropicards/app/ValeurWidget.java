@@ -157,6 +157,12 @@ public class ValeurWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.vw_date, j.length() == 10 && haut >= 100 ? View.VISIBLE : View.GONE);
             if (j.length() == 10) v.setTextViewText(R.id.vw_date, "Prix du " + j.substring(8) + "/" + j.substring(5, 7));
         }
+        // Widget réduit à une case de haut : la valeur d'abord, sans titre ; puis sans la variation, pour ne rien couper.
+        float k = c.getResources().getDisplayMetrics().density;
+        int cote = Math.round(16 * k), marge = Math.round((haut < 100 ? 6 : 10) * k);
+        v.setViewPadding(R.id.vw_fond, cote, marge, cote, marge);
+        v.setViewVisibility(R.id.vw_titre, haut < 100 ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.vw_delta, haut < 70 ? View.GONE : View.VISIBLE);
         return v;
     }
 

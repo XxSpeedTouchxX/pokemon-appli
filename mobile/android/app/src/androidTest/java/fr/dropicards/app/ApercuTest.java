@@ -48,6 +48,7 @@ public class ApercuTest {
         dessiner("baisse", new JSONObject(base.replace("123400,\"d7\":3400", "4510,\"d7\":-800")), 180, 130);
         dessiner("masque", new JSONObject(base.replace("false", "true")), 250, 130);
         dessiner("bas", new JSONObject(base), 250, 76);
+        dessiner("mini", new JSONObject(base), 180, 50);
         dessiner("vide", null, 180, 130);
     }
 
@@ -65,6 +66,7 @@ public class ApercuTest {
             // Rien de coupé : texte entier, tout dans le cadre, courbe assez haute pour être lue.
             for (int id : new int[] { R.id.vw_valeur, R.id.vw_delta }) {
                 TextView x = v.findViewById(id);
+                if (x.getVisibility() == View.GONE) { assertEquals(nom + " : variation", "mini", nom); continue; }
                 int bas = x.getBottom() + ((View) x.getParent()).getTop();
                 assertTrue(nom + " : texte dépasse (" + bas + " sur " + t + ")", bas <= t && x.getLayout().getHeight() <= x.getHeight());
                 for (int i = 0; i < x.getLineCount(); i++) assertEquals(nom + " : texte coupé", 0, x.getLayout().getEllipsisCount(i));
