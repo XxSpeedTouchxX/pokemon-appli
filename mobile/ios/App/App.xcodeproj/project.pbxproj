@@ -19,7 +19,37 @@
 		7A1D0C0E2F0A4B5C6D7E8F91 /* AdAttributionPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1D0C0E2F0A4B5C6D7E8F90 /* AdAttributionPlugin.swift */; };
 		7A1D0C0E2F0A4B5C6D7E9A91 /* AvisPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1D0C0E2F0A4B5C6D7E9A90 /* AvisPlugin.swift */; };
 		7A1D0C0E2F0A4B5C6D7E8F93 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1D0C0E2F0A4B5C6D7E8F92 /* MainViewController.swift */; };
+		7B2E1D0F3A1B5C6D7E8F0001 /* WidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2E1D0F3A1B5C6D7E8F0011 /* WidgetPlugin.swift */; };
+		7B2E1D0F3A1B5C6D7E8F0002 /* PartageWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2E1D0F3A1B5C6D7E8F0012 /* PartageWidget.swift */; };
+		7B2E1D0F3A1B5C6D7E8F0003 /* PartageWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2E1D0F3A1B5C6D7E8F0012 /* PartageWidget.swift */; };
+		7B2E1D0F3A1B5C6D7E8F0004 /* CarteValeur.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2E1D0F3A1B5C6D7E8F0013 /* CarteValeur.swift */; };
+		7B2E1D0F3A1B5C6D7E8F0005 /* ValeurWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2E1D0F3A1B5C6D7E8F0014 /* ValeurWidget.swift */; };
+		7B2E1D0F3A1B5C6D7E8F0006 /* ValeurWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 7B2E1D0F3A1B5C6D7E8F0017 /* ValeurWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7B2E1D0F3A1B5C6D7E8F0020 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7B2E1D0F3A1B5C6D7E8F0030;
+			remoteInfo = ValeurWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		7B2E1D0F3A1B5C6D7E8F0021 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7B2E1D0F3A1B5C6D7E8F0006 /* ValeurWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -37,6 +67,13 @@
 		7A1D0C0E2F0A4B5C6D7E8F90 /* AdAttributionPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdAttributionPlugin.swift; sourceTree = "<group>"; };
 		7A1D0C0E2F0A4B5C6D7E9A90 /* AvisPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvisPlugin.swift; sourceTree = "<group>"; };
 		7A1D0C0E2F0A4B5C6D7E8F92 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
+		7B2E1D0F3A1B5C6D7E8F0011 /* WidgetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPlugin.swift; sourceTree = "<group>"; };
+		7B2E1D0F3A1B5C6D7E8F0012 /* PartageWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartageWidget.swift; sourceTree = "<group>"; };
+		7B2E1D0F3A1B5C6D7E8F0013 /* CarteValeur.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CarteValeur.swift; sourceTree = "<group>"; };
+		7B2E1D0F3A1B5C6D7E8F0014 /* ValeurWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ValeurWidget.swift; sourceTree = "<group>"; };
+		7B2E1D0F3A1B5C6D7E8F0015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		7B2E1D0F3A1B5C6D7E8F0016 /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
+		7B2E1D0F3A1B5C6D7E8F0017 /* ValeurWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ValeurWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -48,6 +85,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7B2E1D0F3A1B5C6D7E8F0031 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -56,6 +100,7 @@
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
+				7B2E1D0F3A1B5C6D7E8F0034 /* Widget */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -64,6 +109,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				7B2E1D0F3A1B5C6D7E8F0017 /* ValeurWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -77,6 +123,7 @@
 				7A1D0C0E2F0A4B5C6D7E8F92 /* MainViewController.swift */,
 				7A1D0C0E2F0A4B5C6D7E8F90 /* AdAttributionPlugin.swift */,
 				7A1D0C0E2F0A4B5C6D7E9A90 /* AvisPlugin.swift */,
+				7B2E1D0F3A1B5C6D7E8F0011 /* WidgetPlugin.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -86,6 +133,18 @@
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		7B2E1D0F3A1B5C6D7E8F0034 /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				7B2E1D0F3A1B5C6D7E8F0012 /* PartageWidget.swift */,
+				7B2E1D0F3A1B5C6D7E8F0013 /* CarteValeur.swift */,
+				7B2E1D0F3A1B5C6D7E8F0014 /* ValeurWidget.swift */,
+				7B2E1D0F3A1B5C6D7E8F0015 /* Info.plist */,
+				7B2E1D0F3A1B5C6D7E8F0016 /* Widget.entitlements */,
+			);
+			path = Widget;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -98,10 +157,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				7B2E1D0F3A1B5C6D7E8F0021 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				7B2E1D0F3A1B5C6D7E8F0022 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -110,6 +171,23 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		7B2E1D0F3A1B5C6D7E8F0030 /* ValeurWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7B2E1D0F3A1B5C6D7E8F0040 /* Build configuration list for PBXNativeTarget "ValeurWidget" */;
+			buildPhases = (
+				7B2E1D0F3A1B5C6D7E8F0033 /* Sources */,
+				7B2E1D0F3A1B5C6D7E8F0031 /* Frameworks */,
+				7B2E1D0F3A1B5C6D7E8F0032 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ValeurWidget;
+			productName = ValeurWidget;
+			productReference = 7B2E1D0F3A1B5C6D7E8F0017 /* ValeurWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -123,6 +201,10 @@
 					504EC3031FED79650016851F = {
 						CreatedOnToolsVersion = 9.2;
 						LastSwiftMigration = 1100;
+						ProvisioningStyle = Automatic;
+					};
+					7B2E1D0F3A1B5C6D7E8F0030 = {
+						CreatedOnToolsVersion = 16.0;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -144,6 +226,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				7B2E1D0F3A1B5C6D7E8F0030 /* ValeurWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -162,6 +245,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7B2E1D0F3A1B5C6D7E8F0032 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -173,11 +263,31 @@
 				7A1D0C0E2F0A4B5C6D7E8F93 /* MainViewController.swift in Sources */,
 				7A1D0C0E2F0A4B5C6D7E8F91 /* AdAttributionPlugin.swift in Sources */,
 				7A1D0C0E2F0A4B5C6D7E9A91 /* AvisPlugin.swift in Sources */,
+				7B2E1D0F3A1B5C6D7E8F0001 /* WidgetPlugin.swift in Sources */,
+				7B2E1D0F3A1B5C6D7E8F0002 /* PartageWidget.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7B2E1D0F3A1B5C6D7E8F0033 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7B2E1D0F3A1B5C6D7E8F0003 /* PartageWidget.swift in Sources */,
+				7B2E1D0F3A1B5C6D7E8F0004 /* CarteValeur.swift in Sources */,
+				7B2E1D0F3A1B5C6D7E8F0005 /* ValeurWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7B2E1D0F3A1B5C6D7E8F0022 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7B2E1D0F3A1B5C6D7E8F0030 /* ValeurWidget */;
+			targetProxy = 7B2E1D0F3A1B5C6D7E8F0020 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -354,6 +464,52 @@
 			};
 			name = Release;
 		};
+		7B2E1D0F3A1B5C6D7E8F0041 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/Widget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = fr.dropicards.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		7B2E1D0F3A1B5C6D7E8F0042 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/Widget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = fr.dropicards.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -371,6 +527,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7B2E1D0F3A1B5C6D7E8F0040 /* Build configuration list for PBXNativeTarget "ValeurWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7B2E1D0F3A1B5C6D7E8F0041 /* Debug */,
+				7B2E1D0F3A1B5C6D7E8F0042 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

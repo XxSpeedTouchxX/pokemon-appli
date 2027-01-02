@@ -14,7 +14,8 @@
     "captureInput": true,
     "webContentsDebuggingEnabled": false,
     "includePlugins": [
-      "@capgo/native-purchases"
+      "@capgo/native-purchases",
+      "@capacitor/push-notifications"
     ]
   },
   "ios": {
@@ -24,7 +25,13 @@
     "preferredContentMode": "mobile",
     "webContentsDebuggingEnabled": false,
     "includePlugins": [
-      "@capgo/native-purchases"
+      "@capgo/native-purchases",
+      "@capacitor/push-notifications"
     ]
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": []
+    }
   }
 }

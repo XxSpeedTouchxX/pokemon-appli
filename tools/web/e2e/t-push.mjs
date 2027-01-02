@@ -4,7 +4,8 @@
 //    texte « actives même app fermée », notification de test, case décochée envoyée (push_prefs_set), notification touchée
 //    app ouverte (Jeux), déconnexion (push_unsubscribe et désinscription du navigateur).
 // B. iPhone dans Safari : aide « ajoute Dropicards à ton écran d'accueil », pas de bouton « Autoriser ».
-// C. App Android du Play Store : « bientôt dans l'app Android », pas de bouton, aucune inscription.
+// C. App des stores sans le module natif : « avec la prochaine mise à jour », pas de bouton, aucune inscription
+//    (module natif, récapitulatif et widget : t-natif.mjs).
 // D. Service worker (web/sw.js) : un message du serveur donne une notification (titre, texte, étiquette, lien) ; la toucher
 //    ramène l'app sur le bon écran ou l'ouvre à cette adresse.
 // Navigateur, service worker et serveur imités : jamais le vrai serveur, aucune vraie notification.
@@ -173,7 +174,7 @@ const openNotif = async page => {
   await page.waitForTimeout(4000);
   const sec = await openNotif(page);
   const txt = await sec.innerText();
-  ok('app du Play Store : « arrivent bientôt dans l’app Android »', /Les notifications arrivent bientôt dans l’app Android/.test(txt) && /rappels s’affichent quand l’app est ouverte/.test(txt) && !/jamais entre 22 h/.test(txt));
+  ok('app sans le module : « avec la prochaine mise à jour de l’app »', /Les notifications arrivent avec la prochaine mise à jour de l’app/.test(txt) && /rappels s’affichent quand l’app est ouverte/.test(txt) && !/jamais entre 22 h/.test(txt));
   ok('app du Play Store : pas de bouton, aucune inscription', (await sec.locator('button', { hasText: /Autoriser|notification de test/ }).count()) === 0 && !(S.calls.push_subscribe || []).length);
   await ctx.close();
 }

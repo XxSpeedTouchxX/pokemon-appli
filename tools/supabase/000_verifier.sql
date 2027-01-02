@@ -62,6 +62,7 @@ from (values
   ('076_trouve_ici', to_regprocedure('public.shop_find_add(text,text)') is not null, 'Radar : « J''en ai trouvé ici », visible 24 h'),
   ('075_pages_vues', to_regprocedure('public.page_count(jsonb)') is not null, 'pages vues par tout le monde, en totaux anonymes (mode Admin › « Pages vues »)'),
   ('078_rapport_bugs', to_regprocedure('public.bug_count(text,text,jsonb)') is not null, 'rapport de bug automatique, sans donnée personnelle (mode Admin › « Bugs repérés », e-mail du matin)'),
+  ('090_recap_dimanche', to_regprocedure('public.push_due_extra(timestamptz,int)') is not null, 'récapitulatif du dimanche, valeur du widget, rappels des sorties suivies'),
   ('073_partenaires', to_regprocedure('public.partner_state(integer,text)') is not null, 'espace partenaire : codes, inscriptions, abonnés, versements'),
   ('085_classeur_copies', to_regprocedure('public.binder_history_get(date)') is not null, 'copies du classeur : version la plus complète de chaque jour, à remettre depuis les Réglages'),
   ('065_classeur_en_ligne', to_regprocedure('public.binder_save(bigint,jsonb)') is not null, 'classeur gardé avec le compte, remis à la connexion'),

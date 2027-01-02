@@ -16,6 +16,9 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Trousseau partagé avec le widget (PartageWidget.swift). -->
+	<key>GroupeTrousseau</key>
+	<string>$(AppIdentifierPrefix)fr.dropicards.partage</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>fr</string>
 	<key>CFBundleDisplayName</key>

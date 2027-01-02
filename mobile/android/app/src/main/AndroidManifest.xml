@@ -34,6 +34,23 @@
 
         </activity>
 
+        <!-- Widget « Ma collection » (2027-01-02). -->
+        <receiver
+            android:name=".ValeurWidget"
+            android:exported="false"
+            android:label="@string/widget_nom">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/valeur_widget_info" />
+        </receiver>
+
+        <!-- Notifications (Firebase, docs/46) : icône, couleur et canal ; jeton demandé seulement après l'accord du joueur. -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_notification" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/ic_launcher_background" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="@string/canal_notifications" />
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -50,6 +67,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Scan des cartes : caméra (lecture sur le téléphone, aucune image envoyée). -->
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Notifications : demandées par l'app au moment choisi (tools/web/notif.js). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Radar et boutiques autour de toi : position, seulement quand l'app est ouverte. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

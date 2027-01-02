@@ -3,7 +3,8 @@
 # Coolify (guide docs/46). À lancer dans le terminal du serveur (Coolify › Terminal › le serveur), en une ligne :
 #   curl -fsSL https://raw.githubusercontent.com/XxSpeedTouchxX/pokemon-appli/claude/pokemon-app-mockup-1mxt7p/tools/supabase/functions/install-push.sh | bash
 # Le script ne touche qu'au dossier des fonctions de Supabase : rien d'autre (ni Axicall Pilot, ni la base, ni les clés).
-# Aucune variable à régler : les clés d'envoi sont créées toutes seules au premier passage et gardées dans la base.
+# Site : aucune variable à régler (clés créées toutes seules et gardées dans la base). Apps iPhone et Android (2027-01-02) :
+# APNS_KEY, APNS_KEY_ID et GOOGLE_PLAY_KEY dans Coolify (docs/46) ; le script essaie ces clés à la fin.
 set -euo pipefail
 SRC="https://raw.githubusercontent.com/XxSpeedTouchxX/pokemon-appli/claude/pokemon-app-mockup-1mxt7p/tools/supabase/functions/push/index.ts"
 stop() { echo "ARRÊT : $1"; exit 1; }
@@ -29,3 +30,13 @@ sleep 2
 R="$(curl -s -m 20 https://api.dropicards.fr/functions/v1/push/key || true)"
 if echo "$R" | grep -q '"key"'; then echo "OK : la fonction répond et la clé d'envoi est prête."
 else echo "À VÉRIFIER : réponse de la fonction : ${R:-aucune}. As-tu installé 036_notifications_push.sql dans Studio ? Sinon, redémarre Supabase dans Coolify puis relance cette commande."; fi
+
+# Clés des apps : essayées chez Apple et Google avec un jeton imaginaire (aucune notification envoyée, clés jamais affichées).
+C="$(docker ps --format '{{.Names}}' | grep -m1 'supabase-edge-functions' || true)"
+[ -z "$C" ] && exit 0
+K="$(docker exec "$C" printenv SUPABASE_SERVICE_ROLE_KEY 2>/dev/null || true)"
+R="$(curl -s -m 60 -X POST -H "Authorization: Bearer $K" https://api.dropicards.fr/functions/v1/push/check || true)"
+for A in apple google; do
+  V="$(echo "$R" | sed -n "s/.*\"$A\":\"\([^\"]*\).*/\1/p")"
+  if [ "$V" = "ok" ]; then echo "OK : clé $A acceptée, notifications de l'app prêtes."; else echo "À FAIRE, clé $A : ${V:-pas de réponse} (docs/46)."; fi
+done
