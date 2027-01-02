@@ -1,6 +1,6 @@
 {
  "note": "Cartes gradées : moyenne des ventes réussies eBay relevées à la main (porteur), par carte et par note, dès la première vente (2027-01-01, porteur). Une note absente garde l'estimation (FI_GRADERS, tools/web/fiche.js). Jamais de vendeur ni de titre d'annonce.",
- "seen": "2027-01-01",
+ "seen": "2027-01-02",
  "cards": {
   "30th-130": {
    "CCC-10": {
@@ -1478,6 +1478,12 @@
     "n": 2,
     "from": "2026-10-09",
     "last": "2026-10-10"
+   },
+   "PCA-10": {
+    "avg": 504.46,
+    "n": 1,
+    "from": "2026-10-11",
+    "last": "2026-10-11"
    },
    "PSA-10": {
     "avg": 545.05,
