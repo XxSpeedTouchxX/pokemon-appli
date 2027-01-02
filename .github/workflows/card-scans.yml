@@ -1,0 +1,41 @@
+# Scans des dernières cartes sans image (2027-01-02, porteur, point K2) : copiés depuis CardDex dans web/img/local/.
+# À la main, et quand la liste tools/visuels/card-scans.json change.
+name: Visuels des cartes manquantes
+
+on:
+  workflow_dispatch:
+    inputs:
+      infos:
+        description: "Cartes dont on veut la fiche TCGdex dans le journal (facultatif)"
+        required: false
+        default: ""
+  push:
+    branches: [claude/pokemon-app-mockup-1mxt7p]
+    paths:
+      - tools/visuels/card-scans.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: card-scans
+  cancel-in-progress: false
+
+jobs:
+  scans:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/pokemon-app-mockup-1mxt7p
+      - name: Fiches TCGdex demandées
+        if: github.event.inputs.infos != ''
+        env:
+          INFOS: ${{ github.event.inputs.infos }}
+        run: |
+          for i in $INFOS; do for l in en fr; do curl -s -m 20 "https://api.tcgdex.net/v2/$l/cards/$i" | jq -c '[.id,.name,.illustrator,.hp,([.attacks[]?.name]|join("/")),.effect,.image]' || true; done; done
+      - run: |
+          pip install -q pillow
+          python3 tools/visuels/card_scans.py
+      - run: tools/publish_data.sh catalog "Visuels de cartes manquantes ($(date -u +%Y-%m-%d))" web/img/local web/data/img-local.json web/data/cards.json web/data/cards-base.json

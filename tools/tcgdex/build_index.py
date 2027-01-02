@@ -1122,6 +1122,13 @@ def main():
             stats["imgAlt"]["reprint"] = stats["imgAlt"].get("reprint", 0) + 1
     print(f"Réimpressions du même dessin, signature large : {len(found)} visuels repris"
           + (" (" + ", ".join(f"{k}←{v[1]}" for k, v in sorted(found.items())[:40]) + ("…" if len(found) > 40 else "") + ")" if found else ""))
+    # Dernières cartes sans image : scans copiés sur dropicards.fr (2027-01-02, point K2, tools/visuels/card_scans.py).
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "visuels"))
+    from card_scans import apply_local  # noqa: E402
+    n_local = apply_local(cards)
+    stats["imgNone"] -= n_local
+    stats["imgAlt"]["local"] = n_local
+    print(f"Scans copiés sur dropicards.fr : {n_local} cartes complétées")
     stats["cards"] = len(cards)
     if args.cardmarket:
         try:
