@@ -22,7 +22,7 @@
   const storage = {
     raw() { try { return window.localStorage.getItem(SAVE_KEY); } catch (e) { return null; } },
     read() { try { const t = storage.raw(); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
-    write(v) { DEVICE.text = JSON.stringify(v); DEVICE.at = v.savedAt; return lsPut(SAVE_KEY, DEVICE.text); },
+    write(v) { DEVICE.text = JSON.stringify(v); DEVICE.at = v.savedAt; DEVICE.data = v; return lsPut(SAVE_KEY, DEVICE.text); },
     // Copie de secours d'un enregistrement illisible ou d'une autre version, avant toute nouvelle écriture
     // (2026-10-11) : sans elle, la collection de démo le remplaçait au lancement suivant.
     keep(t, why) {

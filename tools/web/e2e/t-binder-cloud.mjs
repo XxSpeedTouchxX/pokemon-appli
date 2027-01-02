@@ -37,7 +37,7 @@ async function phone() {
     login: async email => {
       await page.evaluate(() => __pkm.setState({ onb: 2, obMode: 'login' }));
       await page.fill('input[name=email]', email); await page.fill('input[name=password]', 'motdepasse1');
-      await page.locator('form button[type=submit]').click(); await page.waitForTimeout(1500);
+      await page.locator('form button[type=submit]').click(); await page.waitForFunction(() => !document.querySelector('form input[name=password]'), null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(1000);
     },
     // Ajout rapide de n cartes du catalogue (setview.js), à partir de la position « from ».
     add: (from, n) => page.evaluate(async ([from, n]) => {
@@ -51,27 +51,29 @@ async function phone() {
   };
   return T;
 }
+// Attend que c'est fait (machine lente comprise), 12 s au plus, puis laisse passer un envoi de plus.
+const until = async (T, f) => { const t = Date.now(); while (!(await f()) && Date.now() - t < 12000) await T.page.waitForTimeout(150); await T.page.waitForTimeout(500); };
 const srv = id => (saves[id] ? saves[id].data.purchases.length : 0);
 
 // Deux déroulés indépendants, en même temps (comptes différents).
 const solo = async () => {
 // 1. Envoi automatique, réouverture, téléphone vidé.
 const A = await phone();
-await A.open(); await A.login('a@test.fr'); await A.add(3000, 20); await A.page.waitForTimeout(4500);
+await A.open(); await A.login('a@test.fr'); await A.add(3000, 20); await until(A, () => srv('uid-a') === 20);
 ok('20 cartes : parties en ligne toutes seules', srv('uid-a') === 20, srv('uid-a'));
 ok('les cartes citées partent avec le classeur', Object.keys(saves['uid-a'].data.cards).length === 20);
 const w1 = writes['uid-a']; await A.open(); await A.page.waitForTimeout(3500);
 ok('réouverture : 20 cartes, rien à renvoyer', (await A.n()) === 20 && writes['uid-a'] === w1, [await A.n(), writes['uid-a'], w1]);
 // Bug imité : le classeur se vide en mémoire sans aucun geste du joueur, et c'est enregistré. Il revient du serveur.
-await A.page.evaluate(() => __pkm.setState({ purchases: [] })); await A.page.waitForTimeout(4200);
+await A.page.evaluate(() => __pkm.setState({ purchases: [] })); await A.page.waitForTimeout(900); await until(A, async () => (await A.n()) === 20 && srv('uid-a') === 20);
 ok('classeur vidé par un bug : les 20 cartes reviennent, en ligne aussi', (await A.n()) === 20 && srv('uid-a') === 20, [await A.n(), srv('uid-a')]);
 // Vidé exprès : respecté en ligne. Puis « Il me manque des cartes » : la copie du jour remet tout.
-await A.page.evaluate(() => { window.confirm = () => true; __pkm.resetCollection('empty'); }); await A.page.waitForTimeout(4200);
+await A.page.evaluate(() => { window.confirm = () => true; __pkm.resetCollection('empty'); }); await until(A, async () => (await A.n()) === 0 && srv('uid-a') === 0);
 ok('vidé exprès : vide partout', (await A.n()) === 0 && srv('uid-a') === 0, [await A.n(), srv('uid-a')]);
 await A.page.evaluate(() => __pkm.setState({ onb: 0, tuto: 'done', screen: 'settings', stack: [] }));
 await A.page.getByText('Il me manque des cartes').click(); await A.page.waitForTimeout(600);
 await A.page.locator('.pkm-rsc-row').first().scrollIntoViewIfNeeded(); await A.page.screenshot({ path: shot('binder-copies.png') });
-await A.page.locator('.pkm-rsc-row button').first().click(); await A.page.waitForTimeout(4000);
+await A.page.locator('.pkm-rsc-row button').first().click(); await until(A, async () => (await A.n()) === 20 && srv('uid-a') === 20);
 ok('copie du jour remise : 20 cartes partout', (await A.n()) === 20 && srv('uid-a') === 20, [await A.n(), srv('uid-a')]);
 // Première mémoire effacée, sans réseau : la deuxième copie du téléphone suffit.
 await A.page.waitForTimeout(1500); await A.page.evaluate(() => { __pkm.saveNow = () => {}; __pkm.saveFlush = () => {}; localStorage.clear(); });
@@ -89,7 +91,7 @@ await A.page.waitForTimeout(600);
 await A.page.evaluate(() => localStorage.setItem('pkm-pgd-thumbs', 'v'.repeat(400000))); await A.fill();
 await A.add(3100, 5); await A.page.waitForTimeout(600);
 ok('espace plein : les vignettes de pré-gradation sont libérées', await A.page.evaluate(() => localStorage.getItem('pkm-pgd-thumbs') === null && JSON.parse(localStorage.getItem('pkm-collection-v1')).purchases.length === 25));
-await A.fill(); await A.add(3200, 5); await A.page.waitForTimeout(500);
+await A.fill(); await A.add(3200, 5); await A.page.waitForFunction(() => /n’enregistre plus/.test(__pkm.st().toast || ''), null, { timeout: 5000 }).catch(() => {});
 ok('plus de place du tout : le joueur est prévenu', /n’enregistre plus/.test(await A.page.evaluate(() => __pkm.st().toast || '')));
 await A.page.waitForTimeout(1500);
 ok('cartes gardées en ligne malgré le téléphone plein', srv('uid-a') === 30, srv('uid-a'));

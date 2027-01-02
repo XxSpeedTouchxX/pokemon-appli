@@ -24,10 +24,11 @@
   const rsRead = c => { try { const d = JSON.parse(c.text); return d && Array.isArray(d.purchases) && Array.isArray(d.sales) ? d : null; } catch (e) { return null; } };
 
   // Copie du dernier enregistrement, et de la version la plus complète du jour (par compte).
-  const rsWrite = async s => {
+  const rsWrite = async () => {
     clearTimeout(RS.timer); RS.timer = null; RS.at = Date.now();
     if (!DEVICE.enabled || !DEVICE.text) return;
-    const c = { at: DEVICE.at, n: rsCount(s), uid: rsUid(s), text: DEVICE.text };
+    // Nombre et compte lus dans ce qui est enregistré, jamais à l'écran : entre deux enregistrements, les deux peuvent différer.
+    const c = { at: DEVICE.at, n: rsCount(DEVICE.data), uid: rsUid(DEVICE.data), text: DEVICE.text };
     try {
       await rsPut('last', c);
       if (!c.n) return;
@@ -44,14 +45,14 @@
   rsProto.saveNow = function () {
     rsBaseSave.call(this);
     if (!DEVICE.enabled || !RS.ready) return;
-    if (DEVICE.ok === false || document.visibilityState === 'hidden') { rsWrite(this.st()); return; }
-    if (!RS.timer) RS.timer = setTimeout(() => rsWrite(this.st()), Math.max(0, RS.at + RS_WAIT - Date.now()));
+    if (DEVICE.ok === false || document.visibilityState === 'hidden') { rsWrite(); return; }
+    if (!RS.timer) RS.timer = setTimeout(() => rsWrite(), Math.max(0, RS.at + RS_WAIT - Date.now()));
   };
-  document.addEventListener('visibilitychange', () => { const i = bnProto._bnInst; if (document.visibilityState === 'hidden' && RS.timer && i) rsWrite(i.st()); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && RS.timer) rsWrite(); });
 
   // Ouverture : la première mémoire est vide, illisible ou en retard (elle était pleine) → la copie prend sa place.
   rsProto.rescueBoot = function (restored) {
-    const done = () => { RS.ready = true; if (DEVICE.text && DEVICE.enabled) rsWrite(this.st()); };
+    const done = () => { RS.ready = true; if (DEVICE.text && DEVICE.enabled) rsWrite(); };
     if (!DEVICE.enabled || !window.indexedDB) return;
     const local = restored ? storage.read() : null;
     // Tests automatiques sans ?first=1 : la démo reste le point de départ, comme à la première visite (build.mjs).
@@ -85,7 +86,11 @@
     try { d = row.online ? await Cloud.rpc('binder_history_get', { p_day: row.day }) : rsRead(await rsGet(row.key)); } catch (e) { d = null; }
     if (!d || !Array.isArray(d.purchases)) { this.setState({ toast: 'Copie illisible pour l’instant : réessaie avec internet' }); this.flash(); return; }
     const o = d.orphans || {}, all = BinderCore.add(bnLocal(this.st()), { purchases: d.purchases.concat(o.purchases || []), sales: (d.sales || []).concat(o.sales || []), seq: d.seq });
-    if (all.n) this.bnApply(all, d.cards, this.st().binder);
+    if (all.n) {
+      // Ce qui revient compte comme un ajout : oublié du repère du compte, sinon un retrait déjà en ligne l'effacerait de nouveau.
+      const mk = this.st().binder, here = BinderCore.map(bnLocal(this.st()));
+      this.bnApply(all, d.cards, mk && mk.base ? { uid: mk.uid, rev: mk.rev, base: Object.fromEntries(Object.entries(mk.base).filter(([k]) => here[k] !== undefined)) } : mk);
+    }
     this.setState({ toast: all.n ? 'Classeur complété : ' + bnPlural(bnCount(all)) + ' en tout' : 'Rien ne manque : ton classeur contient déjà tout ce qu’il y a dans cette copie' });
     this.flash();
   };
