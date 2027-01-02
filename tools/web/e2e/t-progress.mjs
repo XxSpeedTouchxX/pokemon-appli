@@ -48,7 +48,7 @@ ok('départ passé : « Se termine dans 57 j », dates et barre (' + sPast + ')'
 ok('saison commencée : plus d’avertissement sur les lots', (await page.locator('.pkm-pg-rwwarn').count()) === 0);
 await seasonAt('2026-11-07T23:00:00Z', '2027-01-06T23:00:00Z');
 const card = await page.locator('section.pkm-pg-card').innerText();
-ok('carte : place #34 sur 40 joueurs, PK de la saison 4 200, plus de total (2026-11-15)', /#34/.test(card) && /sur 40 joueurs/.test(card) && /4\s200/.test(card) && !/12\s850/.test(card) && !/au total/.test(card));
+ok('carte : place #34 sans le nombre total de joueurs, PK de la saison 4 200, plus de total (2026-11-15)', /#34/.test(card) && !/joueur|sur \d/i.test(card) && /4\s200/.test(card) && !/12\s850/.test(card) && !/au total/.test(card));
 ok('carte : grade écrit à côté du pseudo, plus d’emblème posé sur l’avatar (2027-01-02, porteur)', /Collectionneur/.test(card) && (await page.locator('section.pkm-pg-card .pkm-pg-ava img').count()) === 1);
 ok('carte : « Encore 4 places pour le top 30 »', /Encore 4 places pour le top 30/.test(card));
 await page.screenshot({ path: shot('progress-carte.png') });

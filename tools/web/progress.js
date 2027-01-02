@@ -76,7 +76,7 @@
     const loc = progLocalSeason(now), se = b && b.season ? { n: Number(b.season.n) || loc.n, start: Date.parse(b.season.start) || loc.start, end: Date.parse(b.season.end) || loc.end } : loc;
     const cur = this.tierOf().i, my = progGrade(T, b && b.grade != null ? b.grade : cur);
     const pseudo = (s.account && s.account.pseudo) || (s.trainer && s.trainer.name) || 'Dresseur';
-    const me = b && b.me ? b.me : null, players = b ? Number(b.players) || 0 : 0;
+    const me = b && b.me ? b.me : null;
     // Unité du classement : PL (serveur avec 028) ou PK (avant). Le score est suivi du logo de l'unité, à sa droite, à la
     // place des lettres « PL » (2026-11-18, porteur).
     const isPl = !!(b && b.unit === 'pl'), unit = isPl ? 'PL' : 'PK', pts = e => (e ? (isPl ? e.pl : e.pk) : 0);
@@ -122,7 +122,7 @@
         // Zone des récompenses (2026-12-21, porteur, comme le film du site) : top 5 des PL (10 jusqu'au 2026-12-30) = cœur enflammé.
         zone: inZone, cls: 'pkm-pg-card pkm-dark' + (inZone ? ' pkm-pg-zone' : ''),
         unitImg: isPl ? (inZone ? 'img/brand/pl-feu.svg' : 'img/brand/pl.svg') : 'img/brand/pk.svg', unitSize: inZone ? 48 : 46, seasonLabel: unit + ' de la saison',
-        rank: rankTxt, of: players ? 'sur ' + progNum(players) + ' joueur' + (players > 1 ? 's' : '') : '',
+        rank: rankTxt, // jamais le nombre total de joueurs (porteur, 2027-01-02)
         prize: myPrize, hasPrize: !!myPrize,
         unranked: b && !me ? 'Les comptes admin ne sont pas classés.' : !b && !online ? 'Connecte-toi pour voir ta place au classement.' : '', hasUnranked: !!(b && !me) || (!b && !online),
         aria: 'Ma carte de progression : ' + pseudo + ', grade ' + my.name + ', ' + (me ? rankTxt + ' ' : 'pas classé, ') + progNum(me ? pts(me) : 0) + ' ' + unit + ' cette saison'
@@ -177,15 +177,15 @@
     const ava = avMini(sd.me && s.avatarCfg ? s.avatarCfg : d && d.avatar ? d.avatar : sd.avatar);
     const cur = d && d.season ? d.season : null, isPl = sd.unit === 'PL', unitImg = isPl ? 'img/brand/pl.svg' : 'img/brand/pk.svg';
     const board = s.progBoard && s.progBoard.season ? Number(s.progBoard.season.n) : progLocalSeason(Date.now()).n;
-    const n = cur ? Number(cur.n) || board : board, rank = cur ? Number(cur.rank) || 0 : sd.rank, players = cur ? Number(cur.players) || 0 : (s.progBoard ? Number(s.progBoard.players) || 0 : 0);
+    const n = cur ? Number(cur.n) || board : board, rank = cur ? Number(cur.rank) || 0 : sd.rank;
     const since = d && d.since ? PC_MONTH(d.since) : '';
     // Saison passée seulement (2026-11-21, porteur : « le classement et les PL de la saison passée ») : le serveur ne
     // renvoie que les saisons où le joueur a gagné des PL ; sans ligne, il n'était pas classé (0 PL).
     const pn = n - 1, pe = d && Array.isArray(d.past) ? d.past.find(x => Number(x.n) === pn) || null : null;
-    const pr = pe ? Number(pe.rank) || 0 : 0, pp = pe ? Number(pe.players) || 0 : 0;
+    const pr = pe ? Number(pe.rank) || 0 : 0;
     const prev = {
       has: pn >= 1, none: pn < 1, label: 'Saison ' + pn + ' · terminée', known: !!d, unknown: !d,
-      rank: pr ? '#' + progNum(pr) : '—', of: pr && pp ? 'sur ' + progNum(pp) + ' joueur' + (pp > 1 ? 's' : '') : d ? 'pas classé' : '',
+      rank: pr ? '#' + progNum(pr) : '—', of: !pr && d ? 'pas classé' : '',
       pts: d ? progNum(pe ? pe.pl : 0) : '—', medal: pr >= 1 && pr <= 3 ? 'img/rank/' + pr + '.svg' : '', hasMedal: pr >= 1 && pr <= 3,
       noneText: 'Première saison de la ligue : pas encore de saison passée.'
     };
@@ -201,7 +201,7 @@
       hasAva: !!ava, noAva: !ava, ava: ava || { bg: '', char: '', poke: {}, pokeStyle: '', hasPoke: false, acc: {}, accStyle: '', hasAcc: false },
       gImg: g.img, gName: g.name, gStyle: 'color: ' + g.color,
       since: since ? 'Membre depuis ' + since : '', hasSince: !!since,
-      seasonLabel: 'Saison ' + n + ' · en cours', rank: rank ? '#' + progNum(rank) : '—', of: rank && players ? 'sur ' + progNum(players) + ' joueur' + (players > 1 ? 's' : '') : rank ? '' : 'pas classé',
+      seasonLabel: 'Saison ' + n + ' · en cours', rank: rank ? '#' + progNum(rank) : '—', of: rank ? '' : 'pas classé',
       unitLabel: sd.unit + ' de la saison', unitImg: unitImg, pts: progNum(cur ? cur.pl : sd.pts),
       prev: prev,
       note: note, hasNote: !!note

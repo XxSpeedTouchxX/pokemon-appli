@@ -651,3 +651,10 @@ html.lenis, html.lenis body { height: auto; }
 /* Précision du radar et giveaway du DropiPass (2026-12-31, porteur). */
 .ticks__note { font-size: .82em; font-weight: 500; opacity: .72; }
 .ticks__fete { display: inline-block; width: 24px; height: 24px; vertical-align: -6px; }
+
+/* DropiPass : trimestre, semestre et année sous le prix du mois */
+.tarif__durees { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tarif__durees li { display: grid; gap: 3px; padding: 12px 6px; border-radius: 14px; background: rgba(255, 255, 255, .08); text-align: center; color: #fff; }
+.tarif__durees span { font-size: 14px; color: rgba(255, 255, 255, .8); }
+.tarif__durees b { font: 800 clamp(18px, 1.7vw, 22px)/1.15 var(--fd); color: var(--jaune); white-space: nowrap; }
+.tarif__durees small { font-size: 12px; line-height: 1.3; color: rgba(255, 255, 255, .72); }
