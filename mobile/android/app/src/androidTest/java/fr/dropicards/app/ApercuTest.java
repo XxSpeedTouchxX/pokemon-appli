@@ -9,6 +9,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import androidx.lifecycle.Lifecycle;
 import androidx.test.core.app.ActivityScenario;
@@ -61,6 +62,16 @@ public class ApercuTest {
             int w = Math.round(l * k), t = Math.round(h * k);
             f.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(t, View.MeasureSpec.EXACTLY));
             f.layout(0, 0, w, t);
+            // Rien de coupé : texte entier, tout dans le cadre, courbe assez haute pour être lue.
+            for (int id : new int[] { R.id.vw_valeur, R.id.vw_delta }) {
+                TextView x = v.findViewById(id);
+                int bas = x.getBottom() + ((View) x.getParent()).getTop();
+                assertTrue(nom + " : texte dépasse (" + bas + " sur " + t + ")", bas <= t && x.getLayout().getHeight() <= x.getHeight());
+                for (int i = 0; i < x.getLineCount(); i++) assertEquals(nom + " : texte coupé", 0, x.getLayout().getEllipsisCount(i));
+            }
+            View courbe = v.findViewById(R.id.vw_courbe);
+            assertEquals(nom + " : courbe", d != null && !d.optBoolean("masque") && h >= 100, courbe.getVisibility() == View.VISIBLE);
+            if (courbe.getVisibility() == View.VISIBLE) assertTrue(nom + " : courbe trop basse", courbe.getHeight() >= 20 * k);
             b[0] = Bitmap.createBitmap(w, t, Bitmap.Config.ARGB_8888);
             f.draw(new Canvas(b[0]));
         });
