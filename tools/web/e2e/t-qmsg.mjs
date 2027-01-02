@@ -93,9 +93,9 @@ const CARD = id => ({ sid: 900, card_id: id, lang: 'FR', cond: 'NM', grade: null
   ok('carte : plus de messages rapides (ni « Envoyer un message rapide », ni bulles)', !/message rapide/i.test(pct) && (await PC.locator('.pkm-qm-chip, .pkm-qm-send').count()) === 0 && (await PC.locator('textarea, input').count()) === 0);
   ok('carte : pseudo, grade, « Membre depuis novembre 2026 »', /Dresseur5/.test(pct) && (await PC.locator('.pkm-tc-grade').count()) === 1 && /Membre depuis novembre 2026/.test(pct));
   const now = N(await PC.locator('section[aria-label="Saison en cours"]').innerText());
-  ok('carte : saison en cours, classement et PL (' + now + ')', /Saison 2 · en cours/.test(now) && /#5/.test(now) && /sur 40 joueurs/.test(now) && /1 600/.test(now));
+  ok('carte : saison en cours, classement et PL (' + now + ')', /Saison 2 · en cours/.test(now) && /#5/.test(now) && !/joueur|sur \d/i.test(now) && /1 600/.test(now));
   const prev = PC.locator('section[aria-label="Saison passée"]'), pt = N(await prev.innerText());
-  ok('carte : saison passée, classement, médaille et PL (' + pt + ')', /Saison 1 · terminée/.test(pt) && /#3/.test(pt) && /sur 120 joueurs/.test(pt) && /2 400/.test(pt) && (await prev.locator('img[src*="rank/3"]').count()) === 1);
+  ok('carte : saison passée, classement, médaille et PL (' + pt + ')', /Saison 1 · terminée/.test(pt) && /#3/.test(pt) && !/joueur|sur \d/i.test(pt) && /2 400/.test(pt) && (await prev.locator('img[src*="rank/3"]').count()) === 1);
   ok('carte : plus de liste des anciennes saisons ni de « Il cherche »', (await PC.locator('section[aria-label="Saisons passées"]').count()) === 0 && !/Il cherche/.test(pct));
   const order = await PC.evaluate(el => ['.pkm-tc-pseudo', '.pkm-tc-grade', '.pkm-tc-since', 'section[aria-label="Saison en cours"]', 'section[aria-label="Saison passée"]', '.pkm-vt-pc'].map(q => { const n = el.querySelector(q); return n ? Math.round(n.getBoundingClientRect().top) : -1; }));
   ok('carte : dans l’ordre pseudo, grade, membre depuis, saison en cours, saison passée, vitrine (' + order.join(' ≤ ') + ')', order.every(v => v >= 0) && order.every((v, i) => !i || v >= order[i - 1]));
