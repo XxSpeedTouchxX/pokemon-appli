@@ -534,7 +534,7 @@
     const near = rows.slice(0, HOME_NEAR).map((x, i) => {
       const city = x.st.city || ((RADAR.dept[x.st.dept] || {}).nom || ''), d = this.km(Math.round(x.d * 10) / 10);
       return {
-        name: x.st.name, lg: RADAR.logoOf(x.st), sub: [city, d].filter(Boolean).join(' · '), pct: x.c.pct + '\u00a0%', color: this.probLevel(x.c.pct).color,
+        name: x.st.name, lg: RADAR.logoOf(x.st), sub: [city, d].filter(Boolean).join(' · '), pct: '≈\u00a0' + x.c.pct + '\u00a0%', color: this.probLevel(x.c.pct).color,
         border: i ? '1px solid #1E2B45' : '0', label: x.st.name + ', ' + city + ', à ' + d + ', chance estimée ' + x.c.pct + ' %'
       };
     });
@@ -549,7 +549,7 @@
       sub: n ? 'Touche pour les voir sur la carte' : 'Touche le radar pour chercher plus loin (jusqu’à 30 km)',
       hasNear: canNear, near: canNear ? near : [], padB: canNear ? '40px' : '14px',
       fold: { open: open, closed: !open, label: (open ? 'Masquer' : 'Afficher') + ' les 3 boutiques les plus proches', toggle: () => this.setState({ hrOpen: !open }) },
-      status: canNear && open ? 'Les plus proches · indice de chance estimé, aucun stock garanti · position à 100 m près' : ''
+      status: canNear && open ? 'Estimation, pas fiable à 100 % : aucun stock garanti, appelle avant de te déplacer. Position à 100 m près.' : ''
     });
   };
 

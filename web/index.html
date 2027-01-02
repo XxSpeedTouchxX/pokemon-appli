@@ -19,7 +19,7 @@
 <script>try { var vs = location.search || '', vua = navigator.userAgent || ''; if (/[?&]app=1(&|$)/.test(vs)) sessionStorage.setItem('dpc-app', '1'); else if (location.pathname === '/' && !vs && !location.hash && !/DropicardsApp\//.test(vua) && !window.Capacitor && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && !navigator.standalone && window.top === window.self) { var vn = (performance.getEntriesByType('navigation')[0] || {}).type, vin = (vn && vn !== 'navigate') || (document.referrer || '').indexOf(location.origin + '/') === 0, vk = sessionStorage.getItem('dpc-app') || localStorage.getItem('pkm-collection-v1') || localStorage.getItem('pkm-cloud-session'); if (!vin || !vk) location.replace('/decouvrir/'); } } catch (e) {}</script>
 <script>try { if (/[?&]theme=classic(&|$)/.test(location.search)) { document.documentElement.classList.add('pkm-classic'); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = '#0B1120'; } } catch (e) {}</script>
 <script>try { var ua = navigator.userAgent || ''; if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || /[?&]iosgap=1(&|$)/.test(location.search)) document.documentElement.classList.add('pkm-ios'); } catch (e) {}</script>
-<script>(function(){var e=null,a=!1,o=(/[?&]cloud=(http[^&]+)/.exec(location.search)||[])[1],i=o&&/^http:\/\/127\.0\.0\.1:\d+$/.test(decodeURIComponent(o))?decodeURIComponent(o):"";!i&&!/^(www\.)?dropicards\.fr$/.test(location.hostname)||(addEventListener("error",function(t){t.target&&t.target.src?a=!0:e||(e=t)},!0),setTimeout(function(){try{var t=document.getElementById("app"),s=localStorage.getItem("pkm-bugs"),r=navigator.userAgent||"";if(a||document.readyState!=="complete"||!t||t.childElementCount||s==="0"||s!=="1"&&(localStorage.getItem("pkm-cloud-session")||/DropicardsApp\/iOS/.test(r)))return;var d=e&&/\/([\w.-]+\.js)(\?|$)/.exec(e.filename||""),c=e&&e.error&&/^[A-Za-z]{1,30}$/.test(e.error.name)?e.error.name:"Erreur",p=/iPhone|iPad/.test(r),m=(/Version\/(\d+)/.exec(r)||[])[1]||(/OS (\d+)_/.exec(r)||[])[1]||"",n=new XMLHttpRequest;n.open("POST",(i||"https://api.dropicards.fr")+"/rest/v1/rpc/bug_count"),n.setRequestHeader("Content-Type","application/json"),n.setRequestHeader("apikey","eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc5Mzk1OTI2MCwiZXhwIjo0OTQ5NjMyODYwLCJyb2xlIjoiYW5vbiJ9.MHlBLPLkoVqE9-SnparqMbxnkG7cQpRngeSHC5HmZss"),n.send(JSON.stringify({v:"v572",d:p?"iPhone · iOS "+m:/Android/.test(r)?"Android":"Ordinateur",bugs:[{k:"demarrage",m:e?c+" au démarrage":"Page chargée mais app absente",w:d?d[1]+":"+(e.lineno||0)+":"+(e.colno||0):"",p:"demarrage",n:1,o:1}]}))}catch(u){}},i?1500:2e4))})();</script>
+<script>(function(){var e=null,a=!1,o=(/[?&]cloud=(http[^&]+)/.exec(location.search)||[])[1],i=o&&/^http:\/\/127\.0\.0\.1:\d+$/.test(decodeURIComponent(o))?decodeURIComponent(o):"";!i&&!/^(www\.)?dropicards\.fr$/.test(location.hostname)||(addEventListener("error",function(t){t.target&&t.target.src?a=!0:e||(e=t)},!0),setTimeout(function(){try{var t=document.getElementById("app"),s=localStorage.getItem("pkm-bugs"),r=navigator.userAgent||"";if(a||document.readyState!=="complete"||!t||t.childElementCount||s==="0"||s!=="1"&&(localStorage.getItem("pkm-cloud-session")||/DropicardsApp\/iOS/.test(r)))return;var d=e&&/\/([\w.-]+\.js)(\?|$)/.exec(e.filename||""),c=e&&e.error&&/^[A-Za-z]{1,30}$/.test(e.error.name)?e.error.name:"Erreur",p=/iPhone|iPad/.test(r),m=(/Version\/(\d+)/.exec(r)||[])[1]||(/OS (\d+)_/.exec(r)||[])[1]||"",n=new XMLHttpRequest;n.open("POST",(i||"https://api.dropicards.fr")+"/rest/v1/rpc/bug_count"),n.setRequestHeader("Content-Type","application/json"),n.setRequestHeader("apikey","eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc5Mzk1OTI2MCwiZXhwIjo0OTQ5NjMyODYwLCJyb2xlIjoiYW5vbiJ9.MHlBLPLkoVqE9-SnparqMbxnkG7cQpRngeSHC5HmZss"),n.send(JSON.stringify({v:"v573",d:p?"iPhone · iOS "+m:/Android/.test(r)?"Android":"Ordinateur",bugs:[{k:"demarrage",m:e?c+" au démarrage":"Page chargée mais app absente",w:d?d[1]+":"+(e.lineno||0)+":"+(e.colno||0):"",p:"demarrage",n:1,o:1}]}))}catch(u){}},i?1500:2e4))})();</script>
 <script>try { var q = (location.search.match(/[?&]look=(dark|day|original|light)(&|$)/) || [])[1], d = JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}'), lk = q || d.look || 'dark', h = document.documentElement, k = lk === 'day' ? 'day' : lk === 'light' || lk === 'original' ? '' : 'night'; if (k && [382,383,384].indexOf(d.buddy) < 0 && !h.classList.contains('pkm-classic')) { h.classList.add('pkm-theme-' + k); var mm = document.querySelector('meta[name="theme-color"]'); if (mm) mm.content = k === 'day' ? '#EEF3FF' : '#1D1E22'; } } catch (e) {}</script>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -5877,6 +5877,24 @@ span.pkm-prt-go svg { fill: none; }
 .pkm-prt-more:active { transform: scale(0.98); }
 .pkm-prt-more svg { flex: none; fill: currentColor; }
 
+/* Boutiques : avertissement de l'estimation, « J'en ai trouvé ici », favorites (shopfind.js, 2027-01-02). */
+.pkm-est-warn { flex: none; margin: 0; padding: 9px 12px; display: flex; align-items: center; gap: 9px; border-radius: 14px; border: 1px solid rgba(245, 177, 76, 0.5); background: rgba(245, 177, 76, 0.12); color: var(--pkm-sand); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+.pkm-est-warn svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-find-line { font-size: 11.5px; font-weight: 700; color: var(--pkm-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pkm-find-box { flex: none; margin: 0; padding: 9px 12px; display: flex; flex-direction: column; gap: 1px; border-radius: 14px; border: 1px solid var(--pkm-green); font-size: 12px; line-height: 1.4; color: var(--pkm-t2); }
+.pkm-find-box b { font-size: 13.5px; color: var(--pkm-green); }
+.pkm-fav-star { color: var(--pkm-gold); }
+.pkm-shop-end { display: flex; flex-direction: column; gap: 10px; }
+.pkm-shop-more { display: flex; gap: 10px; }
+.pkm-shop-more button { height: 48px; box-sizing: border-box; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+.pkm-shop-more svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-find-btn { flex: 1.4; min-width: 0; border: 1px solid var(--pkm-green); }
+.pkm-fav-btn { flex: 1; min-width: 0; border: 1px solid var(--pkm-line-2); background: transparent; }
+.pkm-find-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pkm-find-picks span { flex: 1 0 100%; font-size: 13px; font-weight: 700; }
+.pkm-find-picks button { height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--pkm-green); background: transparent; color: var(--pkm-t1); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.pkm-shop-more button:focus-visible, .pkm-find-picks button:focus-visible { outline: 3px solid #FFD60A; outline-offset: 2px; }
+
 /* Giveaway du PK shop (giveaway.js, 2026-12-31) : d'après les maquettes validées (docs/59-maquette-giveaway/v2/). */
 .pkm-gw { position: relative; flex: none; border-radius: 24px; padding: 3px; background: conic-gradient(from 210deg, #FFD60A, #FF8AD8, #8B7BFF, #4FE3FF, #6CF5B5, #FFD60A); box-shadow: 0 10px 26px rgba(70, 50, 190, 0.35); color: #F3F6FC; font-family: 'Plus Jakarta Sans', sans-serif; }
 .pkm-gw-in { position: relative; overflow: hidden; border-radius: 21px; padding: 14px; background: radial-gradient(circle at 22% 38%, #5B45E0 0, #2A1C7E 42%, #120C3C 86%); }
@@ -6808,6 +6826,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=3a75381f"></script>
+<script src="app.js?v=29306650"></script>
 </body>
 </html>

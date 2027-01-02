@@ -1,0 +1,17 @@
+/* Boutiques : avertissement de l'estimation, « J'en ai trouvé ici », favorites (shopfind.js, 2027-01-02). */
+.pkm-est-warn { flex: none; margin: 0; padding: 9px 12px; display: flex; align-items: center; gap: 9px; border-radius: 14px; border: 1px solid rgba(245, 177, 76, 0.5); background: rgba(245, 177, 76, 0.12); color: var(--pkm-sand); font-size: 12.5px; font-weight: 600; line-height: 1.4; }
+.pkm-est-warn svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-find-line { font-size: 11.5px; font-weight: 700; color: var(--pkm-green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pkm-find-box { flex: none; margin: 0; padding: 9px 12px; display: flex; flex-direction: column; gap: 1px; border-radius: 14px; border: 1px solid var(--pkm-green); font-size: 12px; line-height: 1.4; color: var(--pkm-t2); }
+.pkm-find-box b { font-size: 13.5px; color: var(--pkm-green); }
+.pkm-fav-star { color: var(--pkm-gold); }
+.pkm-shop-end { display: flex; flex-direction: column; gap: 10px; }
+.pkm-shop-more { display: flex; gap: 10px; }
+.pkm-shop-more button { height: 48px; box-sizing: border-box; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; }
+.pkm-shop-more svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-find-btn { flex: 1.4; min-width: 0; border: 1px solid var(--pkm-green); }
+.pkm-fav-btn { flex: 1; min-width: 0; border: 1px solid var(--pkm-line-2); background: transparent; }
+.pkm-find-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pkm-find-picks span { flex: 1 0 100%; font-size: 13px; font-weight: 700; }
+.pkm-find-picks button { height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--pkm-green); background: transparent; color: var(--pkm-t1); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.pkm-shop-more button:focus-visible, .pkm-find-picks button:focus-visible { outline: 3px solid #FFD60A; outline-offset: 2px; }
