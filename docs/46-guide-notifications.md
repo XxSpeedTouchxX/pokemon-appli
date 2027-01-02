@@ -24,6 +24,8 @@
 | PA du jour pas encore récupérés, dès 10 h | PA dispo aujourd’hui | Tes points d’Aura t’attendent |
 | 3 jours sans ouvrir l'app (entre 17 h et 20 h) | Tes jeux t’attendent | Booster PK, pièce et PA du jour sont prêts. Reviens les récupérer ! |
 | 7 jours sans ouvrir l'app (entre 17 h et 20 h) | Ça fait une semaine ! | Ta collection a peut-être pris de la valeur. Viens voir sur Dropicards. |
+| Dimanche, entre 18 h et 21 h (depuis le 2 janvier 2027, `docs/64`) | Ta collection : +34 € cette semaine | Elle vaut 1 234 €. Ta carte star : Pikachu-ex (+8,00 €). |
+| Sortie ou boutique suivie, dès 10 h (`docs/64`) | Nom du produit + « sort demain », ou « C’est sorti » | Rappel de la sortie |
 
 Toucher une notification de jeu ouvre l'onglet **Jeux** ; une relance ouvre l'**accueil**.
 
@@ -42,7 +44,7 @@ Toucher une notification de jeu ouvre l'onglet **Jeux** ; une relance ouvre l'**
 
 - **Android** (Chrome, Samsung Internet, Firefox) et **ordinateurs** : tout de suite, depuis dropicards.fr.
 - **iPhone** : Apple ne les autorise que pour l'app **ajoutée à l'écran d'accueil** (iOS 16.4 ou plus récent). Dans Safari, la rubrique Notifications l'explique : « Partager › Sur l'écran d'accueil », puis ouvrir Dropicards depuis cette icône et autoriser.
-- **App Android du Play Store** : pas encore. Elle demandera **Firebase** (service gratuit de Google, un projet à créer par toi, je te guiderai). En attendant, la rubrique affiche « Les notifications arrivent bientôt dans l'app Android ».
+- **Apps iPhone et Android** : avec les versions iPhone 1.5 et Android 1.2.0, une fois les étapes du guide `docs/64` faites. Dans les versions plus anciennes, la rubrique affiche « Les notifications arrivent avec la prochaine mise à jour de l'app ».
 
 ---
 
@@ -95,5 +97,5 @@ Pour chaque téléphone autorisé : l'adresse d'envoi donnée par le téléphone
 ## Fichiers (pour Claude)
 
 - Base : `tools/supabase/036_notifications_push.sql` (tables `push_subs`, `push_prefs`, `push_sent`, `push_keys`, `push_runs` ; `push_due`, `push_report`, cron `push-envoi`) ; tests `tools/supabase/tests/test_036.sql` (51).
-- Fonction du serveur : `tools/supabase/functions/push/index.ts` (signature VAPID et chiffrement aes128gcm écrits à la main, sans bibliothèque) ; tests `functions/push/test.mjs` (19) ; installateur `functions/install-push.sh`.
+- Fonction du serveur : `tools/supabase/functions/push/index.ts` (signature VAPID et chiffrement aes128gcm écrits à la main, sans bibliothèque) ; tests `functions/push/test.mjs` (29) ; installateur `functions/install-push.sh`.
 - App : `tools/web/notif.js` (inscription, cases, test), `web/sw.js` (réception et toucher), `tools/web/cloud.js` (désinscription à la déconnexion) ; tests `tools/web/e2e/t-push.mjs` (27) et `t-notif.mjs`.

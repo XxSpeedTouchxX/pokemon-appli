@@ -66,4 +66,5 @@ cd mobile && npm ci && npx cap sync android   # puis ouvrir mobile/android dans 
 - Version : `VERSION_CODE` (numéro de fabrication GitHub) et `VERSION_NAME` ; signature : `ANDROID_KEYSTORE_FILE` et `ANDROID_KEYSTORE_PASSWORD` (`android/app/build.gradle`).
 - Essayer le mode store dans un navigateur : `https://dropicards.fr/?store=1`.
 - Tests : `tools/web/e2e/t-store.mjs` (mode store, « Supprimer mon compte »), `tools/supabase/tests/test_017.sql`.
-- Plus tard : notifications natives (`@capacitor/local-notifications`), achat intégré Google Play pour Premium et les PA, version iOS (Codemagic, `docs/23`).
+- Notifications (`@capacitor/push-notifications`) et widget « Ma collection » (`WidgetPlugin`, `ValeurWidget`, `ios/App/Widget`) : `docs/64`. `android/app/google-services.json` (Firebase, pas un secret) est nécessaire aux notifications Android ; sans lui, l'app marche et la rubrique Notifications annonce la prochaine mise à jour. Vérifications : `ios-check.yml`, `android-check.yml`.
+- Plus tard : achat intégré Google Play pour Premium et les PA, version iOS (Codemagic, `docs/23`).
