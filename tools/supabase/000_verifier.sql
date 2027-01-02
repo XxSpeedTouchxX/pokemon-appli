@@ -59,6 +59,7 @@ from (values
   ('063_prix_boite', coalesce((select prosrc like '%else -1000 end%' from pg_proc where oid = to_regprocedure('public._mystery_open(uuid,boolean)')), false), 'boîte mystère à 1 000 PA'),
   ('074_boite_offerte', coalesce(obj_description(to_regprocedure('public.open_gift_box(uuid)'), 'pg_proc'), '') like '074%', 'boîte mystère offerte (7 jours d''affilée) : toujours 2XP PK pendant 2 jours'),
   ('072_giveaway', to_regprocedure('public.admin_giveaway_draw(uuid,text)') is not null and coalesce((select prosrc like '%push_due_base%' from pg_proc where oid = to_regprocedure('public.push_due(timestamptz,int)')), false), 'giveaway du PK shop (essai admin, puis ouverture depuis le panneau Admin)'),
+  ('075_pages_vues', to_regprocedure('public.page_count(jsonb)') is not null, 'pages vues par tout le monde, en totaux anonymes (mode Admin › « Pages vues »)'),
   ('073_partenaires', to_regprocedure('public.partner_state(integer,text)') is not null, 'espace partenaire : codes, inscriptions, abonnés, versements'),
   ('065_classeur_en_ligne', to_regprocedure('public.binder_save(bigint,jsonb)') is not null, 'classeur gardé avec le compte, remis à la connexion'),
   ('061_essai_gratuit', to_regprocedure('public.trial_reminders_claim(integer)') is not null, 'essai gratuit du DropiPass (avec les fonctions apple et notify à relancer)'),

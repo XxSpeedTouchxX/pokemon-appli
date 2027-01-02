@@ -8,6 +8,8 @@
   //    Seul le nom de la page part : jamais la carte, la recherche ni la position.
   // 3. Admin : section « Temps par page » et bouton « Voir ses pages » de chaque joueur.
   // Sans 059 sur le serveur : aucune question, aucune mesure. Noms de ce module : UG_, UG ou ug.
+  // 4. Pages vues (2027-01-02, porteur : « que ce soit automatique »), voir UGC plus bas : totaux anonymes de tout le
+  //    monde, sans question, envoyés sans le compte (page_count, 075). Rien à voir avec 1 à 3, qui ne changent pas.
   const ugProto = Component.prototype;
   const UG_PAGES = {
     home: 'Accueil', series: 'Toutes les séries', extension: 'Une extension', fiche: 'Fiche d’une carte ou d’un produit', recherche: 'Recherche',
@@ -91,23 +93,69 @@
     UG.cur.ms += dt;
     if (now - UG.sentAt > UG_SEND) ugSend(false);
   };
+  // ——— Pages vues : totaux anonymes ———
+  // Nombre d'ouvertures et secondes par page, additionnés dans la mémoire de l'app puis envoyés chaque minute et au
+  // passage en arrière-plan, SANS le jeton du compte, sans numéro de séance, ni heure, ni ordre des pages : le serveur
+  // ajoute aux totaux du jour et ne sait pas qui envoie. Rien n'est écrit sur le téléphone. Pas comptés :
+  //   - un joueur qui a répondu « Non » à la mesure : son refus vaut aussi ici ;
+  //   - l'app iPhone sans « Oui » : Apple demande l'accord même pour des mesures anonymes (App Review 5.1.1 ii) ;
+  //   - les comptes admin, l'app montrée dans la page /decouvrir/, et toute autre adresse que dropicards.fr (essais).
+  const UGC_SEND = 60000, UGC_OPEN = 1000; // une page affichée moins d'une seconde n'est pas « ouverte »
+  const UGC = { q: {}, cur: null, last: Date.now(), sentAt: Date.now(), off: false };
+  const ugcHere = () => { try { return window.self === window.top && (Cloud.url !== CLOUD_URL || /^(www\.)?dropicards\.fr$/.test(location.hostname)); } catch (e) { return false; } };
+  // true : compter et envoyer ; null : compter en attendant la réponse du serveur sur l'accord ; false : ne rien compter.
+  const ugcMay = () => {
+    if (UGC.off || typeof Cloud === 'undefined' || !Cloud.on() || !ugcHere()) return false;
+    if (!Cloud.signedIn()) return !storeIos;
+    if (Cloud.isAdmin() || UG.off) return false;
+    if (!UG.state || UG.uid !== (Cloud.session() || {}).uid) return null;
+    return UG.state.ok === true || (UG.state.ok === null && !storeIos);
+  };
+  const ugcSend = keep => {
+    UGC.sentAt = Date.now();
+    const may = ugcMay();
+    if (may === false) UGC.q = {};
+    if (!may) return;
+    const out = Object.keys(UGC.q).map(p => ({ p: p, o: UGC.q[p].o, s: Math.floor(UGC.q[p].ms / 1000) })).filter(x => x.o || x.s).slice(0, 60);
+    if (!out.length) return;
+    // Retiré de la file dès l'envoi (jamais compté deux fois), remis seulement si le réseau a manqué.
+    const add = k => out.forEach(x => { const v = UGC.q[x.p] || (UGC.q[x.p] = { o: 0, ms: 0 }); v.o += k * x.o; v.ms += k * x.s * 1000; });
+    add(-1);
+    Cloud.rpcPublic('page_count', { pages: out }, { keepalive: !!keep }).catch(e => { if (e && e.code === 'network') add(1); else if (e && e.code === 'not_installed') { UGC.off = true; UGC.q = {}; } });
+  };
+  const ugcTick = () => {
+    const now = Date.now(), dt = Math.max(0, Math.min(1500, now - UGC.last));
+    UGC.last = now;
+    if (!UG.app || !ugVisible()) return;
+    if (ugcMay() === false) { UGC.q = {}; UGC.cur = null; return; }
+    const p = ugPage(UG.app.st());
+    if (!p) { UGC.cur = null; return; }
+    if (now - UG.act > (p === 'scan' || p === 'pre-gradation' ? UG_IDLE_CAM : UG_IDLE)) return;
+    if (!UGC.cur || UGC.cur.p !== p) UGC.cur = { p: p, ms: 0, seen: false };
+    const c = UGC.cur;
+    c.ms += dt;
+    if (!c.seen && c.ms < UGC_OPEN) return;
+    const v = UGC.q[p] || (UGC.q[p] = { o: 0, ms: 0 });
+    if (c.seen) v.ms += dt; else { c.seen = true; v.o++; v.ms += c.ms; }
+    if (now - UGC.sentAt > UGC_SEND) ugcSend(false);
+  };
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     ['pointerdown', 'touchmove', 'wheel', 'keydown'].forEach(t => window.addEventListener(t, () => { UG.act = Date.now(); }, { passive: true, capture: true }));
-    const hide = () => { if (UG.sess) ugSend(true); if (!UG.away) UG.away = Date.now(); };
+    const hide = () => { if (UG.sess) ugSend(true); ugcSend(true); if (!UG.away) UG.away = Date.now(); };
     document.addEventListener('visibilitychange', () => {
       if (!ugVisible()) { hide(); return; }
       // Retour après plus de 5 minutes : nouvelle séance.
-      if (UG.away && Date.now() - UG.away > UG_AWAY) ugReset();
-      UG.away = 0; UG.last = UG.act = Date.now();
+      if (UG.away && Date.now() - UG.away > UG_AWAY) { ugReset(); UGC.cur = null; }
+      UG.away = 0; UG.last = UGC.last = UG.act = Date.now();
     });
     window.addEventListener('pagehide', hide);
     UG.last = UG.sentAt = Date.now();
-    setInterval(ugTick, UG_TICK);
+    setInterval(() => { ugTick(); ugcTick(); }, UG_TICK);
   }
   // Réponse du joueur. Refus : la mesure s'arrête tout de suite, même si le serveur ne répond pas encore.
   ugProto.ugAnswer = function (yes) {
     const before = UG.state;
-    if (!yes) { ugReset(); }
+    if (!yes) { ugReset(); UGC.q = {}; UGC.cur = null; }
     this.setState({ ugAsk: false });
     UG.state = { allowed: true, ok: !!yes };
     return Cloud.rpc('usage_consent', { yes: !!yes }).then(st => { if (st) ugSet(st); }, () => {
@@ -129,6 +177,37 @@
         ? 'La mesure par page n’est pas encore installée sur le serveur : colle tools/supabase/install_055_a_060.sql dans Studio (SQL Editor › Run).'
         : 'Chiffres indisponibles : rouvre le mode Admin avec le mot de passe des admins (' + ((e && e.message) || 'erreur') + ').' });
     });
+  };
+  // Admin : pages vues par tout le monde (totaux anonymes, 075).
+  ugProto.ugcLoad = function (days) {
+    if (!ugOnline()) return Promise.resolve(null);
+    const d = days || this.st().ugcDays || 7;
+    return Cloud.rpc('admin_page_totals', { days: d }).then(j => { if ((this.st().ugcDays || 7) === d) this.setState({ ugcData: j || null, ugcErr: '', ugcAt: Date.now() }); }, e => {
+      this.setState({ ugcAt: Date.now(), ugcErr: e && e.code === 'not_installed'
+        ? 'Les pages vues ne sont pas encore installées sur le serveur : colle tools/supabase/075_pages_vues.sql dans Studio (SQL Editor › Run).'
+        : 'Chiffres indisponibles : rouvre le mode Admin avec le mot de passe des admins (' + ((e && e.message) || 'erreur') + ').' });
+    });
+  };
+  ugProto.ugcView = function (s) {
+    if (ugOnline() && !this.__ugcAsked) { this.__ugcAsked = true; setTimeout(() => this.ugcLoad(), 0); }
+    const d = s.ugcData || {}, pages = Array.isArray(d.pages) ? d.pages : [], days = s.ugcDays || 7, n = Math.max(1, Number(d.n) || 1);
+    const num = v => Number(v) || 0, opens = pages.reduce((t, p) => t + num(p.opens), 0), secs = pages.reduce((t, p) => t + num(p.secs), 0), max = pages.reduce((m, p) => Math.max(m, num(p.opens)), 0);
+    const perDay = v => { const x = v / n; return x >= 10 ? plyNum(Math.round(x)) : x.toLocaleString('fr-FR', { maximumFractionDigits: 1 }); };
+    return {
+      online: ugOnline(), hasErr: !!s.ugcErr, err: s.ugcErr || '',
+      live: !s.ugcAt ? 'Chargement…' : 'Totaux anonymes, sans les comptes admin ni les refus. App iPhone : seulement les joueurs qui ont accepté la mesure.',
+      stats: [
+        { n: plyNum(opens), label: 'pages ouvertes' }, { n: perDay(opens), label: 'par jour en moyenne' },
+        { n: secs < 60 ? ugDur(secs) : plyDur(secs), label: 'temps total' }, { n: ugDur(opens ? secs / opens : 0), label: 'par ouverture' }
+      ],
+      periods: [[1, 'Aujourd’hui'], [7, '7 jours'], [30, '30 jours'], [90, '90 jours']].map(([k, label]) => ({ label: label, on: days === k, cls: 'pkm-ply-chip' + (days === k ? ' pkm-ply-on' : ''), pick: () => { this.setState({ ugcDays: k }); this.ugcLoad(k); } })),
+      refresh: () => this.ugcLoad(),
+      empty: !!s.ugcAt && !s.ugcErr && !pages.length, hasList: pages.length > 0,
+      list: pages.map(p => ({
+        name: ugName(p.p), opens: plyNum(p.opens), avg: ugDur(num(p.opens) ? num(p.secs) / num(p.opens) : 0), bar: ugBar(num(p.opens), max),
+        line: (days > 1 ? perDay(num(p.opens)) + ' par jour · ' : '') + ugPct(num(p.opens), opens) + ' des pages ouvertes · temps total ' + ugDur(p.secs)
+      }))
+    };
   };
   // Admin : pages d'un joueur, ouvertes et fermées par le même bouton.
   ugProto.ugpPlayer = function (id) {
@@ -163,7 +242,8 @@
   const ugBaseAdm = ugProto.admView;
   ugProto.admView = function (s) {
     const r = ugBaseAdm.call(this, s);
-    if (!r.sheet) this.__ugpAsked = false;
+    if (!r.sheet) this.__ugpAsked = this.__ugcAsked = false;
+    r.ugc = r.sheet ? this.ugcView(s) : { stats: [], periods: [], list: [] };
     r.ugp = r.sheet ? this.ugpView(s) : { stats: [], periods: [], list: [] };
     return r;
   };
@@ -191,7 +271,7 @@
       r.set.use = {
         show: !!(st && st.allowed),
         modes: [[true, 'Oui'], [false, 'Non']].map(([k, label]) => Object.assign({ label: label, on: ok === k, pick: () => { if (ok !== k || !st || st.ok === null) this.ugAnswer(k); } }, this.chip(ok === k))),
-        help: ok ? 'Dropicards mesure le temps que tu passes sur chaque page, pour améliorer l’app. Choisis « Non » pour arrêter : tout ce qui a été mesuré est effacé.' : 'Le temps que tu passes sur chaque page n’est pas mesuré.'
+        help: ok ? 'Dropicards mesure le temps que tu passes sur chaque page, pour améliorer l’app. Choisis « Non » pour arrêter : tout ce qui a été mesuré est effacé.' : st && st.ok === false ? 'Le temps que tu passes sur chaque page n’est pas mesuré, et tes visites ne comptent pas dans les totaux anonymes.' : 'Le temps que tu passes sur chaque page n’est pas relié à ton compte. Choisis « Non » pour ne pas compter non plus dans les totaux anonymes.'
       };
     }
     return r;
