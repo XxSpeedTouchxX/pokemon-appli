@@ -129,11 +129,15 @@ public class ValeurWidget extends AppWidgetProvider {
     }
 
     private static void dessiner(Context c, AppWidgetManager m, int id) {
+        int haut = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110);
+        m.updateAppWidget(id, vue(c, donnees(c), haut));
+    }
+
+    /** Contenu du widget (aussi dessiné par le test ApercuTest). */
+    static RemoteViews vue(Context c, JSONObject d, int haut) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.valeur_widget);
         Intent i = new Intent(c, MainActivity.class).setAction(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         v.setOnClickPendingIntent(R.id.vw_fond, PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-        JSONObject d = donnees(c);
-        int haut = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 110);
         if (d == null) {
             v.setTextViewText(R.id.vw_valeur, "— €");
             v.setTextViewText(R.id.vw_delta, c.getString(R.string.widget_vide));
@@ -153,7 +157,7 @@ public class ValeurWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.vw_date, j.length() == 10 && haut >= 100 ? View.VISIBLE : View.GONE);
             if (j.length() == 10) v.setTextViewText(R.id.vw_date, "Prix du " + j.substring(8) + "/" + j.substring(5, 7));
         }
-        m.updateAppWidget(id, v);
+        return v;
     }
 
     /** Courbe des 8 derniers jours, 600 × 140 points. */
