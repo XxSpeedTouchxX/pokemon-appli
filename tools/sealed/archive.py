@@ -234,6 +234,10 @@ IMAGES = {"_tiles/xy-ex-power-trio-tin-169-fr.jpg": (286836, 286837, 286838), "_
           "_tiles/spring-tins-2014-169-fr.jpg": (286831, 286832),
           "series/incrementals/legends-of-hoenn-tin/hoenn-legends-tins-169-fr.jpg": (286839, 286840)}
 IMG_OF = {pid: TILES + path for path, pids in IMAGES.items() for pid in pids}
+# Vignettes de la galerie reliées à la main (2027-01-02) : gallery-links.json.
+LINKS = Path(__file__).with_name("gallery-links.json")
+if LINKS.exists():
+    IMG_OF.update({pid: url for url, t in json.loads(LINKS.read_text("utf-8"))["tiles"].items() for pid in t["cm"]})
 SEASONS = {"Fall": "automne", "Spring": "printemps", "Holiday": "fêtes"}
 REGIONS = {"Kanto": "Kanto", "Johto": "Johto", "Hoenn": "Hoenn", "Sinnoh": "Sinnoh", "Unova": "Unys", "Kalos": "Kalos", "Alola": "Alola", "Galar": "Galar"}
 PHRASES = {

@@ -1,0 +1,118 @@
+{
+ "about": "Cartes sans visuel chez TCGdex, pokemontcg.io ni Scrydex (point K2, 2027-01-02) : carte de l'app → scans à essayer chez CardDex (images.carddex.dev/cards/<extension>/<carte>.webp), dans l'ordre. Chaque scan a été regardé avant d'être gardé.",
+ "scans": {
+  "xya-107a": [
+   "alt-art-promos/alt-art-promos-BKP107a_Holofoil",
+   "xy9/xy9-107a"
+  ],
+  "mfb-1": [
+   "mfb/mfb-1"
+  ],
+  "mfb-2": [
+   "mfb/mfb-2"
+  ],
+  "mfb-3": [
+   "mfb/mfb-3"
+  ],
+  "mfb-4": [
+   "mfb/mfb-4"
+  ],
+  "mfb-5": [
+   "mfb/mfb-5"
+  ],
+  "mfb-6": [
+   "mfb/mfb-6"
+  ],
+  "mfb-7": [
+   "mfb/mfb-7"
+  ],
+  "mfb-8": [
+   "mfb/mfb-8"
+  ],
+  "mfb-9": [
+   "mfb/mfb-9"
+  ],
+  "mfb-10": [
+   "mfb/mfb-10"
+  ],
+  "mfb-11": [
+   "mfb/mfb-11"
+  ],
+  "mfb-12": [
+   "mfb/mfb-12"
+  ],
+  "mfb-13": [
+   "mfb/mfb-13"
+  ],
+  "mfb-14": [
+   "mfb/mfb-14"
+  ],
+  "mfb-15": [
+   "mfb/mfb-15"
+  ],
+  "mfb-16": [
+   "mfb/mfb-16"
+  ],
+  "mfb-17": [
+   "mfb/mfb-17"
+  ],
+  "mfb-18": [
+   "mfb/mfb-18"
+  ],
+  "mfb-19": [
+   "mfb/mfb-19"
+  ],
+  "mfb-20": [
+   "mfb/mfb-20"
+  ],
+  "mfb-21": [
+   "mfb/mfb-21"
+  ],
+  "mfb-22": [
+   "mfb/mfb-22"
+  ],
+  "mfb-23": [
+   "mfb/mfb-23"
+  ],
+  "mfb-24": [
+   "mfb/mfb-24"
+  ],
+  "mfb-25": [
+   "mfb/mfb-25"
+  ],
+  "mfb-26": [
+   "mfb/mfb-26"
+  ],
+  "mfb-27": [
+   "mfb/mfb-27"
+  ],
+  "mfb-28": [
+   "mfb/mfb-28"
+  ],
+  "mfb-29": [
+   "mfb/mfb-29"
+  ],
+  "mfb-30": [
+   "mfb/mfb-30"
+  ],
+  "mfb-31": [
+   "mfb/mfb-31"
+  ],
+  "mfb-32": [
+   "mfb/mfb-32"
+  ]
+ },
+ "reprints_about": "Réimpressions du même dessin que le calcul automatique ne relie pas (illustrateur ou PV mal saisis chez TCGdex) : carte sans visuel → carte d'origine, dont on montre le visuel français. Sources des origines : fiches Poképédia (texte seulement) et mêmes attaques dans TCGdex. Collection McDonald's 2013 = Noir & Blanc Explorateurs Obscurs ; 2018 (France) = Soleil et Lune Ombres Ardentes.",
+ "reprints": {
+  "2013bw-1": "bw5-6",
+  "2013bw-2": "bw5-12",
+  "2013bw-3": "bw5-25",
+  "2013bw-4": "bw5-30",
+  "2013bw-6": "bw5-37",
+  "2013bw-12": "bw5-83",
+  "2018sm-fr-4": "sm3-18",
+  "2018sm-fr-15": "sm3-36",
+  "mfb-34": "sv01-194",
+  "xya-28a": "g1-28"
+ }
+}

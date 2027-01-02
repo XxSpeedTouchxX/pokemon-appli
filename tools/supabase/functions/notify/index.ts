@@ -17,6 +17,7 @@
 // quelqu'un essaie d'y créer un compte (au plus un par 24 h, 5 par heure pour une connexion ; la base décide).
 // POST /notify/trial (2026-12-28, 061) : e-mail 2 jours avant la fin de l'essai gratuit du DropiPass (appelée par la base
 // toutes les heures ; chaque essai n'est prévenu qu'une fois, c'est la base qui décide).
+// POST /notify/bugs (2027-01-02, 078) : chaque matin, les bugs de la veille à NOTIFY_TO, sans donnée sur les joueurs.
 // POST /notify/giveaway (2026-12-31, 072) : « Tu as gagné » et « Ton lot est parti » au gagnant du giveaway du PK shop
 // (appelée par l'app de l'admin et par la base tous les quarts d'heure ; la base décide, un seul e-mail de chaque).
 //   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY : déjà fournis par Supabase au service.
@@ -209,6 +210,23 @@ export function buildGiveawayMail(p) {
   return { subject, html, text: 'Bonjour ' + who + ',\n\n' + lines.join('\n\n') + (ship ? '' : '\n\nDonner mon adresse : ' + url) + '\n\nDropicards' };
 }
 
+// ——— Bugs de la veille (078, 2027-01-02) : e-mail du matin à NOTIFY_TO, sans aucune donnée sur les joueurs ———
+const BUG_KIND = { js: 'Erreur', promesse: 'Réponse non gérée', affichage: 'Page mal affichée', demarrage: 'App qui ne démarre pas' };
+export function buildBugMail(p) {
+  const all = Array.isArray(p.bugs) ? p.bugs : [], list = all.slice(0, 20), n = all.length, opens = all.reduce((t, b) => t + (Number(b.opens) || 0), 0), fresh = all.filter(b => b.fresh).length;
+  const day = new Date(p.day + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' });
+  const pl = (k, one, many) => k + ' ' + (k > 1 ? many : one), join = a => (a || []).join(', ');
+  const subject = 'Bugs Dropicards, ' + day + ' : ' + pl(n, 'bug', 'bugs') + (fresh ? ', dont ' + pl(fresh, 'nouveau', 'nouveaux') : '');
+  const head = pl(n, 'bug', 'bugs') + ' ' + day + ', sur ' + pl(opens, 'ouverture', 'ouvertures') + ' de l’app.';
+  const foot = 'Pour faire corriger un bug, transfère ou copie cet e-mail à Claude. La liste complète est dans le mode Admin, rubrique « Bugs repérés ». Ce rapport ne contient aucune information sur les joueurs.';
+  const rows = list.map(b => ({ t: (b.fresh ? 'NOUVEAU · ' : '') + (BUG_KIND[b.k] || 'Erreur') + ' · page : ' + join(b.pages), m: String(b.m || ''), l: pl(Number(b.opens) || 0, 'ouverture touchée', 'ouvertures touchées') + ', ' + (Number(b.hits) || 0) + ' fois. ' + join(b.devices), w: 'version ' + b.v + (b.w ? ', ' + b.w : '') }));
+  const html = '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0B1120;max-width:600px"><p style="margin:0 0 16px;"><b>' + esc(head) + '</b></p>'
+    + rows.map(r => '<div style="margin:0 0 14px;padding:12px 14px;border:1px solid #D9DFEA;border-radius:10px;"><b>' + esc(r.t) + '</b><div style="margin:6px 0;font-family:monospace;font-size:13px;word-break:break-word;">' + esc(r.m) + '</div><div>' + esc(r.l) + '</div><div style="color:#5A6B8C;font-size:12px;word-break:break-all;">' + esc(r.w) + '</div></div>').join('')
+    + (n > list.length ? '<p>Et ' + pl(n - list.length, 'autre', 'autres') + '.</p>' : '') + '<p style="margin:0;color:#5A6B8C;font-size:13px">' + esc(foot) + '</p></div>';
+  const text = [head, ''].concat(rows.map(r => [r.t, r.m, r.l, r.w, ''].join('\n')), n > list.length ? ['Et ' + pl(n - list.length, 'autre', 'autres') + '.', ''] : [], foot).join('\n');
+  return { subject, html, text };
+}
+
 export function makeHandler(env, fetchImpl = fetch) {
   const E = k => (env(k) || '').trim();
   const SB = E('SUPABASE_URL').replace(/\/+$/, '');
@@ -308,6 +326,18 @@ export function makeHandler(env, fetchImpl = fetch) {
     }
     return json(200, { sent: list.length - failed, failed });
   }
+  // POST /notify/bugs : sans risque non plus (la base ne donne les bugs de la veille qu'une fois, à NOTIFY_TO seulement).
+  async function bugs() {
+    const key = E('BREVO_API_KEY');
+    if (!key) return fail(503, 'BREVO_API_KEY pas réglée');
+    const p = await rpc('bug_mail_claim', {}, true);
+    if (!p || !p.day) return json(200, { sent: 0 });
+    const m = buildBugMail(p), contact = { email: E('NOTIFY_TO') || 'contact@dropicards.fr', name: 'Dropicards' };
+    const res = await fetchImpl(BREVO, { method: 'POST', headers: { 'api-key': key, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ sender: { name: 'Dropicards', email: E('NOTIFY_FROM') || 'noreply@dropicards.fr' }, to: [contact], subject: m.subject, htmlContent: m.html, textContent: m.text, tags: ['bugs'] }) }).catch(() => null);
+    if (!res || !res.ok) { console.error('Brevo', res ? res.status : 'injoignable'); await rpc('bug_mail_release', { d: p.day }); return json(200, { sent: 0, failed: 1 }); }
+    return json(200, { sent: 1 });
+  }
   return async req => {
     try {
       const path = new URL(req.url).pathname.replace(/\/+$/, '');
@@ -316,6 +346,7 @@ export function makeHandler(env, fetchImpl = fetch) {
       if (req.method === 'POST' && /\/notify\/signup-attempt$/.test(path)) return await signupAttempt(req);
       if (req.method === 'POST' && /\/notify\/trial$/.test(path)) return await trial();
       if (req.method === 'POST' && /\/notify\/giveaway$/.test(path)) return await giveaway();
+      if (req.method === 'POST' && /\/notify\/bugs$/.test(path)) return await bugs();
       return fail(404, 'Chemin inconnu');
     } catch (e) {
       return fail(e && e.status ? e.status : 500, (e && e.message) || 'Erreur du serveur.');

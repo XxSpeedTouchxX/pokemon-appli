@@ -2537,6 +2537,8 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-ugp-head em, .pkm-ugp-mini em { font: 800 13px/1.1 'Sora', sans-serif; color: #FFD60A; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pkm-ugp-bar, .pkm-ugp-mini > i { display: block; height: 6px; border-radius: 3px; background: #1E2B45; overflow: hidden; }
 .pkm-ugp-bar > i, .pkm-ugp-mini > i > i { display: block; height: 100%; border-radius: 3px; background: #FFD60A; }
+.pkm-bug-new { align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: #FFD60A; color: #0B1120; font: 800 11px/1.4 'Sora', sans-serif; }
+.pkm-bug-msg { font: 12px/1.45 ui-monospace, Menlo, monospace; color: #FFFFFF; overflow-wrap: anywhere; }
 .pkm-ugp-see { align-self: flex-start; }
 .pkm-ugp-one { display: flex; flex-direction: column; gap: 8px; }
 .pkm-ugp-one p { margin: 0; font-size: 12px; color: #9AA8C3; }
