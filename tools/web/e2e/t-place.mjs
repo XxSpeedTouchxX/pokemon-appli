@@ -25,7 +25,7 @@ for (const sort of ['price', 'set', 'num']) {
   const where = N(await row.locator('em').innerText());
   if (sort === 'price') { ok('résultat : nom et place (' + txt + ')', txt.indexOf(name) >= 0 && /Page \d+ · .+, (à gauche|au milieu|à droite)/.test(where)); await page.screenshot({ path: shot('place-1.png') }); }
   ok(sort + ' : grille et filtres cachés pendant la recherche', (await HF.locator('.pkm-hf-tile').count()) === 0);
-  await row.click(); await page.waitForTimeout(900);
+  await row.click(); await page.waitForSelector('.pkm-plc-here', { timeout: 8000 }).catch(() => 0); await page.waitForTimeout(250);
   const pg = N(await SEC.locator('span[aria-live]').innerText());
   const got = await SEC.evaluate(s => {
     const el = s.querySelector('.pkm-plc-here'); if (!el) return null;

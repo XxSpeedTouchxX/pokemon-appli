@@ -61,6 +61,10 @@
     // Fiche d'une carte en panneau (classeur, extensions, 2026-11-01) : le retour ferme d'abord son agrandissement, puis la fiche.
     if (s.fiZoom) { this.setState({ fiZoom: false }); return true; }
     if (s.fiId) { this.fiClose(); return true; }
+    // Mon classeur (2027-01-02) : image en plein écran, partage, statistiques, « Tout afficher ».
+    if (s.hbShBig) { this.setState({ hbShBig: false }); return true; }
+    if (s.hbShare || s.hbStats) { this.setState({ hbShare: false, hbStats: false, hbStatsAll: false }); return true; }
+    if (s.screen === 'home' && s.hbFull) { this.setState({ hbFull: null, hbq: '' }); return true; }
     if (s.buddyPick) { this.setState({ buddyPick: false }); return true; }
     // Didacticiel (2026-10-29) : le retour l'arrête au lieu de changer d'écran sous la bulle ; puis les fenêtres du
     // Pokédex et des PA du jour (liste complète, confirmation de méga-évolution, « Tes PA du jour »).
@@ -75,7 +79,7 @@
     if (s.screen !== 'home') { this.tab('home'); return true; }
     return false;
   };
-  const navCanBack = s => !!(s.zoom || s.sheet || s.fiId || s.buddyPick || s.tutoStep >= -1 || s.dexList || s.paClaim || s.points || s.megaAsk || (s.stack || []).length || s.screen !== 'home');
+  const navCanBack = s => !!(s.zoom || s.sheet || s.fiId || s.hbShare || s.hbStats || s.hbFull || s.buddyPick || s.tutoStep >= -1 || s.dexList || s.paClaim || s.points || s.megaAsk || (s.stack || []).length || s.screen !== 'home');
   // Transition « iOS », d'après la vidéo du porteur (2026-10-12) : en avant, la nouvelle page (en-tête compris) arrive du
   // bord droit par-dessus l'ancienne, qui recule d'un tiers en s'assombrissant ; en arrière, la page quittée part vers la
   // droite et découvre la précédente, qui revient de la gauche. La barre du bas ne bouge pas. Une copie figée de la page

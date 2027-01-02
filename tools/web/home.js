@@ -232,6 +232,10 @@
         l => (isSet ? grouped(l, 0, l.length, 0, tile, false, s.hbFull === 'sealed') : l.map(e => cell(tile(e)))), l => x.mask(this.eur(sum(l))), units, plural, isGraded,
         { key: setKey, mark: markOf, rank: setRank, sortBy: sortBy,
           find: (l, sl) => this.binderFind(s, l, sl, HOME_BINDER[sl ? 'sealed' : 'cards'], j => isSet && (j === 0 || setKey(l[j].p) !== setKey(l[j - 1].p)), tile) }) : HOME_NO_FULL,
+      // Statistiques (stats.js) et image à partager (sharepic.js), 2027-01-02.
+      tools: { show: cards.length + sealed.length > 0, canShare: cards.length > 0, stats: () => this.setState({ hbStats: true }), share: () => this.setState({ hbShare: true }) },
+      sta: this.staView(s, cards, sealed, v => x.mask(this.eur(v)), { key: setKey, mark: markOf, tile: tile }),
+      shp: this.shpView(s, cards, tab === 'sealed' ? cards.slice(0, 9) : slice, null, { tile: tile }),
       tabs: [['cards', 'Mes cartes'], ['sealed', 'Mes produits scellés']].map(([k, label]) =>
         Object.assign({ label: label, on: tab === k, pick: () => this.setState({ hbk: k, hbTurn: null }) }, this.chip(tab === k))),
       tabLabel: tab === 'sealed' ? 'Mes produits scellés' : 'Mes cartes',

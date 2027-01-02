@@ -25,15 +25,18 @@
     const go = (i, label) => {
       const page = Math.floor(i / per);
       this.setState({ hbFull: null, hbq: '', hbTurn: null, [sealed ? 'hbsp' : 'hbcp']: page });
-      setTimeout(() => {
+      // La page du classeur peut mettre un moment à s'afficher sur un téléphone lent : plusieurs essais.
+      let tries = 0;
+      const find = () => {
         const sec = document.querySelector('section[aria-label="Mon classeur"]');
         const el = sec && [...sec.querySelectorAll('[role="tabpanel"] .pkm-hk-grid button, [role="tabpanel"] .pkm-vit button')][i - page * per];
-        if (!el) return;
+        if (!el || document.querySelector('section.pkm-hf')) { if (++tries < 30) setTimeout(find, 120); return; }
         el.scrollIntoView({ block: 'center' });
         el.classList.add('pkm-plc-here');
         el.focus({ preventScroll: true });
         setTimeout(() => el.classList.remove('pkm-plc-here'), 3600);
-      }, 260);
+      };
+      setTimeout(find, 200);
     };
     return {
       q: q, on: on, off: !on, holder: sealed ? 'Où est mon produit ? Nom, extension…' : 'Où est ma carte ? Nom, numéro…',

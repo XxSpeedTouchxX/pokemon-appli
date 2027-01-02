@@ -2654,3 +2654,37 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-plc-fl { display: inline-block; width: 14px; height: 10px; margin-right: 6px; border-radius: 2px; }
 .pkm-plc-here { outline: 3px solid #FFD60A !important; outline-offset: 3px; animation: pkmPlc 0.9s ease-in-out 4; z-index: 2; }
 @keyframes pkmPlc { 50% { transform: scale(1.07); } }
+
+/* Statistiques (stats.js) et image à partager (sharepic.js) de « Mon classeur » (2027-01-02). */
+.pkm-hk-tools { display: flex; gap: 8px; }
+.pkm-hk-tools button { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border: 1px solid #2A3A5C; border-radius: 14px; background: #111A2C; color: #F3F6FC; display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.pkm-hk-tools svg { flex: none; fill: none; stroke: #FFD60A; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-sta > *, .pkm-shp > * { flex: none; }
+.pkm-sta-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pkm-sta-boxes > div { min-width: 0; padding: 12px 14px; border-radius: 16px; background: #16213A; display: flex; flex-direction: column; gap: 3px; }
+.pkm-sta-boxes span, .pkm-sta-boxes small { font-size: 13px; color: #C9D3EA; }
+.pkm-sta-boxes b { font-family: 'Sora', sans-serif; font-size: 21px; font-weight: 700; line-height: 1.2; color: #FFFFFF; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pkm-sta-top { display: flex; align-items: center; gap: 14px; padding: 12px; border: 1px solid #FFD60A; border-radius: 16px; background: #16213A; color: #F3F6FC; font: inherit; text-align: left; cursor: pointer; }
+.pkm-sta-top img { flex: none; width: 76px; height: 105px; object-fit: contain; border-radius: 5px; }
+.pkm-sta-top span { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pkm-sta-top b { font-size: 16px; font-weight: 700; } .pkm-sta-top small { font-size: 13px; color: #C9D3EA; }
+.pkm-sta-top em { font-style: normal; font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: #FFD60A; }
+.pkm-sta .pkm-vp-list:empty { display: none; }
+.pkm-sta .pkm-vp-pct { font-size: 16px; }
+.pkm-sta-logo { flex: none; width: 58px; height: 34px; object-fit: contain; }
+.pkm-sta-flag { flex: none; width: 27px; height: 18px; border-radius: 4px; }
+.pkm-shp-box { height: 300px; display: flex; align-items: center; justify-content: center; border-radius: 16px; background: #0A1020; color: #C9D3EA; font-size: 14px; }
+.pkm-shp-box button { min-height: 44px; border: 0; background: transparent; color: #FFD60A; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.pkm-shp-img { display: block; height: 288px; width: auto; border-radius: 10px; }
+.pkm-shp-opts { display: flex; gap: 8px; }
+.pkm-shp-opts button { flex: 1; min-width: 0; height: 44px; padding: 0 8px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.pkm-shp-sw { min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: #F3F6FC; display: flex; align-items: center; justify-content: space-between; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.pkm-shp-sw i { flex: none; width: 48px; height: 28px; border-radius: 14px; background: #3A4868; position: relative; transition: background 0.2s; }
+.pkm-shp-sw i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; transition: transform 0.2s; }
+.pkm-shp-sw-on i { background: #1FA267; } .pkm-shp-sw-on i::after { transform: translateX(20px); }
+.pkm-shp-go { height: 52px; border: 0; border-radius: 26px; background: #FFD60A; color: #12161F; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.pkm-shp-go:disabled { opacity: 0.55; }
+.pkm-shp-save { min-height: 44px; border: 0; background: transparent; color: #F3F6FC; font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pkm-shp-note { margin: 0; text-align: center; font-size: 13.5px; color: #C9D3EA; } .pkm-shp-note:empty { display: none; }
+.pkm-shp-big { position: fixed; inset: 0; z-index: 500; padding: 0; border: 0; background: #070B16; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.pkm-shp-big img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }

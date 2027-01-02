@@ -456,6 +456,7 @@
 <sc-for list="{{ home.hk.sort.opts }}" as="hks" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ hks.on }}" aria-label="{{ hks.aria }}" onClick="{{ hks.pick }}" style="flex: 1; min-width: 0; height: 36px; padding: 0 8px; border-radius: 999px; border: 1px solid {{ hks.bc }}; background: {{ hks.bg }}; color: {{ hks.fg }}; font: inherit; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer">{{ hks.label }}</button></sc-for>
 </div>
 </sc-if>
+<sc-if value="{{ home.hk.tools.show }}" hint-placeholder-val="{{ true }}"><div class="pkm-hk-tools"><button type="button" onClick="{{ home.hk.tools.stats }}"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"></path></svg>Statistiques</button><sc-if value="{{ home.hk.tools.canShare }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ home.hk.tools.share }}"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5L12 3l4.5 4.5M5 12v7.5h14V12"></path></svg>Partager</button></sc-if></div></sc-if>
 </div></div>
 <sc-if value="{{ home.hk.cardsTab }}" hint-placeholder-val="{{ true }}">
 <div class="{{ home.hk.gridCls }}" onTouchstart="{{ home.hk.touchStart }}" onTouchend="{{ home.hk.touchEnd }}" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
@@ -2762,6 +2763,47 @@ PKCOUNTER
 </sc-if>
 
 <!-- fragment: binder-all -->
+<sc-if value="{{ sta.open }}" hint-placeholder-val="{{ false }}">
+<div class="pkm-pts-veil">
+<button type="button" aria-label="Fermer les statistiques" onClick="{{ sta.close }}" class="pkm-pts-shut"></button>
+<section aria-label="Statistiques de ma collection" role="dialog" aria-modal="true" class="pkm-sheet pkm-pa-sheet pkm-pts-sheet pkm-dark pkm-sta">
+<div aria-hidden="true" class="pkm-pa-sheet-grip"></div>
+<div class="pkm-pts-head"><span class="pkm-vp-head"><h2>Statistiques de ma collection</h2></span><button type="button" onClick="{{ sta.close }}" aria-label="Fermer" class="pkm-pa-sheet-x"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="pkm-sta-boxes"><sc-for list="{{ sta.boxes }}" as="sbx" hint-placeholder-count="4"><div><span>{{ sbx.k }}</span><b>{{ sbx.v }}</b><small>{{ sbx.sub }}</small></div></sc-for></div>
+<sc-if value="{{ sta.hasTop }}" hint-placeholder-val="{{ true }}"><button type="button" class="pkm-sta-top" onClick="{{ sta.top.open }}"><img src="{{ sta.top.img }}" srcset="{{ sta.top.srcset }}" sizes="76px" alt=""><span><small>Ma carte la plus chère</small><b>{{ sta.top.name }}</b><small>{{ sta.top.sub }}</small><em>{{ sta.top.value }}</em></span></button></sc-if>
+<sc-if value="{{ sta.hasCards }}" hint-placeholder-val="{{ true }}">
+<h3 class="pkm-vp-h">{{ sta.doneText }}</h3>
+<ul class="pkm-vp-list"><sc-for list="{{ sta.done }}" as="sdn" hint-placeholder-count="3"><li class="pkm-vp-row"><sc-if value="{{ sdn.hasIc }}" hint-placeholder-val="{{ false }}"><span class="pkm-vp-ic" aria-hidden="true"><span class="{{ sdn.icCls }}">{{ sdn.glyph }}</span></span></sc-if><sc-if value="{{ sdn.hasLogo }}" hint-placeholder-val="{{ false }}"><img src="{{ sdn.logo }}" alt="" loading="lazy" class="pkm-sta-logo"></sc-if><sc-if value="{{ sdn.hasFlag }}" hint-placeholder-val="{{ false }}"><span class="pkm-sta-flag" style="background: {{ sdn.flag }}"></span></sc-if><span class="pkm-vp-t"><b>{{ sdn.name }}</b><small>{{ sdn.sub }}</small><span class="pkm-vp-bar" aria-hidden="true"><span style="width: {{ sdn.bar }}; background: {{ sdn.color }}"></span></span></span><b class="pkm-vp-pct">{{ sdn.pct }}</b></li></sc-for></ul>
+<sc-if value="{{ sta.hasNear }}" hint-placeholder-val="{{ true }}"><h3 class="pkm-vp-h">{{ sta.nearTitle }}</h3>
+<ul class="pkm-vp-list"><sc-for list="{{ sta.near }}" as="snr" hint-placeholder-count="3"><li class="pkm-vp-row"><sc-if value="{{ snr.hasIc }}" hint-placeholder-val="{{ false }}"><span class="pkm-vp-ic" aria-hidden="true"><span class="{{ snr.icCls }}">{{ snr.glyph }}</span></span></sc-if><sc-if value="{{ snr.hasLogo }}" hint-placeholder-val="{{ false }}"><img src="{{ snr.logo }}" alt="" loading="lazy" class="pkm-sta-logo"></sc-if><sc-if value="{{ snr.hasFlag }}" hint-placeholder-val="{{ false }}"><span class="pkm-sta-flag" style="background: {{ snr.flag }}"></span></sc-if><span class="pkm-vp-t"><b>{{ snr.name }}</b><small>{{ snr.sub }}</small><span class="pkm-vp-bar" aria-hidden="true"><span style="width: {{ snr.bar }}; background: {{ snr.color }}"></span></span></span><b class="pkm-vp-pct">{{ snr.pct }}</b></li></sc-for></ul></sc-if>
+<h3 class="pkm-vp-h">Par rareté</h3>
+<ul class="pkm-vp-list"><sc-for list="{{ sta.rar }}" as="srr" hint-placeholder-count="3"><li class="pkm-vp-row"><sc-if value="{{ srr.hasIc }}" hint-placeholder-val="{{ false }}"><span class="pkm-vp-ic" aria-hidden="true"><span class="{{ srr.icCls }}">{{ srr.glyph }}</span></span></sc-if><sc-if value="{{ srr.hasLogo }}" hint-placeholder-val="{{ false }}"><img src="{{ srr.logo }}" alt="" loading="lazy" class="pkm-sta-logo"></sc-if><sc-if value="{{ srr.hasFlag }}" hint-placeholder-val="{{ false }}"><span class="pkm-sta-flag" style="background: {{ srr.flag }}"></span></sc-if><span class="pkm-vp-t"><b>{{ srr.name }}</b><small>{{ srr.sub }}</small><span class="pkm-vp-bar" aria-hidden="true"><span style="width: {{ srr.bar }}; background: {{ srr.color }}"></span></span></span><b class="pkm-vp-pct">{{ srr.pct }}</b></li></sc-for></ul>
+<h3 class="pkm-vp-h">Par extension</h3>
+<ul class="pkm-vp-list"><sc-for list="{{ sta.ext }}" as="sxt" hint-placeholder-count="3"><li class="pkm-vp-row"><sc-if value="{{ sxt.hasIc }}" hint-placeholder-val="{{ false }}"><span class="pkm-vp-ic" aria-hidden="true"><span class="{{ sxt.icCls }}">{{ sxt.glyph }}</span></span></sc-if><sc-if value="{{ sxt.hasLogo }}" hint-placeholder-val="{{ false }}"><img src="{{ sxt.logo }}" alt="" loading="lazy" class="pkm-sta-logo"></sc-if><sc-if value="{{ sxt.hasFlag }}" hint-placeholder-val="{{ false }}"><span class="pkm-sta-flag" style="background: {{ sxt.flag }}"></span></sc-if><span class="pkm-vp-t"><b>{{ sxt.name }}</b><small>{{ sxt.sub }}</small><span class="pkm-vp-bar" aria-hidden="true"><span style="width: {{ sxt.bar }}; background: {{ sxt.color }}"></span></span></span><b class="pkm-vp-pct">{{ sxt.pct }}</b></li></sc-for></ul>
+<sc-if value="{{ sta.moreExt }}" hint-placeholder-val="{{ false }}"><button type="button" class="pkm-hf-more" onClick="{{ sta.showExt }}">{{ sta.moreExtLabel }}</button></sc-if>
+<h3 class="pkm-vp-h">Par langue</h3>
+<ul class="pkm-vp-list"><sc-for list="{{ sta.lang }}" as="slg" hint-placeholder-count="3"><li class="pkm-vp-row"><sc-if value="{{ slg.hasIc }}" hint-placeholder-val="{{ false }}"><span class="pkm-vp-ic" aria-hidden="true"><span class="{{ slg.icCls }}">{{ slg.glyph }}</span></span></sc-if><sc-if value="{{ slg.hasLogo }}" hint-placeholder-val="{{ false }}"><img src="{{ slg.logo }}" alt="" loading="lazy" class="pkm-sta-logo"></sc-if><sc-if value="{{ slg.hasFlag }}" hint-placeholder-val="{{ false }}"><span class="pkm-sta-flag" style="background: {{ slg.flag }}"></span></sc-if><span class="pkm-vp-t"><b>{{ slg.name }}</b><small>{{ slg.sub }}</small><span class="pkm-vp-bar" aria-hidden="true"><span style="width: {{ slg.bar }}; background: {{ slg.color }}"></span></span></span><b class="pkm-vp-pct">{{ slg.pct }}</b></li></sc-for></ul>
+</sc-if>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{ shp.open }}" hint-placeholder-val="{{ false }}">
+<div class="pkm-pts-veil">
+<button type="button" aria-label="Fermer le partage" onClick="{{ shp.close }}" class="pkm-pts-shut"></button>
+<section aria-label="Partager mon classeur" role="dialog" aria-modal="true" class="pkm-sheet pkm-pa-sheet pkm-pts-sheet pkm-dark pkm-shp">
+<div aria-hidden="true" class="pkm-pa-sheet-grip"></div>
+<div class="pkm-pts-head"><span class="pkm-vp-head"><h2>Partager mon classeur</h2></span><button type="button" onClick="{{ shp.close }}" aria-label="Fermer" class="pkm-pa-sheet-x"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<div class="pkm-shp-box" aria-live="polite"><sc-if value="{{ shp.ready }}" hint-placeholder-val="{{ false }}"><img src="{{ shp.url }}" alt="Aperçu de l’image de mon classeur" class="{{ shp.imgCls }}"></sc-if><sc-if value="{{ shp.wait }}" hint-placeholder-val="{{ true }}"><span>Je prépare ton image…</span></sc-if><sc-if value="{{ shp.err }}" hint-placeholder-val="{{ false }}"><span>L’image n’a pas pu être faite. <button type="button" onClick="{{ shp.retry }}">Réessayer</button></span></sc-if></div>
+<div role="radiogroup" aria-label="Cartes de l’image" class="pkm-shp-opts"><sc-for list="{{ shp.picks }}" as="shk" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ shk.on }}" onClick="{{ shk.pick }}" style="border: 1px solid {{ shk.bc }}; background: {{ shk.bg }}; color: {{ shk.fg }}">{{ shk.label }}</button></sc-for></div>
+<div role="radiogroup" aria-label="Format de l’image" class="pkm-shp-opts"><sc-for list="{{ shp.fmts }}" as="shf" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ shf.on }}" onClick="{{ shf.pick }}" style="border: 1px solid {{ shf.bc }}; background: {{ shf.bg }}; color: {{ shf.fg }}">{{ shf.label }}</button></sc-for></div>
+<button type="button" role="switch" aria-checked="{{ shp.prices }}" onClick="{{ shp.flip }}" class="{{ shp.priceCls }}"><span>Afficher les prix et la valeur</span><i aria-hidden="true"></i></button>
+<button type="button" onClick="{{ shp.go }}" disabled="{{ shp.off }}" class="pkm-shp-go">{{ shp.goLabel }}</button>
+<sc-if value="{{ shp.canSave }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ shp.save }}" class="pkm-shp-save">Enregistrer l’image</button></sc-if>
+<p class="pkm-shp-note">{{ shp.note }}</p>
+</section>
+</div>
+<sc-if value="{{ shp.big }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Revenir au partage" onClick="{{ shp.unbig }}" class="pkm-shp-big"><img src="{{ shp.url }}" alt="Image de mon classeur"></button></sc-if>
+</sc-if>
 <sc-if value="{{ hf.open }}" hint-placeholder-val="{{ false }}">
 <section aria-label="{{ hf.title }}" role="dialog" aria-modal="true" class="pkm-hf pkm-dark pkm-rise">
 <div class="pkm-hf-head">

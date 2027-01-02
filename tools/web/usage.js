@@ -18,7 +18,7 @@
     'cartes-eclair': 'Cartes éclair (partie)', pokedex: 'Pokédex', pkshop: 'PK shop', dropipass: 'Offre DropiPass', 'recharge-pa': 'Recharger mes PA',
     ligue: 'Ma ligue', vitrine: 'Vitrine des partenaires', parrainage: 'Parrainer un ami', calendrier: 'Calendrier JCC', radar: 'Radar', points: 'Mes points',
     profil: 'Mon profil', avatar: 'Mon avatar', grades: 'Information sur les grades', reglages: 'Réglages', 'infos-legales': 'Informations légales',
-    messages: 'Mes messages', dresseur: 'Carte d’un dresseur', didacticiel: 'Didacticiel', sorties: 'Sorties', boutiques: 'Boutiques', annonces: 'Annonces', classeur: 'Classeur en grand'
+    messages: 'Mes messages', dresseur: 'Carte d’un dresseur', didacticiel: 'Didacticiel', sorties: 'Sorties', boutiques: 'Boutiques', annonces: 'Annonces', classeur: 'Classeur en grand', statistiques: 'Statistiques de ma collection', partage: 'Image à partager'
   };
   const UG_SCREENS = { home: 'home', sets: 'series', collection: 'series', set: 'extension', item: 'fiche', product: 'fiche', search: 'recherche', scan: 'scan', sealed: 'scelle',
     pregrade: 'pre-gradation', pkshop: 'pkshop', radar: 'radar', territory: 'boutiques', store: 'boutiques', profile: 'profil', avatar: 'avatar', grade: 'grades', tiers: 'grades',
@@ -35,6 +35,8 @@
     if (s.skOpen === 'memo') return 'cartes-eclair';
     if (s.qmOpen) return 'messages';
     if (s.fiId) return 'fiche';
+    if (s.hbStats) return 'statistiques';
+    if (s.hbShare) return 'partage';
     if (s.pcCard) return 'dresseur';
     if (s.screen === 'market') return s.gameTab === 'dex' ? 'pokedex' : 'jeux';
     if (s.screen === 'coin') return { vit: 'vitrine', par: 'parrainage', cal: 'calendrier' }[s.coinTab] || 'ligue';
