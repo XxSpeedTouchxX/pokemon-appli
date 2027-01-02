@@ -1,7 +1,7 @@
 // Aide commune des tests navigateur (tools/web/e2e) : navigateur, adresse de la démo, réseau coupé vers l'extérieur.
 // CHROMIUM : chemin d'un Chromium déjà installé (sinon celui de « npx playwright-core install chromium ») ;
 // E2E_BASE : adresse de la démo servie (run.mjs la sert sur un port libre).
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -12,11 +12,17 @@ export const shot = name => OUT + name;
 // Grades (2026-10-28) : les avantages sont appliqués (scans par jour, délais des jeux, PK shop, Radar). Par défaut, les
 // tests jouent au grade maximal (clé « pkm-grade-force » = 6), comme avant ; E2E_GRADE=0 garde le vrai grade
 // (t-grades.mjs le règle lui-même).
+export const WEBKIT = process.env.E2E_ENGINE === 'webkit';
+const NO_WEBKIT = /camera|microphone|clipboard/;
 export const launch = async (opts = {}) => {
-  const b = await chromium.launch(Object.assign({}, opts, process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}));
+  // E2E_ENGINE=webkit (2027-01-02, point J6) : mêmes suites sur le moteur de Safari. Ses options de lancement (fausse
+  // caméra) et trois autorisations (caméra, presse-papiers) n'existent que dans Chromium : retirées.
+  const b = WEBKIT ? await webkit.launch({ headless: opts.headless }) : await chromium.launch(Object.assign({}, opts, process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {}));
   const grade = process.env.E2E_GRADE === undefined ? '6' : process.env.E2E_GRADE, newContext = b.newContext.bind(b);
   b.newContext = async (o) => {
+    if (WEBKIT && o && o.permissions) o = Object.assign({}, o, { permissions: o.permissions.filter(x => !NO_WEBKIT.test(x)) });
     const c = await newContext(o);
+    if (WEBKIT) { const g = c.grantPermissions.bind(c); c.grantPermissions = (l, x) => { const k = l.filter(y => !NO_WEBKIT.test(y)); return k.length ? g(k, x) : Promise.resolve(); }; }
     if (grade !== '0') await c.addInitScript(g => { try { if (localStorage.getItem('pkm-grade-force') === null) localStorage.setItem('pkm-grade-force', g); } catch (e) { /* stockage indisponible */ } }, grade);
     if (process.env.E2E_PASS === '1') await c.addInitScript(() => { try { localStorage.setItem('pkm-premium-force', '1'); } catch (e) { /* stockage indisponible */ } }); // DropiPass : Radar et vitrine (2026-12-23)
     if (process.env.E2E_VIT === '1') await c.addInitScript(() => { try { localStorage.setItem('pkm-vitrine-on', '1'); } catch (e) { /* stockage indisponible */ } }); // « Ma vitrine » mise de côté (2026-12-30) : rouverte pour ses tests

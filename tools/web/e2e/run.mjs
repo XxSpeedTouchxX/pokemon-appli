@@ -8,7 +8,9 @@ import { serve } from './serve.mjs';
 const HERE = fileURLToPath(new URL('./', import.meta.url)), WEB = fileURLToPath(new URL('../../../web/', import.meta.url));
 const PORT = Number(process.env.E2E_PORT || 8790);
 const all = readdirSync(HERE).filter(f => /^t-.*\.mjs$/.test(f)).map(f => f.slice(2, -4)).sort();
-const pick = process.argv.slice(2).length ? process.argv.slice(2) : all;
+// E2E_SHARD=2/6 : seulement la 2e part sur 6 (plusieurs machines en même temps, workflow « Tests Safari »).
+const [part, parts] = (process.env.E2E_SHARD || '1/1').split('/').map(Number);
+const pick = (process.argv.slice(2).length ? process.argv.slice(2) : all).filter((f, i) => i % parts === part - 1);
 const server = await serve(WEB, PORT);
 const env = Object.assign({}, process.env, { E2E_BASE: 'http://localhost:' + PORT });
 let failed = 0;
