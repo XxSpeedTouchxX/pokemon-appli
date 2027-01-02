@@ -6,6 +6,7 @@ class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(AdAttributionPlugin())
         bridge?.registerPluginInstance(AvisPlugin())
+        bridge?.registerPluginInstance(ConnexionPlugin())
         bridge?.registerPluginInstance(WidgetPlugin())
     }
 }

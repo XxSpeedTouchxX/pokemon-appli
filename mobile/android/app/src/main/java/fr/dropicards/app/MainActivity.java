@@ -11,6 +11,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ReglagesPlugin.class);
         // Module « Avis » (AvisPlugin) : fenêtre à étoiles de Google Play.
         registerPlugin(AvisPlugin.class);
+        // Module « Connexion » (ConnexionPlugin) : connexion avec Apple ou Google.
+        registerPlugin(ConnexionPlugin.class);
         // Module « Widget » (WidgetPlugin) : valeur de la collection sur l'écran d'accueil.
         registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);

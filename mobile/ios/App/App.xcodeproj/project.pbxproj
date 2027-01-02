@@ -18,6 +18,7 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		7A1D0C0E2F0A4B5C6D7E8F91 /* AdAttributionPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1D0C0E2F0A4B5C6D7E8F90 /* AdAttributionPlugin.swift */; };
 		7A1D0C0E2F0A4B5C6D7E9A91 /* AvisPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1D0C0E2F0A4B5C6D7E9A90 /* AvisPlugin.swift */; };
+		7A1D0C0E2F0A4B5C6D7E9B91 /* ConnexionPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1D0C0E2F0A4B5C6D7E9B90 /* ConnexionPlugin.swift */; };
 		7A1D0C0E2F0A4B5C6D7E8F93 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A1D0C0E2F0A4B5C6D7E8F92 /* MainViewController.swift */; };
 		7B2E1D0F3A1B5C6D7E8F0001 /* WidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2E1D0F3A1B5C6D7E8F0011 /* WidgetPlugin.swift */; };
 		7B2E1D0F3A1B5C6D7E8F0002 /* PartageWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B2E1D0F3A1B5C6D7E8F0012 /* PartageWidget.swift */; };
@@ -66,6 +67,7 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		7A1D0C0E2F0A4B5C6D7E8F90 /* AdAttributionPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdAttributionPlugin.swift; sourceTree = "<group>"; };
 		7A1D0C0E2F0A4B5C6D7E9A90 /* AvisPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvisPlugin.swift; sourceTree = "<group>"; };
+		7A1D0C0E2F0A4B5C6D7E9B90 /* ConnexionPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnexionPlugin.swift; sourceTree = "<group>"; };
 		7A1D0C0E2F0A4B5C6D7E8F92 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		7B2E1D0F3A1B5C6D7E8F0011 /* WidgetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPlugin.swift; sourceTree = "<group>"; };
 		7B2E1D0F3A1B5C6D7E8F0012 /* PartageWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PartageWidget.swift; sourceTree = "<group>"; };
@@ -123,6 +125,7 @@
 				7A1D0C0E2F0A4B5C6D7E8F92 /* MainViewController.swift */,
 				7A1D0C0E2F0A4B5C6D7E8F90 /* AdAttributionPlugin.swift */,
 				7A1D0C0E2F0A4B5C6D7E9A90 /* AvisPlugin.swift */,
+				7A1D0C0E2F0A4B5C6D7E9B90 /* ConnexionPlugin.swift */,
 				7B2E1D0F3A1B5C6D7E8F0011 /* WidgetPlugin.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
@@ -263,6 +266,7 @@
 				7A1D0C0E2F0A4B5C6D7E8F93 /* MainViewController.swift in Sources */,
 				7A1D0C0E2F0A4B5C6D7E8F91 /* AdAttributionPlugin.swift in Sources */,
 				7A1D0C0E2F0A4B5C6D7E9A91 /* AvisPlugin.swift in Sources */,
+				7A1D0C0E2F0A4B5C6D7E9B91 /* ConnexionPlugin.swift in Sources */,
 				7B2E1D0F3A1B5C6D7E8F0001 /* WidgetPlugin.swift in Sources */,
 				7B2E1D0F3A1B5C6D7E8F0002 /* PartageWidget.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
