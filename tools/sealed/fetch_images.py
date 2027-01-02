@@ -55,6 +55,8 @@ def to_169(im):
     « harmonise la taille de tous les items ») : on garde les 85 % du milieu en hauteur et on complète les côtés avec la
     couleur moyenne du bord gauche, pour que la boîte occupe la même place que sur les vignettes 16:9 de la galerie."""
     w, h = im.size
+    if h > w:  # booster photographié debout, sans transparence : gardé entier, sans bandes de couleur
+        return im
     if im.getchannel("A").getextrema()[0] < 250 or abs(w / h - 16 / 9) < 0.08:
         return im
     ch = round(h * 0.85) if w / h < 16 / 9 else h
