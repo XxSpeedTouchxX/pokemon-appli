@@ -936,7 +936,7 @@ Object.assign(img, Object.fromEntries([
 
 const unknownTokens = usedTokens(tpl + logic + editionJs + catalogJs + sealedJs + showcaseJs + releasesJs + radarJs + territoryJs + homeCoreJs + homeJs + scanCoreJs + scanPrintJs + scanLangJs + scanOcrJs + scanJs + copiesJs + pkJs + profileJs + viewsJs + adminJs + backupJs + legalJs + seriesJs + setviewJs + editJs + sourcesJs + valueJs + importCoreJs + importJs + fxJs + cloudJs + startJs + gamesJs + pkshopJs + paCoreJs + paJs + notifJs + dexJs + voiceJs + tutoJs + ficheJs + gradedJs + sfxJs + gameCloudJs + passkeyJs + premiumJs + navJs + sheetJs + progressJs + plJs + qmsgJs + vitrineJs + orientJs + avatarJs + xppkJs + safariJs + skillJs + pregradeCoreJs + pregradeJs + multiscanJs + annoncesJs + ebayJs + signupsJs + adsadmJs + partadmJs + giveawayJs + playersJs + coinJs + partnersJs + pointsJs + storeJs + iapJs + trialJs + guestJs + geoaskJs + attribJs + reviewJs + usageJs + binderCoreJs + binderJs).filter(n => !(n in TOKENS));
 // Modules du classeur (2027-01-02, points C1 à K3) : une ligne à part, pour éviter les conflits entre sessions.
-const classeurJs = ['rescue.js'].map(f => mod(f)).join('');
+const classeurJs = ['rescue.js', 'undo.js', 'place.js'].map(f => mod(f)).join('');
 unknownTokens.push(...usedTokens(classeurJs));
 if (unknownTokens.length) throw new Error('Thème : variables inconnues : ' + unknownTokens.join(', '));
 

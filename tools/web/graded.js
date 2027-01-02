@@ -145,7 +145,7 @@
       if (p && G) {
         const raw = this.rawVal(p, s.valuation) || 0, on = this.valOn(), rec = (s2.purchases || []).slice(-1)[0], ln = (rec && rec.lines || []).find(x => x.pid === f.pid) || {};
         const lang = ln.lang || f.lang || 'FR', cond = ln.cond || copyDef(p);
-        const next = hold.length ? () => { const a = hold[0].slice(); a[6] = gr; this.addFx.apply(this, a); } : null;
+        const next = hold.length ? () => { const a = hold[0].slice(); a[5] = gr; this.addFx.apply(this, a); } : null;
         this.gradeSlabFx(p, G, raw ? cardVal(p, raw * (on ? valCoefG(lang, cond, '', raw, p.id) : 1)) : 0, raw ? cardVal(p, raw * (on ? valCoefG(lang, cond, G.key, raw, p.id) : 1)) : 0, false, '', next);
       }
     } else if (hold && hold.length) hold.forEach(a => this.addFx.apply(this, a));

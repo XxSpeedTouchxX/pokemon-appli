@@ -19,7 +19,7 @@
 <script>try { var vs = location.search || '', vua = navigator.userAgent || ''; if (/[?&]app=1(&|$)/.test(vs)) sessionStorage.setItem('dpc-app', '1'); else if (location.pathname === '/' && !vs && !location.hash && !/DropicardsApp\//.test(vua) && !window.Capacitor && !(window.matchMedia && matchMedia('(display-mode: standalone)').matches) && !navigator.standalone && window.top === window.self) { var vn = (performance.getEntriesByType('navigation')[0] || {}).type, vin = (vn && vn !== 'navigate') || (document.referrer || '').indexOf(location.origin + '/') === 0, vk = sessionStorage.getItem('dpc-app') || localStorage.getItem('pkm-collection-v1') || localStorage.getItem('pkm-cloud-session'); if (!vin || !vk) location.replace('/decouvrir/'); } } catch (e) {}</script>
 <script>try { if (/[?&]theme=classic(&|$)/.test(location.search)) { document.documentElement.classList.add('pkm-classic'); var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = '#0B1120'; } } catch (e) {}</script>
 <script>try { var ua = navigator.userAgent || ''; if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || /[?&]iosgap=1(&|$)/.test(location.search)) document.documentElement.classList.add('pkm-ios'); } catch (e) {}</script>
-<script>(function(){var e=null,a=!1,o=(/[?&]cloud=(http[^&]+)/.exec(location.search)||[])[1],i=o&&/^http:\/\/127\.0\.0\.1:\d+$/.test(decodeURIComponent(o))?decodeURIComponent(o):"";!i&&!/^(www\.)?dropicards\.fr$/.test(location.hostname)||(addEventListener("error",function(t){t.target&&t.target.src?a=!0:e||(e=t)},!0),setTimeout(function(){try{var t=document.getElementById("app"),s=localStorage.getItem("pkm-bugs"),r=navigator.userAgent||"";if(a||document.readyState!=="complete"||!t||t.childElementCount||s==="0"||s!=="1"&&(localStorage.getItem("pkm-cloud-session")||/DropicardsApp\/iOS/.test(r)))return;var d=e&&/\/([\w.-]+\.js)(\?|$)/.exec(e.filename||""),c=e&&e.error&&/^[A-Za-z]{1,30}$/.test(e.error.name)?e.error.name:"Erreur",p=/iPhone|iPad/.test(r),m=(/Version\/(\d+)/.exec(r)||[])[1]||(/OS (\d+)_/.exec(r)||[])[1]||"",n=new XMLHttpRequest;n.open("POST",(i||"https://api.dropicards.fr")+"/rest/v1/rpc/bug_count"),n.setRequestHeader("Content-Type","application/json"),n.setRequestHeader("apikey","eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc5Mzk1OTI2MCwiZXhwIjo0OTQ5NjMyODYwLCJyb2xlIjoiYW5vbiJ9.MHlBLPLkoVqE9-SnparqMbxnkG7cQpRngeSHC5HmZss"),n.send(JSON.stringify({v:"v574",d:p?"iPhone · iOS "+m:/Android/.test(r)?"Android":"Ordinateur",bugs:[{k:"demarrage",m:e?c+" au démarrage":"Page chargée mais app absente",w:d?d[1]+":"+(e.lineno||0)+":"+(e.colno||0):"",p:"demarrage",n:1,o:1}]}))}catch(u){}},i?1500:2e4))})();</script>
+<script>(function(){var e=null,a=!1,o=(/[?&]cloud=(http[^&]+)/.exec(location.search)||[])[1],i=o&&/^http:\/\/127\.0\.0\.1:\d+$/.test(decodeURIComponent(o))?decodeURIComponent(o):"";!i&&!/^(www\.)?dropicards\.fr$/.test(location.hostname)||(addEventListener("error",function(t){t.target&&t.target.src?a=!0:e||(e=t)},!0),setTimeout(function(){try{var t=document.getElementById("app"),s=localStorage.getItem("pkm-bugs"),r=navigator.userAgent||"";if(a||document.readyState!=="complete"||!t||t.childElementCount||s==="0"||s!=="1"&&(localStorage.getItem("pkm-cloud-session")||/DropicardsApp\/iOS/.test(r)))return;var d=e&&/\/([\w.-]+\.js)(\?|$)/.exec(e.filename||""),c=e&&e.error&&/^[A-Za-z]{1,30}$/.test(e.error.name)?e.error.name:"Erreur",p=/iPhone|iPad/.test(r),m=(/Version\/(\d+)/.exec(r)||[])[1]||(/OS (\d+)_/.exec(r)||[])[1]||"",n=new XMLHttpRequest;n.open("POST",(i||"https://api.dropicards.fr")+"/rest/v1/rpc/bug_count"),n.setRequestHeader("Content-Type","application/json"),n.setRequestHeader("apikey","eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzdXBhYmFzZSIsImlhdCI6MTc5Mzk1OTI2MCwiZXhwIjo0OTQ5NjMyODYwLCJyb2xlIjoiYW5vbiJ9.MHlBLPLkoVqE9-SnparqMbxnkG7cQpRngeSHC5HmZss"),n.send(JSON.stringify({v:"v575",d:p?"iPhone · iOS "+m:/Android/.test(r)?"Android":"Ordinateur",bugs:[{k:"demarrage",m:e?c+" au démarrage":"Page chargée mais app absente",w:d?d[1]+":"+(e.lineno||0)+":"+(e.colno||0):"",p:"demarrage",n:1,o:1}]}))}catch(u){}},i?1500:2e4))})();</script>
 <script>try { var q = (location.search.match(/[?&]look=(dark|day|original|light)(&|$)/) || [])[1], d = JSON.parse(localStorage.getItem('pkm-collection-v1') || '{}'), lk = q || d.look || 'dark', h = document.documentElement, k = lk === 'day' ? 'day' : lk === 'light' || lk === 'original' ? '' : 'night'; if (k && [382,383,384].indexOf(d.buddy) < 0 && !h.classList.contains('pkm-classic')) { h.classList.add('pkm-theme-' + k); var mm = document.querySelector('meta[name="theme-color"]'); if (mm) mm.content = k === 'day' ? '#EEF3FF' : '#1D1E22'; } } catch (e) {}</script>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -2587,7 +2587,6 @@ nav[aria-label="Navigation principale"] > button[aria-current] > svg { transform
 .pkm-afx-out .pkm-afx-sparks i { animation-name: pkmAfxSparkOut; }
 @keyframes pkmAfxSparkOut { 0%, 14% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(0.6); } 18% { opacity: 1; } 34% { opacity: 0; transform: rotate(var(--a)) translateY(-92px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-92px); } }
 .pkm-afx-out .pkm-afx-gain { color: #FF6B6B; }
-.pkm-afx-undo { position: absolute; left: 0; right: 0; top: 376px; width: max-content; margin: 0 auto; min-height: 44px; padding: 0 22px; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; background: rgba(11, 17, 32, 0.82); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; pointer-events: auto; opacity: 0; animation: pkmAfxText 3.3s ease forwards; }
 @media (prefers-reduced-motion: reduce) {
   .pkm-afx-item, .pkm-afx-sparks, .pkm-afx-panel, .pkm-afx-doors { display: none; }
   .pkm-afx-case { animation-name: pkmAfxVeil; transform: none; }
@@ -2899,6 +2898,44 @@ html, body { touch-action: pan-x pan-y; }
 .pkm-rsc-row b { font-size: 14px; }
 .pkm-rsc-row small { font-size: 12.5px; color: #9AA8C3; }
 .pkm-rsc-row button { flex: none; }
+
+/* Bandeau « Remettre » après un retrait (undo.js, 2027-01-02) : entre par la droite, sort par la gauche, 5 secondes. */
+.pkm-ud { position: fixed; left: 12px; right: 12px; bottom: calc(118px + env(safe-area-inset-bottom)); z-index: 410; max-width: 460px; margin: 0 auto; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 11px 11px 13px 16px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.22); background: #1A2438; color: #FFFFFF; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5); overflow: hidden; animation: pkmUdIn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.pkm-ud-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; text-align: left; }
+.pkm-ud-t b { font-size: 15px; font-weight: 700; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #FFFFFF; }
+.pkm-ud-t small { font-size: 13px; line-height: 1.3; color: #C9D3EA; }
+.pkm-ud-b { flex: none; min-height: 44px; padding: 0 16px 0 13px; border: 0; border-radius: 999px; background: #FFD60A; color: #0B1120; display: flex; align-items: center; gap: 7px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+.pkm-ud-b svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-ud-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #FFD60A; transform-origin: 0 50%; animation: pkmUdBar 5s linear forwards; }
+.pkm-ud-done .pkm-ud-b, .pkm-ud-done .pkm-ud-bar { display: none; }
+.pkm-ud-done { border-color: #3DDC84; }
+.pkm-ud-done .pkm-ud-t small { color: #3DDC84; }
+.pkm-ud-out { animation: pkmUdOut 0.3s ease-in forwards; }
+@keyframes pkmUdIn { from { transform: translateX(110%); } to { transform: none; } }
+@keyframes pkmUdOut { from { transform: none; } to { transform: translateX(-110%); } }
+@keyframes pkmUdBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .pkm-ud, .pkm-ud-out { animation-duration: 0.01s; } }
+
+/* « Où est rangée ma carte ? » dans « Tout afficher » (place.js, 2027-01-02). */
+.pkm-plc { flex: none; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 14px; border-radius: 16px; border: 1px solid #2A3A5C; background: #111A2C; color: #C9D3EA; }
+.pkm-plc svg, .pkm-plc-r > svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pkm-plc input { flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; outline: none; background: transparent; color: #F3F6FC; font: inherit; font-size: 16px; -webkit-appearance: none; appearance: none; }
+.pkm-plc input::-webkit-search-cancel-button { display: none; }
+.pkm-plc:focus-within { border-color: #FFD60A; }
+.pkm-plc button { flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.pkm-plc-st { margin: 0; font-size: 14px; color: #C9D3EA; }
+.pkm-plc-l { display: flex; flex-direction: column; gap: 8px; }
+.pkm-plc-r { display: flex; align-items: center; gap: 12px; width: 100%; padding: 9px 12px 9px 9px; border-radius: 16px; border: 1px solid #2A3A5C; background: #111A2C; color: #F3F6FC; font: inherit; text-align: left; cursor: pointer; }
+.pkm-plc-im { flex: none; width: 52px; height: 72px; display: flex; align-items: center; justify-content: center; }
+.pkm-plc-im img { display: block; max-width: 100%; max-height: 100%; border-radius: 4px; object-fit: contain; }
+.pkm-plc-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pkm-plc-tx b { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.pkm-plc-tx b i { font-style: normal; color: #C9D3EA; }
+.pkm-plc-tx small { font-size: 13px; line-height: 1.3; color: #9AA8C3; }
+.pkm-plc-tx em { font-style: normal; font-size: 14px; font-weight: 700; color: #FFD60A; }
+.pkm-plc-fl { display: inline-block; width: 14px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.pkm-plc-here { outline: 3px solid #FFD60A !important; outline-offset: 3px; animation: pkmPlc 0.9s ease-in-out 4; z-index: 2; }
+@keyframes pkmPlc { 50% { transform: scale(1.07); } }
 
 /* Jeux sans hasard (skill.js, 2026-12-09) : calque de « Plus ou moins cher ? » et du « Mémo des cartes », dans le style
    du Safari éclair ; super booster dans la carte du Booster PK. */
@@ -6836,6 +6873,6 @@ html.pkm-theme-day:not(.pkm-classic) #app { background: #EEF3FF; }
 <p class="pkm-caption">Démo Dropicards · catalogue, scellé et prix réels (TCGdex, Cardmarket) ; boutiques réelles (OpenStreetMap) ; collection, ventes et partenaires de Territoire fictifs · application indépendante, non affiliée à Nintendo, GAME FREAK ou The Pokémon Company.</p>
 </div>
 <script src="vendor/vue.runtime.global.prod.js"></script>
-<script src="app.js?v=78aa22dc"></script>
+<script src="app.js?v=d86676fc"></script>
 </body>
 </html>

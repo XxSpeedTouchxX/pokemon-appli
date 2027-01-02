@@ -2771,6 +2771,12 @@ PKCOUNTER
 </div>
 <button type="button" onClick="{{ hf.close }}" aria-label="Fermer" class="pkm-fi-x"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12 M18 6L6 18"></path></svg></button>
 </div>
+<div class="pkm-plc"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg><input type="search" aria-label="{{ hf.find.label }}" placeholder="{{ hf.find.holder }}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="{{ hf.find.q }}" onInput="{{ hf.find.onQ }}"><sc-if value="{{ hf.find.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ hf.find.clear }}" aria-label="Effacer la recherche"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if></div>
+<sc-if value="{{ hf.find.on }}" hint-placeholder-val="{{ false }}">
+<p class="pkm-plc-st" aria-live="polite">{{ hf.find.status }}</p>
+<div class="pkm-plc-l"><sc-for list="{{ hf.find.rows }}" as="pf" hint-placeholder-count="2"><button type="button" onClick="{{ pf.go }}" aria-label="{{ pf.aria }}" class="pkm-plc-r"><span class="pkm-plc-im"><img src="{{ pf.img }}" srcset="{{ pf.srcset }}" sizes="52px" alt="" loading="lazy" decoding="async"></span><span class="pkm-plc-tx"><b>{{ pf.name }} <i>{{ pf.qty }}</i></b><small><span class="pkm-plc-fl" style="background: {{ pf.flag }}"></span>{{ pf.sub }}</small><sc-if value="{{ pf.graded }}" hint-placeholder-val="{{ false }}"><small>{{ pf.grade }}</small></sc-if><em>{{ pf.where }}</em></span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></sc-for></div>
+</sc-if>
+<sc-if value="{{ hf.find.off }}" hint-placeholder-val="{{ true }}">
 <sc-if value="{{ hf.hasSets }}" hint-placeholder-val="{{ true }}">
 <div role="group" aria-label="Choisir une série" class="pkm-hf-sets"><sc-for list="{{ hf.sets }}" as="hfs" hint-placeholder-count="4"><button type="button" onClick="{{ hfs.pick }}" aria-pressed="{{ hfs.on }}" aria-label="{{ hfs.aria }}" class="{{ hfs.cls }}"><span class="pkm-hf-set-logo"><sc-if value="{{ hfs.hasLogo }}" hint-placeholder-val="{{ true }}"><img src="{{ hfs.logo }}" alt="" loading="lazy" decoding="async"></sc-if><sc-if value="{{ hfs.all }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="9" height="13" rx="1.6" transform="rotate(-8 7.5 11.5)"></rect><rect x="11" y="5" width="9" height="13" rx="1.6" transform="rotate(8 15.5 11.5)"></rect></svg></sc-if></span><span class="pkm-hf-set-name">{{ hfs.name }}</span><span class="pkm-hf-set-n">{{ hfs.n }}</span></button></sc-for></div>
 </sc-if>
@@ -2795,6 +2801,7 @@ PKCOUNTER
 </sc-for>
 </div>
 <sc-if value="{{ hf.more }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ hf.loadMore }}" class="pkm-hf-more">{{ hf.moreLabel }}</button></sc-if>
+</sc-if>
 </section>
 </sc-if>
 

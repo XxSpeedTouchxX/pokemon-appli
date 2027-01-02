@@ -230,7 +230,8 @@
       all: { show: true, on: false, label: 'Tout afficher', toggle: () => this.setState({ hbFull: tab, hbFullF: 'all', hbFullSet: '', hbFullN: HOME_FULL }) },
       full: s.hbFull ? this.homeFull(s, s.hbFull === 'sealed' ? sealed : cards, s.hbFull === 'sealed',
         l => (isSet ? grouped(l, 0, l.length, 0, tile, false, s.hbFull === 'sealed') : l.map(e => cell(tile(e)))), l => x.mask(this.eur(sum(l))), units, plural, isGraded,
-        { key: setKey, mark: markOf, rank: setRank, sortBy: sortBy }) : HOME_NO_FULL,
+        { key: setKey, mark: markOf, rank: setRank, sortBy: sortBy,
+          find: (l, sl) => this.binderFind(s, l, sl, HOME_BINDER[sl ? 'sealed' : 'cards'], j => isSet && (j === 0 || setKey(l[j].p) !== setKey(l[j - 1].p)), tile) }) : HOME_NO_FULL,
       tabs: [['cards', 'Mes cartes'], ['sealed', 'Mes produits scellés']].map(([k, label]) =>
         Object.assign({ label: label, on: tab === k, pick: () => this.setState({ hbk: k, hbTurn: null }) }, this.chip(tab === k))),
       tabLabel: tab === 'sealed' ? 'Mes produits scellés' : 'Mes cartes',
@@ -348,7 +349,8 @@
     return {
       open: true, isCards: !sealed, isSealed: sealed, gridCls: 'pkm-hf-grid' + (sealed ? ' pkm-hf-grid-s' : ''),
       title: sealed ? 'Tous mes produits scellés' : 'Toutes mes cartes',
-      sub: (S !== null ? g.mark(S).name + ' · ' : '') + 'Classés par ' + sortCur.toLowerCase().replace(/^par /, '') + ' · ' + count(kept) + ' · ' + money(kept), close: () => this.setState({ hbFull: null }),
+      sub: (S !== null ? g.mark(S).name + ' · ' : '') + 'Classés par ' + sortCur.toLowerCase().replace(/^par /, '') + ' · ' + count(kept) + ' · ' + money(kept), close: () => this.setState({ hbFull: null, hbq: '' }),
+      find: g.find(list, sealed), // « Où est rangée ma carte ? » (place.js)
       // Bandeau des séries : seulement s'il y a au moins 2 extensions dans le classeur.
       hasSets: sets.length > 1, sets: sets.length > 1 ? [setChip(null)].concat(sets.map(setChip)) : [],
       sorts: HOME_SORTS.map(([k, label, aria]) => Object.assign({ label: label, aria: aria, on: g.sortBy === k,

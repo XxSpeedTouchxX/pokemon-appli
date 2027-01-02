@@ -297,7 +297,7 @@
     if (this._tt) { clearTimeout(this._tt); this._tt = null; }
     this.setState({ purchases: st.purchases, seq: st.seq, toast: null, edUndo: null, scanAdded: (s0.scanAdded || 0) + added, msPhase: null, msCells: [], msEdit: null, scanMsg: blocked ? 'Classeur plein : ' + added + ' carte' + (added > 1 ? 's ajoutées' : ' ajoutée') : '' });
     // Toutes les cartes ajoutées, en grille de la page, qui plongent dans le classeur (fiche.js, addFx « many »).
-    this.addFx(top, before, this.fiBinderVal(this.st(), false), false, null, { items: done, cols: (MSCAN.L[msN(s0)] || MSCAN.L[9])[0] });
+    this.addFx(top, before, this.fiBinderVal(this.st(), false), false, { items: done, cols: (MSCAN.L[msN(s0)] || MSCAN.L[9])[0] });
   };
 
   // Valeurs de l'écran (scan.js : vScan ; ici ms.*).
